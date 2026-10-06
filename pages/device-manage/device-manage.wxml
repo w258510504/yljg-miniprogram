@@ -1,0 +1,60 @@
+<!-- 页面导航 -->
+<page-nav title="健康管理"></page-nav>
+
+
+<view class="container">
+  <!-- 设备概览 -->
+  <view class="overview-card">
+    <view class="overview-icon">📱</view>
+    <view class="overview-info">
+      <view class="overview-count">已绑定 {{devices.length}} 台设备</view>
+      <view class="overview-desc">实时监测您的健康数据</view>
+    </view>
+  </view>
+
+  <!-- 设备列表 -->
+  <view class="devices-section">
+    <view class="section-title">已绑定设备</view>
+
+    <view class="loading-state" wx:if="{{loading}}">
+      <view class="loading-text">加载中...</view>
+    </view>
+
+    <view class="devices-list" wx:elif="{{devices.length}}">
+      <view class="device-card" wx:for="{{devices}}" wx:key="id">
+        <view class="device-main" bindtap="onDeviceDetail" data-id="{{item.id}}">
+          <view class="device-icon">{{item.icon}}</view>
+          <view class="device-info">
+            <view class="device-name">{{item.name}}</view>
+            <view class="device-model" wx:if="{{item.model}}">型号：{{item.model}}</view>
+            <view class="device-type">{{item.type}}</view>
+            <view class="device-sync">最后同步：{{item.lastSync}}</view>
+          </view>
+          <view class="device-status">
+            <view class="status-dot {{item.online ? 'online' : 'offline'}}"></view>
+            <text class="status-text">{{item.online ? '在线' : '离线'}}</text>
+          </view>
+        </view>
+        <view class="device-actions">
+          <button class="action-btn mgmt" bindtap="onDeviceDetail" data-id="{{item.id}}">管理</button>
+          <button class="action-btn unbind" bindtap="onUnbindDevice" data-id="{{item.id}}" data-name="{{item.name}}">解绑</button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:elif="{{!loading && devices.length === 0}}">
+      <view class="empty-icon">📱</view>
+      <view class="empty-title">暂无绑定设备</view>
+      <view class="empty-desc">添加智能健康设备，随时了解身体状况</view>
+    </view>
+  </view>
+
+  <!-- 底部添加设备按钮 -->
+  <view class="add-section">
+    <button class="add-device-btn" bindtap="goAddDevice">
+      <text class="add-icon">+</text>
+      <text>添加设备</text>
+    </button>
+  </view>
+</view>

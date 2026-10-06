@@ -1,0 +1,150 @@
+<!-- 页面导航 -->
+<page-nav title="健康自测"></page-nav>
+
+
+<!-- 养生健康自测 - 舌象观察/面色观察 -->
+<view class="container">
+
+  <!-- 免责声明 -->
+  <view class="disclaimer-bar">
+    <text class="disclaimer-text">⚠️ 本功能为趣味养生参考，仅供参考建议，如有需要请联系专业机构</text>
+  </view>
+
+  <!-- 顶部选择：舌象 / 面色 -->
+  <view class="type-tabs">
+    <view class="type-tab {{diagnosisType === 'tongue' ? 'active' : ''}}" bindtap="switchType" data-type="tongue">
+      <text class="type-tab-emoji">👅</text>
+      <text class="type-tab-text">舌象观察</text>
+    </view>
+    <view class="type-tab {{diagnosisType === 'face' ? 'active' : ''}}" bindtap="switchType" data-type="face">
+      <text class="type-tab-emoji">😊</text>
+      <text class="type-tab-text">面色观察</text>
+    </view>
+  </view>
+
+  <!-- 拍照/选图区域 -->
+  <view class="photo-section">
+    <view class="photo-hint">{{diagnosisType === 'tongue' ? '请正对镜头，张开嘴巴伸出舌头' : '请正对镜头，保持自然表情'}}</view>
+    <view class="photo-box" bindtap="chooseImage">
+      <block wx:if="{{imageUrl}}">
+        <image class="photo-preview" src="{{imageUrl}}" mode="aspectFit" />
+        <view class="photo-change">点击重新拍照</view>
+      </block>
+      <block wx:else>
+        <text class="photo-placeholder">📷</text>
+        <text class="photo-text">点击拍照或从相册选择</text>
+      </block>
+    </view>
+  </view>
+
+  <!-- 开始分析按钮 -->
+  <view class="action-section">
+    <button class="btn-diagnose" bindtap="startDiagnosis" disabled="{{!imageUrl || analyzing}}">
+      <block wx:if="{{analyzing}}">
+        <text class="btn-loading-text">正在分析中，请稍候...</text>
+      </block>
+      <block wx:else>
+        <text class="btn-diagnose-text">查看{{diagnosisType === 'tongue' ? '舌象' : '面色'}}参考</text>
+      </block>
+    </button>
+  </view>
+
+  <!-- 分析结果 -->
+  <view class="result-section" wx:if="{{report}}">
+    <!-- 报告头部 -->
+    <view class="report-header">
+      <text class="report-title">📋 {{diagnosisType === 'tongue' ? '舌象' : '面色'}}养生参考</text>
+      <text class="report-time">{{reportTime}}</text>
+    </view>
+
+    <!-- 体质参考 -->
+    <view class="report-card" wx:if="{{report.constitution}}">
+      <view class="card-title">🧬 养生体质参考</view>
+      <view class="card-body">
+        <view class="constitution-tag">{{report.constitution}}</view>
+        <view class="constitution-desc">{{report.constitutionDesc}}</view>
+      </view>
+    </view>
+
+    <!-- 舌象/面色详情 -->
+    <view class="report-card" wx:if="{{report.analysis}}">
+      <view class="card-title">{{diagnosisType === 'tongue' ? '👅 舌象参考' : '😊 面色参考'}}</view>
+      <view class="card-body">
+        <view class="analysis-item" wx:for="{{report.analysis}}" wx:key="name">
+          <view class="analysis-name">{{item.name}}</view>
+          <view class="analysis-value">{{item.value}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 饮食调理 -->
+    <view class="report-card" wx:if="{{report.diet}}">
+      <view class="card-title">🥗 日常饮食建议</view>
+      <view class="card-body">
+        <view class="advice-section">
+          <view class="advice-label">✅ 推荐食材</view>
+          <view class="advice-list">
+            <text class="advice-item" wx:for="{{report.diet.recommend}}" wx:key="*this">{{item}}</text>
+          </view>
+        </view>
+        <view class="advice-section">
+          <view class="advice-label">❌ 少吃食物</view>
+          <view class="advice-list">
+            <text class="advice-item warn" wx:for="{{report.diet.avoid}}" wx:key="*this">{{item}}</text>
+          </view>
+        </view>
+        <view class="advice-section" wx:if="{{report.diet.recipe}}">
+          <view class="advice-label">🍲 推荐食谱</view>
+          <view class="recipe-item" wx:for="{{report.diet.recipe}}" wx:key="name">
+            <text class="recipe-name">{{item.name}}</text>
+            <text class="recipe-desc">{{item.desc}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 运动建议 -->
+    <view class="report-card" wx:if="{{report.exercise}}">
+      <view class="card-title">🏃 日常运动建议</view>
+      <view class="card-body">
+        <view class="exercise-item" wx:for="{{report.exercise}}" wx:key="name">
+          <view class="exercise-name">🔹 {{item.name}}</view>
+          <view class="exercise-desc">{{item.desc}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 养生食材推荐 -->
+    <view class="report-card" wx:if="{{report.herbs}}">
+      <view class="card-title">🌿 养生食材推荐（药食同源）</view>
+      <view class="card-body">
+        <view class="herb-item" wx:for="{{report.herbs}}" wx:key="name">
+          <view class="herb-name">💊 {{item.name}}</view>
+          <view class="herb-desc">{{item.desc}}</view>
+        </view>
+      </view>
+      <view class="card-disclaimer">
+        ⚠️ 以上为常见药食同源食材参考，日常食用为宜，如有特殊体质请咨询营养师。
+      </view>
+    </view>
+
+    <!-- 综合建议 -->
+    <view class="report-card" wx:if="{{report.summary}}">
+      <view class="card-title">📝 日常养生建议</view>
+      <view class="card-body">
+        <text class="summary-text">{{report.summary}}</text>
+      </view>
+    </view>
+
+    <!-- 底部免责 -->
+    <view class="bottom-disclaimer">
+      <text class="bottom-disclaimer-text">⚠️ 以上内容为趣味养生参考，仅供参考建议。如有需要，请联系专业机构。</text>
+    </view>
+
+    <!-- 重新测试 -->
+    <view class="re-diagnose">
+      <button class="btn-retry" bindtap="resetDiagnosis">重新测试</button>
+    </view>
+  </view>
+
+</view>

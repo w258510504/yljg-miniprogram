@@ -1,0 +1,63 @@
+<!-- 页面导航 -->
+<page-nav title="评价"></page-nav>
+
+
+<!--pages/review/review.wxml-->
+<view class="container">
+  <!-- 只读模式：查看评价 -->
+  <block wx:if="{{readonly && review}}">
+    <view class="review-display">
+      <view class="stars-row">
+        <text wx:for="{{[1,2,3,4,5]}}" wx:key="*this" class="star {{getStarClass(item, review.rating, 0)}}" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">★</text>
+        <text class="rating-num">{{review.rating}}.0</text>
+      </view>
+      <view class="review-content-box">
+        <text class="review-text">{{review.content || '用户未填写评价'}}</text>
+      </view>
+      <view class="review-meta">
+        <text class="review-time">{{review.created_at}}</text>
+      </view>
+      <!-- 商家回复 -->
+      <view class="reply-box" wx:if="{{review.reply}}">
+        <view class="reply-label">商家回复：</view>
+        <text class="reply-text">{{review.reply}}</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- 编辑模式：提交评价 -->
+  <block wx:elif="{{!readonly}}">
+    <view class="review-form">
+      <!-- 星级评分 -->
+      <view class="rating-section">
+        <text class="section-label">服务评分</text>
+        <view class="stars-input" bindtouchmove="hoverRating" bindtouchend="leaveRating">
+          <text wx:for="{{[1,2,3,4,5]}}" wx:key="*this" 
+                class="star {{getStarClass(item, rating, hoverRating)}}" 
+                bindtap="setRating" data-star="{{item}}">★</text>
+        </view>
+        <text class="rating-hint">{{['','很差','较差','一般','满意','非常满意'][hoverRating || rating]}}</text>
+      </view>
+
+      <!-- 评价内容 -->
+      <view class="content-section">
+        <text class="section-label">评价内容</text>
+        <textarea class="review-textarea" 
+                   placeholder="说说您的感受，帮助其他人做出选择..." 
+                   maxlength="500" 
+                   value="{{content}}" 
+                   bindinput="onInput" />
+        <text class="char-count">{{content.length}}/500</text>
+      </view>
+
+      <!-- 提交按钮 -->
+      <view class="submit-btn {{submitting ? 'disabled' : ''}}" bindtap="submitReview">
+        <text>{{submitting ? '提交中...' : '提交评价'}}</text>
+      </view>
+    </view>
+  </block>
+
+  <view class="empty" wx:else>
+    <text>暂无评价</text>
+  </view>
+</view>

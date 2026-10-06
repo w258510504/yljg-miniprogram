@@ -1,0 +1,45 @@
+<!-- 页面导航 -->
+<page-nav title="账单详情"></page-nav>
+
+<view class="container" style="padding-top:calc({{statusBarHeight}}px + 88rpx);">
+
+  <!-- 日期汇总 -->
+  <view class="detail-header">
+    <text class="detail-date">📅 {{detailDate}}</text>
+    <view class="detail-summary">
+      <text class="detail-total">¥{{totalAmount}}</text>
+      <text class="detail-count">{{totalCount}} 笔</text>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{list.length === 0}}">
+    <text class="empty-icon">📝</text>
+    <text class="empty-title">当天没有记账记录</text>
+  </view>
+
+  <!-- 流水列表 -->
+  <view class="section" wx:if="{{list.length > 0}}">
+    <view class="expense-item" wx:for="{{list}}" wx:key="id"
+      bindlongpress="onLongPress" data-id="{{item.id}}">
+      <view class="expense-left">
+        <view class="expense-icon category-{{item.catClass}}">
+          {{item.category ? item.category[0] : '其'}}
+        </view>
+        <view class="expense-info">
+          <text class="expense-cat">{{item.category || '其他'}}</text>
+          <text class="expense-items">{{item.items || '无明细'}}</text>
+          <text class="expense-note" wx:if="{{item.note}}">备注：{{item.note}}</text>
+          <text class="expense-time">{{item.createTime}}</text>
+        </view>
+      </view>
+      <view class="expense-right">
+        <text class="expense-amount">¥{{item.amount}}</text>
+        <image class="expense-photo" wx:if="{{item.photoPath}}"
+          src="{{item.photoPath}}" mode="aspectFill"
+          catchtap="previewPhoto" data-src="{{item.photoPath}}" />
+      </view>
+    </view>
+  </view>
+
+</view>

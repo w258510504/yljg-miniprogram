@@ -1,0 +1,161 @@
+<!-- pages/health-test/health-test.wxml - 新版舌象/面色拍照 -->
+<page-nav title="健康自测"></page-nav>
+
+<view class="container" style="padding-top:{{statusBarHeight + 44}}px;">
+
+  <!-- 免责声明 -->
+  <view class="disclaimer-bar">
+    <text class="disclaimer-icon">!</text>
+    <text class="disclaimer-text">本功能为AI辅助养生参考，仅供参考建议，如有需要请联系专业机构</text>
+  </view>
+
+  <!-- 今日免费次数 -->
+  <view class="quota-card">
+    <view class="quota-left">
+      <text class="quota-label">今日免费次数</text>
+      <view class="quota-num-row">
+        <text class="quota-remaining">{{freeRemaining}}</text>
+        <text class="quota-sep">/</text>
+        <text class="quota-total">{{freeTotal}}</text>
+      </view>
+    </view>
+    <view class="quota-right">
+      <text class="quota-hint" wx:if="{{freeRemaining > 0}}">还可免费测试{{freeRemaining}}次</text>
+      <text class="quota-hint warn" wx:else>今日免费次数已用完</text>
+      <view class="quota-btn" bindtap="goPay" wx:if="{{freeRemaining <= 0}}">
+        <text class="quota-btn-text">购买次数（99元/5次）</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 隐私协议弹窗 -->
+  <view class="privacy-modal" hidden="{{!showPrivacyModal}}">
+    <view class="privacy-overlay"></view>
+    <view class="privacy-dialog">
+      <text class="privacy-title">需要您的授权</text>
+      <text class="privacy-content">拍摄{{observeType === 'tongue' ? '舌头' : '面部'}}照片需要获取您的相册/相机权限。</text>
+      <text class="privacy-content">请先阅读并同意《{{privacyName}}》隐私政策</text>
+      <button class="privacy-btn" open-type="agreePrivacyAuthorization" bindagreeprivacyauthorization="onPrivacyAgree">同意授权</button>
+      <view class="privacy-cancel" bindtap="hidePrivacyModal">暂不同意</view>
+    </view>
+  </view>
+
+  <!-- 观察类型选择 -->
+  <view class="section-title">请选择观察方式</view>
+  <view class="observe-types">
+    <view class="observe-type {{observeType === 'tongue' ? 'active' : ''}}" bindtap="selectObserveType" data-type="tongue">
+      <text class="observe-icon">👅</text>
+      <text class="observe-label">舌象拍照</text>
+      <text class="observe-desc">请在充足光线下拍摄舌头照片</text>
+    </view>
+    <view class="observe-type {{observeType === 'face' ? 'active' : ''}}" bindtap="selectObserveType" data-type="face">
+      <text class="observe-icon">😊</text>
+      <text class="observe-label">面色拍照</text>
+      <text class="observe-desc">请在自然光线下拍摄面部照片</text>
+    </view>
+    <view class="observe-type {{observeType === 'text' ? 'active' : ''}}" bindtap="selectObserveType" data-type="text">
+      <text class="observe-icon">📝</text>
+      <text class="observe-label">文字描述</text>
+      <text class="observe-desc">详细描述您的不适症状</text>
+    </view>
+  </view>
+
+  <!-- 拍照/相册按钮（舌象/面色模式） -->
+  <view wx:if="{{observeType !== 'text' && !capturedImagePath}}" class="camera-section">
+    <view class="camera-tip">请在充足光线下拍摄{{observeType === 'tongue' ? '舌头' : '面部'}}清晰照片</view>
+    <view class="camera-buttons">
+      <button class="camera-btn" bindtap="takePhoto" data-source="camera">📷 拍照</button>
+      <button class="camera-btn album-btn" bindtap="takePhoto" data-source="album">🖼 从相册选择</button>
+    </view>
+  </view>
+
+  <!-- 预览已拍照片 -->
+  <view wx:if="{{capturedImagePath}}" class="preview-section">
+    <image class="preview-img" src="{{capturedImagePath}}" mode="aspectFit" bindtap="previewImage" />
+    <view class="preview-actions">
+      <view class="preview-retake" bindtap="takePhoto" data-source="camera">🔄 重新拍摄</view>
+      <view class="preview-change" bindtap="takePhoto" data-source="album">🖼 换一张</view>
+    </view>
+  </view>
+
+  <!-- 文字模式输入 -->
+  <view wx:if="{{observeType === 'text'}}" class="text-section">
+    <textarea class="symptoms-input" placeholder="请详细描述您的症状（如：头痛3天，伴有恶心，睡眠不好）" bindinput="onSymptomsInput" value="{{symptoms}}" maxlength="500" />
+    <text class="char-count">{{symptoms.length || 0}}/500</text>
+  </view>
+
+  <!-- 提交按钮（无结果时） -->
+  <view class="submit-section" wx:if="{{!result}}">
+    <button class="btn-submit {{canSubmit && !loading ? '' : 'disabled'}}" bindtap="submitAnalyze" disabled="{{!canSubmit || loading}}">
+      <text wx:if="{{loading}}">分析中，请稍候...</text>
+      <text wx:else>开始分析</text>
+    </button>
+    <button class="btn-submit btn-history" bindtap="goHistory">查看历史</button>
+  </view>
+
+  <!-- ========== 分析结果展示 ========== -->
+  <view wx:if="{{result && parsedResult}}" class="result-section">
+    <!-- 结果头部 -->
+    <view class="result-header">
+      <text class="result-title">AI 养生参考报告</text>
+      <text class="result-time">{{resultTime}}</text>
+    </view>
+
+    <!-- 体质判定 -->
+    <view wx:if="{{parsedResult.constitution}}" class="result-card constitution-card">
+      <view class="result-card-title">📋 体质参考</view>
+      <view class="constitution-main">{{parsedResult.constitution}}</view>
+      <view wx:if="{{parsedResult.constitutionDesc}}" class="constitution-desc">{{parsedResult.constitutionDesc}}</view>
+    </view>
+
+    <!-- 舌象/面色补充说明（图片分析时） -->
+    <view wx:if="{{parsedResult.analysis}}" class="result-card">
+      <view class="result-card-title">🔍 AI 图像观察</view>
+      <view class="result-text">{{parsedResult.analysis}}</view>
+    </view>
+
+    <!-- 饮食建议 -->
+    <view wx:if="{{parsedResult.diet}}" class="result-card">
+      <view class="result-card-title">🥗 饮食参考</view>
+      <view wx:if="{{parsedResult.diet.diet}}" class="result-item">🍽️ {{parsedResult.diet.diet}}</view>
+      <view wx:if="{{parsedResult.diet.tea}}" class="result-item">🍵 {{parsedResult.diet.tea}}</view>
+      <view wx:if="{{parsedResult.diet.herbs}}" class="result-item">🌿 {{parsedResult.diet.herbs}}</view>
+    </view>
+
+    <!-- 运动建议 -->
+    <view wx:if="{{parsedResult.exercise && parsedResult.exercise.length > 0}}" class="result-card">
+      <view class="result-card-title">🏃 运动参考</view>
+      <view wx:for="{{parsedResult.exercise}}" wx:key="index" class="result-item">• {{item}}</view>
+    </view>
+
+    <!-- 穴位按摩 -->
+    <view wx:if="{{parsedResult.acupoint}}" class="result-card">
+      <view class="result-card-title">💆 舒缓按摩</view>
+      <view class="result-text">{{parsedResult.acupoint}}</view>
+    </view>
+
+    <!-- 起居建议 -->
+    <view wx:if="{{parsedResult.rest}}" class="result-card">
+      <view class="result-card-title">😴 作息参考</view>
+      <view class="result-text">{{parsedResult.rest}}</view>
+    </view>
+
+    <!-- 预警信号 -->
+    <view wx:if="{{parsedResult.warning}}" class="result-card warning-card">
+      <view class="result-card-title warning-title">⚠️ 预警信号</view>
+      <view class="result-text warning-text">{{parsedResult.warning}}</view>
+    </view>
+
+    <!-- 免责 -->
+    <view wx:if="{{parsedResult.disclaimer}}" class="disclaimer-box">
+      <text class="disclaimer-content">{{parsedResult.disclaimer}}</text>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="submit-section">
+      <button class="btn-submit" bindtap="resetAnalyze">再次测试</button>
+      <button class="btn-submit btn-history" bindtap="goHistory">查看历史</button>
+    </view>
+  </view>
+
+</view>

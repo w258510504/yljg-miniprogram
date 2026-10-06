@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "申请提现",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  },
+  "navigationStyle": "custom"
+}

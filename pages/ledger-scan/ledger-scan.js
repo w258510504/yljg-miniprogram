@@ -1,0 +1,252 @@
+const ledgerDB = require('../../utils/ledger-db');
+
+Page({
+  data: {
+    statusBarHeight: 20,
+    photoPath: '',
+    categories: [],
+    categoryIndex: 0,
+    items: [
+      { name: '', price: '' }
+    ],
+    totalAmount: '0.00',
+    note: '',
+    submitting: false,
+    recognizing: false,    // OCR 识别中
+    recognizingItems: [],  // 识别结果
+  },
+
+  onLoad() {
+    var systemInfo = wx.getSystemInfoSync();
+    this.setData({
+      statusBarHeight: systemInfo.statusBarHeight || 20,
+      categories: ledgerDB.getCategories(),
+    });
+  },
+
+  // 拍照
+  takePhoto() {
+    var that = this;
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['camera'],
+      sizeType: ['compressed'],
+      success: function(res) {
+        var path = res.tempFiles[0].tempFilePath;
+        that.setData({ photoPath: path });
+        that._doOcr(path);
+      }
+    });
+  },
+
+  // 从相册选择
+  choosePhoto() {
+    var that = this;
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album'],
+      sizeType: ['compressed'],
+      success: function(res) {
+        var path = res.tempFiles[0].tempFilePath;
+        that.setData({ photoPath: path });
+        that._doOcr(path);
+      }
+    });
+  },
+
+  // 执行 OCR 识别
+  _doOcr(filePath) {
+    var that = this;
+    that.setData({ recognizing: true, recognizingItems: [] });
+    wx.showLoading({ title: '识别小票中...' });
+
+    ledgerDB.recognizeReceipt(filePath).then(function(result) {
+      wx.hideLoading();
+      that.setData({ recognizing: false });
+
+      if (result.code === 0 && result.data) {
+        var data = result.data;
+        var items = data.items || [];
+
+        // 填充表单
+        if (items.length > 0) {
+          var filledItems = items.map(function(item) {
+            return {
+              name: item.name || '',
+              price: item.price !== null ? String(item.price) : ''
+            };
+          });
+          that.setData({ items: filledItems, recognizingItems: filledItems });
+        }
+
+        // 填充备注
+        if (data.note) {
+          that.setData({ note: data.note });
+        }
+
+        // 填充总金额
+        if (data.total !== null) {
+          that.setData({ totalAmount: data.total.toFixed(2) });
+        }
+
+        // 自动识别分类
+        if (data.storeName) {
+          // 根据门店名提示
+          wx.showToast({
+            title: '识别到 ' + items.length + ' 个商品',
+            icon: 'success',
+            duration: 1500
+          });
+        } else if (items.length === 0) {
+          wx.showToast({ title: '未识别到商品，请手动填写', icon: 'none' });
+        } else {
+          wx.showToast({
+            title: '识别到 ' + items.length + ' 个商品，可自行调整',
+            icon: 'none',
+            duration: 1500
+          });
+        }
+      } else {
+        wx.showToast({ title: result.message || '识别失败，请手动填写', icon: 'none' });
+      }
+    }).catch(function(err) {
+      wx.hideLoading();
+      that.setData({ recognizing: false });
+      console.error('OCR error:', err);
+      wx.showToast({ title: '识别失败，请手动填写', icon: 'none' });
+    });
+  },
+
+  // 预览照片
+  previewPhoto() {
+    if (this.data.photoPath) {
+      wx.previewImage({ urls: [this.data.photoPath] });
+    }
+  },
+
+  // 删除照片
+  deletePhoto() {
+    this.setData({ photoPath: '' });
+  },
+
+  // 切换分类
+  onCategoryChange(e) {
+    this.setData({ categoryIndex: Number(e.detail.value) });
+  },
+
+  // 添加明细行
+  addItem() {
+    var items = this.data.items;
+    items.push({ name: '', price: '' });
+    this.setData({ items: items });
+  },
+
+  // 删除明细行
+  removeItem(e) {
+    var index = e.currentTarget.dataset.index;
+    var items = this.data.items;
+    if (items.length <= 1) return;
+    items.splice(index, 1);
+    this.setData({ items: items });
+    this.calcTotal();
+  },
+
+  // 明细输入
+  onItemNameInput(e) {
+    var index = e.currentTarget.dataset.index;
+    var items = this.data.items;
+    items[index].name = e.detail.value;
+    this.setData({ items: items });
+  },
+
+  onItemPriceInput(e) {
+    var index = e.currentTarget.dataset.index;
+    var items = this.data.items;
+    items[index].price = e.detail.value;
+    this.setData({ items: items });
+    this.calcTotal();
+  },
+
+  // 计算总金额
+  calcTotal() {
+    var total = 0;
+    var items = this.data.items;
+    for (var i = 0; i < items.length; i++) {
+      total += parseFloat(items[i].price) || 0;
+    }
+    this.setData({ totalAmount: total.toFixed(2) });
+  },
+
+  // 备注输入
+  onNoteInput(e) {
+    this.setData({ note: e.detail.value });
+  },
+
+  // 提交保存
+  submitExpense() {
+    var that = this;
+    if (that.data.submitting) return;
+
+    var total = parseFloat(that.data.totalAmount) || 0;
+    if (total === 0) {
+      wx.showToast({ title: '请输入金额', icon: 'none' });
+      return;
+    }
+
+    that.setData({ submitting: true });
+
+    var categories = that.data.categories;
+    var category = categories[that.data.categoryIndex] || '其他';
+
+    // 拼接明细
+    var itemNames = [];
+    for (var i = 0; i < that.data.items.length; i++) {
+      var item = that.data.items[i];
+      if (item.name) {
+        itemNames.push(item.name + ' ' + (item.price || '0') + '元');
+      }
+    }
+
+    ledgerDB.addExpense({
+      category: category,
+      amount: total,
+      items: itemNames.join('，'),
+      photoPath: that.data.photoPath,
+      note: that.data.note,
+    }).then(function() {
+      wx.showToast({ title: '记账成功', icon: 'success', duration: 1500 });
+      setTimeout(function() {
+        var pages = getCurrentPages();
+        var prevPage = pages[pages.length - 2];
+        if (prevPage && prevPage.loadTodayStats) {
+          prevPage.loadTodayStats();
+        }
+        wx.navigateBack();
+      }, 1200);
+    }).catch(function() {
+      that.setData({ submitting: false });
+      wx.showToast({ title: '记账失败，请检查网络', icon: 'none' });
+    });
+  },
+
+  // 快捷金额
+  quickAmount(e) {
+    var amount = e.currentTarget.dataset.amount;
+    var items = this.data.items;
+    var found = false;
+    for (var i = 0; i < items.length; i++) {
+      if (!items[i].price || items[i].price === '0') {
+        items[i].price = String(amount);
+        found = true;
+        break;
+      }
+    }
+    if (!found) {
+      items.push({ name: '', price: String(amount) });
+    }
+    this.setData({ items: items });
+    this.calcTotal();
+  },
+});

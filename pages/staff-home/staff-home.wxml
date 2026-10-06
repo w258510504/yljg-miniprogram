@@ -1,0 +1,178 @@
+<!-- 页面导航 -->
+<page-nav title="员工工作台"></page-nav>
+
+
+<view class="container">
+  <!-- 顶部门店名称大字展示 -->
+  <view class="store-name-header">
+    <view class="store-brand" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">🏪 {{staffInfo.storeName || '门店'}}</view>
+    <view class="store-subtitle">员工管理端</view>
+    <view class="store-points-summary" bindtap="goPointsDynamic">
+      <text class="sp-label">今日积分</text>
+      <text class="sp-value">{{todayPoints || 0}}</text>
+      <text class="sp-arrow">积分动态 ›</text>
+    </view>
+  </view>
+
+  <!-- 员工信息栏 -->
+  <view class="header">
+    <view class="staff-info">
+      <view class="avatar">{{staffInfo.name ? staffInfo.name[0] : '员'}}</view>
+      <view class="info">
+        <text class="name">{{staffInfo.name || '员工'}}</text>
+        <text class="role">{{staffInfo.accountRole === 'admin' ? '管理员' : '员工'}}</text>
+      </view>
+    </view>
+    <view class="logout" bindtap="onLogout">退出</view>
+  </view>
+
+  <!-- 待审核提示 -->
+  <view class="pending-bar" wx:if="{{pendingCount}}" bindtap="goPointsAudit">
+    <text class="pending-icon">🔔</text>
+    <text class="pending-text">您有 {{pendingCount}} 条积分待审核，点击查看</text>
+    <text class="pending-arrow">›</text>
+  </view>
+
+  <!-- 功能入口 -->
+  <view class="section">
+    <view class="section-title">工作台</view>
+    <view class="grid">
+      <view class="grid-item" bindtap="goToScan">
+        <view class="grid-icon icon-scan">📷</view>
+        <text class="grid-text">扫码核销</text>
+      </view>
+      <view class="grid-item" bindtap="goManualVerify">
+        <view class="grid-icon icon-manual">✏️</view>
+        <text class="grid-text">手动核销</text>
+      </view>
+      <view class="grid-item" bindtap="goToOrders">
+        <view class="grid-icon icon-orders">📋</view>
+        <text class="grid-text">核销记录</text>
+      </view>
+      <view class="grid-item" bindtap="goPointsAudit">
+        <view class="grid-icon icon-audit">⭐</view>
+        <text class="grid-text">积分审核</text>
+        <view class="badge" wx:if="{{pendingCount}}">{{pendingCount}}</view>
+      </view>
+      <view class="grid-item" bindtap="goCustomers">
+        <view class="grid-icon icon-customer">👥</view>
+        <text class="grid-text">客户管理</text>
+      </view>
+      <view class="grid-item" bindtap="goEmergency">
+        <view class="grid-icon icon-emergency">🆘</view>
+        <text class="grid-text">紧急求助</text>
+      </view>
+      <view class="grid-item" bindtap="goPointsDynamic">
+        <view class="grid-icon icon-dynamic">📊</view>
+        <text class="grid-text">积分动态</text>
+      </view>
+      <view class="grid-item" bindtap="goVolunteerManage">
+        <view class="grid-icon icon-volunteer">🤝</view>
+        <text class="grid-text">志愿服务</text>
+      </view>
+      <view class="grid-item" bindtap="goLedger">
+        <view class="grid-icon icon-ledger">📒</view>
+        <text class="grid-text">餐饮台账</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 今日概览 -->
+  <view class="section">
+    <view class="section-title">今日概览</view>
+    <view class="stats">
+      <view class="stat-item">
+        <text class="stat-value">{{todayVerify || 0}}</text>
+        <text class="stat-label">核销次数</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{todayPoints || 0}}</text>
+        <text class="stat-label">积分发放</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{todayVolunteers || 0}}</text>
+        <text class="stat-label">志愿服务</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 切换到长者端 -->
+  <view class="switch-role">
+    <text bindtap="goElderHome">切换到长者首页</text>
+  </view>
+
+  <!-- ===== 核销结果弹窗 ===== -->
+  <view class="modal-mask" wx:if="{{showVerifyResult}}" bindtap="closeVerifyResult">
+    <view class="modal-content" catchtap="">
+      <view class="modal-icon {{verifyResult.success ? 'success' : 'fail'}}">
+        {{verifyResult.success ? '✅' : '❌'}}
+      </view>
+      <text class="modal-title">{{verifyResult.success ? '核销成功' : '核销失败'}}</text>
+      <block wx:if="{{verifyResult.success}}">
+        <view class="modal-detail">
+          <text>商品：{{verifyResult.productName}}</text>
+          <text>积分：{{verifyResult.points}}</text>
+          <text>用户：{{verifyResult.userName}}</text>
+        </view>
+      </block>
+      <block wx:else>
+        <text class="modal-fail-msg">{{verifyResult.message}}</text>
+      </block>
+      <button class="modal-btn" bindtap="closeVerifyResult">确定</button>
+    </view>
+  </view>
+
+  <!-- ===== 积分审核弹窗 ===== -->
+  <view class="modal-mask" wx:if="{{showAuditList}}" bindtap="closeAuditList">
+    <view class="audit-panel" catchtap="">
+      <view class="audit-header">
+        <text class="audit-title">积分审核</text>
+        <text class="audit-close" bindtap="closeAuditList">×</text>
+      </view>
+      <view class="audit-tabs">
+        <view class="audit-tab {{auditTab === 'time' ? 'active' : ''}}" bindtap="switchAuditTab" data-tab="time">存时间 <text wx:if="{{pendingCount}}" class="audit-tab-badge">{{pendingCount}}</text></view>
+        <view class="audit-tab {{auditTab === 'apply' ? 'active' : ''}}" bindtap="switchAuditTab" data-tab="apply">积分申请 <text wx:if="{{applyPendingCount}}" class="audit-tab-badge">{{applyPendingCount}}</text></view>
+      </view>
+      <scroll-view class="audit-list" scroll-y enhanced>
+        <!-- 存时间 -->
+        <block wx:if="{{auditTab === 'time'}}">
+          <block wx:if="{{auditList.length}}">
+            <view class="audit-item" wx:for="{{auditList}}" wx:key="id">
+              <view class="audit-info">
+                <text class="audit-name">{{item.userName || '用户'}}</text>
+                <text class="audit-reason">{{item.reason || item.type || '存时间申请'}}</text>
+                <text class="audit-points">+{{item.points}}积分</text>
+              </view>
+              <view class="audit-actions">
+                <view class="audit-btn approve" bindtap="auditAction" data-id="{{item.id}}" data-action="approve" data-type="time">通过</view>
+                <view class="audit-btn reject" bindtap="auditAction" data-id="{{item.id}}" data-action="reject" data-type="time">拒绝</view>
+              </view>
+            </view>
+          </block>
+          <block wx:else>
+            <view class="audit-empty"><text>暂无待审核存时间</text></view>
+          </block>
+        </block>
+        <!-- 积分申请 -->
+        <block wx:if="{{auditTab === 'apply'}}">
+          <block wx:if="{{applyAuditList.length}}">
+            <view class="audit-item" wx:for="{{applyAuditList}}" wx:key="id">
+              <view class="audit-info">
+                <text class="audit-name">{{item.user_name || '用户'}}</text>
+                <text class="audit-reason">{{item.remark || '积分申请'}}</text>
+                <text class="audit-points">+{{item.amount}}积分</text>
+              </view>
+              <view class="audit-actions">
+                <view class="audit-btn approve" bindtap="auditAction" data-id="{{item.id}}" data-action="approve" data-type="apply">通过</view>
+                <view class="audit-btn reject" bindtap="auditAction" data-id="{{item.id}}" data-action="reject" data-type="apply">拒绝</view>
+              </view>
+            </view>
+          </block>
+          <block wx:else>
+            <view class="audit-empty"><text>暂无待审核积分申请</text></view>
+          </block>
+        </block>
+      </scroll-view>
+    </view>
+  </view>
+</view>

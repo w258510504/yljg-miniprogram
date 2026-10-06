@@ -1,0 +1,103 @@
+<!-- 页面导航 -->
+<page-nav title="服务预约"></page-nav>
+
+
+<!--pages/appointment/appointment.wxml-->
+<view class="container">
+  <!-- 门店信息 -->
+  <view class="store-card" wx:if="{{storeId}}" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">
+    <image class="store-cover" src="{{store.cover || '/images/default-store.jpg'}}" mode="aspectFill" />
+    <view class="store-info">
+      <text class="store-name">{{store.name}}</text>
+      <text class="store-address">{{store.address}}</text>
+    </view>
+  </view>
+
+  <!-- 2026-07-16: 从详情页跳转来的服务说明条 -->
+  <view class="svc-tip-bar" wx:if="{{showServiceTip && selectedService}}" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">
+    <text class="svc-tip-icon">{{selectedService.icon || '🏥'}}</text>
+    <view class="svc-tip-content">
+      <text class="svc-tip-name">{{selectedService.name}}</text>
+      <text class="svc-tip-desc" wx:if="{{selectedService.description}}">{{selectedService.description}}</text>
+    </view>
+  </view>
+
+  <!-- 选择服务 -->
+  <view class="section">
+    <view class="section-title">选择服务项目</view>
+    <view class="service-list">
+      <view class="service-item {{selectedService.id === item.id ? 'active' : ''}}" 
+            wx:for="{{services}}" wx:key="id" 
+            bindtap="onSelectService" data-item="{{item}}">
+        <view class="service-info">
+          <text class="service-name">{{item.name}}</text>
+          <text class="service-desc">{{item.description || '专业服务'}}</text>
+        </view>
+        <view class="service-price">
+          <text class="price">{{item.price}}</text>
+          <text class="unit">积分/小时</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 选择时间 -->
+  <view class="section">
+    <view class="section-title">选择服务时间</view>
+    <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
+      <view class="picker-row">
+        <text class="picker-label">服务日期</text>
+        <text class="picker-value">{{selectedDate || '请选择日期'}}</text>
+      </view>
+    </picker>
+    <picker mode="time" value="{{selectedTime}}" bindchange="onTimeChange">
+      <view class="picker-row">
+        <text class="picker-label">服务时间</text>
+        <text class="picker-value">{{selectedTime || '请选择时间'}}</text>
+      </view>
+    </picker>
+    <view class="picker-row">
+      <text class="picker-label">服务时长</text>
+      <picker mode="selector" range="{{durationOptions}}" range-key="text" value="{{durationIndex}}" bindchange="onDurationChange">
+        <text class="picker-value">{{durationOptions[durationIndex].text}}</text>
+      </picker>
+    </view>
+  </view>
+
+  <!-- 备注 -->
+  <view class="section">
+    <view class="section-title">备注信息</view>
+    <textarea class="remark-input" placeholder="请输入您的特殊需求或备注（选填）" 
+              value="{{remark}}" bindinput="onRemarkInput" maxlength="200" />
+  </view>
+
+  <!-- 费用明细 -->
+  <view class="section">
+    <view class="section-title">费用明细</view>
+    <view class="cost-list">
+      <view class="cost-row">
+        <text class="cost-label">服务费用</text>
+        <text class="cost-value">{{selectedService.price || 0}} 积分/小时</text>
+      </view>
+      <view class="cost-row">
+        <text class="cost-label">服务时长</text>
+        <text class="cost-value">{{durationHours}} 小时</text>
+      </view>
+      <view class="cost-row total">
+        <text class="cost-label">合计积分</text>
+        <text class="cost-value">{{totalPoints}} 积分</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部提交栏 -->
+  <view class="bottom-bar">
+    <view class="points-info">
+      <text class="points-label">我的积分：</text>
+      <text class="points-value">{{userPoints}} 积分</text>
+    </view>
+    <button class="submit-btn" bindtap="onSubmit" disabled="{{!canSubmit}}">
+      提交预约
+    </button>
+  </view>
+</view>

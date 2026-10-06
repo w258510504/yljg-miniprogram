@@ -1,0 +1,84 @@
+<!-- 页面导航 -->
+<page-nav title="门店详情"></page-nav>
+
+
+<!--pages/store-detail/store-detail.wxml-->
+<view class="container">
+  <!-- 封面 -->
+  <view class="cover" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">
+    <image class="cover-img" src="{{store.cover || '/images/default-store.jpg'}}" mode="aspectFill" />
+    <view class="cover-gradient"></view>
+    <view class="cover-info">
+      <text class="store-name">{{store.name}}</text>
+      <view class="store-badges">
+        <text class="badge" wx:if="{{store.isOpen}}">营业中</text>
+        <text class="badge offline" wx:else>已打烊</text>
+        <text class="badge tag">{{store.tags}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 基本信息 -->
+  <view class="section">
+    <view class="section-title">基本信息</view>
+    <view class="info-row">
+      <text class="info-label">地址</text>
+      <text class="info-value">{{store.address}}</text>
+    </view>
+    <view class="info-row" bindtap="openMap">
+      <text class="info-label">导航</text>
+      <text class="info-value link">查看地图 →</text>
+    </view>
+    <view class="info-row" bindtap="callStore">
+      <text class="info-label">电话</text>
+      <text class="info-value link">{{store.phone || '暂无'}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">营业时间</text>
+      <text class="info-value">{{store.hours || '08:00-20:00'}}</text>
+    </view>
+  </view>
+
+  <!-- 服务项目 -->
+  <view class="section" wx:if="{{store.services && store.services.length}}">
+    <view class="section-title">服务项目</view>
+    <view class="service-list">
+      <view class="service-item" wx:for="{{store.services}}" wx:key="id">
+        <text class="service-name">{{item.name}}</text>
+        <text class="service-price">{{item.price}}积分/小时</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 商品推荐 -->
+  <view class="section" wx:if="{{store.products && store.products.length}}">
+    <view class="section-title">热门商品</view>
+    <view class="product-list">
+      <view class="product-card" wx:for="{{store.products}}" wx:key="id" bindtap="goProduct" data-id="{{item.id}}">
+        <image class="product-img" src="{{item.image}}" mode="aspectFill" />
+        <view class="product-info">
+          <text class="product-name">{{item.name}}</text>
+          <view class="product-footer">
+            <text class="product-price">{{item.points}}积分</text>
+            <text class="product-exchange">兑换</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-bar">
+    <view class="action-btn share" bindtap="onShare">
+      <text class="btn-icon">📤</text>
+      <text class="btn-text">分享</text>
+    </view>
+    <view class="action-btn call" bindtap="callStore">
+      <text class="btn-icon">📞</text>
+      <text class="btn-text">联系门店</text>
+    </view>
+    <view class="action-btn primary" bindtap="goAppointment">
+      <text class="btn-text">预约服务</text>
+    </view>
+  </view>
+</view>

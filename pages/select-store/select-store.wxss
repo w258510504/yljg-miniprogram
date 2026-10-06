@@ -1,0 +1,303 @@
+/* 导航栏样式 */
+.nav-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.nav-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  padding: 0 20rpx;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  padding: 16rpx;
+  min-width: 100rpx;
+}
+
+.back-arrow {
+  color: #fff;
+  font-size: 32rpx;
+}
+
+.nav-title {
+  color: #fff;
+  font-size: 34rpx;
+  font-weight: 600;
+  flex: 1;
+  text-align: center;
+}
+
+.nav-placeholder {
+  min-width: 100rpx;
+  width: 116rpx;
+}
+
+/* pages/select-store/select-store.wxss */
+.container {
+  min-height: 100vh;
+  background: #f5f5f5;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  padding-bottom: 140px;
+}
+
+/* 头部 */
+.store-header {
+  background: linear-gradient(135deg, #ff9500, #ff6b00);
+  padding: 0 0 35px 0;
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 50px 20px 20px 10px;
+}
+
+.back-btn {
+  font-size: 48px;
+  color: #fff;
+  font-weight: 700;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.page-title {
+  font-size: 40px;
+  font-weight: 900;
+  color: #fff;
+  flex: 1;
+  text-align: center;
+}
+
+.header-right {
+  width: 60px;
+}
+
+.header-desc {
+  background: linear-gradient(135deg, #ff9500, #ff6b00);
+  text-align: center;
+  font-size: 28px;
+  color: #fff;
+  font-weight: 500;
+  padding: 24px 0 20px;
+}
+
+/* 定位栏 */
+.location-bar {
+  background: #fff;
+  margin: 20px 20px 10px 20px;
+  border-radius: 16px;
+  padding: 22px 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.location-info {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.location-icon {
+  font-size: 32px;
+  margin-right: 10px;
+}
+
+.location-text {
+  font-size: 28px;
+  font-weight: 700;
+  color: #333;
+}
+
+.relocate-btn {
+  display: flex;
+  align-items: center;
+  background: #fff0e6;
+  border-radius: 30px;
+  padding: 10px 20px;
+}
+
+.relocate-icon {
+  font-size: 24px;
+  margin-right: 6px;
+}
+
+.relocate-text {
+  font-size: 24px;
+  font-weight: 700;
+  color: #ff6b00;
+}
+
+/* 店铺列表 */
+.stores-section {
+  padding: 0 20px;
+}
+
+.section-title {
+  font-size: 34px;
+  font-weight: 900;
+  color: #333;
+  margin-bottom: 15px;
+  padding-left: 5px;
+}
+
+.stores-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.store-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 28px 25px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  border: 3px solid transparent;
+  transition: all 0.2s;
+}
+
+.store-card.selected {
+  border-color: #ff9500;
+  background: #fff8f0;
+}
+
+.store-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.store-name {
+  font-size: 34px;
+  font-weight: 900;
+  color: #333;
+}
+
+.store-selected-badge {
+  font-size: 24px;
+  font-weight: 900;
+  color: #ff9500;
+  background: #fff0e6;
+  border-radius: 20px;
+  padding: 4px 16px;
+}
+
+.store-tags {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.store-tag {
+  font-size: 22px;
+  color: #1565c0;
+  background: #e3f2fd;
+  border-radius: 8px;
+  padding: 4px 14px;
+  font-weight: 600;
+}
+
+.store-info-row {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  margin-bottom: 10px;
+}
+
+.store-distance,
+.store-rating {
+  font-size: 26px;
+  font-weight: 700;
+  color: #666;
+}
+
+.store-rating {
+  color: #ff9500;
+}
+
+.store-phone {
+  font-size: 26px;
+  font-weight: 700;
+  color: #1565c0;
+}
+
+.store-address {
+  font-size: 24px;
+  color: #999;
+  font-weight: 500;
+  margin-top: 5px;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 80px 0;
+}
+
+.empty-icon {
+  font-size: 100px;
+  margin-bottom: 20px;
+}
+
+.empty-title {
+  font-size: 34px;
+  font-weight: 900;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.empty-desc {
+  font-size: 26px;
+  color: #999;
+  font-weight: 500;
+}
+
+/* 底部按钮 */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  padding: 20px 30px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
+}
+
+.confirm-btn {
+  width: 100%;
+  background: #ccc;
+  color: #fff;
+  font-size: 36px;
+  font-weight: 900;
+  border: none;
+  border-radius: 50px;
+  padding: 25px 0;
+  transition: all 0.2s;
+}
+
+.confirm-btn::after {
+  border: none;
+}
+
+.confirm-btn.active {
+  background: linear-gradient(135deg, #ff9500, #ff6b00);
+  box-shadow: 0 6px 20px rgba(255, 149, 0, 0.4);
+}

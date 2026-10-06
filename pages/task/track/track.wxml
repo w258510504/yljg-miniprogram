@@ -1,0 +1,59 @@
+<!-- 页面导航 -->
+<page-nav title="服务轨迹"></page-nav>
+
+<!--pages/task/track/track.wxml-->
+<view class="track-page">
+  <!-- 加载中 -->
+  <view class="loading-box" wx:if="{{loading}}">
+    <text>加载轨迹数据...</text>
+  </view>
+
+  <view wx:else>
+    <!-- 轨迹地图 -->
+    <map 
+      class="track-map"
+      latitude="{{trackData.arrival.lat || 39.9042}}"
+      longitude="{{trackData.arrival.lng || 116.4074}}"
+      markers="{{markers}}"
+      polyline="{{polyline}}"
+      scale="15"
+      show-location
+    />
+
+    <!-- 轨迹信息 -->
+    <view class="track-info" wx:if="{{trackData}}">
+      <view class="info-header">
+        <text class="worker-name">{{trackData.worker_name || '服务人员'}}</text>
+        <text class="duration">{{trackData.duration || 0}}分钟</text>
+      </view>
+
+      <view class="info-grid">
+        <view class="info-item">
+          <text class="info-label">开始时间</text>
+          <text class="info-value">{{trackData.start_time || '--'}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">结束时间</text>
+          <text class="info-value">{{trackData.end_time || '--'}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">到达时间</text>
+          <text class="info-value">{{trackData.arrival.time || '--'}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">离开时间</text>
+          <text class="info-value">{{trackData.departure.time || '--'}}</text>
+        </view>
+      </view>
+
+      <!-- 轨迹点列表 -->
+      <view class="track-list" wx:if="{{trackData.track.length}}">
+        <view class="list-title">轨迹记录 ({{trackData.track.length}}个点)</view>
+        <view class="track-item" wx:for="{{trackData.track}}" wx:key="time">
+          <text class="track-time">{{item.time}}</text>
+          <text class="track-loc">{{item.latStr}}, {{item.lngStr}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

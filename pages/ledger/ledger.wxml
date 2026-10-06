@@ -1,0 +1,105 @@
+<!-- 页面导航 -->
+<page-nav title="餐饮台账"></page-nav>
+
+<view class="container" style="padding-top:calc({{statusBarHeight}}px + 88rpx);">
+  <!-- 门店信息 -->
+  <view class="ledger-header">
+    <view class="ledger-store-info" bindtap="goStores">
+      <text class="ledger-store-icon">🏪</text>
+      <text class="ledger-store-name">{{storeName}}</text>
+      <text class="ledger-store-arrow">切换 ›</text>
+    </view>
+  </view>
+
+  <!-- 今日支出卡片 -->
+  <view class="today-card">
+    <view class="today-card-header">
+      <text class="today-label">📅 {{todayDate}}</text>
+      <text class="today-sub">今日支出</text>
+    </view>
+    <view class="today-amount">
+      <text class="today-yuan">¥</text>
+      <text class="today-number">{{todayTotal}}</text>
+    </view>
+    <view class="today-bottom">
+      <text class="today-count">共 {{todayCount}} 笔记录</text>
+    </view>
+  </view>
+
+  <!-- 快捷操作 -->
+  <view class="action-row">
+    <view class="action-item" bindtap="goScan">
+      <view class="action-icon-wrap scan-bg">
+        <text class="action-icon">📷</text>
+      </view>
+      <text class="action-text">扫小票</text>
+      <text class="action-desc">拍照识价</text>
+    </view>
+    <view class="action-item" bindtap="goAdd">
+      <view class="action-icon-wrap add-bg">
+        <text class="action-icon">✏️</text>
+      </view>
+      <text class="action-text">手动记</text>
+      <text class="action-desc">无票录入</text>
+    </view>
+    <view class="action-item" bindtap="goStats">
+      <view class="action-icon-wrap stats-bg">
+        <text class="action-icon">📊</text>
+      </view>
+      <text class="action-text">统计</text>
+      <text class="action-desc">月度报表</text>
+    </view>
+    <view class="action-item" bindtap="goStores">
+      <view class="action-icon-wrap store-bg">
+        <text class="action-icon">🏪</text>
+      </view>
+      <text class="action-text">门店</text>
+      <text class="action-desc">多店管理</text>
+    </view>
+  </view>
+
+  <!-- 今日流水 -->
+  <view class="section">
+    <view class="section-title">今日流水</view>
+
+    <!-- 加载中 -->
+    <view class="loading-state" wx:if="{{loading}}">
+      <text>加载中...</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && expenseList.length === 0}}">
+      <text class="empty-icon">📝</text>
+      <text class="empty-title">今天还没有记账</text>
+      <text class="empty-desc">点击扫码或手动录入吧</text>
+    </view>
+
+    <!-- 列表 -->
+    <view class="expense-list" wx:if="{{!loading && expenseList.length > 0}}">
+      <view class="expense-item"
+        wx:for="{{expenseList}}"
+        wx:key="id"
+        bindtap="viewDate"
+        data-date="{{item.date}}"
+        bindlongpress="onLongPress"
+        data-id="{{item.id}}">
+        <view class="expense-left">
+          <view class="expense-category category-{{item.catClass}}">
+            {{item.category ? item.category[0] : '其'}}
+          </view>
+          <view class="expense-info">
+            <text class="expense-cat">{{item.category || '其他'}}</text>
+            <text class="expense-items">{{item.items || '无明细'}}</text>
+            <text class="expense-time">{{item.createTime}}</text>
+          </view>
+        </view>
+        <view class="expense-right">
+          <text class="expense-amount">¥{{item.amount}}</text>
+          <view class="expense-photo" wx:if="{{item.photoPath}}" catchtap="previewPhoto" data-src="{{item.photoPath}}">
+            <image src="{{item.photoPath}}" mode="aspectFill" />
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

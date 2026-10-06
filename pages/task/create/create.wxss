@@ -1,0 +1,245 @@
+/* 导航栏样式 */
+.nav-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+.nav-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  padding: 0 20rpx;
+}
+.back-btn {
+  display: flex;
+  align-items: center;
+  padding: 16rpx;
+  min-width: 100rpx;
+}
+.back-arrow { color: #fff; font-size: 32rpx; }
+.nav-title { color: #fff; font-size: 34rpx; font-weight: 600; flex: 1; text-align: center; }
+.nav-placeholder { min-width: 100rpx; width: 116rpx; }
+/* pages/task/create/create.wxss - 暖色调 大字体 适合老年人 */
+page { background: #fdf8f4; }
+.container { padding: 32rpx; background: #fdf8f4; min-height: 100vh; padding-bottom: 60rpx; }
+
+/* 顶部标题 */
+.header {
+  background: linear-gradient(135deg, #e8a87c 0%, #f5c9a8 100%);
+  border-radius: 24rpx;
+  padding: 36rpx;
+  color: #fff;
+  margin-bottom: 28rpx;
+  box-shadow: 0 8rpx 24rpx rgba(180,120,60,0.2);
+}
+.title { font-size: 44rpx; font-weight: bold; display: block; letter-spacing: 4rpx; }
+.subtitle { font-size: 28rpx; opacity: 0.9; margin-top: 8rpx; display: block; letter-spacing: 1rpx; }
+
+/* 已选服务卡片 */
+.service-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 24rpx 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(180,120,60,0.06);
+  border-left: 6rpx solid #e8a87c;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.service-label { font-size: 26rpx; color: #b09070; flex-shrink: 0; }
+.service-name { font-size: 34rpx; font-weight: bold; color: #d4855a; }
+
+.service-tip {
+  background: #fff0e0;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 24rpx;
+  font-size: 26rpx;
+  color: #b09070;
+  text-align: center;
+}
+
+/* ===== 表单区块 ===== */
+.form-section {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(180,120,60,0.06);
+}
+
+.form-label {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #5a4030;
+  margin-bottom: 16rpx;
+  display: block;
+  letter-spacing: 1rpx;
+}
+.required { color: #d4380d; margin-left: 6rpx; }
+.optional { color: #b09070; font-weight: normal; font-size: 26rpx; }
+
+/* 地址行 */
+.address-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 2rpx solid #f0e8e0;
+  border-radius: 14rpx;
+  padding: 22rpx 24rpx;
+  background: #fdf8f4;
+}
+.address-text { font-size: 30rpx; color: #5a4030; flex: 1; }
+.address-text.placeholder { color: #c0a080; }
+.address-arrow { font-size: 36rpx; color: #c0a080; margin-left: 12rpx; flex-shrink: 0; }
+
+/* 输入框 */
+.form-input {
+  border: 2rpx solid #f0e8e0;
+  border-radius: 14rpx;
+  padding: 22rpx 24rpx;
+  font-size: 32rpx;
+  background: #fdf8f4;
+  color: #5a4030;
+  width: 100%;
+  box-sizing: border-box;
+}
+.input-placeholder { color: #c0a080; font-size: 30rpx; }
+
+/* picker 行 */
+.picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 2rpx solid #f0e8e0;
+  border-radius: 14rpx;
+  padding: 22rpx 24rpx;
+  background: #fdf8f4;
+  font-size: 30rpx;
+  color: #5a4030;
+}
+.picker-row .placeholder { color: #c0a080; }
+.arrow { font-size: 36rpx; color: #c0a080; margin-left: 12rpx; }
+
+/* ===== 护工选择 ===== */
+/* 选择按钮 */
+.caregiver-pick-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 2rpx dashed #e8a87c;
+  border-radius: 14rpx;
+  padding: 22rpx 24rpx;
+  background: #fff8f0;
+  font-size: 30rpx;
+  color: #d4855a;
+  font-weight: bold;
+}
+.caregiver-pick-btn .arrow { color: #d4855a; }
+
+/* 已选中护工 */
+.selected-caregiver {
+  display: flex;
+  align-items: center;
+  border: 2rpx solid #e8a87c;
+  border-radius: 14rpx;
+  padding: 18rpx 20rpx;
+  background: #fff8f0;
+  gap: 16rpx;
+}
+.cg-avatar-small {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e8a87c, #f5c9a8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+  color: #fff;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+.cg-info-small { flex: 1; }
+.cg-name-small { font-size: 30rpx; font-weight: bold; color: #5a4030; display: block; margin-bottom: 4rpx; }
+.cg-role-small { font-size: 24rpx; color: #b09070; display: block; }
+.cg-actions { display: flex; align-items: center; gap: 16rpx; }
+.cg-change { font-size: 26rpx; color: #d4855a; }
+.cg-remove { font-size: 30rpx; color: #b09070; padding: 8rpx; }
+
+/* 护工列表 */
+.caregiver-list {
+  margin-top: 16rpx;
+  border: 2rpx solid #f0e8e0;
+  border-radius: 14rpx;
+  overflow: hidden;
+}
+.caregiver-loading, .caregiver-empty {
+  padding: 24rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #b09070;
+  background: #fdf8f4;
+}
+.caregiver-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 20rpx;
+  border-bottom: 2rpx solid #f5ede8;
+  gap: 14rpx;
+  background: #fff;
+}
+.caregiver-item:last-child { border-bottom: none; }
+.caregiver-item.active { background: #fff8f0; }
+.caregiver-item .cg-avatar-small {
+  width: 72rpx;
+  height: 72rpx;
+  font-size: 32rpx;
+}
+.check-icon { font-size: 36rpx; color: #d4855a; flex-shrink: 0; }
+
+/* ===== 备注 ===== */
+.form-textarea {
+  border: 2rpx solid #f0e8e0;
+  border-radius: 14rpx;
+  padding: 20rpx 24rpx;
+  font-size: 30rpx;
+  background: #fdf8f4;
+  color: #5a4030;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 160rpx;
+  line-height: 1.7;
+}
+.char-count {
+  display: block;
+  text-align: right;
+  font-size: 22rpx;
+  color: #c0a080;
+  margin-top: 8rpx;
+}
+
+/* ===== 提交按钮 ===== */
+.submit-section { padding: 8rpx 0; }
+.submit-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #e8a87c 0%, #f5c9a8 100%);
+  color: #fff;
+  font-size: 36rpx;
+  font-weight: bold;
+  padding: 30rpx;
+  border-radius: 50rpx;
+  border: none;
+  box-shadow: 0 8rpx 24rpx rgba(180,120,60,0.25);
+  letter-spacing: 4rpx;
+}
+.submit-btn.disabled {
+  background: #e8e0d8;
+  color: #c0a080;
+  box-shadow: none;
+}

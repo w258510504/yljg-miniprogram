@@ -1,0 +1,179 @@
+<!-- 页面导航 -->
+<page-nav title="我的工单"></page-nav>
+
+
+<!-- 银龄守望者 - 我的订单 -->
+<view class="container">
+  <!-- 状态Tab -->
+  <view class="status-tabs">
+    <view
+      class="tab-item {{currentStatus === 'pending' ? 'active' : ''}}"
+      bindtap="switchStatus"
+      data-status="pending"
+    >
+      待接单
+      <text class="tab-badge" wx:if="{{pendingCount}}">{{pendingCount}}</text>
+    </view>
+    <view
+      class="tab-item {{currentStatus === 'accepted' ? 'active' : ''}}"
+      bindtap="switchStatus"
+      data-status="accepted"
+    >
+      已接单
+    </view>
+    <view
+      class="tab-item {{currentStatus === 'in_service' ? 'active' : ''}}"
+      bindtap="switchStatus"
+      data-status="in_service"
+    >
+      服务中
+    </view>
+    <view
+      class="tab-item {{currentStatus === 'completed' ? 'active' : ''}}"
+      bindtap="switchStatus"
+      data-status="completed"
+    >
+      已完成
+    </view>
+  </view>
+
+  <!-- 订单列表 -->
+  <view class="order-list" wx:if="{{!loading}}">
+    <view class="order-card" wx:for="{{filteredOrders}}" wx:key="id">
+      <!-- 订单头部 -->
+      <view class="card-header">
+        <view class="order-no">订单号：{{item.orderNo}}</view>
+        <view class="order-status status-{{item.status}}">
+          {{item.statusText}}
+        </view>
+      </view>
+
+      <!-- 服务信息 -->
+      <view class="service-info">
+        <view class="service-name">{{item.serviceName}}</view>
+        <view class="service-type">{{item.serviceType}}</view>
+      </view>
+
+      <!-- 用户信息 -->
+      <view class="customer-info">
+        <view class="info-row">
+          <text class="info-icon">👤</text>
+          <text class="info-text">{{item.customerName}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-icon">📞</text>
+          <text class="info-text">{{item.customerPhone}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-icon">📍</text>
+          <text class="info-text address">{{item.address}}</text>
+        </view>
+        <view class="info-row" wx:if="{{item.serviceTime}}">
+          <text class="info-icon">🕐</text>
+          <text class="info-text">{{item.serviceTime}}</text>
+        </view>
+      </view>
+
+      <!-- 金额信息 -->
+      <view class="price-info">
+        <text class="price-label">服务金额</text>
+        <text class="price-value">¥{{item.price}}</text>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="card-actions">
+        <!-- 待接单 -->
+        <block wx:if="{{item.status === 'pending'}}">
+          <button class="btn-action btn-accept" bindtap="acceptOrder" data-id="{{item.id}}">
+            接单
+          </button>
+          <button class="btn-action btn-detail" bindtap="viewDetail" data-item="{{item}}">
+            查看详情
+          </button>
+        </block>
+
+        <!-- 已接单 -->
+        <block wx:if="{{item.status === 'accepted'}}">
+          <button class="btn-action btn-call" bindtap="callCustomer" data-phone="{{item.customerPhone}}">
+            📞 联系客户
+          </button>
+          <button class="btn-action btn-navigate" bindtap="navigateToAddress" data-item="{{item}}">
+            🧭 导航
+          </button>
+          <button class="btn-action btn-start" bindtap="startService" data-id="{{item.id}}">
+            开始服务
+          </button>
+        </block>
+
+        <!-- 服务中 -->
+        <block wx:if="{{item.status === 'in_service'}}">
+          <view class="service-timer">
+            服务时长：<text class="timer-value">{{item.serviceDuration || '00:00'}}</text>
+          </view>
+          <button class="btn-action btn-complete" bindtap="openCompleteModal" data-item="{{item}}">
+            完成服务
+          </button>
+        </block>
+
+        <!-- 已完成 -->
+        <block wx:if="{{item.status === 'completed'}}">
+          <view class="complete-info">
+            <text class="complete-label">完成时间：{{item.completeTime}}</text>
+            <text class="complete-label">服务时长：{{item.totalDuration}}</text>
+          </view>
+          <button class="btn-action btn-detail" bindtap="viewDetail" data-item="{{item}}">
+            查看详情
+          </button>
+        </block>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{filteredOrders.length === 0}}">
+      <text class="empty-icon">📭</text>
+      <text class="empty-text">暂无{{statusText}}的工单</text>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text>加载中...</text>
+  </view>
+
+  <!-- 完成服务弹窗 -->
+  <view class="modal-mask" wx:if="{{showCompleteModal}}" bindtap="closeCompleteModal">
+    <view class="modal-content" catchtap="">
+      <view class="modal-title">完成服务</view>
+
+      <view class="modal-form">
+        <view class="form-item">
+          <text class="form-label">服务照片（选填）</text>
+          <view class="photo-upload">
+            <view class="photo-item" wx:for="{{servicePhotos}}" wx:key="*this">
+              <image class="photo-preview" src="{{item}}" mode="aspectFill" />
+              <view class="photo-remove" bindtap="removePhoto" data-index="{{index}}">✕</view>
+            </view>
+            <view class="photo-add" bindtap="addPhoto" wx:if="{{servicePhotos.length < 3}}">
+              <text class="photo-add-icon">+</text>
+              <text class="photo-add-text">添加照片</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">服务备注</text>
+          <textarea class="form-textarea" placeholder="请简要描述服务完成情况"
+                    value="{{serviceNote}}" bindinput="onNoteInput" />
+        </view>
+      </view>
+
+      <view class="modal-actions">
+        <button class="btn-cancel" bindtap="closeCompleteModal">取消</button>
+        <button class="btn-confirm" bindtap="submitComplete" loading="{{submitting}}">
+          确认完成
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

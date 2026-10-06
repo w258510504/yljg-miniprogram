@@ -1,0 +1,196 @@
+<!-- 页面导航 -->
+<page-nav title="申请成为守望者"></page-nav>
+
+<view class="container">
+  <!-- 顶部说明 -->
+  <view class="header-card">
+    <view class="header-icon">🛡️</view>
+    <view class="header-title">银龄守望者</view>
+    <view class="header-desc">陪伴独居老人，传递温暖，获得收益。审核通过后即可接单。</view>
+  </view>
+
+  <!-- 登录/注册切换 -->
+  <view class="mode-tabs">
+    <view class="mode-tab {{mode === 'register' ? 'active' : ''}}" data-mode="register" bindtap="switchMode">申请注册</view>
+    <view class="mode-tab {{mode === 'login' ? 'active' : ''}}" data-mode="login" bindtap="switchMode">已注册？登录</view>
+  </view>
+
+  <!-- ===== 登录表单 ===== -->
+  <view class="form-card" wx:if="{{mode === 'login'}}">
+    <view class="form-title">守望者登录</view>
+
+    <view class="form-item">
+      <text class="form-label"><text class="required">*</text> 手机号</text>
+      <input class="form-input" type="number" maxlength="11" placeholder="请输入手机号" value="{{loginForm.phone}}" bindinput="onLoginInput" data-field="phone" />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label"><text class="required">*</text> 密码</text>
+      <input class="form-input" password placeholder="请输入密码" value="{{loginForm.password}}" bindinput="onLoginInput" data-field="password" />
+    </view>
+
+    <view class="btn-wrap">
+      <button class="btn-submit" bindtap="doLogin" loading="{{loginSubmitting}}">登 录</button>
+    </view>
+
+    <view class="bottom-tip">
+      <text>还没有账号？</text>
+      <text class="tip-link" data-mode="register" bindtap="switchMode">立即申请</text>
+    </view>
+  </view>
+
+  <!-- ===== 申请表单 ===== -->
+  <view class="form-card" wx:if="{{mode === 'register'}}">
+    <view class="form-title">填写申请信息</view>
+
+    <!-- 姓名 -->
+    <view class="form-item">
+      <text class="form-label"><text class="required">*</text> 真实姓名</text>
+      <input class="form-input" placeholder="请输入真实姓名" value="{{form.name}}" bindinput="onInput" data-field="name" />
+    </view>
+
+    <!-- 手机号 -->
+    <view class="form-item">
+      <text class="form-label"><text class="required">*</text> 手机号</text>
+      <input class="form-input" type="number" maxlength="11" placeholder="请输入手机号" value="{{form.phone}}" bindinput="onInput" data-field="phone" />
+    </view>
+
+    <!-- 密码 -->
+    <view class="form-item">
+      <text class="form-label"><text class="required">*</text> 登录密码</text>
+      <input class="form-input" password placeholder="请设置6位以上密码" value="{{form.password}}" bindinput="onInput" data-field="password" />
+    </view>
+
+    <!-- 身份证号 -->
+    <view class="form-item">
+      <text class="form-label"><text class="required">*</text> 身份证号</text>
+      <input class="form-input" placeholder="请输入18位身份证号码" value="{{form.id_card}}" bindinput="onInput" data-field="id_card" maxlength="18" />
+    </view>
+
+    <!-- 所在门店（选填） -->
+    <view class="form-item">
+      <text class="form-label">所在门店（选填）</text>
+      <view class="store-picker-wrap">
+        <picker mode="selector" range="{{storeList}}" range-key="name" bindchange="onStoreChange">
+          <view class="picker-display">
+            <text wx:if="{{form.store_id}}">{{selectedStoreName}}</text>
+            <text wx:else class="picker-placeholder">请选择门店（选填）</text>
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 身份证正面照 -->
+    <view class="form-item">
+      <text class="form-label"><text class="required">*</text> 身份证正面照</text>
+      <view class="upload-area" bindtap="uploadIdCardFront">
+        <image wx:if="{{idCardFront}}" class="preview-img" src="{{idCardFront}}" mode="aspectFill" />
+        <view wx:else class="upload-placeholder">
+          <text class="upload-icon">📷</text>
+          <text class="upload-text">点击上传正面照</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 身份证反面照 -->
+    <view class="form-item">
+      <text class="form-label"><text class="required">*</text> 身份证反面照</text>
+      <view class="upload-area" bindtap="uploadIdCardBack">
+        <image wx:if="{{idCardBack}}" class="preview-img" src="{{idCardBack}}" mode="aspectFill" />
+        <view wx:else class="upload-placeholder">
+          <text class="upload-icon">📷</text>
+          <text class="upload-text">点击上传反面照</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 资质证明（选填） -->
+    <view class="form-item">
+      <text class="form-label">资质证明（选填）</text>
+      <view class="upload-area" bindtap="uploadQualification">
+        <image wx:if="{{qualificationImg}}" class="preview-img" src="{{qualificationImg}}" mode="aspectFill" />
+        <view wx:else class="upload-placeholder">
+          <text class="upload-icon">📄</text>
+          <text class="upload-text">服务资格证/培训证书（选填）</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 个人简介 -->
+    <view class="form-item">
+      <text class="form-label">个人简介（选填）</text>
+      <textarea class="form-textarea" placeholder="简要介绍您的服务经验、特长等，有助于通过审核" value="{{form.intro}}" bindinput="onInput" data-field="intro" maxlength="200" />
+      <text class="word-count">{{form.intro ? form.intro.length : 0}}/200</text>
+    </view>
+  </view>
+
+  <!-- ===== 协议同意区（仅注册模式） ===== -->
+  <view class="agree-card" wx:if="{{mode === 'register'}}">
+    <view class="agree-title">请阅读并同意以下协议</view>
+
+    <!-- 三个协议勾选（点击整行可勾选，点击协议名弹窗） -->
+    <view class="agree-item" bindtap="toggleAgree" data-key="service">
+      <view class="checkbox {{agreements.service ? 'checked' : ''}}">{{agreements.service ? '✓' : ''}}</view>
+      <view class="agree-text">我已阅读并同意<text class="link" catchtap="openProtocol" data-type="service">《服务协议》</text></view>
+    </view>
+    <view class="agree-item" bindtap="toggleAgree" data-key="info_auth">
+      <view class="checkbox {{agreements.info_auth ? 'checked' : ''}}">{{agreements.info_auth ? '✓' : ''}}</view>
+      <view class="agree-text">我已阅读并同意<text class="link" catchtap="openProtocol" data-type="info_auth">《个人信息授权书》</text></view>
+    </view>
+    <view class="agree-item" bindtap="toggleAgree" data-key="privacy">
+      <view class="checkbox {{agreements.privacy ? 'checked' : ''}}">{{agreements.privacy ? '✓' : ''}}</view>
+      <view class="agree-text">我已阅读并同意<text class="link" catchtap="openProtocol" data-type="privacy">《隐私政策》</text></view>
+    </view>
+
+    <!-- 三个承诺勾选 -->
+    <view class="agree-item" bindtap="toggleAgree" data-key="truth">
+      <view class="checkbox {{agreements.truth ? 'checked' : ''}}">{{agreements.truth ? '✓' : ''}}</view>
+      <view class="agree-text">我承诺所填写的个人信息真实、准确、合法</view>
+    </view>
+    <view class="agree-item" bindtap="toggleAgree" data-key="rule">
+      <view class="checkbox {{agreements.rule ? 'checked' : ''}}">{{agreements.rule ? '✓' : ''}}</view>
+      <view class="agree-text">我理解并愿意遵守平台服务规范，通过培训与审核</view>
+    </view>
+    <view class="agree-item" bindtap="toggleAgree" data-key="adult">
+      <view class="checkbox {{agreements.adult ? 'checked' : ''}}">{{agreements.adult ? '✓' : ''}}</view>
+      <view class="agree-text">我确认本人已年满18周岁，具备完全民事行为能力</view>
+    </view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <view class="btn-wrap" wx:if="{{mode === 'register'}}">
+    <button class="btn-submit" bindtap="submitApply" loading="{{submitting}}">提交申请</button>
+  </view>
+
+  <!-- 底部提示 -->
+  <view class="tips">
+    <text class="tips-icon">💡</text>
+    <text class="tips-text">提交申请后，总部将在1-3个工作日内审核，审核结果将通过微信通知您。</text>
+  </view>
+
+  <!-- 已有账号提示 -->
+  <view class="bottom-tip" wx:if="{{mode === 'register'}}">
+    <text>已有守望者账号？</text>
+    <text class="tip-link" data-mode="login" bindtap="switchMode">去登录</text>
+  </view>
+</view>
+
+<!-- ===== 协议弹窗 ===== -->
+<view class="modal-mask" wx:if="{{protocolModal.show}}" bindtap="closeProtocol">
+  <view class="modal-box" catchtap="stopPropagation">
+    <view class="modal-header">
+      <text class="modal-title">{{protocolModal.title}}</text>
+      <text class="modal-close" bindtap="closeProtocol">✕</text>
+    </view>
+    <scroll-view class="modal-body" scroll-y="true">
+      <view class="protocol-section" wx:for="{{protocolModal.sections}}" wx:key="title">
+        <view class="protocol-subtitle" wx:if="{{item.subtitle}}">{{item.subtitle}}</view>
+        <view class="protocol-content">{{item.content}}</view>
+      </view>
+    </scroll-view>
+    <view class="modal-footer">
+      <button class="modal-btn" bindtap="closeProtocol">我已阅读</button>
+    </view>
+  </view>
+</view>

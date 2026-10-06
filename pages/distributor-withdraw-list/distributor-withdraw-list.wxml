@@ -1,0 +1,24 @@
+<!-- 页面导航 -->
+<page-nav title="提现记录"></page-nav>
+
+
+<!-- 提现记录 -->
+<view class="container">
+  <view class="list-section">
+    <view class="list-item" wx:for="{{list}}" wx:key="id">
+      <view class="item-left">
+        <view class="item-amount" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">¥{{item.amount}}</view>
+        <view class="item-time">{{item.created_at}}</view>
+        <view class="item-method">{{item.method === 'wechat' ? '微信零钱' : '银行卡'}}</view>
+      </view>
+      <view class="item-status {{item.status}}">
+        {{item.status === 0 ? '待审核' : item.status === 1 ? '已打款' : '已拒绝'}}
+      </view>
+    </view>
+
+    <view class="empty" wx:if="{{!list.length}}">
+      <view class="empty-icon">📋</view>
+      <view class="empty-text">暂无提现记录</view>
+    </view>
+  </view>
+</view>

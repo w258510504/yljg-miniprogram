@@ -1,0 +1,76 @@
+<!-- 页面导航 -->
+<page-nav title="积分动态"></page-nav>
+
+
+<!-- 积分动态展示页（门店大屏展示给客户看） -->
+<view class="container">
+  <!-- 顶部大字门店名 -->
+  <view class="store-banner">
+    <view class="store-name" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">{{storeName || '银龄时光'}}</view>
+    <view class="store-tag">🏅 积分动态公示栏</view>
+  </view>
+
+  <!-- 今日积分汇总 -->
+  <view class="today-summary">
+    <view class="summary-title">今日积分动态</view>
+    <view class="summary-grid">
+      <view class="summary-item">
+        <view class="summary-value orange">{{todayRecords.length}}</view>
+        <view class="summary-label">积分记录</view>
+      </view>
+      <view class="summary-item">
+        <view class="summary-value green">{{todayPoints}}</view>
+        <view class="summary-label">积分总额</view>
+      </view>
+      <view class="summary-item">
+        <view class="summary-value purple">{{todayActivities}}</view>
+        <view class="summary-label">进行中活动</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 滚动积分动态 -->
+  <view class="dynamic-section">
+    <view class="section-title">📊 最新积分动态</view>
+    <view class="marquee-container">
+      <view class="marquee-content" style="animation-duration: {{marqueeDuration}}s">
+        <view class="marquee-item" wx:for="{{displayRecords}}" wx:key="id">
+          <text class="mi-icon">{{item.icon}}</text>
+          <text class="mi-user">{{item.user_name || '用户'}}</text>
+          <text class="mi-action">{{item.action_text || '获得'}}</text>
+          <text class="mi-points add">+{{item.points}}</text>
+        </view>
+        <!-- 复制一份用于无缝滚动 -->
+        <view class="marquee-item" wx:for="{{displayRecords}}" wx:key="id-2">
+          <text class="mi-icon">{{item.icon}}</text>
+          <text class="mi-user">{{item.user_name || '用户'}}</text>
+          <text class="mi-action">{{item.action_text || '获得'}}</text>
+          <text class="mi-points add">+{{item.points}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 积分记录列表 -->
+  <view class="records-section">
+    <view class="section-title">📜 今日全部记录</view>
+    <view class="records-list">
+      <view class="record-row" wx:for="{{todayRecords}}" wx:key="id">
+        <view class="record-left">
+          <text class="record-icon">{{item.icon || '💰'}}</text>
+          <view class="record-info">
+            <text class="record-user">{{item.user_name || '匿名用户'}}</text>
+            <text class="record-title">{{item.title || item.action_text || '积分记录'}}</text>
+          </view>
+        </view>
+        <view class="record-points add">+{{item.points}}</view>
+      </view>
+      <view class="records-empty" wx:if="{{!todayRecords.length}}">
+        <text>今日暂无积分记录</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部安全区 -->
+  <view class="safe-bottom"></view>
+</view>

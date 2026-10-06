@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "选择店铺",
+  "navigationBarBackgroundColor": "#ff9500",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#f5f5f5",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  },
+  "navigationStyle": "custom"
+}

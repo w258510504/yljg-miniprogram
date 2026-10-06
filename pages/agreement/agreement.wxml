@@ -1,0 +1,82 @@
+<!-- 页面导航 -->
+<page-nav title="用户协议"></page-nav>
+
+
+<!-- pages/agreement/agreement.wxml -->
+<view class="agreement-page">
+  <!-- 用户协议 -->
+  <block wx:if="{{type === 'user'}}">
+    <view class="section">
+      <text class="title">银龄时光用户协议</text>
+      <text class="update-date">更新日期：2026年5月22日</text>
+    </view>
+    <view class="section">
+      <text class="subtitle">一、服务说明</text>
+      <text class="content">银龄时光是一款养老服务时间银行应用，为长者用户提供志愿服务记录、积分存管与兑换、紧急求助等功能。用户通过参与社区服务积累时间积分，积分可兑换养老服务或商品。</text>
+    </view>
+    <view class="section">
+      <text class="subtitle">二、用户注册与账号</text>
+      <text class="content">1. 用户需通过微信授权或手机号注册账号，确保提供真实信息。\n2. 用户应妥善保管账号密码，因账号保管不善造成的损失由用户自行承担。\n3. 用户不得将账号转让、出借给他人使用。</text>
+    </view>
+    <view class="section">
+      <text class="subtitle">三、积分规则</text>
+      <text class="content">1. 积分通过参与社区服务、签到打卡等方式获得，具体规则以平台公示为准。\n2. 积分可用于兑换平台商品或服务，兑换后积分不予退还。\n3. 平台有权根据运营需要调整积分规则，调整前将提前公示。</text>
+    </view>
+    <view class="section">
+      <text class="subtitle">四、用户行为规范</text>
+      <text class="content">1. 用户应遵守法律法规，不得利用本平台从事违法违规活动。\n2. 用户不得虚假申报服务记录、刷积分等作弊行为。\n3. 用户应尊重服务人员，不得恶意投诉或骚扰。</text>
+    </view>
+    <view class="section">
+      <text class="subtitle">五、免责声明</text>
+      <text class="content">1. 因不可抗力导致服务中断，平台不承担责任。\n2. 因用户自身原因导致的损失，平台不承担责任。\n3. 平台有权在提前通知的情况下暂停或终止服务。</text>
+    </view>
+    <view class="section">
+      <text class="subtitle">六、协议修改</text>
+      <text class="content">平台有权修改本协议，修改后的协议在公示后生效。继续使用本平台视为同意修改后的协议。</text>
+    </view>
+  </block>
+
+  <!-- 隐私政策 -->
+  <block wx:else>
+    <view class="section">
+      <text class="title">银龄时光隐私政策</text>
+      <text class="update-date">更新日期：2026年5月22日</text>
+    </view>
+
+    <!-- 隐私接口说明（__usePrivacyCheck__ 合规声明）-->
+    <view class="section">
+      <text class="subtitle">特别说明：隐私接口使用目的</text>
+      <text class="content">为向您提供「拍照上传」及「相册选择」功能（用于用户头像设置、问题反馈图片上传等），我们需要向您申请使用以下权限：</text>
+      <text class="content">1. 相机：用于拍摄头像、上传问题反馈图片等。\n2. 相册：用于从相册选择已有照片上传，如设置头像或提交反馈。\n以上功能需经您主动触发，我们不会在后台静默获取。</text>
+    </view>
+
+    <view class="section">
+      <text class="subtitle">一、我们收集的信息</text>
+      <text class="content">1. 注册信息：微信昵称、手机号码、姓名。\n2. 位置信息：用于紧急求助定位、附近门店和服务推荐。\n3. 服务记录：您参与的服务项目、签到签退时间。\n4. 积分信息：积分余额、收支记录。</text>
+    </view>
+    <view class="section">
+      <text class="subtitle">二、信息使用目的</text>
+      <text class="content">1. 提供、维护和改善我们的服务。\n2. 紧急求助时定位您的位置并通知相关人员。\n3. 推荐附近的养老服务。\n4. 管理您的积分账户和兑换记录。</text>
+    </view>
+    <view class="section">
+      <text class="subtitle">三、信息存储与保护</text>
+      <text class="content">1. 您的信息存储在中华人民共和国境内的服务器上。\n2. 我们采用加密传输（HTTPS）和安全存储措施保护您的信息。\n3. 我们严格限制员工对个人信息的访问权限。\n4. 数据保留期限：在您使用服务期间持续保留，注销账号后删除。</text>
+    </view>
+    <view class="section">
+      <text class="subtitle">四、信息共享</text>
+      <text class="content">1. 未经您的同意，我们不会向第三方共享您的个人信息。\n2. 以下情况除外：法律法规要求、紧急求助时通知相关人员、与关联门店共享服务记录。</text>
+    </view>
+    <view class="section">
+      <text class="subtitle">五、您的权利</text>
+      <text class="content">1. 查询和更正您的个人信息。\n2. 删除您的账号和相关数据。\n3. 撤回授权同意。\n4. 获取个人信息副本。</text>
+    </view>
+    <view class="section">
+      <text class="subtitle">六、未成年人保护</text>
+      <text class="content">本应用主要面向老年人群体，不面向未成年人提供服务。</text>
+    </view>
+    <view class="section">
+      <text class="subtitle">七、联系我们</text>
+      <text class="content">如对本隐私政策有任何疑问，请通过小程序内"联系客服"功能与我们联系。</text>
+    </view>
+  </block>
+</view>

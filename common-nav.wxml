@@ -1,0 +1,11 @@
+<!-- 通用返回导航栏 - 复制到每个子页面顶部 -->
+<view class="nav-header" style="padding-top: {{statusBarHeight}}px;">
+  <view class="nav-content">
+    <view class="back-btn" bindtap="goBack">
+      <text class="back-arrow">←</text>
+      <text class="back-text">返回</text>
+    </view>
+    <text class="nav-title">{{pageTitle}}</text>
+    <view class="nav-placeholder"></view>
+  </view>
+</view>

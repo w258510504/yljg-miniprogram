@@ -1,0 +1,229 @@
+/* 导航栏样式 */
+.nav-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+.nav-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  padding: 0 20rpx;
+}
+.back-btn {
+  display: flex;
+  align-items: center;
+  padding: 16rpx;
+  min-width: 100rpx;
+}
+.back-arrow { color: #fff; font-size: 32rpx; }
+.nav-title { color: #fff; font-size: 34rpx; font-weight: 600; flex: 1; text-align: center; }
+.nav-placeholder { min-width: 100rpx; width: 116rpx; }
+/* pages/emergency/sos/sos.wxss */
+page { background: #fef2f2; }
+.emergency-page { min-height: 100vh; }
+
+/* 顶部导航 */
+.emergency-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 48rpx 24rpx 16rpx;
+  background: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  font-size: 28rpx;
+  color: #ff6b6b;
+  font-weight: 600;
+  min-width: 120rpx;
+}
+
+.nav-btn.back-btn { justify-content: flex-start; }
+.nav-btn.exit-btn { justify-content: flex-end; }
+.nav-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+.nav-arrow { font-size: 36rpx; line-height: 1; }
+.nav-label { font-size: 28rpx; }
+
+/* 主体区域 */
+.emergency-page > view:not(.emergency-nav) {
+  padding: 0 32rpx;
+}
+
+/* SOS按钮 */
+.sos-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60rpx 0 40rpx;
+}
+
+.sos-button {
+  width: 320rpx;
+  height: 320rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12rpx 40rpx rgba(231,76,60,0.4);
+  transition: all 0.3s ease;
+}
+
+.sos-button.counting {
+  background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
+  box-shadow: 0 12rpx 40rpx rgba(230,126,34,0.5);
+  transform: scale(1.05);
+}
+
+.sos-button.sending {
+  background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+  box-shadow: 0 12rpx 40rpx rgba(0,0,0,0.2);
+}
+
+.sos-text {
+  color: #fff;
+  font-size: 44rpx;
+  font-weight: bold;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.sos-countdown {
+  color: #fff;
+  font-size: 120rpx;
+  font-weight: bold;
+}
+
+.sos-sending {
+  color: #fff;
+  font-size: 36rpx;
+  font-weight: bold;
+}
+
+.sos-hint {
+  color: #c0392b;
+  font-size: 30rpx;
+  font-weight: bold;
+  margin-top: 30rpx;
+  text-align: center;
+}
+
+.sos-hint-sub {
+  color: #999;
+  font-size: 26rpx;
+  margin-top: 10rpx;
+  text-align: center;
+}
+
+/* 紧急联系人 */
+.contacts-section {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 28rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.06);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 34rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.add-btn {
+  font-size: 28rpx;
+  color: #e74c3c;
+  font-weight: bold;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 2rpx solid #f5f5f5;
+}
+
+.contact-item:last-child { border-bottom: none; }
+
+.contact-avatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: #fef2f2;
+  color: #e74c3c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.contact-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-name { font-size: 32rpx; font-weight: bold; color: #333; }
+.contact-rel { font-size: 24rpx; color: #999; margin-top: 4rpx; }
+
+.btn-call {
+  background: #e74c3c;
+  color: #fff;
+  font-size: 26rpx;
+  padding: 10rpx 28rpx;
+  border-radius: 30rpx;
+  border: none;
+  line-height: 1.4;
+}
+
+.empty-contacts {
+  text-align: center;
+  padding: 40rpx 0;
+}
+
+.empty-text { font-size: 30rpx; color: #999; display: block; }
+.empty-tip { font-size: 24rpx; color: #bbb; margin-top: 10rpx; display: block; }
+
+/* 快捷电话 */
+.quick-calls {
+  display: flex;
+  gap: 16rpx;
+}
+
+.quick-call-item {
+  flex: 1;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 24rpx 16rpx;
+  text-align: center;
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.06);
+}
+
+.quick-icon { font-size: 48rpx; display: block; }
+.quick-label { font-size: 24rpx; color: #666; display: block; margin-top: 8rpx; }
+.quick-number { font-size: 30rpx; font-weight: bold; color: #e74c3c; display: block; margin-top: 6rpx; }

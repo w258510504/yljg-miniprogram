@@ -1,0 +1,107 @@
+<!-- 页面导航 -->
+<page-nav title="扫小票记账"></page-nav>
+
+<view class="container" style="padding-top:calc({{statusBarHeight}}px + 88rpx);">
+
+  <!-- 步骤1：拍照/选图 -->
+  <view class="section">
+    <view class="section-title">📷 拍照识别小票</view>
+
+    <view class="photo-area" wx:if="{{!photoPath}}">
+      <view class="photo-placeholder">
+        <text class="photo-icon">📄</text>
+        <text class="photo-hint">拍摄小票照片自动识别</text>
+        <view class="photo-btns">
+          <button class="photo-btn camera-btn" bindtap="takePhoto">📷 拍照</button>
+          <button class="photo-btn album-btn" bindtap="choosePhoto">🖼️ 相册</button>
+        </view>
+      </view>
+    </view>
+
+    <view class="photo-area" wx:else>
+      <image class="photo-preview" src="{{photoPath}}" mode="widthFix" bindtap="previewPhoto" />
+      <view class="photo-actions">
+        <text class="photo-retake" bindtap="takePhoto">重拍</text>
+        <text class="photo-del" bindtap="deletePhoto">删除</text>
+      </view>
+      <!-- 识别状态 -->
+      <view class="ocr-status" wx:if="{{recognizing}}">
+        <text class="ocr-loading">🔍 AI 识别中...</text>
+      </view>
+      <view class="ocr-status success" wx:elif="{{recognizingItems.length > 0}}">
+        <text class="ocr-done">✅ 已识别 {{recognizingItems.length}} 个商品，已自动填入</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 步骤2：识别结果/手动填写 -->
+  <view class="section" wx:if="{{photoPath}}">
+    <view class="section-title">💰 填写金额明细</view>
+
+    <!-- 分类选择 -->
+    <view class="form-row">
+      <text class="form-label">分类</text>
+      <picker mode="selector" range="{{categories}}" value="{{categoryIndex}}" bindchange="onCategoryChange">
+        <view class="picker-wrap">
+          <text class="picker-text">{{categories[categoryIndex] || '选择分类'}}</text>
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 明细列表 -->
+    <view class="items-section">
+      <view class="items-header">
+        <text class="items-title">消费明细</text>
+        <text class="items-add" bindtap="addItem">+ 添加</text>
+      </view>
+
+      <view class="item-row" wx:for="{{items}}" wx:key="index">
+        <view class="item-index">{{index + 1}}</view>
+        <input class="item-input name-input" placeholder="商品名" value="{{item.name}}"
+          data-index="{{index}}" bindinput="onItemNameInput" />
+        <input class="item-input price-input" type="digit" placeholder="金额" value="{{item.price}}"
+          data-index="{{index}}" bindinput="onItemPriceInput" />
+        <text class="item-unit">元</text>
+        <text class="item-del" wx:if="{{items.length > 1}}" bindtap="removeItem" data-index="{{index}}">×</text>
+      </view>
+
+      <!-- 合计 -->
+      <view class="item-total">
+        <text class="total-label">合计</text>
+        <text class="total-value">¥{{totalAmount}}</text>
+      </view>
+    </view>
+
+    <!-- 自动填入的快捷操作 -->
+    <view class="quick-amounts" wx:if="{{recognizingItems.length > 0}}">
+      <text class="quick-title">💡 识别结果已自动填入，可直接修改金额或增加明细</text>
+    </view>
+
+    <!-- 快捷金额 -->
+    <view class="quick-amounts">
+      <text class="quick-title">快捷金额：</text>
+      <view class="quick-tags">
+        <text class="quick-tag" bindtap="quickAmount" data-amount="10">10</text>
+        <text class="quick-tag" bindtap="quickAmount" data-amount="20">20</text>
+        <text class="quick-tag" bindtap="quickAmount" data-amount="50">50</text>
+        <text class="quick-tag" bindtap="quickAmount" data-amount="100">100</text>
+        <text class="quick-tag" bindtap="quickAmount" data-amount="200">200</text>
+      </view>
+    </view>
+
+    <!-- 备注 -->
+    <view class="form-row" style="margin-top: 24rpx;">
+      <text class="form-label">备注</text>
+      <input class="note-input" placeholder="补充说明（选填）" value="{{note}}" bindinput="onNoteInput" />
+    </view>
+  </view>
+
+  <!-- 步骤3：确认记账 -->
+  <view class="submit-section" wx:if="{{photoPath}}">
+    <button class="submit-btn" bindtap="submitExpense" loading="{{submitting}}">
+      ✅ 确认记账 ¥{{totalAmount}}
+    </button>
+  </view>
+
+</view>

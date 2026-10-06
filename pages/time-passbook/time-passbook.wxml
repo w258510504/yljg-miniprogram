@@ -1,0 +1,194 @@
+<!-- 页面导航 -->
+<page-nav title="时间存折"></page-nav>
+
+
+<!-- 时间存折 v2.0 - 基于 /api/time-bank 后端 -->
+<view class="container">
+  <!-- 顶部导航区 -->
+  <view class="page-header time-bank">
+    <view class="header-nav">
+      <view class="points-badge" bindtap="goRules">积分规则</view>
+    </view>
+
+    <!-- 积分大字展示 -->
+    <view class="points-display">
+      <view class="points-big">{{totalPoints}}</view>
+      <view class="points-unit">我的积分</view>
+    </view>
+
+    <!-- 快速统计 -->
+    <view class="quick-stats">
+      <view class="qs-item">
+        <view class="qs-value">{{todayPoints}}</view>
+        <view class="qs-label">今日获得</view>
+      </view>
+      <view class="qs-divider"></view>
+      <view class="qs-item">
+        <view class="qs-value">{{consecutiveDays}}</view>
+        <view class="qs-label">连续签到</view>
+      </view>
+      <view class="qs-divider"></view>
+      <view class="qs-item">
+        <view class="qs-value">{{activities.length}}</view>
+        <view class="qs-label">进行中活动</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 签到卡片 -->
+  <view class="checkin-card">
+    <view class="checkin-inner">
+      <view class="checkin-left">
+        <view class="checkin-icon">{{isChecked ? '✅' : '📋'}}</view>
+        <view class="checkin-text">
+          <view class="checkin-title">{{isChecked ? '今日已签到' : '每日签到'}}</view>
+          <view class="checkin-desc">
+            {{isChecked ? '明天再来 +10 积分' : '签到 +10 积分，连签7天额外 +20'}}
+          </view>
+        </view>
+      </view>
+      <button class="checkin-btn {{isChecked ? 'checked' : ''}}" bindtap="onCheckin" disabled="{{isChecked}}">
+        {{isChecked ? '已签到' : '立即签到'}}
+      </button>
+    </view>
+
+    <!-- 连续签到进度 -->
+    <view class="streak-bar" wx:if="{{consecutiveDays > 0}}">
+      <view class="streak-label">连续签到</view>
+      <view class="streak-dots">
+        <view class="streak-dot {{consecutiveDays >= 1 ? 'active' : ''}}">1</view>
+        <view class="streak-dot {{consecutiveDays >= 2 ? 'active' : ''}}">2</view>
+        <view class="streak-dot {{consecutiveDays >= 3 ? 'active' : ''}}">3</view>
+        <view class="streak-dot {{consecutiveDays >= 4 ? 'active' : ''}}">4</view>
+        <view class="streak-dot {{consecutiveDays >= 5 ? 'active' : ''}}">5</view>
+        <view class="streak-dot {{consecutiveDays >= 6 ? 'active' : ''}}">6</view>
+        <view class="streak-dot {{consecutiveDays >= 7 ? 'active bonus' : ''}}">7 ✨</view>
+      </view>
+      <view class="streak-hint">{{consecutiveDays >= 7 ? '本周奖励已获得！+20分' : '再签' + (7 - consecutiveDays) + '天拿额外+20'}}</view>
+    </view>
+  </view>
+
+  <!-- 积分记录入口 -->
+  <view class="section-gap"></view>
+  <view class="section-header-row">
+    <view class="section-title">📜 积分记录</view>
+    <view class="section-more" bindtap="goRecords">查看全部 ›</view>
+  </view>
+
+  <view class="records-list" wx:if="{{records.length}}">
+    <view class="record-item" wx:for="{{records}}" wx:key="id">
+      <view class="record-icon">{{item.icon || '💰'}}</view>
+      <view class="record-content">
+        <view class="record-title">{{item.title}}</view>
+        <view class="record-time">{{item.created_at}}</view>
+      </view>
+      <view class="record-points add">+{{item.points}}</view>
+    </view>
+  </view>
+  <view class="empty-records" wx:else>
+    <text>暂无积分记录，去参加活动赚积分吧！</text>
+  </view>
+
+  <!-- 公益活动 -->
+  <view class="section-gap"></view>
+  <view class="section-header-row">
+    <view class="section-title">🤝 公益活动</view>
+    <view class="section-more" bindtap="goAllActivities">全部活动 ›</view>
+  </view>
+
+  <view class="activities-list" wx:if="{{activities.length}}">
+    <view class="activity-card" wx:for="{{activities}}" wx:key="id" bindtap="showActivityDetail" data-item="{{item}}">
+      <view class="activity-top">
+        <view class="activity-badge activity-badge-{{item.activity_type}}">
+          {{item.activity_type === 'small' ? '小型' : item.activity_type === 'medium' ? '中型' : '大型'}}
+        </view>
+        <view class="activity-points-badge">+{{item.points}}积分</view>
+      </view>
+      <view class="activity-title">{{item.title}}</view>
+      <view class="activity-desc">{{item.description}}</view>
+      <view class="activity-time-row">
+        <text class="time-icon">🕐</text>
+        <text class="time-text">{{item.start_time}} ~ {{item.end_time}}</text>
+      </view>
+      <view class="activity-footer">
+        <text class="signup-text">{{item.signup_count || 0}}人已报名</text>
+        <view class="activity-status-badge {{item.status === 'open' ? 'open' : 'closed'}}">
+          {{item.status === 'open' ? '报名中' : '已结束'}}
+        </view>
+      </view>
+    </view>
+  </view>
+  <view class="empty-records" wx:else>
+    <text>暂无进行中的活动</text>
+  </view>
+
+  <!-- 积分规则说明 -->
+  <view class="section-gap"></view>
+  <view class="section-header-row">
+    <view class="section-title">📋 如何获得积分</view>
+  </view>
+
+  <view class="rules-list">
+    <view class="rule-item" wx:for="{{rules}}" wx:key="type">
+      <view class="rule-icon">{{item.icon}}</view>
+      <view class="rule-content">
+        <view class="rule-name">{{item.name}}</view>
+        <view class="rule-desc">{{item.description}}</view>
+      </view>
+      <view class="rule-right">
+        <view class="rule-points">+{{item.points}}分</view>
+        <view class="rule-apply-btn {{item.can_apply ? '' : 'disabled'}}" bindtap="onApplyRule" data-rule="{{item}}">
+          {{item.can_apply ? '申请' : '不可申请'}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部安全区 -->
+  <view class="safe-bottom"></view>
+</view>
+
+<!-- ===== 申请积分弹窗 ===== -->
+<view class="apply-mask" wx:if="{{showApplyModal}}" bindtap="closeApplyModal">
+  <view class="apply-panel" catchtap="">
+    <view class="apply-header">
+      <text class="apply-title">申请积分</text>
+      <text class="apply-close" bindtap="closeApplyModal">×</text>
+    </view>
+
+    <view class="apply-rule-info" wx:if="{{applyRule}}">
+      <text class="apply-rule-icon">{{applyRule.icon}}</text>
+      <view class="apply-rule-meta">
+        <text class="apply-rule-name">{{applyRule.name}}</text>
+        <text class="apply-rule-desc">{{applyRule.description}}</text>
+      </view>
+      <text class="apply-rule-points">+{{applyRule.points}}分</text>
+    </view>
+
+    <view class="apply-field">
+      <text class="apply-label">申请说明（必填）</text>
+      <textarea class="apply-textarea" placeholder="请详细描述申请理由，如：完成了XX活动、推荐了XX用户..." maxlength="200" bindinput="onApplyRemarkInput" value="{{applyRemark}}" />
+      <text class="apply-counter">{{applyRemark.length}}/200</text>
+    </view>
+
+    <view class="apply-field">
+      <text class="apply-label">凭证图片（选填）</text>
+      <view class="apply-image-row">
+        <view class="apply-image-preview" wx:if="{{applyImage}}" bindtap="onChooseImage">
+          <image src="{{applyImage}}" mode="aspectFill" class="apply-image" />
+          <view class="apply-image-remove" catchtap="onRemoveImage">×</view>
+        </view>
+        <view class="apply-image-add" wx:else bindtap="onChooseImage">
+          <text class="apply-image-plus">+</text>
+          <text class="apply-image-hint">添加图片</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="apply-tip">⏰ 申请提交后，由门店管理员审核，通过后积分自动到账</view>
+
+    <button class="apply-submit" bindtap="submitApply" loading="{{applySubmitting}}" disabled="{{applySubmitting || !applyRemark}}">
+      {{applySubmitting ? '提交中...' : '提交申请'}}
+    </button>
+  </view>
+</view>

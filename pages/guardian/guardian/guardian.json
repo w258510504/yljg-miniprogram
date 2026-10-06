@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "守望者服务",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  },
+  "navigationStyle": "custom"
+}

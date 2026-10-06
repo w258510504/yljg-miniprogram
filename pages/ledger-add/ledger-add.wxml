@@ -1,0 +1,81 @@
+<!-- 页面导航 -->
+<page-nav title="手动记账"></page-nav>
+
+<view class="container" style="padding-top:calc({{statusBarHeight}}px + 88rpx);">
+
+  <view class="section">
+    <view class="section-title">✏️ 录入一笔支出</view>
+
+    <!-- 日期 -->
+    <view class="form-row">
+      <text class="form-label">日期</text>
+      <text class="form-value">{{todayDate}}</text>
+    </view>
+
+    <!-- 分类 -->
+    <view class="form-row">
+      <text class="form-label">分类</text>
+      <picker mode="selector" range="{{categories}}" value="{{categoryIndex}}" bindchange="onCategoryChange">
+        <view class="picker-wrap">
+          <text class="picker-text">{{categories[categoryIndex] || '选择分类'}}</text>
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 金额 -->
+    <view class="form-row amount-row">
+      <text class="form-label">金额</text>
+      <view class="amount-input-wrap">
+        <text class="amount-yuan">¥</text>
+        <input class="amount-input" type="digit" placeholder="0.00" value="{{amount}}" bindinput="onAmountInput" focus />
+      </view>
+    </view>
+
+    <!-- 快捷金额 -->
+    <view class="quick-section">
+      <text class="quick-title">快捷金额：</text>
+      <view class="quick-tags">
+        <text class="quick-tag" bindtap="quickAmount" data-amount="5">5</text>
+        <text class="quick-tag" bindtap="quickAmount" data-amount="10">10</text>
+        <text class="quick-tag" bindtap="quickAmount" data-amount="30">30</text>
+        <text class="quick-tag" bindtap="quickAmount" data-amount="50">50</text>
+        <text class="quick-tag" bindtap="quickAmount" data-amount="80">80</text>
+        <text class="quick-tag" bindtap="quickAmount" data-amount="100">100</text>
+      </view>
+    </view>
+
+    <!-- 商品明细 -->
+    <view class="form-row">
+      <text class="form-label">明细</text>
+      <input class="form-input" placeholder="如：白菜 5元，土豆 8元" value="{{items}}" bindinput="onItemsInput" />
+    </view>
+
+    <!-- 拍照上传 -->
+    <view class="form-row photo-row">
+      <text class="form-label">凭证</text>
+      <view class="photo-upload" wx:if="{{!photoPath}}" bindtap="takePhoto">
+        <text class="upload-icon">📷</text>
+        <text class="upload-text">拍照留底</text>
+      </view>
+      <view class="photo-preview-wrap" wx:else>
+        <image class="photo-preview-sm" src="{{photoPath}}" mode="aspectFill" bindtap="previewPhoto" />
+        <text class="photo-del-btn" bindtap="deletePhoto">×</text>
+      </view>
+    </view>
+
+    <!-- 备注 -->
+    <view class="form-row">
+      <text class="form-label">备注</text>
+      <input class="form-input" placeholder="选填" value="{{note}}" bindinput="onNoteInput" />
+    </view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <view class="submit-section">
+    <button class="submit-btn" bindtap="submit" loading="{{submitting}}">
+      ✅ 保存记录
+    </button>
+  </view>
+
+</view>

@@ -1,0 +1,57 @@
+<!-- 页面导航 -->
+<page-nav title="求助状态"></page-nav>
+
+<!--pages/emergency/status/status.wxml-->
+<view class="status-page">
+  <!-- 状态指示 -->
+  <view class="status-indicator {{status}}">
+    <view class="status-icon">
+      <text wx:if="{{status === 'sending'}}">📡</text>
+      <text wx:elif="{{status === 'received'}}">✅</text>
+      <text wx:elif="{{status === 'handling'}}">🚗</text>
+      <text wx:else>✓</text>
+    </view>
+    <text class="status-text">{{statusText}}</text>
+    <text class="status-time" wx:if="{{alert}}">{{alert.created_at}}</text>
+  </view>
+
+  <!-- 求助信息 -->
+  <view class="info-card" wx:if="{{alert}}">
+    <view class="info-row">
+      <text class="info-label">求助类型</text>
+      <text class="info-value">{{alert.type === 'manual' ? '手动求助' : alert.type}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">求助位置</text>
+      <text class="info-value">{{alert.address || '已获取位置'}}</text>
+    </view>
+    <view class="info-row" wx:if="{{alert.handler_name}}">
+      <text class="info-label">处理人</text>
+      <text class="info-value">{{alert.handler_name}}</text>
+    </view>
+  </view>
+
+  <!-- 处理进度 -->
+  <view class="progress-section">
+    <view class="progress-item {{status === 'received' || status === 'handling' || status === 'resolved' ? 'done' : ''}}">
+      <view class="progress-dot"></view>
+      <text class="progress-text">求助已接收</text>
+    </view>
+    <view class="progress-line"></view>
+    <view class="progress-item {{status === 'handling' || status === 'resolved' ? 'done' : ''}}">
+      <view class="progress-dot"></view>
+      <text class="progress-text">正在处理</text>
+    </view>
+    <view class="progress-line"></view>
+    <view class="progress-item {{status === 'resolved' ? 'done' : ''}}">
+      <view class="progress-dot"></view>
+      <text class="progress-text">处理完成</text>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-buttons">
+    <button class="btn-cancel" bindtap="cancelAlert" wx:if="{{status !== 'resolved'}}">取消求助</button>
+    <button class="btn-call" bindtap="callHandler" wx:if="{{alert && alert.handler_phone}}">联系处理人</button>
+  </view>
+</view>

@@ -1,0 +1,104 @@
+// pages/service/recommend/recommend.js
+// 颐养到家 - 服务分类列表页 v3.0 (2026-07-22 恢复版)
+const api = require('../../../utils/api');
+
+Page({
+  data: {
+    statusBarHeight: 20,
+    categories: [],        // 8个服务分类
+    services: [],          // 服务列表
+    loading: false,
+    selectedCategoryId: null,  // 当前选中的分类ID
+  },
+
+  onLoad() {
+    const systemInfo = wx.getSystemInfoSync();
+    this.setData({ statusBarHeight: (systemInfo.statusInfo && systemInfo.statusBarHeight) || systemInfo.statusBarHeight || 20 });
+    this.loadData();
+  },
+
+  onShow() {
+    // 每次显示页面时刷新数据
+  },
+
+  // 下拉刷新
+  onPullDownRefresh() {
+    this.loadData().then(() => {
+      wx.stopPullDownRefresh();
+    });
+  },
+
+  // 加载数据
+  async loadData() {
+    this.setData({ loading: true });
+    try {
+      // 并行加载分类和服务列表
+      const [typesRes, listRes] = await Promise.allSettled([
+        api.request({ url: '/api/service/types', noToken: true }),
+        api.request({ url: '/api/service/list', data: { page: 1, limit: 100 }, noToken: true }),
+      ]);
+
+      // 处理分类数据
+      let categories = [];
+      if (typesRes.status === 'fulfilled' && typesRes.value) {
+        const data = typesRes.value;
+        categories = Array.isArray(data) ? data : (data.data || data.list || []);
+      }
+
+      // 处理服务列表数据
+      let services = [];
+      if (listRes.status === 'fulfilled' && listRes.value) {
+        const data = listRes.value;
+        services = Array.isArray(data) ? data : (data.data || data.list || []);
+      }
+
+      this.setData({
+        categories,
+        services,
+        loading: false,
+      });
+
+      console.log('[颐养到家] 加载完成: 分类', categories.length, '个, 服务', services.length, '条');
+
+    } catch (err) {
+      console.error('[颐养到家] 加载失败:', err);
+      wx.showToast({ title: '加载失败，请下拉刷新', icon: 'none' });
+      this.setData({ loading: false });
+    }
+  },
+
+  // 选择分类
+  selectCategory(e) {
+    const categoryId = e.currentTarget.dataset.id;
+    this.setData({ selectedCategoryId: categoryId });
+  },
+
+  // 显示全部
+  showAll() {
+    this.setData({ selectedCategoryId: null });
+  },
+
+  // 跳转到服务详情
+  goServiceDetail(e) {
+    const id = e.currentTarget.dataset.id;
+    if (id) {
+      wx.navigateTo({
+        url: `/pages/service-detail/service-detail?id=${id}`
+      });
+    }
+  },
+
+  // 跳转到预约
+  goAppointment(e) {
+    const id = e.currentTarget.dataset.id;
+    const name = e.currentTarget.dataset.name;
+    wx.navigateTo({
+      url: `/pages/appointment/appointment?serviceId=${id}&serviceName=${encodeURIComponent(name)}`
+    });
+  },
+
+  // 返回
+  goBack() {
+    wx.navigateBack();
+  }
+});

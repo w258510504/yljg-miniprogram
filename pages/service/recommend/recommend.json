@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "颐养到家",
+  "navigationBarBackgroundColor": "#27ae60",
+  "navigationBarTextStyle": "white",
+  "enablePullDownRefresh": true,
+  "navigationStyle": "custom"
+}

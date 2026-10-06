@@ -1,0 +1,14 @@
+<!-- components/page-nav/page-nav.wxml -->
+<view class="page-nav" style="padding-top:calc({{statusBarHeight}}px + env(safe-area-inset-top));">
+  <view class="nav-bar">
+    <!-- 返回按钮：仿微信原生，竖条+箭头，无文字 -->
+    <view class="nav-back-btn" bindtap="goBack" hover-class="nav-back-btn-hover">
+      <view class="back-bar"></view>
+      <text class="back-arrow">‹</text>
+    </view>
+    <!-- 标题 -->
+    <view class="nav-title">{{title}}</view>
+    <!-- 占位保持标题居中 -->
+    <view class="nav-placeholder"></view>
+  </view>
+</view>

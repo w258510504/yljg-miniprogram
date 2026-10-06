@@ -1,0 +1,80 @@
+<!-- 页面导航 -->
+<page-nav title="我的订单"></page-nav>
+
+
+<view class="container">
+  <!-- 状态筛选 Tab栏 -->
+  <view class="tab-bar card-shadow">
+    <view
+      class="tab-item {{currentTab === item.key ? 'active' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="key"
+      bindtap="onSwitchTab"
+      data-tab="{{item.key}}"
+    >
+      {{item.label}}
+    </view>
+  </view>
+
+  <!-- 订单列表 -->
+  <view class="orders-section">
+    <!-- 加载状态 -->
+    <view class="loading-state" wx:if="{{loading}}">
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <!-- 订单卡片列表 -->
+    <view class="orders-list" wx:elif="{{orders.length}}">
+      <view class="order-card" wx:for="{{orders}}" wx:key="id">
+        <!-- 卡片头部：订单号+状态 -->
+        <view class="card-header" bindtap="goOrderDetail" data-id="{{item.id}}">
+          <view class="order-no">
+            <text class="order-no-label">订单号</text>
+            <text class="order-no-value">{{item.orderNo}}</text>
+          </view>
+          <view class="order-status {{item.status}}">{{item.statusText}}</view>
+        </view>
+
+        <!-- 卡片主体：服务信息 -->
+        <view class="card-body" bindtap="goOrderDetail" data-id="{{item.id}}">
+          <view class="service-icon">{{item.serviceIcon}}</view>
+          <view class="service-info">
+            <view class="service-name">{{item.serviceName}}</view>
+            <view class="service-desc" wx:if="{{item.serviceDesc}}">{{item.serviceDesc}}</view>
+            <view class="service-time">{{item.createTime}}</view>
+          </view>
+          <view class="service-price" wx:if="{{item.amount}}">
+            <view class="price-amount">{{item.amount}}</view>
+            <view class="price-points" wx:if="{{item.points}}">{{item.points}} 积分</view>
+          </view>
+        </view>
+
+        <!-- 卡片底部：操作按钮 -->
+        <view class="card-footer" wx:if="{{item.status === 'pending' || item.status === 'pending_service'}}">
+          <button class="action-btn cancel" bindtap="onCancelOrder" data-id="{{item.id}}" data-no="{{item.orderNo}}">取消订单</button>
+          <button class="action-btn primary" bindtap="goOrderDetail" data-id="{{item.id}}">查看详情</button>
+        </view>
+
+        <view class="card-footer" wx:elif="{{item.status === 'completed'}}">
+          <button class="action-btn reorder" bindtap="onReOrder" data-id="{{item.id}}">再次预约</button>
+          <button class="action-btn review" wx:if="{{!item.reviewed}}" bindtap="onRateOrder" data-id="{{item.id}}">去评价</button>
+          <text class="reviewed-tag" wx:elif="{{item.reviewed}}">已评价</text>
+        </view>
+
+        <view class="card-footer" wx:elif="{{item.status === 'cancelled'}}">
+          <button class="action-btn reorder" bindtap="onReOrder" data-id="{{item.id}}">再次预约</button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:elif="{{!loading && orders.length === 0}}">
+      <view class="empty-icon">📋</view>
+      <view class="empty-title">暂无订单</view>
+      <view class="empty-desc">
+        {{currentTab === 'review' ? '所有订单已完成评价' : '您还没有相关订单，快去预约服务吧'}}
+      </view>
+      <button class="empty-btn" bindtap="onReOrder">去首页预约服务</button>
+    </view>
+  </view>
+</view>

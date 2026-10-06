@@ -1,0 +1,260 @@
+// pension-timebank/miniprogram/app.js
+const api = require('./utils/api');
+
+App({
+  globalData: {
+    userInfo: null,
+    hasLogin: false,
+    location: null,   // 用户定位信息 { latitude, longitude }
+    staffInfo: null,  // 员工信息
+    isStaff: false,   // 是否员工模式
+  },
+
+  // 带 timeout 的安全登录调用，防止网络卡死导致 SystemError timeout
+  _safeLogin(timeoutMs = 8000) {
+    return Promise.race([
+      this.login(),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('login_timeout')), timeoutMs)
+      )
+    ]).catch(err => {
+      if (err.message === 'login_timeout') {
+        console.warn('[App] 登录超时（' + timeoutMs + 'ms），跳过');
+      } else {
+        console.error('[App] 登录异常:', err.message || err);
+      }
+      return null;
+    });
+  },
+
+  // 带 timeout 的安全刷新用户信息
+  _safeRefreshUserInfo(timeoutMs = 8000) {
+    return Promise.race([
+      this.refreshUserInfo(),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('refresh_timeout')), timeoutMs)
+      )
+    ]).catch(err => {
+      if (err.message !== 'refresh_timeout') {
+        console.error('[App] 刷新用户信息异常:', err.message || err);
+      }
+      return null;
+    });
+  },
+
+  async onLaunch() {
+    // 隐私协议弹窗监听
+    if (wx.onNeedPrivacyAuthorization) {
+      wx.onNeedPrivacyAuthorization(resolve => {
+        wx.showModal({
+          title: '隐私保护提示',
+          content: '在使用相关功能前，我们需要获取您的位置、相机、相册等信息，用于紧急呼救、附近服务推荐、服务拍照记录等功能。详细内容请查看《用户协议》和《隐私政策》',
+          confirmText: '同意',
+          cancelText: '拒绝',
+          success: (res) => {
+            if (res.confirm) {
+              resolve({ event: 'agree' });
+            } else {
+              resolve({ event: 'disagree' });
+            }
+          }
+        });
+      });
+    }
+
+    // 优先检查员工登录（同步，不卡主线程）
+    const staffToken = wx.getStorageSync(api.STAFF_TOKEN_KEY);
+    const cachedStaff = wx.getStorageSync(api.STAFF_USER_KEY);
+    if (staffToken && cachedStaff) {
+      this.globalData.staffInfo = cachedStaff;
+      this.globalData.isStaff = true;
+    }
+
+    // 检查是否有缓存的 token（长者用户）
+    const token = wx.getStorageSync(api.TOKEN_KEY);
+    const cachedUser = wx.getStorageSync(api.USER_KEY);
+
+    if (token && cachedUser) {
+      this.globalData.userInfo = cachedUser;
+      this.globalData.hasLogin = true;
+      if (!cachedUser.openid) {
+        // openid 缺失时，尝试静默刷新；若失败再登录
+        const refreshed = await this._safeRefreshUserInfo();
+        if (!refreshed) {
+          await this._safeLogin();
+        }
+      } else {
+        await this._safeRefreshUserInfo();
+      }
+    } else {
+      await this._safeLogin();
+    }
+  },
+
+  // 自动静默登录（微信授权），失败时标记未登录，由页面层处理引导
+  login() {
+    return api.login().then(result => {
+      if (result.type === 'logged_in') {
+        this.globalData.userInfo = result.user;
+        this.globalData.hasLogin = true;
+        // 关键：登录成功后缓存用户信息（含 openid），避免每次 onLaunch 都触发重新登录
+        wx.setStorageSync(api.USER_KEY, result.user);
+        if (result.token) {
+          wx.setStorageSync(api.TOKEN_KEY, result.token);
+        }
+        return result.user;
+      }
+      // type === 'bind_phone' 需要绑定手机号
+      // 保存 openid 供后续绑定使用
+      if (result.openid) {
+        this.globalData._pendingOpenid = result.openid;
+        this.globalData._pendingUnionid = result.unionid;
+      }
+      this.globalData.userInfo = null;
+      this.globalData.hasLogin = false;
+      return null;
+    }).catch(err => {
+      console.error('登录失败:', err);
+      this.globalData.userInfo = null;
+      this.globalData.hasLogin = false;
+      return null;
+    });
+  },
+
+  // 强制登录 → 有token则静默，有token但静默失败则跳转登录页
+  ensureLogin() {
+    const token = wx.getStorageSync(api.TOKEN_KEY);
+    if (!token) {
+      wx.redirectTo({ url: '/pages/login/login' });
+      return false;
+    }
+    return true;
+  },
+
+  // 主动手机号登录
+  phoneLogin(phone, password) {
+    // 清除员工 Token（防止冲突）
+    wx.removeStorageSync(api.STAFF_TOKEN_KEY);
+    wx.removeStorageSync(api.STAFF_USER_KEY);
+    return api.phoneLogin(phone, password).then(user => {
+      this.globalData.userInfo = user;
+      this.globalData.hasLogin = true;
+      return user;
+    });
+  },
+
+  // 注册
+  register(phone, password, name, store_id) {
+    // 清除员工 Token（防止冲突）
+    wx.removeStorageSync(api.STAFF_TOKEN_KEY);
+    wx.removeStorageSync(api.STAFF_USER_KEY);
+    return api.getWxCode().then(code => {
+      return api.register(phone, password, name, code, store_id);
+    }).then(user => {
+      this.globalData.userInfo = user;
+      this.globalData.hasLogin = true;
+      return user;
+    });
+  },
+
+  // 绑定手机号（微信用户绑定）
+  bindPhone(openid, phone, password, name, store_id) {
+    return api.bindPhone(openid, phone, password, name, store_id).then(user => {
+      this.globalData.userInfo = user;
+      this.globalData.hasLogin = true;
+      return user;
+    });
+  },
+
+  refreshUserInfo() {
+    return api.getMe().then(user => {
+      this.globalData.userInfo = user;
+      wx.setStorageSync(api.USER_KEY, user);
+      return user;
+    }).catch(err => {
+      console.error('刷新用户信息失败:', err);
+      // token 可能过期，重新登录
+      this.login();
+    });
+  },
+
+  getUserInfo() {
+    if (this.globalData.userInfo) {
+      return Promise.resolve(this.globalData.userInfo);
+    }
+    return this.login();
+  },
+
+  // 获取当前位置（公共方法，供其他页面调用，如紧急呼救、服务推荐）
+  getLocation() {
+    return new Promise((resolve) => {
+      const cached = wx.getStorageSync('userLocation');
+      if (cached && cached.latitude) {
+        this.globalData.location = cached;
+        resolve(cached);
+        return;
+      }
+      wx.getLocation({
+        type: 'gcj02',
+        success: (loc) => {
+          const locData = { latitude: loc.latitude, longitude: loc.longitude };
+          this.globalData.location = locData;
+          wx.setStorageSync('userLocation', locData);
+          resolve(locData);
+        },
+        fail: () => resolve(null),
+      });
+    });
+  },
+
+  logout() {
+    wx.removeStorageSync(api.TOKEN_KEY);
+    wx.removeStorageSync(api.USER_KEY);
+    this.globalData.userInfo = null;
+    this.globalData.hasLogin = false;
+  },
+
+  // ===== 员工登录相关 =====
+
+  // 员工微信登录（自动识别身份）
+  staffWxLogin() {
+    return api.storeWxLogin().then(result => {
+      if (result.type === 'logged_in') {
+        this.globalData.staffInfo = result.user;
+        this.globalData.isStaff = true;
+        return result;
+      }
+      // type === 'not_bound' 需要密码登录
+      return result;
+    });
+  },
+
+  // 员工账号密码登录
+  staffLogin(username, password) {
+    // 清除长者 Token（防止冲突）
+    wx.removeStorageSync(api.TOKEN_KEY);
+    wx.removeStorageSync(api.USER_KEY);
+    return api.storeLogin(username, password).then(user => {
+      this.globalData.staffInfo = user;
+      this.globalData.isStaff = true;
+      return user;
+    });
+  },
+
+  // 绑定员工微信
+  bindStaffOpenid(username, password) {
+    return api.bindStoreOpenid(username, password).then(user => {
+      this.globalData.staffInfo = user;
+      this.globalData.isStaff = true;
+      return user;
+    });
+  },
+
+  // 员工退出登录
+  staffLogout() {
+    wx.removeStorageSync(api.STAFF_TOKEN_KEY);
+    wx.removeStorageSync(api.STAFF_USER_KEY);
+    this.globalData.staffInfo = null;
+    this.globalData.isStaff = false;
+  },
+});

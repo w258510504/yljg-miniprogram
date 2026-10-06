@@ -1,0 +1,8 @@
+// 积分换算：积分 ÷ 10，取整
+function pointsToYuan(points) {
+  return Math.round(points / 10);
+}
+
+module.exports = {
+  pointsToYuan: pointsToYuan
+};

@@ -1,0 +1,320 @@
+/* 导航栏样式 */
+.nav-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.nav-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  padding: 0 20rpx;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  padding: 16rpx;
+  min-width: 100rpx;
+}
+
+.back-arrow {
+  color: #fff;
+  font-size: 32rpx;
+}
+
+.nav-title {
+  color: #fff;
+  font-size: 34rpx;
+  font-weight: 600;
+  flex: 1;
+  text-align: center;
+}
+
+.nav-placeholder {
+  min-width: 100rpx;
+  width: 116rpx;
+}
+
+/* pages/silver-guardian/silver-guardian.wxss */
+/* 银龄守护 - 安心守护感设计 */
+
+.container {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #e8f4fc 0%, #f5f7fa 30%, #fafafa 100%);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 20px);
+}
+
+/* ===== 头部导航 ===== */
+.guardian-header {
+  background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+  padding: 0 16px 24px;
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 48px 0 16px;
+}
+
+.back-btn {
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #fff;
+  font-weight: 300;
+}
+
+.page-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.5px;
+}
+
+.header-right {
+  width: 36px;
+}
+
+.header-desc {
+  background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+  text-align: center;
+  font-size: 13px;
+  color: #fff;
+  font-weight: 500;
+  padding: 16px 0 20px;
+}
+
+/* ===== 守护状态卡片 ===== */
+.guardian-status-card {
+  background: #fff;
+  border-radius: 16px;
+  margin: -12px 16px 20px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(33, 150, 243, 0.12);
+  position: relative;
+  z-index: 10;
+}
+
+.shield-icon {
+  font-size: 56px;
+  margin-bottom: 8px;
+}
+
+.status-text {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1976d2;
+  margin-bottom: 4px;
+}
+
+.status-sub {
+  font-size: 13px;
+  color: #4caf50;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.status-time {
+  font-size: 11px;
+  color: #8e8e93;
+}
+
+/* ===== 守护功能列表 ===== */
+.guardian-features {
+  padding: 0 16px;
+  margin-bottom: 20px;
+}
+
+.guardian-features .feature-item {
+  background: #fff;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.guardian-features .feature-item:active {
+  transform: scale(0.98);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
+}
+
+.feature-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-right: 14px;
+  flex-shrink: 0;
+}
+
+.feature-icon.emergency {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+}
+
+.feature-icon.health {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.feature-icon.medicine {
+  background: linear-gradient(135deg, #81ecec 0%, #00b894 100%);
+}
+
+.feature-icon.contact {
+  background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+}
+
+.feature-content {
+  flex: 1;
+}
+
+.feature-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 2px;
+}
+
+.feature-desc {
+  font-size: 12px;
+  color: #8e8e93;
+}
+
+.feature-arrow {
+  font-size: 20px;
+  color: #c7c7cc;
+  font-weight: 300;
+}
+
+/* ===== 设备列表 ===== */
+.devices-section {
+  padding: 0 16px;
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 12px;
+}
+
+.devices-card {
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+.device-item {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 0.5px solid #f0f0f0;
+}
+
+.device-item:last-child {
+  border-bottom: none;
+}
+
+.device-icon {
+  font-size: 24px;
+  margin-right: 12px;
+  width: 32px;
+  text-align: center;
+}
+
+.device-info {
+  flex: 1;
+}
+
+.device-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 2px;
+}
+
+.device-status {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.device-status.online {
+  color: #4caf50;
+}
+
+.device-status.offline {
+  color: #8e8e93;
+}
+
+.device-time {
+  font-size: 11px;
+  color: #c7c7cc;
+}
+
+.device-empty {
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.empty-text {
+  font-size: 13px;
+  color: #8e8e93;
+  margin-bottom: 16px;
+}
+
+.add-device-btn {
+  background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  border: none;
+  border-radius: 22px;
+  padding: 10px 32px;
+}
+
+.add-device-btn::after {
+  border: none;
+}
+
+/* ===== SOS 按钮 ===== */
+.sos-section {
+  padding: 0 16px;
+}
+
+.sos-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #ff3b30 0%, #d32f2f 100%);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  border: none;
+  border-radius: 14px;
+  padding: 16px 0;
+  box-shadow: 0 4px 16px rgba(255, 59, 48, 0.35);
+  letter-spacing: 1px;
+}
+
+.sos-btn::after {
+  border: none;
+}

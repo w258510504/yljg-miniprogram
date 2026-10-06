@@ -1,0 +1,147 @@
+/* 手动记账 */
+
+.section {
+  margin: 0 24rpx 24rpx;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 28rpx;
+}
+.section-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 20rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  padding-bottom: 20rpx;
+}
+
+/* 表单行 */
+.form-row {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+.form-label {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  width: 100rpx;
+  flex-shrink: 0;
+}
+.form-value {
+  font-size: 28rpx;
+  color: #333;
+}
+.form-input {
+  flex: 1;
+  font-size: 28rpx;
+  padding: 8rpx 0;
+}
+.picker-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.picker-text { font-size: 28rpx; color: #333; }
+.picker-arrow { font-size: 28rpx; color: #ccc; }
+
+/* 金额特殊行 */
+.amount-row {
+  padding: 28rpx 0;
+}
+.amount-input-wrap {
+  display: flex;
+  align-items: baseline;
+  flex: 1;
+}
+.amount-yuan {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #ff6b35;
+  margin-right: 8rpx;
+}
+.amount-input {
+  flex: 1;
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #333;
+  height: 70rpx;
+}
+
+/* 快捷金额 */
+.quick-section {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 0 20rpx;
+  flex-wrap: wrap;
+}
+.quick-title { font-size: 24rpx; color: #999; margin-right: 12rpx; }
+.quick-tags { display: flex; gap: 12rpx; flex-wrap: wrap; }
+.quick-tag {
+  padding: 8rpx 24rpx;
+  background: #fff3e0;
+  color: #ff9500;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  border: 1rpx solid #ffe0b2;
+}
+
+/* 拍照上传 */
+.photo-row { align-items: flex-start; padding: 22rpx 0; }
+.photo-upload {
+  width: 120rpx;
+  height: 120rpx;
+  background: #fafafa;
+  border: 2rpx dashed #e0e0e0;
+  border-radius: 12rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.upload-icon { font-size: 36rpx; }
+.upload-text { font-size: 20rpx; color: #999; margin-top: 4rpx; }
+
+.photo-preview-wrap {
+  position: relative;
+  width: 120rpx;
+  height: 120rpx;
+}
+.photo-preview-sm {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 12rpx;
+}
+.photo-del-btn {
+  position: absolute;
+  top: -12rpx;
+  right: -12rpx;
+  width: 36rpx;
+  height: 36rpx;
+  background: #ff3b30;
+  color: #fff;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 34rpx;
+  font-size: 28rpx;
+}
+
+/* 提交 */
+.submit-section {
+  padding: 16rpx 24rpx 48rpx;
+}
+.submit-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #ff9500, #ff6b35);
+  color: #fff;
+  border: none;
+  border-radius: 44rpx;
+  padding: 28rpx 0;
+  font-size: 32rpx;
+  font-weight: 700;
+  box-shadow: 0 4rpx 16rpx rgba(255, 107, 53, 0.3);
+}
+.submit-btn::after { border: none; }

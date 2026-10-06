@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "分销中心",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  },
+  "navigationStyle": "custom"
+}

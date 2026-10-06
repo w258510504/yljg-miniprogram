@@ -1,0 +1,62 @@
+<!-- 页面导航 -->
+<page-nav title="客户管理"></page-nav>
+
+
+<!--pages/staff-customers/staff-customers.wxml-->
+<view class="container">
+  <!-- 搜索栏 -->
+  <view class="search-bar" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">
+    <input class="search-input" placeholder="搜索客户姓名或手机号" value="{{keyword}}" bindinput="onSearch" />
+  </view>
+
+  <!-- 统计卡片 -->
+  <view class="stats-card">
+    <view class="stat-item">
+      <text class="stat-value">{{stats.total}}</text>
+      <text class="stat-label">客户总数</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{stats.active}}</text>
+      <text class="stat-label">活跃客户</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{stats.newThisMonth}}</text>
+      <text class="stat-label">本月新增</text>
+    </view>
+  </view>
+
+  <!-- 客户列表 -->
+  <scroll-view class="customer-list" scroll-y bindscrolltolower="loadMore">
+    <view class="customer-card" wx:for="{{customers}}" wx:key="id" bindtap="showDetail" data-id="{{item.id}}">
+      <view class="customer-avatar">
+        <text class="avatar-text">{{item.avatarText}}</text>
+      </view>
+      <view class="customer-info">
+        <view class="customer-header">
+          <text class="customer-name">{{item.name}}</text>
+          <text class="customer-phone">{{item.phone}}</text>
+        </view>
+        <view class="customer-meta">
+          <text class="meta-item">累计积分：{{item.totalPoints}} 积分</text>
+          <text class="meta-item">兑换次数：{{item.exchangeCount}} 次</text>
+        </view>
+        <view class="customer-tags">
+          <text class="tag" wx:if="{{item.level === 'vip'}}">VIP</text>
+          <text class="tag" wx:if="{{item.level === 'gold'}}">金牌</text>
+          <text class="tag normal">普通</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty" wx:if="{{!customers.length && !loading}}">
+      <text class="empty-icon">👥</text>
+      <text class="empty-text">暂无客户记录</text>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{loading}}">
+      <text>加载中...</text>
+    </view>
+  </scroll-view>
+</view>

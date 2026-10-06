@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "佣金记录",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  },
+  "navigationStyle": "custom"
+}

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "员工登录",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  },
+  "navigationStyle": "custom"
+}

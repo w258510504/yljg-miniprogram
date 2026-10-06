@@ -1,0 +1,67 @@
+<!-- 页面导航 -->
+<page-nav title="支付"></page-nav>
+
+
+<!--pages/payment/payment.wxml-->
+<view class="payment-container">
+  <!-- 支付金额输入 -->
+  <view class="amount-section">
+    <text class="label">支付金额</text>
+    <view class="amount-input-wrapper">
+      <text class="currency">¥</text>
+      <input 
+        class="amount-input" 
+        type="digit" 
+        placeholder="0.00" 
+        value="{{amount}}"
+        bindinput="onAmountInput"
+      />
+    </view>
+  </view>
+
+  <!-- 商品描述 -->
+  <view class="desc-section">
+    <text class="label">商品描述</text>
+    <input 
+      class="desc-input" 
+      placeholder="请输入商品描述" 
+      value="{{body}}"
+      bindinput="onDescInput"
+    />
+  </view>
+
+  <!-- 快捷金额 -->
+  <view class="quick-amounts">
+    <text class="label">快捷金额</text>
+    <view class="amount-buttons">
+      <view 
+        class="amount-btn {{amount === item ? 'active' : ''}}" 
+        wx:for="{{quickAmounts}}" 
+        wx:key="*this"
+        bindtap="selectQuickAmount"
+        data-amount="{{item}}"
+      >
+        ¥{{item}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 支付按钮 -->
+  <button 
+    class="pay-btn {{canPay ? '' : 'disabled'}}" 
+    bindtap="doPay"
+    disabled="{{!canPay || paying}}"
+  >
+    {{paying ? '支付中...' : '立即支付'}}
+  </button>
+
+  <!-- 支付结果 -->
+  <view class="result-section" wx:if="{{payResult}}">
+    <view class="result-icon {{payResult.success ? 'success' : 'fail'}}">
+      {{payResult.success ? '✓' : '✗'}}
+    </view>
+    <text class="result-text">{{payResult.success ? '支付成功' : '支付失败'}}</text>
+    <text class="result-desc" wx:if="{{payResult.message}}">{{payResult.message}}</text>
+    <button class="back-btn" bindtap="goBack">返回</button>
+  </view>
+</view>

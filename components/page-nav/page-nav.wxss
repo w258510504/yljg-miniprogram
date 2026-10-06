@@ -1,0 +1,77 @@
+/* components/page-nav/page-nav.wxss */
+.page-nav {
+  position: relative;
+}
+
+/* 导航栏整体下移到安全区（刘海/灵动岛）下方 */
+.nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* 高度 = 状态栏(statusBarHeight) + 导航栏(44px) */
+  height: calc(env(safe-area-inset-top) + 44px);
+  padding-top: env(safe-area-inset-top);
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  z-index: 999;
+  padding-left: 16rpx;
+  padding-right: 16rpx;
+  box-sizing: border-box;
+}
+
+/* 仿微信原生返回按钮：竖条 + 箭头 */
+.nav-back-btn {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 16rpx 16rpx 8rpx;
+  min-width: 72rpx;
+  min-height: 72rpx;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+}
+
+.nav-back-btn-hover {
+  opacity: 0.7;
+}
+
+/* 竖条 */
+.back-bar {
+  width: 3px;
+  height: 36rpx;
+  background: rgba(255,255,255,0.9);
+  border-radius: 2px;
+  margin-right: 6rpx;
+}
+
+/* 箭头 */
+.back-arrow {
+  color: #fff;
+  font-size: 48rpx;
+  font-weight: 300;
+  line-height: 1;
+  margin-top: -2rpx;
+}
+
+/* 标题：居中 */
+.nav-title {
+  flex: 1;
+  color: #fff;
+  font-size: 34rpx;
+  font-weight: 500;
+  text-align: center;
+  padding-right: 72rpx; /* 与左侧按钮宽度对称 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-placeholder {
+  position: absolute;
+  width: 72rpx;
+  height: 100%;
+  right: 0;
+  top: 0;
+}

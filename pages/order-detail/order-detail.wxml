@@ -1,0 +1,104 @@
+<!-- 页面导航 -->
+<page-nav title="订单详情"></page-nav>
+
+
+<!--pages/order-detail/order-detail.wxml-->
+<view class="container">
+  <view class="loading" wx:if="{{loading}}">
+    <text style="padding-top: calc({{statusBarHeight}}px + 88rpx);">加载中...</text>
+  </view>
+
+  <block wx:elif="{{order}}">
+    <!-- 状态卡片 -->
+    <view class="status-card status-{{order.status}}">
+      <view class="status-icon">
+        <text wx:if="{{order.status==='completed'||order.status==='verified'}}">✓</text>
+        <text wx:elif="{{order.status==='cancelled'||order.status==='refunded'}}">✕</text>
+        <text wx:else>⏳</text>
+      </view>
+      <view class="status-info">
+        <text class="status-text">{{order.statusText}}</text>
+        <text class="order-no">订单号: {{order.order_no}}</text>
+      </view>
+    </view>
+
+    <!-- 门店信息 -->
+    <view class="section store-section" wx:if="{{store}}" bindtap="callStore">
+      <view class="section-title">服务门店</view>
+      <view class="store-info">
+        <view class="store-name">{{store.name}}</view>
+        <view class="store-addr" wx:if="{{store.address}}">📍 {{store.address}}</view>
+        <view class="store-phone" wx:if="{{store.phone}}">📞 {{store.phone}}</view>
+      </view>
+    </view>
+
+    <!-- 商品信息 -->
+    <view class="section goods-section">
+      <view class="section-title">商品信息</view>
+      <view class="goods-row">
+        <image class="goods-img" wx:if="{{order.product_image}}" src="{{order.product_image}}" mode="aspectFill" />
+        <view class="goods-detail">
+          <text class="goods-name">{{order.product_name || '商品'}}</text>
+          <text class="goods-qty">×{{order.quantity || 1}}</text>
+          <text class="goods-points">{{order.total_points || order.points}} 积分</text>
+        </view>
+      </view>
+      <!-- 核销码 -->
+      <view class="verify-code" wx:if="{{order.verify_code && (order.status==='pending'||order.status==='paid')}}">
+        <text class="code-label">核销码</text>
+        <text class="code-value">{{order.verify_code}}</text>
+      </view>
+    </view>
+
+    <!-- 订单跟踪时间线 -->
+    <view class="section timeline-section">
+      <view class="section-title">订单跟踪</view>
+      <view class="timeline">
+        <view class="timeline-item {{item.isLast ? 'last' : ''}}" wx:for="{{timeline}}" wx:key="index">
+          <view class="timeline-dot {{item.iconType === 'success' ? 'dot-success' : item.iconType === 'close' ? 'dot-fail' : 'dot-pending'}}"></view>
+          <view class="timeline-line" wx:if="{{!item.isLast}}"></view>
+          <view class="timeline-content">
+            <text class="timeline-label">{{item.label}}</text>
+            <text class="timeline-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
+            <text class="timeline-time">{{item.timeText}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="empty-timeline" wx:if="{{timeline.length === 0}}">
+        <text>暂无跟踪信息</text>
+      </view>
+    </view>
+
+    <!-- 评价区域 -->
+    <view class="section review-section" wx:if="{{order.status==='completed'||order.status==='verified'}}">
+      <view class="section-title">评价</view>
+      <block wx:if="{{review}}">
+        <view class="review-card">
+          <view class="review-stars">
+            <text wx:for="{{[1,2,3,4,5]}}" wx:key="*this" class="star {{getStarClass(item, review.rating)}}">★</text>
+          </view>
+          <text class="review-content">{{review.content || '用户未填写评价内容'}}</text>
+          <text class="review-time">{{review.created_at}}</text>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="review-btn" bindtap="goReview">
+          <text>去评价</text>
+        </view>
+      </block>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="action-bar" wx:if="{{order.status==='pending'}}">
+      <view class="btn btn-cancel" bindtap="cancelOrder">取消订单</view>
+      <view class="btn btn-confirm" bindtap="confirmOrder">确认完成</view>
+    </view>
+    <view class="action-bar" wx:if="{{order.status==='paid' && !review}}">
+      <view class="btn btn-confirm" bindtap="confirmOrder">确认完成</view>
+    </view>
+  </block>
+
+  <view class="empty" wx:else>
+    <text>订单不存在</text>
+  </view>
+</view>

@@ -1,0 +1,129 @@
+<!-- pages/service-detail/service-detail.wxml -->
+<!-- 服务详情页 v2.0 2026-07-16 服务详情完整内容 -->
+<page-nav title="服务详情"></page-nav>
+<wxs module="utils" src="./service-detail.wxs" />
+
+<view class="container" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">
+
+  <!-- ===== 服务头部 ===== -->
+  <view class="svc-header">
+    <view class="svc-icon-wrap">
+      <text class="svc-icon">{{service.icon || '🏥'}}</text>
+    </view>
+    <view class="svc-meta">
+      <view class="svc-name">{{service.name || '服务详情'}}</view>
+      <view class="svc-cat-badge" wx:if="{{categoryName}}">{{categoryName}}</view>
+    </view>
+  </view>
+
+  <!-- ===== 价格信息卡片 ===== -->
+  <view class="price-card">
+    <!-- 现金价 -->
+    <view class="price-row">
+      <view class="price-item">
+        <text class="price-label">现金价</text>
+        <view class="price-value-row">
+          <text class="price-cash" wx:if="{{(service.price_cash || service.price) > 0}}">¥{{service.price_cash || service.price}}</text>
+          <text class="price-cash free" wx:elif="{{(service.price_cash || service.price) == 0}}">免费</text>
+          <text class="price-cash price-tbd" wx:else>面议</text>
+          <text class="price-unit" wx:if="{{(service.price_cash || service.price) > 0}}">/{{service.unit || '次'}}</text>
+        </view>
+      </view>
+      <view class="price-sep"></view>
+      <view class="price-item">
+        <text class="price-label">积分价</text>
+        <view class="price-value-row">
+          <text class="price-pts-val" wx:if="{{service.price_points > 0}}">{{service.price_points}} 积分</text>
+          <text class="price-pts-val free" wx:elif="{{service.price_points == 0}}">不可用积分</text>
+          <text class="price-unit" wx:if="{{service.price_points > 0}}">= ¥{{utils.pointsToYuan(service.price_points)}}</text>
+        </view>
+      </view>
+    </view>
+    <!-- 积分换算提示 -->
+    <view class="price-hint" wx:if="{{service.price_points > 0}}">
+      <text>💡 10积分 = 1元，积分可全额抵扣服务费用</text>
+    </view>
+    <view class="price-divider"></view>
+    <!-- 服务时长 -->
+    <view class="price-item">
+      <text class="price-label">服务时长</text>
+      <text class="price-text-val">{{service.duration || '以预约为准'}}</text>
+    </view>
+  </view>
+
+  <!-- ===== 服务介绍 ===== -->
+  <view class="section" wx:if="{{service.description}}">
+    <view class="section-title">
+      <text class="section-icon">📋</text>
+      <text>服务介绍</text>
+    </view>
+    <view class="desc-content">
+      <text class="desc-text">{{service.description}}</text>
+    </view>
+  </view>
+
+  <!-- ===== 适用人群 ===== -->
+  <view class="section" wx:if="{{service.scope}}">
+    <view class="section-title">
+      <text class="section-icon">👥</text>
+      <text>适用人群</text>
+    </view>
+    <view class="scope-content">
+      <text class="scope-text">{{service.scope}}</text>
+    </view>
+  </view>
+
+  <!-- ===== 服务流程 ===== -->
+  <view class="section" wx:if="{{service.flow && service.flow.length > 0}}">
+    <view class="section-title">
+      <text class="section-icon">🔄</text>
+      <text>服务流程</text>
+    </view>
+    <view class="flow-list">
+      <view class="flow-item" wx:for="{{service.flow}}" wx:key="index">
+        <view class="flow-num">{{index + 1}}</view>
+        <view class="flow-line" wx:if="{{index < service.flow.length - 1}}"></view>
+        <text class="flow-text">{{item}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 服务准备 ===== -->
+  <view class="section" wx:if="{{service.prep}}">
+    <view class="section-title">
+      <text class="section-icon">📦</text>
+      <text>服务准备</text>
+    </view>
+    <view class="prep-content">
+      <text class="prep-text">{{service.prep}}</text>
+    </view>
+  </view>
+
+  <!-- ===== 注意事项 ===== -->
+  <view class="section notice-section" wx:if="{{service.notes}}">
+    <view class="section-title">
+      <text class="section-icon">⚠️</text>
+      <text>注意事项</text>
+    </view>
+    <view class="notice-list">
+      <view class="notice-item" wx:for="{{service.notesArray}}" wx:key="index" wx:if="{{service.notesArray.length > 0}}">
+        <text class="notice-bullet">•</text>
+        <text class="notice-text">{{item}}</text>
+      </view>
+      <!-- 如果 notes 不是多行格式，整体显示 -->
+      <view wx:if="{{!service.notesArray || service.notesArray.length === 0}}">
+        <text class="notice-text">{{service.notes}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 占位，让底部栏不遮挡内容 -->
+  <view class="bottom-placeholder"></view>
+</view>
+
+<!-- ===== 底部固定预约栏 ===== -->
+<view class="bottom-bar">
+  <button class="appoint-btn" bindtap="goAppointment">
+    📅 立即预约
+  </button>
+</view>

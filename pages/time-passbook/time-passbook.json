@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "时间存折",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

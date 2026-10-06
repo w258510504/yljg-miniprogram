@@ -1,0 +1,60 @@
+<!-- 页面导航 -->
+<page-nav title="附近门店"></page-nav>
+
+<!--pages/store/nearby/nearby.wxml-->
+<view class="nearby-page">
+  <!-- 地图 -->
+  <map 
+    id="storeMap"
+    class="store-map"
+    latitude="{{userLocation.lat}}"
+    longitude="{{userLocation.lng}}"
+    markers="{{markers}}"
+    show-location
+    scale="14"
+    bindmarkertap="onMarkerTap"
+  />
+
+  <!-- 位置切换 -->
+  <view class="location-bar" bindtap="chooseLocation">
+    <text class="loc-icon">📍</text>
+    <text class="loc-text">{{userLocation.name || '当前位置'}}</text>
+    <text class="loc-change">切换</text>
+  </view>
+
+  <!-- 门店列表 -->
+  <scroll-view class="store-list" scroll-y>
+    <view class="list-header">
+      <text class="list-title">附近门店</text>
+      <text class="list-count">共{{stores.length}}家</text>
+    </view>
+
+    <view wx:if="{{loading}}" class="loading">
+      <text>加载中...</text>
+    </view>
+
+    <view wx:elif="{{!stores.length}}" class="empty">
+      <text class="empty-icon">🏪</text>
+      <text class="empty-text">附近暂无门店</text>
+    </view>
+
+    <view 
+      class="store-item" 
+      wx:for="{{stores}}" 
+      wx:key="id"
+    >
+      <view class="store-info">
+        <text class="store-name">{{item.name}}</text>
+        <text class="store-address">{{item.address}}</text>
+        <view class="store-meta">
+          <text class="distance">📍 {{item.distance}}米</text>
+          <text class="hours">🕐 {{item.business_hours || '营业中'}}</text>
+        </view>
+      </view>
+      <view class="store-actions">
+        <button class="btn-nav" bindtap="navigateToStore" data-store="{{item}}">导航</button>
+        <button class="btn-call" bindtap="makePhoneCall" data-phone="{{item.contact_phone}}" wx:if="{{item.contact_phone}}">电话</button>
+      </view>
+    </view>
+  </scroll-view>
+</view>

@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "核销记录",
+  "navigationBarBackgroundColor": "#1890ff",
+  "navigationBarTextStyle": "white",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

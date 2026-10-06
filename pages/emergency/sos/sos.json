@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "紧急求助",
+  "navigationBarBackgroundColor": "#e74c3c",
+  "navigationBarTextStyle": "white",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "客户管理",
+  "navigationBarBackgroundColor": "#1890ff",
+  "navigationBarTextStyle": "white",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

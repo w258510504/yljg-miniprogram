@@ -1,0 +1,103 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/tasks/tasks",
+    "pages/caregiver-detail/caregiver-detail",
+    "pages/market/market",
+    "pages/profile/profile",
+    "pages/login/login",
+    "pages/time-passbook/time-passbook",
+    "pages/silver-guardian/silver-guardian",
+    "pages/select-store/select-store",
+    "pages/device-manage/device-manage",
+    "pages/my-orders/my-orders",
+    "pages/help-center/help-center",
+    "pages/contact-us/contact-us",
+    "pages/stores/stores",
+    "pages/orders/orders",
+    "pages/codes/codes",
+    "pages/healthdevice/healthdevice",
+    "pages/emergency/sos/sos",
+    "pages/emergency/status/status",
+    "pages/nearby/nearby",
+    "pages/service/recommend/recommend",
+    "pages/task/track/track",
+    "pages/task/create/create",
+    "pages/webview/webview",
+    "pages/staff-login/staff-login",
+    "pages/staff-home/staff-home",
+    "pages/staff-scan/staff-scan",
+    "pages/staff-orders/staff-orders",
+    "pages/staff-customers/staff-customers",
+    "pages/staff-emergency/staff-emergency",
+    "pages/ledger/ledger",
+    "pages/ledger-scan/ledger-scan",
+    "pages/ledger-add/ledger-add",
+    "pages/ledger-stats/ledger-stats",
+    "pages/ledger-detail/ledger-detail",
+    "pages/ledger-stores/ledger-stores",
+    "pages/payment/payment",
+    "pages/store-detail/store-detail",
+    "pages/service-detail/service-detail",
+    "pages/appointment/appointment",
+    "pages/guardian/guardian/guardian",
+    "pages/guardian/register/register",
+    "pages/guardian-orders/guardian-orders",
+    "pages/agreement/agreement",
+    "pages/privacy/privacy",
+    "pages/product-detail/product-detail",
+    "pages/order-detail/order-detail",
+    "pages/review/review",
+    "pages/distributor/distributor",
+    "pages/distributor-commission/distributor-commission",
+    "pages/distributor-team/distributor-team",
+    "pages/distributor-withdraw/distributor-withdraw",
+    "pages/distributor-withdraw-list/distributor-withdraw-list",
+    "pages/points-dynamic/points-dynamic"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "银龄时光",
+    "navigationBarTextStyle": "black",
+    "navigationStyle": "custom"
+  },
+  "tabBar": {
+    "color": "#a0aec0",
+    "selectedColor": "#ff9500",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/tasks/tasks",
+        "text": "颐养到家"
+      },
+      {
+        "pagePath": "pages/market/market",
+        "text": "乐龄商城"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于获取您的位置信息，提供附近门店服务和定位服务"
+    }
+  },
+  "requiredPrivateInfos": [
+    "chooseAddress",
+    "chooseLocation",
+    "choosePoi",
+    "getLocation"
+  ],
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

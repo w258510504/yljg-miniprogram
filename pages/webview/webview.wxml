@@ -1,0 +1,5 @@
+<!-- 页面导航 -->
+<page-nav title="设备管理"></page-nav>
+
+
+<web-view src="{{url}}" bindmessage="onMessage"></web-view>

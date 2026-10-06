@@ -1,0 +1,158 @@
+<!-- 我的 v2.0 新设计 -->
+<view class="container">
+  <!-- 用户信息头部 -->
+  <view class="user-header">
+    <view class="user-info">
+      <view wx:if="{{hasLogin && userInfo}}" class="user-avatar">{{userInfo.avatar || '👤'}}</view>
+      <view wx:else class="user-avatar">👤</view>
+      
+      <view class="user-details">
+        <view class="user-name">{{hasLogin && userInfo ? (userInfo.name || '用户') : '未登录'}}</view>
+        <view class="user-phone">{{hasLogin && userInfo ? (userInfo.phone || '点击登录') : '点击登录'}}</view>
+      </view>
+      
+      <view class="edit-btn" wx:if="{{hasLogin}}" bindtap="startEdit">✏️</view>
+      <view class="edit-btn" wx:else bindtap="goLogin">🔑</view>
+    </view>
+  </view>
+
+  <!-- 数据卡片 -->
+  <view class="stats-card" wx:if="{{hasLogin}}">
+    <view class="stat-item" bindtap="goTimePassbook">
+      <view class="stat-value">{{points}}</view>
+      <view class="stat-label">时间积分</view>
+    </view>
+    <view class="stat-item" bindtap="goOrderList">
+      <view class="stat-value">{{records.length}}</view>
+      <view class="stat-label">服务记录</view>
+    </view>
+    <view class="stat-item" bindtap="goStoreList">
+      <view class="stat-value">{{myStore ? '1' : '0'}}</view>
+      <view class="stat-label">绑定店铺</view>
+    </view>
+  </view>
+
+  <!-- 未登录时的大卡片 -->
+  <view class="login-card" wx:if="{{!hasLogin}}">
+    <view class="login-icon">🔐</view>
+    <view class="login-title">登录后享受更多服务</view>
+    <view class="login-desc">查看积分、兑换商品、管理服务</view>
+    <button class="login-btn" bindtap="goLogin">立即登录</button>
+  </view>
+
+  <!-- 我的服务 -->
+  <view wx:if="{{hasLogin}}" class="menu-section">
+    <view class="section-title-text">我的服务</view>
+    
+    <view class="menu-card">
+      <view class="menu-item" bindtap="goTimePassbook">
+        <view class="menu-icon icon-points">⏰</view>
+        <view class="menu-content">
+          <view class="menu-title">时间存折</view>
+          <view class="menu-desc">积分记录与兑换</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+      
+      <view class="menu-item" bindtap="goOrderList">
+        <view class="menu-icon icon-order">📋</view>
+        <view class="menu-content">
+          <view class="menu-title">我的订单</view>
+          <view class="menu-desc">查看服务订单</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+      
+      <view class="menu-item" bindtap="goHealthDevice">
+        <view class="menu-icon icon-device">📱</view>
+        <view class="menu-content">
+          <view class="menu-title">设备管理</view>
+          <view class="menu-desc">管理绑定设备</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+      
+      <view class="menu-item" bindtap="goStoreList">
+        <view class="menu-icon icon-store">🏪</view>
+        <view class="menu-content">
+          <view class="menu-title">我的店铺</view>
+          <view class="menu-desc">管理绑定的店铺</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+      
+      <view class="menu-item" bindtap="goDistributor">
+        <view class="menu-icon">💎</view>
+        <view class="menu-content">
+          <view class="menu-title">分销中心</view>
+          <view class="menu-desc">申请成为分销商赚取佣金</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 其他 -->
+  <view wx:if="{{hasLogin}}" class="menu-section">
+    <view class="section-title-text">其他</view>
+    
+    <view class="menu-card">
+      <view class="menu-item" bindtap="goGuardianRegister">
+        <view class="menu-icon icon-health">💚</view>
+        <view class="menu-content">
+          <view class="menu-title">注册守望者</view>
+          <view class="menu-desc">成为专业服务人员</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+      
+      <view class="menu-item" bindtap="goSetting">
+        <view class="menu-icon icon-setting">⚙️</view>
+        <view class="menu-content">
+          <view class="menu-title">设置</view>
+          <view class="menu-desc">账号与系统设置</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+      
+      <view class="menu-item" bindtap="goHelp">
+        <view class="menu-icon icon-help">❓</view>
+        <view class="menu-content">
+          <view class="menu-title">帮助中心</view>
+          <view class="menu-desc">常见问题与帮助</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 退出登录 -->
+  <view wx:if="{{hasLogin}}" class="logout-section">
+    <button class="logout-btn" bindtap="logout">退出登录</button>
+  </view>
+
+  <!-- 编辑信息弹窗 -->
+  <view class="modal-mask" wx:if="{{editMode}}" bindtap="cancelEdit">
+    <view class="edit-modal" catchtap="noop">
+      <view class="edit-title">编辑个人信息</view>
+      
+      <view class="form-group">
+        <text class="form-label">姓名</text>
+        <input class="form-input" placeholder="请输入姓名" value="{{editForm.name}}" bindinput="onInputChange" data-field="name" />
+      </view>
+      <view class="form-group">
+        <text class="form-label">手机号</text>
+        <input class="form-input" placeholder="请输入手机号" value="{{editForm.phone}}" bindinput="onInputChange" data-field="phone" maxlength="11" />
+      </view>
+      <view class="form-group">
+        <text class="form-label">密码（选填）</text>
+        <input class="form-input" type="safe-password" placeholder="设置密码" value="{{editForm.password}}" bindinput="onInputChange" data-field="password" />
+      </view>
+      
+      <view class="form-buttons">
+        <button class="form-btn cancel" catchtap="cancelEdit">取消</button>
+        <button class="form-btn save" catchtap="saveEdit" loading="{{saving}}">保存</button>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "申请成为守望者",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

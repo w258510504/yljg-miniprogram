@@ -1,0 +1,147 @@
+<!-- 页面导航 -->
+<page-nav title="银龄守护"></page-nav>
+
+<!-- 银龄守护主页 v3.0 - 8大生活服务分类 -->
+<view class="guardian-page">
+
+  <!-- 服务分类Tab -->
+  <view class="cat-tabs">
+    <view
+      class="cat-tab {{curCat === item.key ? 'active' : ''}}"
+      wx:for="{{categories}}"
+      wx:key="key"
+      bindtap="switchCat"
+      data-key="{{item.key}}"
+    >
+      <text class="cat-tab-icon">{{item.icon}}</text>
+      <text class="cat-tab-name">{{item.name}}</text>
+    </view>
+  </view>
+
+  <!-- 当前分类标题 -->
+  <view class="cat-header">
+    <view class="cat-title-row">
+      <text class="cat-title-icon">{{curCategory.icon}}</text>
+      <text class="cat-title-name">{{curCategory.name}}</text>
+      <text class="cat-title-desc">{{curCategory.desc}}</text>
+    </view>
+  </view>
+
+  <!-- 服务项目列表 -->
+  <view class="service-list">
+    <view class="service-item" wx:for="{{curServices}}" wx:key="id" bindtap="onService" data-item="{{item}}">
+      <view class="svc-left">
+        <view class="svc-icon-wrap" style="background:{{item.bgColor}}">
+          <text class="svc-icon">{{item.icon}}</text>
+        </view>
+        <view class="svc-info">
+          <view class="svc-name">{{item.name}}</view>
+          <view class="svc-desc">{{item.desc}}</view>
+          <view class="svc-tags">
+            <text class="svc-tag" wx:for="{{item.tags}}" wx:key="*this" wx:for-item="tag">{{tag}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="svc-right">
+        <view class="svc-price">{{item.priceText}}</view>
+        <view class="svc-book-btn">预约</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{!loading && curServices.length === 0}}">
+    <text class="empty-icon">📭</text>
+    <text class="empty-text">该分类暂无服务项目</text>
+    <text class="empty-sub">敬请期待更多服务上线</text>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading-state" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text>加载中...</text>
+  </view>
+
+  <!-- 预约弹窗 -->
+  <view class="booking-mask" wx:if="{{showBooking}}" bindtap="closeBooking">
+    <view class="booking-panel" catchtap="">
+      <!-- 弹窗头部 -->
+      <view class="booking-header">
+        <view class="booking-svc">
+          <text class="booking-icon">{{bookingItem.icon}}</text>
+          <view class="booking-svc-info">
+            <text class="booking-svc-name">{{bookingItem.name}}</text>
+            <text class="booking-svc-desc">{{bookingItem.desc}}</text>
+          </view>
+        </view>
+        <view class="booking-price">{{bookingItem.priceText}}</view>
+      </view>
+
+      <!-- 预约表单 -->
+      <view class="booking-form">
+        <!-- 联系人 -->
+        <view class="bf-row">
+          <text class="bf-label">服务对象</text>
+          <view class="bf-patient-list" wx:if="{{patients.length > 0}}">
+            <view
+              class="bf-patient {{bfPatientId === p.id ? 'selected' : ''}}"
+              wx:for="{{patients}}"
+              wx:key="id"
+              bindtap="selectPatient"
+              data-id="{{item.id}}"
+            >{{item.name}}</view>
+            <view class="bf-patient add-patient" bindtap="addPatient">+ 添加</view>
+          </view>
+          <view class="bf-patient add-patient" wx:else bindtap="addPatient">+ 添加服务对象</view>
+        </view>
+
+        <!-- 姓名（非必填，如果选了外出陪同人） -->
+        <view class="bf-row" wx:if="{{!bfPatientId}}">
+          <text class="bf-label">姓名</text>
+          <input class="bf-input" placeholder="请输入姓名" value="{{bfName}}" bindinput="onNameInput" />
+        </view>
+
+        <!-- 手机 -->
+        <view class="bf-row">
+          <text class="bf-label">联系电话</text>
+          <input class="bf-input" type="number" maxlength="11" placeholder="请输入手机号" value="{{bfPhone}}" bindinput="onPhoneInput" />
+        </view>
+
+        <!-- 服务机构（生活陪护类） -->
+        <view class="bf-row" wx:if="{{bookingItem.showHospital}}">
+          <text class="bf-label">服务机构</text>
+          <picker mode="selector" range="{{hospitals}}" range-key="name" bindchange="onHospitalChange">
+            <view class="bf-picker">
+              {{bfHospital.name || '请选择服务机构'}}
+              <text class="bf-picker-arrow">▼</text>
+            </view>
+          </picker>
+        </view>
+
+        <!-- 地址 -->
+        <view class="bf-row">
+          <text class="bf-label">服务地址</text>
+          <view class="bf-location" bindtap="chooseLocation">
+            <text>{{bfAddress || '点击获取位置'}}</text>
+            <text class="bf-loc-icon">📍</text>
+          </view>
+        </view>
+
+        <!-- 备注 -->
+        <view class="bf-row bf-row-remark">
+          <text class="bf-label">备注</text>
+          <textarea class="bf-textarea" placeholder="请输入服务需求（选填）" value="{{bfRemark}}" bindinput="onRemarkInput" />
+        </view>
+      </view>
+
+      <!-- 底部按钮 -->
+      <view class="booking-footer">
+        <button class="bf-btn-cancel" bindtap="closeBooking">取消</button>
+        <button class="bf-btn-confirm" bindtap="submitBooking" loading="{{submitting}}">
+          确认预约
+        </button>
+      </view>
+    </view>
+  </view>
+
+</view>

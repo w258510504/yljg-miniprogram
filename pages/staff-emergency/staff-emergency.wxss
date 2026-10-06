@@ -1,0 +1,425 @@
+/* 导航栏样式 */
+.nav-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.nav-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  padding: 0 20rpx;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  padding: 16rpx;
+  min-width: 100rpx;
+}
+
+.back-arrow {
+  color: #fff;
+  font-size: 32rpx;
+}
+
+.nav-title {
+  color: #fff;
+  font-size: 34rpx;
+  font-weight: 600;
+  flex: 1;
+  text-align: center;
+}
+
+.nav-placeholder {
+  min-width: 100rpx;
+  width: 116rpx;
+}
+
+/* 员工端 - 紧急求助 */
+.container {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 20px);
+  background: #fafbfc;
+  min-height: 100vh;
+}
+
+/* 头部 */
+.page-header {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+  padding: 48px 16px 16px;
+}
+
+.page-header.emergency {
+  background: linear-gradient(135deg, #ff3b30 0%, #ff6b6b 100%);
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.back-btn {
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: white;
+  font-weight: 300;
+}
+
+.page-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: white;
+}
+
+.header-right {
+  width: 32px;
+}
+
+/* 区块标题 */
+.section {
+  padding: 16px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.title-text {
+  font-size: 15px;
+  font-weight: 700;
+  color: #2d3748;
+}
+
+.title-count {
+  font-size: 12px;
+  color: #ff3b30;
+  background: #fff2f0;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+/* 紧急求助卡片 */
+.emergency-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.emergency-card {
+  background: white;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  border: 1.5px solid transparent;
+}
+
+.emergency-card.urgent {
+  border-color: #ffccc7;
+  background: linear-gradient(to bottom, #fff7f7, #ffffff);
+}
+
+.emergency-card.processing {
+  border-color: #ffeaa7;
+  background: linear-gradient(to bottom, #fffef5, #ffffff);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.status-badge {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.status-badge.urgent {
+  background: #ff3b30;
+  color: white;
+}
+
+.status-badge.processing {
+  background: #faad14;
+  color: white;
+}
+
+.time-text {
+  font-size: 11px;
+  color: #a0aec0;
+}
+
+/* 用户信息 */
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.avatar {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, #ffb347, #ff9500);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: white;
+  font-weight: 700;
+}
+
+.info {
+  flex: 1;
+}
+
+.name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #2d3748;
+  display: block;
+}
+
+.phone {
+  font-size: 12px;
+  color: #718096;
+}
+
+/* 位置信息 */
+.location-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.location-icon {
+  font-size: 14px;
+}
+
+.address {
+  font-size: 12px;
+  color: #4a5568;
+  flex: 1;
+}
+
+.distance {
+  font-size: 12px;
+  color: #ff3b30;
+  font-weight: 600;
+}
+
+/* SOS类型 */
+.sos-type {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  background: #fff7f7;
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+
+.sos-icon {
+  font-size: 16px;
+}
+
+.sos-text {
+  font-size: 13px;
+  color: #ff3b30;
+  font-weight: 600;
+}
+
+/* 操作按钮 */
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.actions button {
+  flex: 1;
+  min-width: 90px;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+}
+
+.actions button::after {
+  border: none;
+}
+
+.btn-call {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+.btn-navigate {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.btn-accept {
+  background: linear-gradient(135deg, #ff6b6b, #ff3b30);
+  color: white;
+}
+
+.btn-complete {
+  background: linear-gradient(135deg, #52c41a, #389e0d);
+  color: white;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 24px;
+}
+
+.empty-icon {
+  font-size: 64px;
+  margin-bottom: 12px;
+}
+
+.empty-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #2d3748;
+  margin-bottom: 6px;
+}
+
+.empty-desc {
+  font-size: 12px;
+  color: #718096;
+}
+
+/* 弹窗 */
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 14px;
+  padding: 24px;
+  width: 85%;
+  max-width: 320px;
+}
+
+.modal-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #2d3748;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.modal-form {
+  margin-bottom: 20px;
+}
+
+.form-item {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4a5568;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.radio-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.radio-item text {
+  font-size: 13px;
+  color: #4a5568;
+}
+
+.form-textarea {
+  width: 100%;
+  height: 80px;
+  padding: 12px;
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #2d3748;
+  box-sizing: border-box;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-cancel {
+  flex: 1;
+  padding: 12px;
+  background: #f7fafc;
+  color: #718096;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+}
+
+.btn-confirm {
+  flex: 1;
+  padding: 12px;
+  background: linear-gradient(135deg, #ff6b6b, #ff3b30);
+  color: white;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+}
+
+.btn-cancel::after,
+.btn-confirm::after {
+  border: none;
+}

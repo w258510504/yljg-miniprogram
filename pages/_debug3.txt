@@ -1,0 +1,25 @@
+File size: 5293
+page-nav in content: False
+<!-- 导航栏 --> in content: True
+nav-header in content: True
+
+First 12 lines:
+L1: '<!-- 导航栏 -->'
+L2: '<view class="nav-header" style="padding-top: {{statusBarHeight}}px;">'
+L3: '  <view class="nav-content">'
+L4: '    <view class="back-btn" bindtap="goBack">'
+L5: '      <text class="back-arrow">[返回]</text>'
+L6: '    </view>'
+L7: '    <text class="nav-title">{{pageTitle}}</text>'
+L8: '    <view class="nav-placeholder"></view>'
+L9: '  </view>'
+L10: '</view>'
+L11: ''
+L12: '<!-- 银龄守护主页 v3.0 - 8大服务分类 -->'
+
+Found start at line 1
+L2: depth++ => 1 (nav-header)
+L6: </view> depth=1
+  -> end_idx = 6
+
+Replace lines 1 to 6

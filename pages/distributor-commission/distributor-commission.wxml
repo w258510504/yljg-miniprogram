@@ -1,0 +1,31 @@
+<!-- 页面导航 -->
+<page-nav title="佣金记录"></page-nav>
+
+
+<!-- 佣金记录 -->
+<view class="container">
+  <view class="summary-card">
+    <view class="summary-item">
+      <view class="summary-value" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">{{totalAmount}}</view>
+      <view class="summary-label">累计佣金(元)</view>
+    </view>
+  </view>
+
+  <view class="list-section">
+    <view class="list-item" wx:for="{{list}}" wx:key="id">
+      <view class="item-left">
+        <view class="item-order">订单号: #{{item.order_id}}</view>
+        <view class="item-time">{{item.created_at}}</view>
+      </view>
+      <view class="item-right">
+        <view class="item-amount">+{{item.commission_amount}}</view>
+        <view class="item-rate">{{item.commission_rate}}%</view>
+      </view>
+    </view>
+
+    <view class="empty" wx:if="{{!list.length}}">
+      <view class="empty-icon">💰</view>
+      <view class="empty-text">暂无佣金记录</view>
+    </view>
+  </view>
+</view>

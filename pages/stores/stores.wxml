@@ -1,0 +1,38 @@
+<!-- 页面导航 -->
+<page-nav title="附近门店"></page-nav>
+
+
+<!--pages/stores/stores.wxml-->
+<view class="container">
+  <view class="header">
+    <text class="title" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">选择门店</text>
+    <text class="subtitle">选择门店，享受该店专属服务</text>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <view class="store-list" wx:else>
+    <view class="store-card {{myStoreId === item.id ? 'active' : ''}}" wx:for="{{stores}}" wx:key="id">
+      <view class="store-info">
+        <view class="store-name">
+          {{item.name}}
+          <text class="bind-tag" wx:if="{{myStoreId === item.id}}">当前</text>
+        </view>
+        <view class="store-address" wx:if="{{item.address}}">📍 {{item.address}}</view>
+        <view class="store-phone" wx:if="{{item.contact_phone}}">📞 {{item.contact_phone}}</view>
+      </view>
+      <view class="store-actions">
+        <button class="action-btn" wx:if="{{item.contact_phone}}" bindtap="callStore" data-phone="{{item.contact_phone}}">电话</button>
+        <button class="action-btn primary" bindtap="enterStore" data-id="{{item.id}}" data-name="{{item.name}}">
+          进入
+        </button>
+      </view>
+    </view>
+
+    <view class="empty" wx:if="{{stores.length === 0}}">
+      <text>暂无门店信息</text>
+    </view>
+  </view>
+</view>

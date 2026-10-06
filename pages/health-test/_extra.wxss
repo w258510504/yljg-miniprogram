@@ -1,0 +1,22 @@
+
+/* 新增样式 - 匹配新版 WXML */
+.camera-tip {
+  text-align: center;
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 20rpx;
+  padding: 0 30rpx;
+}
+.camera-buttons {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 30rpx;
+  padding: 0 30rpx;
+}
+.preview-img {
+  width: 100%;
+  max-height: 600rpx;
+  border-radius: 16rpx;
+  background: #f5f5f5;
+}

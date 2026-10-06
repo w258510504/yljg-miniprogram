@@ -1,0 +1,81 @@
+<!-- 页面导航 -->
+<page-nav title="银龄守护"></page-nav>
+
+
+<view class="container">
+  <!-- 顶部说明 -->
+  <view class="header-desc">全天候守护您的安全与健康</view>
+
+  <!-- 守护状态卡片 -->
+  <view class="guardian-status-card">
+    <view class="shield-icon">🛡️</view>
+    <view class="status-text">守护已开启</view>
+    <view class="status-sub">实时监测中</view>
+    <view class="status-time">最后活跃: {{lastActive}}</view>
+  </view>
+
+  <!-- 守护功能列表 -->
+  <view class="guardian-features">
+    <view class="feature-item guardian-feature" bindtap="goEmergency">
+      <view class="feature-icon emergency">🆘</view>
+      <view class="feature-content">
+        <view class="feature-title">紧急求助</view>
+        <view class="feature-desc">一键呼叫紧急联系人</view>
+      </view>
+      <view class="feature-arrow">›</view>
+    </view>
+
+    <view class="feature-item guardian-feature" bindtap="goHealth">
+      <view class="feature-icon health">💓</view>
+      <view class="feature-content">
+        <view class="feature-title">智能设备</view>
+        <view class="feature-desc">智能设备状态与提醒</view>
+      </view>
+      <view class="feature-arrow">›</view>
+    </view>
+
+    <view class="feature-item guardian-feature" bindtap="goMedicine">
+      <view class="feature-icon medicine">💊</view>
+      <view class="feature-content">
+        <view class="feature-title">生活提醒</view>
+        <view class="feature-desc">生活事务定时提醒</view>
+      </view>
+      <view class="feature-arrow">›</view>
+    </view>
+
+    <view class="feature-item guardian-feature" bindtap="goContact">
+      <view class="feature-icon contact">👨‍👩‍👧</view>
+      <view class="feature-content">
+        <view class="feature-title">联系子女</view>
+        <view class="feature-desc">快速拨打家人电话</view>
+      </view>
+      <view class="feature-arrow">›</view>
+    </view>
+  </view>
+
+  <!-- 智能设备状态 -->
+  <view class="devices-section">
+    <view class="section-title">已绑定设备</view>
+    <view class="devices-card card">
+      <view class="device-item" wx:for="{{devices}}" wx:key="name">
+        <view class="device-icon">📱</view>
+        <view class="device-info">
+          <view class="device-name">{{item.name}}</view>
+          <view class="device-status {{item.online ? 'online' : 'offline'}}">
+            {{item.online ? '在线' : '离线'}}
+          </view>
+        </view>
+        <view class="device-time">{{item.lastOnline}}</view>
+      </view>
+      <view class="device-empty" wx:if="{{!devices || devices.length === 0}}">
+        <view class="empty-text">暂无绑定设备</view>
+        <button class="add-device-btn" bindtap="goAddDevice">+ 添加设备</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- SOS按钮 -->
+  <view class="sos-section">
+    <button class="sos-btn" bindtap="onSOS">🚨 紧急求助</button>
+  </view>
+</view>

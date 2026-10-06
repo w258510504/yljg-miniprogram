@@ -1,0 +1,66 @@
+<!-- 页面导航 -->
+<page-nav title="附近门店"></page-nav>
+
+
+<!--pages/nearby/nearby.wxml-->
+<view class="container">
+  <!-- 搜索栏 -->
+  <view class="search-bar" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">
+    <input class="search-input" placeholder="搜索门店名称或地址" value="{{keyword}}" bindinput="onSearch" />
+    <button class="search-btn" bindtap="onSearch">搜索</button>
+  </view>
+
+  <!-- 分类筛选 -->
+  <scroll-view class="category-scroll" scroll-x>
+    <view class="category-list">
+      <view class="category-item {{selectedCategory === '' ? 'active' : ''}}" bindtap="onCategoryChange" data-category="">
+        全部
+      </view>
+      <view class="category-item {{selectedCategory === 'pharmacy' ? 'active' : ''}}" bindtap="onCategoryChange" data-category="pharmacy">
+        日用
+      </view>
+      <view class="category-item {{selectedCategory === 'clinic' ? 'active' : ''}}" bindtap="onCategoryChange" data-category="clinic">
+        家政
+      </view>
+      <view class="category-item {{selectedCategory === 'nursing' ? 'active' : ''}}" bindtap="onCategoryChange" data-category="nursing">
+        养老院
+      </view>
+      <view class="category-item {{selectedCategory === 'meal' ? 'active' : ''}}" bindtap="onCategoryChange" data-category="meal">
+        餐饮
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 门店列表 -->
+  <scroll-view class="store-list" scroll-y bindscrolltolower="loadMore">
+    <view class="store-card" wx:for="{{stores}}" wx:key="id" bindtap="goStoreDetail" data-id="{{item.id}}">
+      <view class="store-cover">
+        <image class="store-img" src="{{item.cover || '/images/default-store.jpg'}}" mode="aspectFill" />
+        <view class="store-distance">{{item.distance ? item.distance + 'm' : '距离未知'}}</view>
+      </view>
+      <view class="store-info">
+        <view class="store-header">
+          <text class="store-name">{{item.name}}</text>
+          <view class="store-badge" wx:if="{{item.isOpen}}">营业中</view>
+          <view class="store-badge closed" wx:else>已打烊</view>
+        </view>
+        <text class="store-address">{{item.address}}</text>
+        <view class="store-meta">
+          <text class="store-tags">{{item.tags}}</text>
+          <text class="store-phone" bindtap="callStore" data-phone="{{item.contact_phone}}">📞 联系</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty" wx:if="{{!stores.length && !loading}}">
+      <text class="empty-icon">🏪</text>
+      <text class="empty-text">附近暂无门店</text>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{loading}}">
+      <text>加载中...</text>
+    </view>
+  </scroll-view>
+</view>

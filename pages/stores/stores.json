@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  },
+  "navigationBarTitleText": "附近门店",
+  "navigationStyle": "custom"
+}

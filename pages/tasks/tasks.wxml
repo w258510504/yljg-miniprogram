@@ -1,0 +1,152 @@
+<!-- 颐养到家 - 8大服务分类 + 员工展示 + 热门服务列表 -->
+<view class="container">
+  <!-- 调试信息（开发阶段显示） -->
+  <view style="background:#ffeb3b;padding:10px;font-size:12px;color:#333;" wx:if="{{true}}">
+    分类:{{categories.length}} 服务:{{allServices.length}} 精选:{{featuredServices.length}} 护工:{{caregivers.length}}
+  </view>
+
+  <!-- ===== 顶部状态栏占位 + 标题 ===== -->
+  <view class="header" style="padding-top: {{statusBarHeight}}px;">
+    <view class="header-inner">
+      <view class="header-avatar">
+        <text wx:if="{{userAvatarText && userAvatarText !== '微' && userAvatarText.length <= 2}}">{{userAvatarText}}</text>
+        <text wx:else>👤</text>
+      </view>
+      <view class="header-title">颐养到家</view>
+      <view class="header-points" bindtap="goTimePassbook">
+        <text>💰 {{userPoints || 0}}积分</text>
+      </view>
+    </view>
+    <view class="header-tip">使用积分可抵扣服务费用，10积分=1元</view>
+  </view>
+
+  <!-- ===== 精选服务横向滚动 ===== -->
+  <view class="featured-section" wx:if="{{featuredServices.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">⭐ 精选服务</text>
+      <text class="section-more" bindtap="scrollToAll">全部服务 ›</text>
+    </view>
+    <scroll-view class="featured-scroll" scroll-x show-scrollbar="{{false}}">
+      <view class="featured-spacer"></view>
+      <view class="featured-card {{item.isFeatured ? 'featured' : ''}}"
+            wx:for="{{featuredServices}}" wx:key="id"
+            bindtap="onServiceTap" data-id="{{item.id}}">
+        <view class="fc-icon" style="background: {{item.bgColor || '#FFF3E0'}};">
+          <text>{{item.icon || '✨'}}</text>
+        </view>
+        <view class="fc-name">{{item.name}}</view>
+        <view class="fc-desc">{{item.description || '专业服务'}}</view>
+        <view class="fc-price-row">
+          <text class="fc-price" wx:if="{{item.price > 0}}">¥{{item.priceDisplay}}</text>
+          <text class="fc-price free" wx:if="{{item.price <= 0 && item.points > 0}}">{{item.pointsDisplay}}积分</text>
+          <text class="fc-price free" wx:if="{{item.price <= 0 && item.points <= 0}}">免费</text>
+        </view>
+        <view class="fc-book-btn">立即预约</view>
+      </view>
+      <view class="featured-spacer"></view>
+    </scroll-view>
+  </view>
+
+  <!-- ===== 员工展示 ===== -->
+  <view class="caregiver-section" wx:if="{{caregivers.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">👩‍⚕️ 护工·保姆</text>
+      <text class="section-more" bindtap="goAllCaregivers">查看全部 ›</text>
+    </view>
+    <!-- 工种筛选 Tab -->
+    <scroll-view class="role-tabs" scroll-x wx:if="{{employeeRoles.length > 1}}" enhanced show-scrollbar="{{false}}">
+      <view class="role-tab {{employeeRoleFilter === 'all' ? 'active' : ''}}"
+            data-role="all" bindtap="setEmployeeRoleFilter">全部 ({{caregivers.length}})</view>
+      <view class="role-tab {{employeeRoleFilter === item.name ? 'active' : ''}}"
+            wx:for="{{employeeRoles}}" wx:key="name"
+            data-role="{{item.name}}" bindtap="setEmployeeRoleFilter">
+        {{item.name}} ({{item.count}})
+      </view>
+    </scroll-view>
+    <!-- 员工横向滚动 -->
+    <scroll-view class="caregiver-scroll" scroll-x show-scrollbar="{{false}}">
+      <view class="cg-spacer"></view>
+      <view class="caregiver-card" wx:for="{{filteredCaregivers}}" wx:key="id"
+            bindtap="goCaregiverDetail" data-id="{{item.id}}">
+        <view class="cg-avatar">
+          <image wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill" />
+          <text wx:else>{{item.name ? item.name[0] : '👩'}}</text>
+        </view>
+        <view class="cg-name">{{item.name || '员工'}}</view>
+        <view class="cg-role">{{item.role || '服务人员'}}</view>
+        <view class="cg-rating">⭐ {{item.rating || '5.00'}}</view>
+      </view>
+      <view class="cg-spacer"></view>
+    </scroll-view>
+  </view>
+
+  <!-- ===== 全部分类 ===== -->
+  <view class="categories-section" wx:if="{{categories.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">📋 全部分类</text>
+      <text class="section-sub">选择分类，快速找到所需服务</text>
+    </view>
+    <!-- 分类筛选 tab -->
+    <scroll-view class="filter-tabs" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="filter-tab {{categoryFilter === 'all' ? 'active' : ''}}"
+            bindtap="setCategoryFilter" data-key="all" data-id="0">
+        <text class="ft-text">全部服务</text>
+        <text class="ft-count">{{allCategoryCount}}项</text>
+      </view>
+      <view class="filter-tab {{categoryFilter === item.key ? 'active' : ''}}"
+            wx:for="{{categories}}" wx:key="key"
+            bindtap="setCategoryFilter" data-key="{{item.key}}" data-id="{{item.id}}">
+        <text class="ft-text">{{item.name}}</text>
+        <text class="ft-count" wx:if="{{item.count > 0}}">{{item.count}}项</text>
+      </view>
+    </scroll-view>
+    <!-- 8分类网格 -->
+    <view class="category-grid">
+      <view class="cat-item" wx:for="{{categories}}" wx:key="id"
+            bindtap="setCategoryFilter" data-key="{{item.key}}" data-id="{{item.id}}">
+        <view class="cat-icon-wrap" style="background: {{item.bgColor || '#FFF3E0'}};">
+          <text class="cat-icon">{{item.icon || '✨'}}</text>
+        </view>
+        <view class="cat-name">{{item.name}}</view>
+        <view class="cat-count" wx:if="{{item.count > 0}}">{{item.count}}项服务</view>
+        <view class="cat-count muted" wx:if="{{!item.count}}">暂无服务</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 热门服务列表 ===== -->
+  <view class="hot-services-section" id="hot-services">
+    <view class="section-header">
+      <text class="section-title">🔥 {{categoryFilter === 'all' ? '热门服务' : currentCategoryName}}</text>
+    </view>
+    <view class="service-list">
+      <view class="service-item" wx:for="{{displayServices}}" wx:key="id"
+            bindtap="onServiceTap" data-id="{{item.id}}">
+        <view class="si-left">
+          <view class="si-category-tag" style="background: {{item.bgColor || '#f7fafc'}};">
+            <text>{{item.categoryName || item.icon || '✨'}}</text>
+          </view>
+        </view>
+        <view class="si-right">
+          <view class="si-name-row">
+            <text class="si-name">{{item.name}}</text>
+          </view>
+          <text class="si-desc">{{item.description || '专业服务，用心呵护'}}</text>
+          <view class="si-price-row">
+            <text class="si-cash" wx:if="{{item.price > 0}}">¥{{item.priceDisplay}}</text>
+            <text class="si-pts" wx:if="{{item.points > 0}}">{{item.pointsDisplay}}积分</text>
+            <text class="si-free" wx:if="{{item.price <= 0 && item.points <= 0}}">免费</text>
+          </view>
+        </view>
+        <view class="si-arrow">›</view>
+      </view>
+    </view>
+    <view class="empty-tip" wx:if="{{displayServices.length === 0 && !servicesLoading}}">
+      <text>该分类暂无服务</text>
+    </view>
+  </view>
+
+  <!-- ===== 底部占位 ===== -->
+  <view style="height: 40px;"></view>
+
+</view>

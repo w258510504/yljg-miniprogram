@@ -1,0 +1,147 @@
+<!-- 页面导航 -->
+<page-nav title="创建任务"></page-nav>
+
+<!-- pages/task/create/create.wxml -->
+<view class="container">
+
+  <!-- 顶部标题 -->
+  <view class="header">
+    <text class="title">📝 提交服务请求</text>
+    <text class="subtitle">填写服务信息，门店将尽快与您联系确认</text>
+  </view>
+
+  <!-- 已选服务卡片 -->
+  <view class="service-card" wx:if="{{serviceName}}">
+    <text class="service-label">已选服务</text>
+    <text class="service-name">{{serviceName}}</text>
+  </view>
+  <view class="service-tip" wx:else>
+    <text>请从「服务推荐」或「服务项目」页面选择服务后再提交</text>
+  </view>
+
+  <!-- ===== 服务地址 ===== -->
+  <view class="form-section">
+    <view class="form-label">📍 服务地址 <text class="required">*</text></view>
+    <view class="address-row" bindtap="chooseLocation">
+      <text class="address-text {{address ? '' : 'placeholder'}}">{{address || '点击选择位置'}}</text>
+      <text class="address-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- ===== 联系人 ===== -->
+  <view class="form-section">
+    <view class="form-label">👤 联系人 <text class="required">*</text></view>
+    <input
+      class="form-input"
+      placeholder="请输入联系人姓名"
+      placeholder-class="input-placeholder"
+      value="{{contactName}}"
+      bindinput="onContactNameInput"
+      data-field="contactName"
+    />
+  </view>
+
+  <!-- ===== 联系电话 ===== -->
+  <view class="form-section">
+    <view class="form-label">📞 联系电话 <text class="required">*</text></view>
+    <input
+      class="form-input"
+      type="number"
+      maxlength="11"
+      placeholder="请输入手机号"
+      placeholder-class="input-placeholder"
+      value="{{contactPhone}}"
+      bindinput="onContactPhoneInput"
+      data-field="contactPhone"
+    />
+  </view>
+
+  <!-- ===== 预约时间 ===== -->
+  <view class="form-section">
+    <view class="form-label">🕐 预约日期 <text class="required">*</text></view>
+    <picker mode="date" value="{{appointmentDate}}" bindchange="bindDateChange">
+      <view class="picker-row">
+        <text class="{{appointmentDate ? '' : 'placeholder'}}">{{appointmentDate || '请选择预约日期'}}</text>
+        <text class="arrow">›</text>
+      </view>
+    </picker>
+  </view>
+
+  <view class="form-section">
+    <view class="form-label">🕐 预约时间 <text class="required">*</text></view>
+    <picker mode="time" value="{{appointmentTime}}" bindchange="bindTimeChange">
+      <view class="picker-row">
+        <text class="{{appointmentTime ? '' : 'placeholder'}}">{{appointmentTime || '请选择预约时间'}}</text>
+        <text class="arrow">›</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- ===== 指定护工（可选）====== -->
+  <view class="form-section">
+    <view class="form-label">👩‍⚕️ 指定护工 <text class="optional">（可选）</text></view>
+
+    <!-- 已选中护工 -->
+    <view class="selected-caregiver" wx:if="{{selectedCaregiver}}" bindtap="toggleCaregiverPicker">
+      <view class="cg-avatar-small">{{selectedCaregiver.name[0]}}</view>
+      <view class="cg-info-small">
+        <text class="cg-name-small">{{selectedCaregiver.name}}</text>
+        <text class="cg-role-small">{{selectedCaregiver.role}} · ⭐{{selectedCaregiver.rating}}</text>
+      </view>
+      <view class="cg-actions">
+        <text class="cg-change">切换</text>
+        <text class="cg-remove" catchtap="clearCaregiver">✕</text>
+      </view>
+    </view>
+
+    <!-- 未选中，显示选择按钮 -->
+    <view class="caregiver-pick-btn" bindtap="toggleCaregiverPicker" wx:else>
+      <text>选择指定护工</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <!-- 护工选择列表 -->
+    <view class="caregiver-list" wx:if="{{showCaregiverPicker}}">
+      <view class="caregiver-loading" wx:if="{{caregiversLoading}}">加载中...</view>
+      <view class="caregiver-empty" wx:elif="{{caregivers.length === 0}}">附近暂无可用护工</view>
+      <view
+        class="caregiver-item {{selectedCaregiver && selectedCaregiver.id === item.id ? 'active' : ''}}"
+        wx:for="{{caregivers}}"
+        wx:key="id"
+        bindtap="selectCaregiver"
+        data-idx="{{index}}">
+        <view class="cg-avatar-small">{{item.name[0]}}</view>
+        <view class="cg-info-small">
+          <text class="cg-name-small">{{item.name}}</text>
+          <text class="cg-role-small">{{item.role || '护工'}} · ⭐{{item.rating || '5.0'}} · 距您{{item.distance || '--'}}米</text>
+        </view>
+        <text class="check-icon" wx:if="{{selectedCaregiver && selectedCaregiver.id === item.id}}">✓</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 备注 ===== -->
+  <view class="form-section">
+    <view class="form-label">💬 备注 <text class="optional">（可选）</text></view>
+    <textarea
+      class="form-textarea"
+      placeholder="如有特殊需求，请在此说明，如：需要携带工具、宠物注意、入口指引等"
+      placeholder-class="input-placeholder"
+      value="{{remark}}"
+      bindinput="onRemarkInput"
+      maxlength="200"
+    ></textarea>
+    <text class="char-count">{{remark.length || 0}}/200</text>
+  </view>
+
+  <!-- ===== 提交按钮 ===== -->
+  <view class="submit-section">
+    <button
+      class="submit-btn {{submitting ? 'disabled' : ''}}"
+      bindtap="submitOrder"
+      disabled="{{submitting}}">
+      {{submitting ? '提交中...' : '提交服务请求'}}
+    </button>
+  </view>
+
+</view>

@@ -1,0 +1,149 @@
+/* 导航栏样式 */
+.nav-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.nav-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  padding: 0 20rpx;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  padding: 16rpx;
+  min-width: 100rpx;
+}
+
+.back-arrow {
+  color: #fff;
+  font-size: 32rpx;
+}
+
+.nav-title {
+  color: #fff;
+  font-size: 34rpx;
+  font-weight: 600;
+  flex: 1;
+  text-align: center;
+}
+
+.nav-placeholder {
+  min-width: 100rpx;
+  width: 116rpx;
+}
+
+/* pages/stores/stores.wxss — 暖色调门店选择页 */
+.container {
+  padding: 20rpx;
+  background: #fdf8f4;
+  min-height: 100vh;
+}
+
+.header {
+  padding: 30rpx;
+  background: linear-gradient(135deg, #fff8f0 0%, #ffecd2 100%);
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #5a4030;
+  display: block;
+}
+
+.subtitle {
+  font-size: 26rpx;
+  color: #b09070;
+  margin-top: 10rpx;
+  display: block;
+}
+
+.loading, .empty {
+  text-align: center;
+  padding: 80rpx;
+  color: #b09070;
+  font-size: 28rpx;
+}
+
+.store-card {
+  background: #fff;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+  border: 2rpx solid #f5d5a8;
+  overflow: hidden;
+}
+
+.store-card.active {
+  border-color: #fa8c16;
+  background: #fffbf0;
+}
+
+.store-info {
+  padding: 24rpx;
+}
+
+.store-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #5a4030;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.bind-tag {
+  font-size: 22rpx;
+  background: #fa8c16;
+  color: #fff;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  font-weight: normal;
+}
+
+.store-address {
+  font-size: 26rpx;
+  color: #b09070;
+  margin-top: 10rpx;
+}
+
+.store-phone {
+  font-size: 26rpx;
+  color: #b09070;
+  margin-top: 6rpx;
+}
+
+.store-actions {
+  display: flex;
+  border-top: 1rpx solid #f5e6d0;
+}
+
+.action-btn {
+  flex: 1;
+  font-size: 28rpx;
+  padding: 24rpx;
+  background: #fff;
+  border: none;
+  border-radius: 0;
+  color: #b09070;
+}
+
+.action-btn.primary {
+  color: #fa8c16;
+  font-weight: bold;
+  border-left: 1rpx solid #f5e6d0;
+}
+
+.store-card.active .action-btn.primary {
+  display: none;
+}

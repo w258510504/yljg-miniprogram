@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "帮助中心",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

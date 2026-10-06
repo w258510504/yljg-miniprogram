@@ -1,0 +1,62 @@
+<!-- 页面导航 -->
+<page-nav title="选择店铺"></page-nav>
+
+
+<view class="container">
+  <!-- 顶部说明 -->
+  <view class="header-desc">选择您要绑定的时间银行服务店铺</view>
+
+  <!-- 定位栏 -->
+  <view class="location-bar">
+    <view class="location-info">
+      <text class="location-icon">📍</text>
+      <text class="location-text">{{location}}</text>
+    </view>
+    <view class="relocate-btn" bindtap="onRelocate">
+      <text class="relocate-icon">🔄</text>
+      <text class="relocate-text">重新定位</text>
+    </view>
+  </view>
+
+  <!-- 附近店铺 -->
+  <view class="stores-section">
+    <view class="section-title">附近的店铺</view>
+    <view class="stores-list">
+      <view
+        class="store-card {{selectedId === item.id ? 'selected' : ''}}"
+        wx:for="{{stores}}"
+        wx:key="id"
+        bindtap="onSelectStore"
+        data-id="{{item.id}}"
+      >
+        <view class="store-header-row">
+          <view class="store-name">{{item.name}}</view>
+          <view class="store-selected-badge" wx:if="{{selectedId === item.id}}">✓ 已选</view>
+        </view>
+        <view class="store-tags">
+          <text class="store-tag" wx:for="{{item.tags}}" wx:key="index" wx:for-item="tag">{{tag}}</text>
+        </view>
+        <view class="store-info-row">
+          <view class="store-distance">🚶 {{item.distance ? item.distance + 'm' : '未知'}}</view>
+          <view class="store-rating">⭐ {{item.rating}}分</view>
+          <view class="store-phone" bindtap="onCallStore" data-phone="{{item.phone}}">📞 联系</view>
+        </view>
+        <view class="store-address">{{item.address}}</view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{stores.length === 0 && !loading}}">
+      <view class="empty-icon">🏪</view>
+      <view class="empty-title">暂无附近店铺</view>
+      <view class="empty-desc">正在努力拓展中，请稍后再试</view>
+    </view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-bar">
+    <button class="confirm-btn {{selectedId ? 'active' : ''}}" bindtap="onConfirm">
+      确认绑定
+    </button>
+  </view>
+</view>

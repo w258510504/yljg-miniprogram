@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "智慧养老设备查看",
+  "navigationBarBackgroundColor": "#1677ff",
+  "navigationBarTextStyle": "white",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

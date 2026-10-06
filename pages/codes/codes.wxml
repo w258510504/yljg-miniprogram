@@ -1,0 +1,44 @@
+<!-- 页面导航 -->
+<page-nav title="我的核销码"></page-nav>
+
+
+<!--miniprogram/pages/codes/codes.wxml-->
+<view class="container">
+  <!-- Tab 切换 -->
+  <view class="tabs">
+    <view class="tab {{activeTab === 'pending' ? 'active' : ''}}" 
+          data-tab="pending" bindtap="switchTab" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">待使用</view>
+    <view class="tab {{activeTab === 'redeemed' ? 'active' : ''}}" 
+          data-tab="redeemed" bindtap="switchTab">已核销</view>
+    <view class="tab {{activeTab === 'expired' ? 'active' : ''}}" 
+          data-tab="expired" bindtap="switchTab">已过期</view>
+  </view>
+
+  <!-- 核销码列表 -->
+  <view class="code-list" wx:if="{{!loading}}">
+    <view class="empty" wx:if="{{filteredCodes.length === 0}}">
+      <text>暂无核销码</text>
+    </view>
+    
+    <view class="code-item" wx:for="{{filteredCodes}}" wx:key="id" 
+          bindtap="showCode" data-code="{{item}}">
+      <view class="code-header">
+        <text class="code-num">{{item.code}}</text>
+        <text class="code-status status-{{item.status}}">{{item.status === 'verified' ? '已核销' : (item.status === 'cancelled' ? '已取消' : '待使用')}}</text>
+      </view>
+      <view class="code-body">
+        <text class="product-name">{{item.product_name}}</text>
+        <text class="points">消耗 {{item.points}} 积分</text>
+      </view>
+      <view class="code-footer">
+        <text class="time">兑换时间：{{item.created_at}}</text>
+        <button class="copy-btn" catchtap="copyCode" data-code="{{item}}">复制</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+</view>

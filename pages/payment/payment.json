@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "支付",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  },
+  "navigationStyle": "custom"
+}

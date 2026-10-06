@@ -1,0 +1,72 @@
+<!-- 页面导航 -->
+<page-nav title="紧急求助"></page-nav>
+
+<!--pages/emergency/sos/sos.wxml-->
+<view class="emergency-page">
+  <!-- 顶部导航 -->
+  <view class="emergency-nav">
+    <view class="nav-btn exit-btn" bindtap="goHome">
+      <text class="nav-label">首页</text>
+      <text class="nav-arrow">⌂</text>
+    </view>
+  </view>
+
+  <!-- SOS按钮区域 -->
+  <view class="sos-container">
+    <view 
+      class="sos-button {{sosStarted && isCounting ? 'counting' : ''}} {{isSending ? 'sending' : ''}}"
+      bindlongpress="onSosLongPress"
+      bindtouchend="cancelSos"
+    >
+      <text class="sos-text" wx:if="{{!sosStarted && !isSending}}">SOS 长按3秒求助</text>
+      <text class="sos-countdown" wx:if="{{sosStarted && isCounting}}">{{countdown}}</text>
+      <text class="sos-sending" wx:if="{{isSending}}">发送中...</text>
+    </view>
+    
+    <text class="sos-hint">遇到紧急情况，长按上方按钮3秒</text>
+    <text class="sos-hint-sub">系统将自动发送您的位置给紧急联系人和门店</text>
+  </view>
+
+  <!-- 紧急联系人 -->
+  <view class="contacts-section">
+    <view class="section-header">
+      <text class="section-title">紧急联系人</text>
+      <text class="add-btn" bindtap="addContact">+ 添加</text>
+    </view>
+    
+    <view class="contact-list" wx:if="{{contacts.length}}">
+      <view class="contact-item" wx:for="{{contacts}}" wx:key="id">
+        <view class="contact-avatar">{{item.name[0]}}</view>
+        <view class="contact-info">
+          <text class="contact-name">{{item.name}}</text>
+          <text class="contact-rel">{{item.relationship || '联系人'}}</text>
+        </view>
+        <button class="btn-call" bindtap="callContact" data-phone="{{item.phone}}">呼叫</button>
+      </view>
+    </view>
+    
+    <view class="empty-contacts" wx:else>
+      <text class="empty-text">暂无紧急联系人</text>
+      <text class="empty-tip">添加联系人后，求助时会自动通知他们</text>
+    </view>
+  </view>
+
+  <!-- 快捷电话 -->
+  <view class="quick-calls">
+    <view class="quick-call-item" bindtap="callContact" data-phone="120">
+      <text class="quick-icon">🏥</text>
+      <text class="quick-label">急救中心</text>
+      <text class="quick-number">120</text>
+    </view>
+    <view class="quick-call-item" bindtap="callContact" data-phone="110">
+      <text class="quick-icon">🚓</text>
+      <text class="quick-label">报警电话</text>
+      <text class="quick-number">110</text>
+    </view>
+    <view class="quick-call-item" bindtap="callContact" data-phone="119">
+      <text class="quick-icon">🚒</text>
+      <text class="quick-label">消防电话</text>
+      <text class="quick-number">119</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "银龄守护",
+  "navigationBarBackgroundColor": "#e3f2fd",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#e3f2fd",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  },
+  "navigationStyle": "custom"
+}

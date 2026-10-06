@@ -1,0 +1,37 @@
+<!-- 页面导航 -->
+<page-nav title="申请提现"></page-nav>
+
+
+<!-- 提现到微信零钱 -->
+<view class="container">
+  <view class="balance-card">
+    <view class="balance-label" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">可提现金额(元)</view>
+    <view class="balance-value">¥{{withdrawable}}</view>
+    <view class="balance-all" bindtap="setAllAmount">全部提现</view>
+  </view>
+
+  <!-- 微信收款卡片 -->
+  <view class="wechat-pay-card">
+    <view class="wechat-icon">💚</view>
+    <view class="wechat-info">
+      <view class="wechat-title">提现到微信零钱</view>
+      <view class="wechat-desc">实时到账，无需审核</view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-item">
+      <text class="form-label">提现金额</text>
+      <input class="form-input" type="digit" placeholder="请输入提现金额" value="{{amount}}" bindinput="onAmountInput" />
+    </view>
+  </view>
+
+  <button class="submit-btn" bindtap="submitWithdraw" loading="{{submitting}}">确认提现</button>
+
+  <view class="tips">
+    <view class="tip-title">提现说明</view>
+    <view class="tip-item">1. 提现实时到账微信零钱，无需审核</view>
+    <view class="tip-item">2. 单笔最低 1 元，单日上限 5000 元</view>
+    <view class="tip-item">3. 如遇问题请联系客服 18056723466</view>
+  </view>
+</view>

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "我的团队",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  },
+  "navigationStyle": "custom"
+}

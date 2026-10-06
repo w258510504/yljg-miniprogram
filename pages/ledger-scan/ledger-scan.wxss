@@ -1,0 +1,198 @@
+/* 扫小票记账 */
+
+/* 拍照区域 */
+.section {
+  margin: 0 24rpx 24rpx;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 28rpx;
+}
+.section-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.photo-area {
+  border-radius: 16rpx;
+  overflow: hidden;
+  background: #fafafa;
+}
+.photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60rpx 40rpx;
+  border: 2rpx dashed #e0e0e0;
+  border-radius: 16rpx;
+}
+.photo-icon { font-size: 64rpx; margin-bottom: 16rpx; }
+.photo-hint { font-size: 26rpx; color: #999; margin-bottom: 28rpx; }
+.photo-btns { display: flex; gap: 24rpx; }
+.photo-btn {
+  padding: 20rpx 40rpx;
+  border-radius: 36rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  border: none;
+}
+.photo-btn::after { border: none; }
+.camera-btn { background: linear-gradient(135deg, #ff9500, #ff6b35); color: #fff; }
+.album-btn { background: #f0f0f0; color: #333; }
+
+.photo-preview {
+  width: 100%;
+  border-radius: 16rpx;
+}
+.photo-actions {
+  display: flex;
+  justify-content: center;
+  gap: 48rpx;
+  padding: 20rpx 0 10rpx;
+  font-size: 26rpx;
+}
+.photo-retake { color: #42a5f5; }
+.photo-del { color: #ff3b30; }
+
+/* 表单行 */
+.form-row {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+.form-label {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  width: 100rpx;
+  flex-shrink: 0;
+}
+.picker-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.picker-text { font-size: 28rpx; color: #333; }
+.picker-arrow { font-size: 28rpx; color: #ccc; }
+
+/* 明细区域 */
+.items-section {
+  margin-top: 24rpx;
+  background: #fafafa;
+  border-radius: 12rpx;
+  padding: 24rpx;
+}
+.items-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+.items-title { font-size: 26rpx; font-weight: 600; color: #333; }
+.items-add { font-size: 26rpx; color: #ff9500; font-weight: 600; }
+
+.item-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+.item-index {
+  width: 40rpx;
+  height: 40rpx;
+  background: #ff9500;
+  color: #fff;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 40rpx;
+  font-size: 22rpx;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+.item-input {
+  background: #fff;
+  border-radius: 8rpx;
+  padding: 12rpx 16rpx;
+  font-size: 26rpx;
+  height: 60rpx;
+}
+.name-input { flex: 1; margin-right: 8rpx; }
+.price-input { width: 120rpx; text-align: right; margin-right: 4rpx; }
+.item-unit { font-size: 24rpx; color: #999; margin-right: 8rpx; }
+.item-del {
+  font-size: 32rpx;
+  color: #ff3b30;
+  padding: 4rpx 8rpx;
+}
+
+.item-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 0 0;
+  border-top: 1rpx solid #eee;
+  margin-top: 8rpx;
+}
+.total-label { font-size: 28rpx; font-weight: 600; color: #333; }
+.total-value { font-size: 40rpx; font-weight: 900; color: #ff6b35; }
+
+/* 快捷金额 */
+.quick-amounts {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  flex-wrap: wrap;
+}
+.quick-title { font-size: 24rpx; color: #999; margin-right: 12rpx; }
+.quick-tags { display: flex; gap: 12rpx; flex-wrap: wrap; }
+.quick-tag {
+  padding: 8rpx 24rpx;
+  background: #fff3e0;
+  color: #ff9500;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  border: 1rpx solid #ffe0b2;
+}
+
+/* 备注 */
+.note-input {
+  flex: 1;
+  font-size: 26rpx;
+  padding: 12rpx 0;
+}
+
+/* 提交 */
+.submit-section {
+  padding: 16rpx 24rpx 48rpx;
+}
+.submit-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #ff9500, #ff6b35);
+  color: #fff;
+  border: none;
+  border-radius: 44rpx;
+  padding: 28rpx 0;
+  font-size: 32rpx;
+  font-weight: 700;
+  box-shadow: 0 4rpx 16rpx rgba(255, 107, 53, 0.3);
+}
+.submit-btn::after { border: none; }
+
+/* OCR 识别状态 */
+.ocr-status {
+  text-align: center;
+  padding: 16rpx 0;
+  font-size: 26rpx;
+  color: #666;
+}
+.ocr-loading {
+  color: #ff9500;
+  font-weight: 500;
+}
+.ocr-done {
+  color: #52c41a;
+  font-weight: 500;
+}

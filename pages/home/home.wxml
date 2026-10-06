@@ -1,0 +1,239 @@
+<!-- 首页 v2.0 - 新设计 -->
+<view class="container">
+  <!-- 顶部导航（自定义） -->
+  <view class="home-top-nav">
+    <view class="nav-left">
+      <view class="app-logo">银</view>
+      <view class="app-name">银龄时光</view>
+    </view>
+    <view class="nav-right">
+      <view class="points-badge" bindtap="goToPage" data-page="profile">
+        <text>💰</text>
+        <text>{{points ? points : '0'}}积分</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 轮播推荐 -->
+  <view class="banner-section" wx:if="{{false}}"></view>
+
+  <!-- 特色服务滚动（附近门店服务） -->
+  <view class="featured-section" wx:if="{{featuredServices.length > 0}}">
+    <view class="featured-header">
+      <view class="featured-title">🏪 附近门店特色服务</view>
+      <view class="featured-more" bindtap="goToPage" data-page="store">查看更多 ›</view>
+    </view>
+    <scroll-view class="featured-scroll" scroll-x>
+      <view class="featured-card" wx:for="{{featuredServices}}" wx:key="id" bindtap="goServiceDetail" data-id="{{item.id}}">
+        <view class="featured-icon">{{item.icon || '👨‍⚕️'}}</view>
+        <view class="featured-name">{{item.name}}</view>
+        <view class="featured-store">{{item.store_name}}</view>
+        <view class="featured-price">{{item.price > 0 ? '¥' + item.price + '/' + (item.unit || '次') : '咨询客服'}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 核心模块 -->
+  <view class="core-modules">
+    <!-- 时间存折 -->
+    <view class="module-card time-bank" bindtap="goTimePassbook">
+      <view class="module-header">
+        <view class="module-title">⏰ 时间存折</view>
+        <view class="module-arrow">›</view>
+      </view>
+      <view class="module-desc">帮助别人的每一分钟，都是您闪闪发光的时刻</view>
+      <view class="module-stats">
+        <view class="stat-item">
+          <text class="stat-icon">⏱️</text>
+          <text class="stat-value">{{points}}</text>
+          <text class="stat-label">积分</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-icon">🔥</text>
+          <text class="stat-value">{{todayPoints}}</text>
+          <text class="stat-label">今日获得</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-icon">📋</text>
+          <text class="stat-value">{{pendingCount}}</text>
+          <text class="stat-label">待审核</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 银龄守护 -->
+    <view class="module-card guardian" bindtap="goGuardian">
+      <view class="guardian-header">
+        <view class="guardian-title">
+          <text class="guardian-icon">❤️</text>
+          <text class="guardian-name">银龄守护</text>
+          <view class="guardian-badge">上门服务 · 全程陪伴</view>
+        </view>
+        <view class="guardian-arrow">›</view>
+      </view>
+      <!-- 服务分类网格 -->
+      <view class="guardian-categories">
+        <view class="gc-item" bindtap="goGuardianService" data-cat="companion">
+          <text class="gc-icon">🏥</text>
+          <text class="gc-name">上门服务</text>
+        </view>
+        <view class="gc-item" bindtap="goGuardianService" data-cat="visit">
+          <text class="gc-icon">🏠</text>
+          <text class="gc-name">上门探访</text>
+        </view>
+        <view class="gc-item" bindtap="goGuardianService" data-cat="nursing">
+          <text class="gc-icon">🏡</text>
+          <text class="gc-name">养老院咨询</text>
+        </view>
+        <view class="gc-item" bindtap="goGuardianService" data-cat="farm">
+          <text class="gc-icon">🌾</text>
+          <text class="gc-name">农活帮护</text>
+        </view>
+        <view class="gc-item" bindtap="goGuardianService" data-cat="birthday">
+          <text class="gc-icon">🎂</text>
+          <text class="gc-name">生日陪伴</text>
+        </view>
+        <view class="gc-item" bindtap="goGuardianService" data-cat="errand">
+          <text class="gc-icon">🛒</text>
+          <text class="gc-name">跑腿代劳</text>
+        </view>
+        <view class="gc-item" bindtap="goGuardianService" data-cat="renovation">
+          <text class="gc-icon">🔧</text>
+          <text class="gc-name">适老改造</text>
+        </view>
+        <view class="gc-item" bindtap="goGuardianService" data-cat="health">
+          <text class="gc-icon">📱</text>
+          <text class="gc-name">智能设备</text>
+        </view>
+      </view>
+      <!-- 守望者入口 -->
+      <view class="guardian-guardian-entry" bindtap="goGuardianRegister">
+        <text class="gd-icon">🛡️</text>
+        <text class="gd-text">成为银龄守望者 · 陪伴老人获得收益</text>
+        <text class="gd-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 服务推荐（从API动态加载） -->
+  <view class="recommend-section" wx:if="{{recommendedServices.length}}">
+    <view class="section-header">
+      <view class="section-title">🏥 服务推荐</view>
+      <view class="section-more" bindtap="goToPage" data-page="tasks">查看更多 ›</view>
+    </view>
+    
+    <view class="recommend-grid">
+      <view class="recommend-card" wx:for="{{recommendedServices}}" wx:key="id" bindtap="goServiceDetail" data-id="{{item.id}}">
+        <view class="recommend-icon">{{item.icon || '👨‍⚕️'}}</view>
+        <view class="recommend-name">{{item.name}}</view>
+        <view class="recommend-desc">{{item.desc || item.description}}</view>
+        <view class="recommend-price">{{item.price ? '¥' + item.price + '/次' : '咨询客服'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 积分规则活动区 -->
+  <view class="recommend-section" wx:if="{{pointsRules.length}}">
+    <view class="section-header">
+      <view class="section-title">🎯 积分活动</view>
+      <view class="section-more" bindtap="goTimePassbook">查看全部 ›</view>
+    </view>
+    
+    <scroll-view class="rules-scroll" scroll-x>
+      <view class="rule-card" wx:for="{{pointsRules}}" wx:key="id" bindtap="showApplyModal" data-rule="{{item}}">
+        <view class="rule-emoji">{{item.icon}}</view>
+        <view class="rule-name">{{item.name}}</view>
+        <view class="rule-points">{{item.points}}积分</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 常用功能 -->
+  <view class="features-section">
+    <view class="section-header">
+      <view class="section-title">📱 常用功能</view>
+    </view>
+    
+    <view class="features-grid">
+      <view class="feature-item" bindtap="goToPage" data-page="market">
+        <view class="feature-icon">🛍️</view>
+        <view class="feature-name">乐龄商城</view>
+      </view>
+      
+      <view class="feature-item" bindtap="goHealthDevice">
+        <view class="feature-icon">📱</view>
+        <view class="feature-name">设备管理</view>
+      </view>
+      
+      <view class="feature-item" bindtap="goToPage" data-page="tasks">
+        <view class="feature-icon">🏥</view>
+        <view class="feature-name">颐养到家</view>
+      </view>
+      
+      
+      <view class="feature-item" bindtap="goToPage" data-page="orders">
+        <view class="feature-icon">📋</view>
+        <view class="feature-name">我的订单</view>
+      </view>
+      
+      <view class="feature-item" bindtap="goGuardian">
+        <view class="feature-icon">❓</view>
+        <view class="feature-name">帮助中心</view>
+      </view>
+      
+      <view class="feature-item" bindtap="goToSOS">
+        <view class="feature-icon">📞</view>
+        <view class="feature-name">联系我们</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最近活动 -->
+  <view class="recommend-section" wx:if="{{recentActivities.length}}">
+    <view class="section-header">
+      <view class="section-title">📊 最近活动</view>
+    </view>
+    
+    <view class="activity-list">
+      <view class="activity-item" wx:for="{{recentActivities}}" wx:key="id">
+        <view class="activity-dot {{item.typeClass}}"></view>
+        <view class="activity-content">
+          <view class="activity-name">{{item.name}}</view>
+          <view class="activity-time">{{item.time}}</view>
+        </view>
+        <view class="activity-points {{item.typeClass}}">
+          {{item.pointsPrefix}}{{item.points}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 悬浮快捷按钮（底部左右大按钮） -->
+  <view class="floating-buttons">
+    <view class="floating-btn emergency" bindtap="goToSOS">
+      <text class="btn-icon">🆘</text>
+      <text class="btn-text">紧急求助</text>
+    </view>
+  </view>
+
+  <!-- 积分申请弹窗 -->
+  <view class="modal-mask" wx:if="{{showApplyModal}}" bindtap="closeApplyModal">
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-title">申请积分</view>
+      <view class="modal-rule">
+        <text class="modal-rule-emoji">{{applyRule.icon}}</text>
+        <text class="modal-rule-name">{{applyRule.name}}</text>
+        <text class="modal-rule-points">+{{applyRule.points}}积分</text>
+      </view>
+      <textarea class="modal-textarea" placeholder="请描述您完成的活动内容..." value="{{applyRemark}}" bindinput="onRemarkInput"></textarea>
+      <view class="modal-image" bindtap="chooseImage">
+        <image wx:if="{{applyImage}}" src="{{applyImage}}" mode="aspectFill" class="preview-image"></image>
+        <text wx:else>+ 添加图片（选填）</text>
+      </view>
+      <view class="modal-buttons">
+        <view class="modal-btn cancel" bindtap="closeApplyModal">取消</view>
+        <view class="modal-btn confirm" bindtap="submitApply">提交申请</view>
+      </view>
+    </view>
+  </view>
+</view>

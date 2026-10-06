@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "紧急求助",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

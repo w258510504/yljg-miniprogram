@@ -1,0 +1,318 @@
+/* 导航栏样式 */
+.nav-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.nav-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  padding: 0 20rpx;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  padding: 16rpx;
+  min-width: 100rpx;
+}
+
+.back-arrow {
+  color: #fff;
+  font-size: 32rpx;
+}
+
+.nav-title {
+  color: #fff;
+  font-size: 34rpx;
+  font-weight: 600;
+  flex: 1;
+  text-align: center;
+}
+
+.nav-placeholder {
+  min-width: 100rpx;
+  width: 116rpx;
+}
+
+/* pages/device-manage/device-manage.wxss */
+.container {
+  min-height: 100vh;
+  background: #fafbfc;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+}
+
+/* 头部背景 */
+.device-header-bg {
+  background: linear-gradient(135deg, var(--color-blue), var(--color-purple));
+  padding-bottom: 20px;
+}
+
+.device-header-bg .back-btn {
+  color: #ffffff;
+}
+
+.device-header-bg .page-title-text {
+  color: #ffffff;
+}
+
+/* 设备概览卡片 */
+.overview-card {
+  margin: -12px 16px 16px;
+  background: #ffffff;
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  z-index: 2;
+}
+
+.overview-icon {
+  font-size: 40px;
+  width: 56px;
+  height: 56px;
+  background: var(--color-blue-bg);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.overview-info {
+  flex: 1;
+}
+
+.overview-count {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--color-text-primary);
+  margin-bottom: 2px;
+}
+
+.overview-desc {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+/* 设备列表 */
+.devices-section {
+  padding: 0 16px;
+  padding-bottom: 100px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  margin-bottom: 12px;
+}
+
+.loading-state {
+  text-align: center;
+  padding: 60px 0;
+}
+
+.loading-text {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.devices-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.device-card {
+  background: #ffffff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.device-main {
+  display: flex;
+  align-items: center;
+  padding: 18px 16px;
+  gap: 14px;
+  min-height: 44px;
+}
+
+.device-main:active {
+  background: #f7fafc;
+}
+
+.device-icon {
+  font-size: 36px;
+  width: 52px;
+  height: 52px;
+  background: var(--color-orange-bg);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.device-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.device-name {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--color-text-primary);
+  margin-bottom: 2px;
+}
+
+.device-model {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.device-type {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.device-sync {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.device-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.status-dot.online {
+  background: #4caf50;
+  box-shadow: 0 0 6px rgba(76, 175, 80, 0.6);
+}
+
+.status-dot.offline {
+  background: #ccc;
+}
+
+.status-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.device-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 0 16px 14px;
+}
+
+.action-btn {
+  font-size: 13px;
+  font-weight: 800;
+  border: none;
+  border-radius: 20px;
+  padding: 6px 20px;
+  line-height: 1.6;
+  min-height: 36px;
+}
+
+.action-btn::after {
+  border: none;
+}
+
+.action-btn.mgmt {
+  background: var(--color-blue-bg);
+  color: var(--color-blue);
+}
+
+.action-btn.unbind {
+  background: #fff0f0;
+  color: #ff3b30;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 80px 0;
+}
+
+.empty-icon {
+  font-size: 72px;
+  margin-bottom: 16px;
+}
+
+.empty-title {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--color-text-primary);
+  margin-bottom: 8px;
+}
+
+.empty-desc {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+/* 底部添加设备 */
+.add-section {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 16px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  background: #ffffff;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.add-device-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  background: var(--color-gradient-blue);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 900;
+  border: none;
+  border-radius: var(--radius-lg);
+  padding: 14px 0;
+  box-shadow: 0 6px 20px rgba(66, 165, 245, 0.35);
+}
+
+.add-device-btn::after {
+  border: none;
+}
+
+.add-icon {
+  font-size: 20px;
+  margin-right: 8px;
+  font-weight: 300;
+}

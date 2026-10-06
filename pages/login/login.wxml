@@ -1,0 +1,158 @@
+<!-- 登录页 v2.0 - 新设计 -->
+<view class="login-page">
+
+  <!-- 顶部装饰背景 -->
+  <view class="login-bg">
+    <view class="bg-circle bg-circle-1"></view>
+    <view class="bg-circle bg-circle-2"></view>
+    <view class="bg-circle bg-circle-3"></view>
+  </view>
+
+  <!-- 顶部导航：返回按钮 -->
+  <view class="login-topbar">
+    <view class="back-btn" bindtap="onBack" hover-class="btn-hover">
+      <text class="back-icon">‹</text>
+    </view>
+  </view>
+
+  <!-- 头部 logo / 标题 -->
+  <view class="login-header">
+    <view class="logo-wrap">
+      <view class="app-logo-big">银</view>
+    </view>
+    <text class="app-name">银龄时光</text>
+    <text class="app-slogan">养老服务 · 时间换积分 · 积分换服务</text>
+  </view>
+
+  <!-- 卡片容器 -->
+  <view class="login-card">
+    <!-- Tab 切换 -->
+    <view class="tab-bar">
+      <view class="tab-item {{tabIndex === 0 ? 'active' : ''}}" bindtap="switchTab" data-tab="0">
+        <text>长者登录</text>
+      </view>
+      <view class="tab-item {{tabIndex === 1 ? 'active' : ''}}" bindtap="switchTab" data-tab="1">
+        <text>员工登录</text>
+      </view>
+      <view class="tab-item {{tabIndex === 2 ? 'active' : ''}}" bindtap="switchTab" data-tab="2">
+        <text>守望者</text>
+      </view>
+    </view>
+
+    <!-- ===== Tab 0: 长者登录 ===== -->
+    <view class="tab-panel" wx:if="{{tabIndex === 0}}">
+      <!-- 微信一键登录按钮 -->
+      <button class="btn-wx" bindtap="onWxLogin" loading="{{loading}}" hover-class="btn-wx-hover">
+        <view class="btn-wx-icon-wrap">
+          <text class="btn-wx-icon">💬</text>
+        </view>
+        <text class="btn-wx-text">微信一键登录</text>
+      </button>
+
+      <!-- 分割线 -->
+      <view class="login-divider">
+        <view class="divider-line"></view>
+        <text class="divider-text">或使用手机号登录</text>
+        <view class="divider-line"></view>
+      </view>
+
+      <!-- 手机号登录表单 -->
+      <view class="form-card">
+        <view class="form-item">
+          <view class="form-label-wrap">
+            <text class="form-label-icon">📱</text>
+            <text class="form-label">手机号</text>
+          </view>
+          <input class="form-input" type="number" maxlength="11" placeholder="请输入已录入的手机号"
+                 value="{{elderForm.phone}}" bindinput="onElderInput" data-field="phone" />
+        </view>
+        <view class="form-divider"></view>
+        <view class="form-item">
+          <view class="form-label-wrap">
+            <text class="form-label-icon">🔑</text>
+            <text class="form-label">密码</text>
+          </view>
+          <input class="form-input" password placeholder="默认密码 123456"
+                 value="{{elderForm.password}}" bindinput="onElderInput" data-field="password" />
+        </view>
+      </view>
+
+      <button class="btn-primary" bindtap="onElderLogin" loading="{{loading}}" hover-class="btn-primary-hover">
+        手机号登录
+      </button>
+      <text class="tip-note">💡 门店已录入的长者，输入手机号+密码即可登录</text>
+
+      <!-- 定位提示 -->
+      <view class="location-tip" wx:if="{{locationStatus}}">
+        <text>📍 {{locationStatus}}</text>
+      </view>
+
+      <!-- 微信绑定提示 -->
+      <view class="bind-wx-tip" wx:if="{{showBindWx}}">
+        <text class="bind-wx-text">建议绑定微信，下次可直接微信登录</text>
+        <button class="btn-bind-wx" bindtap="onBindWx" size="mini">绑定微信</button>
+      </view>
+    </view>
+
+    <!-- ===== Tab 1: 员工登录 ===== -->
+    <view class="tab-panel" wx:if="{{tabIndex === 1}}">
+      <view class="staff-tip">
+        <text>👨‍💼 员工账号由管理员在后台开通，请使用分配的账号密码登录</text>
+      </view>
+      <view class="form-card">
+        <view class="form-item">
+          <view class="form-label-wrap">
+            <text class="form-label-icon">📱</text>
+            <text class="form-label">手机号</text>
+          </view>
+          <input class="form-input" type="number" maxlength="11" placeholder="请输入员工手机号"
+                 value="{{pwdForm.phone}}" bindinput="onPwdInput" data-field="phone" />
+        </view>
+        <view class="form-divider"></view>
+        <view class="form-item">
+          <view class="form-label-wrap">
+            <text class="form-label-icon">🔑</text>
+            <text class="form-label">密码</text>
+          </view>
+          <input class="form-input" password placeholder="请输入密码"
+                 value="{{pwdForm.password}}" bindinput="onPwdInput" data-field="password" />
+        </view>
+      </view>
+      <button class="btn-primary" bindtap="onStaffLogin" loading="{{loading}}" hover-class="btn-primary-hover">
+        员工登录
+      </button>
+    </view>
+
+    <!-- ===== Tab 2: 守望者 ===== -->
+    <view class="tab-panel" wx:if="{{tabIndex === 2}}">
+      <view class="guardian-intro">
+        <view class="guardian-icon">🛡️</view>
+        <view class="guardian-title">银龄守望者</view>
+        <view class="guardian-desc">陪伴独居老人外出陪同、聊天、跑腿，传递温暖的同时获得收益。需提交资料审核。</view>
+      </view>
+
+      <button class="btn-primary" bindtap="goGuardianRegister" hover-class="btn-primary-hover">
+        申请成为守望者
+      </button>
+
+      <view class="bottom-tip">
+        <text>已有守望者账号？</text>
+        <text class="tip-link" bindtap="goGuardianLogin">去登录</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 错误提示 -->
+  <view class="error-msg" wx:if="{{errorMsg}}">
+    <text>⚠️ {{errorMsg}}</text>
+  </view>
+
+  <!-- 协议提示 -->
+  <view class="agreement-tip">
+    <text class="agreement-text">登录即表示同意</text>
+    <text class="agreement-link" bindtap="goAgreement" data-type="user">《用户协议》</text>
+    <text class="agreement-text">和</text>
+    <text class="agreement-link" bindtap="goAgreement" data-type="privacy">《隐私政策》</text>
+  </view>
+
+</view>

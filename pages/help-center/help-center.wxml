@@ -1,0 +1,83 @@
+<!-- 页面导航 -->
+<page-nav title="帮助中心"></page-nav>
+
+
+<view class="container">
+  <!-- 副标题 -->
+  <view class="header-subtitle">有问题？这里有您需要的答案</view>
+
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-box">
+      <text class="search-icon">🔍</text>
+      <input
+        class="search-input"
+        placeholder="搜索帮助内容"
+        placeholder-class="search-placeholder"
+        bindinput="onSearchInput"
+        value="{{searchKeyword}}"
+        focus="{{false}}"
+      />
+      <text class="search-clear" wx:if="{{searchKeyword}}" bindtap="onSearchInput" data-value="">✕</text>
+    </view>
+  </view>
+
+  <!-- 分类标签 -->
+  <view class="category-bar">
+    <scroll-view class="category-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view
+        class="category-tag {{currentCategory === item.key ? 'active' : ''}}"
+        wx:for="{{categories}}"
+        wx:key="key"
+        bindtap="onSwitchCategory"
+        data-key="{{item.key}}"
+      >
+        <text class="tag-icon">{{item.icon}}</text>
+        <text class="tag-label">{{item.label}}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 问题折叠列表 -->
+  <view class="questions-section">
+    <view class="section-title">
+      {{currentCategoryName}} ({{filteredQuestions.length}})
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading-state" wx:if="{{loading}}">
+      <text>加载中...</text>
+    </view>
+
+    <!-- 问题列表 -->
+    <view class="questions-list" wx:elif="{{filteredQuestions.length}}">
+      <view class="question-item" wx:for="{{filteredQuestions}}" wx:key="id">
+        <view class="question-header" bindtap="onToggleQuestion" data-index="{{index}}">
+          <view class="q-number">{{index + 1}}</view>
+          <view class="q-title">{{item.question}}</view>
+          <view class="q-arrow {{item.expanded ? 'expanded' : ''}}">›</view>
+        </view>
+        <view class="question-body" wx:if="{{item.expanded}}">
+          <view class="q-answer">{{item.answer}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空结果 -->
+    <view class="no-result" wx:elif="{{!loading && filteredQuestions.length === 0 && searchKeyword}}">
+      <view class="no-result-icon">🔍</view>
+      <view class="no-result-title">未找到相关问题</view>
+      <view class="no-result-desc">试试其他关键词搜索</view>
+      <button class="contact-service-btn" bindtap="goContactService">联系在线客服</button>
+    </view>
+  </view>
+
+  <!-- 底部联系客服 -->
+  <view class="footer-section">
+    <button class="call-service-btn" bindtap="onCallService">
+      <text class="call-icon">📞</text>
+      <text class="call-label">联系人工客服</text>
+      <text class="call-phone">400-888-6666</text>
+    </button>
+  </view>
+</view>

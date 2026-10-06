@@ -1,0 +1,15 @@
+{
+  "privacyProtocol": {
+    "open": true,
+    "url": "/pages/privacy/privacy",
+    "apis": {
+      "chooseLocation": "用于选择服务地址、门店位置",
+      "getLocation": "用于紧急求助定位、推荐附近门店和服务",
+      "onLocationChange": "用于紧急求助时持续定位",
+      "startLocationUpdate": "用于紧急求助时持续定位",
+      "saveImageToPhotosAlbum": "用于保存服务记录截图",
+      "getCamera": "用于拍摄服务照片、上传头像、问题反馈",
+      "chooseImage": "用于从相册选择照片上传头像、服务记录"
+    }
+  }
+}

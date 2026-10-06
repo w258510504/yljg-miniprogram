@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "提现记录",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  },
+  "navigationStyle": "custom"
+}

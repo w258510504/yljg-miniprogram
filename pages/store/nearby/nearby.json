@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "附近门店",
+  "navigationBarBackgroundColor": "#e8a87c",
+  "navigationBarTextStyle": "white",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

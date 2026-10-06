@@ -1,0 +1,12 @@
+Changed 8:
+  emergency/sos: wxml, json
+  emergency/status: wxml, json
+  guardian/guardian: wxml, json
+  guardian/register: wxml, json
+  service/recommend: wxml, json
+  store/nearby: wxml, json
+  task/create: wxml, json
+  task/track: wxml, json
+
+Skipped (still has nav-header) 1:
+  health-test

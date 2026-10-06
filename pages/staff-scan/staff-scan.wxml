@@ -1,0 +1,81 @@
+<!-- 页面导航 -->
+<page-nav title="扫码核销"></page-nav>
+
+<!--pages/staff-scan/staff-scan.wxml-->
+<view class="container" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">
+  <view class="header">
+    <text class="title">核销扫码</text>
+  </view>
+
+  <!-- 扫码区域 -->
+  <view class="scan-area">
+    <view class="scan-icon" bindtap="startScan">
+      <text class="icon">📷</text>
+    </view>
+    <text class="scan-hint">点击上方图标，扫描用户核销码</text>
+    <text class="scan-tip">核销码为6位数字码或二维码</text>
+  </view>
+
+  <!-- 手动输入 -->
+  <view class="manual-section">
+    <view class="divider">
+      <text class="divider-text">或者手动输入</text>
+    </view>
+    <view class="input-wrap">
+      <input class="code-input" type="number" maxlength="6" placeholder="请输入6位核销码" value="{{manualCode}}" bindinput="onCodeInput" />
+      <button class="verify-btn" bindtap="verifyManual" disabled="{{!manualCode || verifying}}">核销</button>
+    </view>
+  </view>
+
+  <!-- 核销结果 -->
+  <view class="result-panel" wx:if="{{verifyResult}}">
+    <view class="result-icon {{verifyResult.success ? 'success' : 'fail'}}">
+      {{verifyResult.success ? '✅' : '❌'}}
+    </view>
+    <text class="result-title">{{verifyResult.success ? '核销成功' : '核销失败'}}</text>
+    <block wx:if="{{verifyResult.success}}">
+      <view class="result-detail">
+        <view class="detail-row">
+          <text class="detail-label">订单号</text>
+          <text class="detail-value">{{verifyResult.orderNo}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">商品名称</text>
+          <text class="detail-value">{{verifyResult.goodsName}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">消耗积分</text>
+          <text class="detail-value">{{verifyResult.points}} 积分</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">用户</text>
+          <text class="detail-value">{{verifyResult.userName}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">核销时间</text>
+          <text class="detail-value">{{verifyResult.verifyTime}}</text>
+        </view>
+      </view>
+    </block>
+    <block wx:else>
+      <text class="result-message">{{verifyResult.message}}</text>
+    </block>
+  </view>
+
+  <!-- 最近核销记录 -->
+  <view class="recent-section">
+    <view class="section-title">今日核销记录</view>
+    <view class="recent-list" wx:if="{{recentList.length}}">
+      <view class="recent-item" wx:for="{{recentList}}" wx:key="id">
+        <view class="recent-info">
+          <text class="recent-goods">{{item.goodsName}}</text>
+          <text class="recent-time">{{item.verifyTime}}</text>
+        </view>
+        <text class="recent-points">{{item.points}}积分</text>
+      </view>
+    </view>
+    <view class="empty" wx:else>
+      <text>暂无核销记录</text>
+    </view>
+  </view>
+</view>

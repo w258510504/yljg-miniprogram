@@ -1,0 +1,263 @@
+/* 导航栏样式 */
+.nav-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.nav-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  padding: 0 20rpx;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  padding: 16rpx;
+  min-width: 100rpx;
+}
+
+.back-arrow {
+  color: #fff;
+  font-size: 32rpx;
+}
+
+.nav-title {
+  color: #fff;
+  font-size: 34rpx;
+  font-weight: 600;
+  flex: 1;
+  text-align: center;
+}
+
+.nav-placeholder {
+  min-width: 100rpx;
+  width: 116rpx;
+}
+
+/* pages/points-dynamic/points-dynamic.wxss */
+/* 积分动态展示页 - 大屏公示给客户看 */
+
+page {
+  background: #f5f5f5;
+}
+
+.container {
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ===== 顶部大字门店名 ===== */
+.store-banner {
+  background: linear-gradient(135deg, #ff9500 0%, #ff6b35 100%);
+  padding: 60rpx 32rpx 32rpx;
+  text-align: center;
+}
+
+.store-name {
+  font-size: 72rpx;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 4rpx;
+  text-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.15);
+  line-height: 1.2;
+}
+
+.store-tag {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: 12rpx;
+  letter-spacing: 2rpx;
+}
+
+/* ===== 今日汇总 ===== */
+.today-summary {
+  margin: 24rpx;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.summary-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 20rpx;
+}
+
+.summary-grid {
+  display: flex;
+  justify-content: space-around;
+}
+
+.summary-item {
+  text-align: center;
+  flex: 1;
+}
+
+.summary-value {
+  font-size: 48rpx;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.summary-value.orange { color: #ff9500; }
+.summary-value.green { color: #34c759; }
+.summary-value.purple { color: #af52de; }
+
+.summary-label {
+  font-size: 22rpx;
+  color: #8e8e93;
+  margin-top: 4rpx;
+}
+
+/* ===== 滚动动态 ===== */
+.dynamic-section {
+  margin: 0 24rpx 24rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 16rpx;
+}
+
+.marquee-container {
+  background: linear-gradient(135deg, #fff9f0, #fff3e0);
+  border-radius: 12rpx;
+  overflow: hidden;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+}
+
+.marquee-content {
+  display: flex;
+  white-space: nowrap;
+  animation: marquee linear infinite;
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 48rpx;
+  white-space: nowrap;
+}
+
+.mi-icon {
+  font-size: 28rpx;
+  margin-right: 8rpx;
+}
+
+.mi-user {
+  font-size: 26rpx;
+  color: #1a1a1a;
+  font-weight: 600;
+  max-width: 120rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mi-action {
+  font-size: 24rpx;
+  color: #8e8e93;
+  margin: 0 8rpx;
+}
+
+.mi-points {
+  font-size: 28rpx;
+  font-weight: 800;
+}
+
+.mi-points.add {
+  color: #34c759;
+}
+
+/* ===== 记录列表 ===== */
+.records-section {
+  margin: 0 24rpx;
+}
+
+.records-list {
+  background: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.record-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 24rpx;
+  border-bottom: 0.5rpx solid #f5f5f5;
+}
+
+.record-row:last-child {
+  border-bottom: none;
+}
+
+.record-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.record-icon {
+  font-size: 36rpx;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.record-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.record-user {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.record-title {
+  font-size: 22rpx;
+  color: #8e8e93;
+  margin-top: 2rpx;
+}
+
+.record-points {
+  font-size: 30rpx;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.record-points.add {
+  color: #34c759;
+}
+
+.records-empty {
+  padding: 40rpx;
+  text-align: center;
+  color: #c7c7cc;
+  font-size: 26rpx;
+}
+
+/* ===== 底部安全区 ===== */
+.safe-bottom {
+  height: calc(env(safe-area-inset-bottom) + 20rpx);
+}

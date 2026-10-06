@@ -1,0 +1,145 @@
+<!-- pages/caregiver-detail/caregiver-detail.wxml -->
+<view class="page">
+
+  <!-- 自定义导航栏 -->
+  <view class="custom-nav" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="goBack">
+        <text class="back-icon">‹</text>
+      </view>
+      <view class="nav-title">员工详情</view>
+      <view class="nav-placeholder"></view>
+    </view>
+  </view>
+
+  <!-- ===== 加载中 ===== -->
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-icon">⏳</view>
+    <text class="loading-text">加载员工信息中...</text>
+  </view>
+
+  <!-- ===== 不存在 ===== -->
+  <view class="loading-wrap" wx:elif="{{notFound}}">
+    <view class="loading-icon">😢</view>
+    <text class="loading-text">该员工不存在或已下架</text>
+    <view class="back-btn" bindtap="goBack">返回上一页</view>
+  </view>
+
+  <!-- ===== 员工详情 ===== -->
+  <block wx:else>
+
+    <!-- 顶部卡片 -->
+    <view class="hero-card">
+      <!-- 背景装饰 -->
+      <view class="hero-bg"></view>
+
+      <!-- 头像 -->
+      <view class="avatar-wrap">
+        <image wx:if="{{avatarUrl}}" class="avatar-img" src="{{avatarUrl}}" mode="aspectFill" />
+        <view wx:else class="avatar-placeholder">
+          <text>{{employee.name ? employee.name[0] : '护'}}</text>
+        </view>
+        <!-- 在线状态 -->
+        <view class="online-badge">
+          <text>在线可预约</text>
+        </view>
+      </view>
+
+      <!-- 基本信息 -->
+      <view class="hero-info">
+        <view class="hero-name-row">
+          <text class="hero-name">{{employee.name || '护工'}}</text>
+          <view class="role-tag">
+            <text>{{employee.role || '专业护工'}}</text>
+          </view>
+        </view>
+
+        <!-- 门店 -->
+        <view class="store-row" wx:if="{{employee.store_name}}">
+          <text class="store-icon">🏪</text>
+          <text class="store-name">{{employee.store_name}}</text>
+        </view>
+
+        <!-- 门店地址 -->
+        <view class="store-row" wx:if="{{employee.store_address}}">
+          <text class="store-icon">📍</text>
+          <text class="store-address">{{employee.store_address}}</text>
+        </view>
+
+        <!-- 评分 -->
+        <view class="rating-row">
+          <text class="rating-stars">★★★★★</text>
+          <text class="rating-score">{{ratingDisplay}}</text>
+          <text class="rating-label">服务评分</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 信息网格 -->
+    <view class="info-grid">
+      <!-- 从业年限 -->
+      <view class="info-item" wx:if="{{employee.experience}}">
+        <view class="info-icon">💼</view>
+        <view class="info-content">
+          <text class="info-label">从业年限</text>
+          <text class="info-value">{{employee.experience}}</text>
+        </view>
+      </view>
+
+      <!-- 所属门店（保留，但不展示员工电话） -->
+      <view class="info-item" wx:if="{{employee.store_name}}">
+        <view class="info-icon">🏥</view>
+        <view class="info-content">
+          <text class="info-label">所属门店</text>
+          <text class="info-value">{{employee.store_name}}</text>
+        </view>
+      </view>
+
+      <!-- 门店地址 -->
+      <view class="info-item" wx:if="{{employee.store_address}}">
+        <view class="info-icon">📍</view>
+        <view class="info-content">
+          <text class="info-label">门店地址</text>
+          <text class="info-value">{{employee.store_address}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 专长技能 -->
+    <view class="section" wx:if="{{skills.length > 0}}">
+      <view class="section-title">👨‍⚕️ 专长技能</view>
+      <view class="skills-wrap">
+        <view class="skill-tag" wx:for="{{skills}}" wx:key="index">
+          {{item}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 个人简介 -->
+    <view class="section" wx:if="{{employee.intro}}">
+      <view class="section-title">📝 个人简介</view>
+      <view class="intro-card">
+        <text class="intro-text">{{employee.intro}}</text>
+      </view>
+    </view>
+
+    <!-- 评价暂未开放 -->
+    <view class="section">
+      <view class="section-title">⭐ 服务评价</view>
+      <view class="reviews-placeholder">
+        <text>暂无评价记录</text>
+      </view>
+    </view>
+
+    <!-- 底部占位（让按钮不遮挡内容） -->
+    <view class="bottom-spacer"></view>
+  </block>
+
+  <!-- ===== 固定底部预约按钮 ===== -->
+  <view class="bottom-bar" wx:if="{{!loading && !notFound}}">
+    <view class="book-btn-full" bindtap="goBook">
+      <text>📅 立即预约</text>
+    </view>
+  </view>
+
+</view>

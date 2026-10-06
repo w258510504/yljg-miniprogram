@@ -1,0 +1,134 @@
+<!-- 页面导航 -->
+<page-nav title="紧急求助"></page-nav>
+
+
+<!-- 员工端 - 紧急求助处理 -->
+<view class="container">
+  <!-- 待处理求助 -->
+  <view class="section" wx:if="{{pendingList.length > 0}}">
+    <view class="section-title">
+      <text class="title-text">待处理求助</text>
+      <text class="title-count">{{pendingList.length}}条</text>
+    </view>
+
+    <view class="emergency-list">
+      <view class="emergency-card urgent" wx:for="{{pendingList}}" wx:key="id">
+        <view class="card-header">
+          <view class="status-badge urgent">紧急</view>
+          <text class="time-text">{{item.timeAgo}}</text>
+        </view>
+
+        <view class="user-info">
+          <view class="avatar">{{item.userName[0]}}</view>
+          <view class="info">
+            <text class="name">{{item.userName}}</text>
+            <text class="phone">{{item.phone}}</text>
+          </view>
+        </view>
+
+        <view class="location-info">
+          <text class="location-icon">📍</text>
+          <text class="address">{{item.address || '未知位置'}}</text>
+          <text class="distance">{{item.distance}}</text>
+        </view>
+
+        <view class="sos-type">
+          <text class="sos-icon">🆘</text>
+          <text class="sos-text">{{item.sosType || '一键SOS'}}</text>
+        </view>
+
+        <view class="actions">
+          <button class="btn-call" bindtap="callUser" data-phone="{{item.phone}}">
+            📞 联系老人
+          </button>
+          <button class="btn-navigate" bindtap="navigateToUser" data-item="{{item}}">
+            🧭 导航前往
+          </button>
+          <button class="btn-accept" bindtap="acceptEmergency" data-id="{{item.id}}">
+            接受处理
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 正在处理 -->
+  <view class="section" wx:if="{{processingList.length > 0}}">
+    <view class="section-title">
+      <text class="title-text">正在处理</text>
+      <text class="title-count">{{processingList.length}}条</text>
+    </view>
+
+    <view class="emergency-list">
+      <view class="emergency-card processing" wx:for="{{processingList}}" wx:key="id">
+        <view class="card-header">
+          <view class="status-badge processing">处理中</view>
+          <text class="time-text">{{item.acceptTime}}</text>
+        </view>
+
+        <view class="user-info">
+          <view class="avatar">{{item.userName[0]}}</view>
+          <view class="info">
+            <text class="name">{{item.userName}}</text>
+            <text class="phone">{{item.phone}}</text>
+          </view>
+        </view>
+
+        <view class="location-info">
+          <text class="location-icon">📍</text>
+          <text class="address">{{item.address}}</text>
+        </view>
+
+        <view class="actions">
+          <button class="btn-call" bindtap="callUser" data-phone="{{item.phone}}">
+            📞 联系老人
+          </button>
+          <button class="btn-complete" bindtap="completeEmergency" data-id="{{item.id}}">
+            ✅ 完成处理
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{pendingList.length === 0 && processingList.length === 0}}">
+    <text class="empty-icon">✅</text>
+    <text class="empty-title">暂无紧急求助</text>
+    <text class="empty-desc">附近老人都很安全</text>
+  </view>
+
+  <!-- 完成处理弹窗 -->
+  <view class="modal-mask" wx:if="{{showCompleteModal}}" bindtap="closeCompleteModal">
+    <view class="modal-content" catchtap="">
+      <view class="modal-title">完成处理</view>
+      <view class="modal-form">
+        <view class="form-item">
+          <text class="form-label">处理结果</text>
+          <radio-group class="radio-group" bindchange="onResultChange">
+            <label class="radio-item">
+              <radio value="resolved" checked="{{completeResult === 'resolved'}}" />
+              <text>已解决</text>
+            </label>
+            <label class="radio-item">
+              <radio value="referred" checked="{{completeResult === 'referred'}}" />
+              <text>已转介</text>
+            </label>
+            <label class="radio-item">
+              <radio value="false_alarm" checked="{{completeResult === 'false_alarm'}}" />
+              <text>误报</text>
+            </label>
+          </radio-group>
+        </view>
+        <view class="form-item">
+          <text class="form-label">处理说明</text>
+          <textarea class="form-textarea" placeholder="请简要说明处理情况" value="{{completeNote}}" bindinput="onNoteInput" />
+        </view>
+      </view>
+      <view class="modal-actions">
+        <button class="btn-cancel" bindtap="closeCompleteModal">取消</button>
+        <button class="btn-confirm" bindtap="submitComplete" loading="{{submitting}}">确认完成</button>
+      </view>
+    </view>
+  </view>
+</view>

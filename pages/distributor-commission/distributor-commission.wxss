@@ -1,0 +1,123 @@
+/* 导航栏样式 */
+.nav-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.nav-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  padding: 0 20rpx;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  padding: 16rpx;
+  min-width: 100rpx;
+}
+
+.back-arrow {
+  color: #fff;
+  font-size: 32rpx;
+}
+
+.nav-title {
+  color: #fff;
+  font-size: 34rpx;
+  font-weight: 600;
+  flex: 1;
+  text-align: center;
+}
+
+.nav-placeholder {
+  min-width: 100rpx;
+  width: 116rpx;
+}
+
+.container {
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+.summary-card {
+  background: linear-gradient(135deg, #722ED1, #9c27b0);
+  padding: 40rpx;
+  display: flex;
+  justify-content: center;
+}
+
+.summary-item {
+  text-align: center;
+  color: #fff;
+}
+
+.summary-value {
+  font-size: 56rpx;
+  font-weight: 700;
+}
+
+.summary-label {
+  font-size: 24rpx;
+  opacity: 0.9;
+  margin-top: 8rpx;
+}
+
+.list-section {
+  padding: 24rpx;
+}
+
+.list-item {
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.item-order {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.item-time {
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 8rpx;
+}
+
+.item-amount {
+  font-size: 32rpx;
+  color: #4caf50;
+  font-weight: 600;
+}
+
+.item-rate {
+  font-size: 22rpx;
+  color: #999;
+  text-align: right;
+}
+
+.empty {
+  text-align: center;
+  padding: 100rpx 0;
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #999;
+  margin-top: 16rpx;
+}

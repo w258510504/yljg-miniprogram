@@ -1,0 +1,47 @@
+<!-- 页面导航 -->
+<page-nav title="员工登录"></page-nav>
+
+
+<view class="container">
+  <view class="header">
+    <view class="logo-wrap" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">
+      <image class="logo" src="/images/logo-sm.png" mode="aspectFit" />
+    </view>
+    <text class="app-name">银龄时光</text>
+    <text class="app-slogan">员工登录</text>
+  </view>
+
+  <!-- 员工登录表单 -->
+  <view class="form-card" wx:if="{{!bindMode}}">
+    <view class="form-item">
+      <text class="form-label">账号</text>
+      <input class="form-input" type="text" placeholder="请输入员工账号"
+             value="{{username}}" bindinput="onInput" data-field="username" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">密码</text>
+      <input class="form-input" password type="text" placeholder="请输入密码"
+             value="{{password}}" bindinput="onInput" data-field="password" />
+    </view>
+  </view>
+
+  <button class="btn-primary" bindtap="onLogin" loading="{{loading}}" wx:if="{{!bindMode}}">
+    登录
+  </button>
+
+  <!-- 绑定微信提示 -->
+  <view class="bind-card" wx:if="{{showBindTip}}">
+    <view class="bind-icon">🔗</view>
+    <text class="bind-title">绑定微信，下次免输密码</text>
+    <text class="bind-desc">绑定后可直接微信一键登录员工端</text>
+    <view class="bind-actions">
+      <button class="btn-primary" bindtap="onBindWx" loading="{{loading}}">绑定微信</button>
+      <button class="btn-ghost" bindtap="onSkipBind">跳过</button>
+    </view>
+  </view>
+
+  <!-- 返回长者端 -->
+  <view class="switch-role" wx:if="{{!showBindTip}}">
+    <text bindtap="goBack">返回长者首页</text>
+  </view>
+</view>

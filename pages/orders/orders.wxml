@@ -1,0 +1,45 @@
+<!--pages/orders/orders.wxml-->
+<view class="container">
+  <view class="header">
+    <text class="title">我的订单</text>
+  </view>
+
+  <!-- 状态筛选 tab -->
+  <view class="tab-bar">
+    <view class="tab-item {{currentTab === 'all' ? 'active' : ''}}" bindtap="switchTab" data-tab="all">全部</view>
+    <view class="tab-item {{currentTab === 'pending' ? 'active' : ''}}" bindtap="switchTab" data-tab="pending">待处理</view>
+    <view class="tab-item {{currentTab === 'completed' ? 'active' : ''}}" bindtap="switchTab" data-tab="completed">已完成</view>
+    <view class="tab-item {{currentTab === 'cancelled' ? 'active' : ''}}" bindtap="switchTab" data-tab="cancelled">已取消</view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <view class="order-list" wx:elif="{{orders.length}}">
+    <view class="order-card" wx:for="{{orders}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+      <view class="order-header">
+        <text class="store-name">{{item.storeName || '银龄时光'}}</text>
+        <text class="order-status status-{{item.status}}">{{item.statusText}}</text>
+      </view>
+      <view class="order-body">
+        <image class="order-img" wx:if="{{item.product_image}}" src="{{item.product_image}}" mode="aspectFill" />
+        <view class="order-info">
+          <text class="goods-name">{{item.goodsName || item.product_name || '商品'}}</text>
+          <text class="goods-points">{{item.points}} 积分</text>
+        </view>
+      </view>
+      <view class="order-footer">
+        <text class="order-time">{{item.createTime}}</text>
+        <view class="footer-tags">
+          <text class="order-code" wx:if="{{item.code}}">核销码：{{item.code}}</text>
+          <text class="review-badge" wx:if="{{item.reviewed}}">已评★</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:else>
+    <text>暂无订单</text>
+  </view>
+</view>

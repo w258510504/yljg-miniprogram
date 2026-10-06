@@ -1,0 +1,61 @@
+<!-- 页面导航 -->
+<page-nav title="核销记录"></page-nav>
+
+
+<!--pages/staff-orders/staff-orders.wxml-->
+<view class="container">
+  <view class="header">
+    <text class="title" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">核销记录</text>
+  </view>
+
+  <!-- 日期筛选 -->
+  <view class="filter-bar">
+    <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
+      <view class="date-picker">
+        <text class="date-icon">📅</text>
+        <text class="date-text">{{selectedDate || '选择日期'}}</text>
+      </view>
+    </picker>
+    <button class="btn-today" bindtap="goToday">今天</button>
+  </view>
+
+  <!-- 统计 -->
+  <view class="stats-card">
+    <view class="stat-item">
+      <text class="stat-value">{{totalCount}}</text>
+      <text class="stat-label">核销笔数</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">{{totalPoints}}</text>
+      <text class="stat-label">总积分</text>
+    </view>
+  </view>
+
+  <!-- 订单列表 -->
+  <view class="order-list" wx:if="{{orders.length}}">
+    <view class="order-card" wx:for="{{orders}}" wx:key="id">
+      <view class="order-header">
+        <text class="order-no">订单号：{{item.orderNo}}</text>
+        <text class="order-status">已核销</text>
+      </view>
+      <view class="order-body">
+        <view class="goods-info">
+          <text class="goods-name">{{item.goodsName}}</text>
+          <text class="goods-points">{{item.points}} 积分</text>
+        </view>
+        <view class="user-info">
+          <text class="user-name">用户：{{item.userName}}</text>
+        </view>
+      </view>
+      <view class="order-footer">
+        <text class="verify-time">核销时间：{{item.verifyTime}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:else>
+    <text class="empty-icon">📋</text>
+    <text class="empty-text">暂无核销记录</text>
+  </view>
+</view>

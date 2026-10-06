@@ -1,0 +1,269 @@
+// miniprogram/pages/profile/profile.js
+const api = require('../../utils/api');
+const app = getApp();
+
+Page({
+  data: {
+    hasLogin: false,
+    userInfo: null,
+    points: 0,
+    monthEarn: 0,
+    monthSpend: 0,
+    records: [],
+    loading: true,
+    editMode: false,
+    saving: false,
+    editForm: { name: '', phone: '', password: '' },
+    myStore: null,
+  },
+
+  onLoad() {
+    this.loadUserInfo();
+  },
+
+  onShow() {
+    this.loadUserInfo();
+  },
+
+  onPullDownRefresh() {
+    this.loadUserInfo().then(() => {
+      wx.stopPullDownRefresh();
+    });
+  },
+
+  async loadUserInfo() {
+    const userInfo = app.globalData.userInfo;
+    const hasLogin = app.globalData.hasLogin && !!userInfo;
+
+    this.setData({ hasLogin, userInfo, loading: false });
+
+    if (hasLogin) {
+      this.loadData();
+    }
+  },
+
+  async loadData() {
+    try {
+      const balanceData = await api.getPointsBalance().catch(() => ({ balance: 0, total: 0 }));
+      const recordsData = await api.getPointsRecords(1, 20).catch(() => ({ list: [] }));
+
+      // 过滤掉管理员手动调整记录（type=admin，手动添加积分），只显示真实业务记录
+      const realRecords = (recordsData.list || []).filter(r => r.type !== 'admin');
+      const records = realRecords.slice(0, 5).map(r => ({
+        id: r.id,
+        type: r.type === 'earn' ? '存入' : '兑换',
+        service: r.remark || r.source,
+        points: r.type === 'earn' ? r.amount : -r.amount,
+        time: this.formatTime(r.created_at)
+      }));
+
+      // 计算本月存入/兑换
+      const now = new Date();
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+      let monthEarn = 0, monthSpend = 0;
+      realRecords.forEach(r => {
+        const d = new Date(r.created_at);
+        if (d >= monthStart) {
+          if (r.type === 'earn') monthEarn += r.amount;
+          else monthSpend += r.amount;
+        }
+      });
+
+      this.setData({
+        points: balanceData.balance || 0,
+        monthEarn,
+        monthSpend,
+        records,
+      });
+
+      // 加载绑定的店铺信息
+      this.loadMyStore();
+    } catch (err) {
+      console.error('加载数据失败:', err);
+    }
+  },
+
+  formatTime(dateStr) {
+    if (!dateStr) return '--';
+    const date = new Date(dateStr);
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hour = String(date.getHours()).padStart(2, '0');
+    const min = String(date.getMinutes()).padStart(2, '0');
+    return `${month}-${day} ${hour}:${min}`;
+  },
+
+  // ===== 跳转登录页 =====
+  goLogin(e) {
+    // 兼容直接调用（无参数）和事件触发（有参数）两种方式
+    const type = (e && e.currentTarget && e.currentTarget.dataset) ? e.currentTarget.dataset.type : (e && e.type) || 'wx';
+    const tab = type === 'pwd' ? 0 : 0; // 统一默认长者登录
+    wx.navigateTo({
+      url: `/pages/login/login?from=profile&tab=${tab}`
+    });
+  },
+
+  // ===== 编辑个人信息 =====
+  startEdit() {
+    const u = this.data.userInfo || {};
+    this.setData({
+      editMode: true,
+      editForm: {
+        name: u.name || '',
+        phone: u.phone || '',
+        password: '',
+      }
+    });
+  },
+
+  cancelEdit() {
+    this.setData({ editMode: false });
+  },
+
+  onInputChange(e) {
+    const field = e.currentTarget.dataset.field;
+    this.setData({ [`editForm.${field}`]: e.detail.value });
+  },
+
+  async saveEdit() {
+    const { name, phone, password } = this.data.editForm;
+    if (!name.trim()) {
+      wx.showToast({ title: '请输入姓名', icon: 'none' });
+      return;
+    }
+    if (phone && !/^1[3-9]\d{9}$/.test(phone)) {
+      wx.showToast({ title: '手机号格式不正确', icon: 'none' });
+      return;
+    }
+
+    this.setData({ saving: true });
+    try {
+      const data = { name, phone: phone || undefined };
+      if (password && password.length >= 6) {
+        data.password = password;
+      }
+      await api.request({
+        url: '/api/user/profile',
+        method: 'PUT',
+        data,
+      });
+
+      // 更新本地缓存
+      const userInfo = { ...this.data.userInfo, name, phone };
+      this.setData({ userInfo, editMode: false, saving: false });
+      wx.setStorageSync(api.USER_KEY, userInfo);
+      app.globalData.userInfo = userInfo;
+      wx.showToast({ title: '保存成功', icon: 'success' });
+    } catch (err) {
+      this.setData({ saving: false });
+      wx.showToast({ title: err.message || '保存失败', icon: 'none' });
+    }
+  },
+
+  // ===== 退出登录 =====
+  logout() {
+    wx.showModal({
+      title: '确认退出',
+      content: '确定要退出登录吗？',
+      success: (res) => {
+        if (res.confirm) {
+          app.logout();
+          this.setData({ hasLogin: false, userInfo: null, points: 0, records: [] });
+          wx.showToast({ title: '已退出', icon: 'success', duration: 1000 });
+        }
+      }
+    });
+  },
+
+  // 查看协议
+  goAgreement(e) {
+    const type = e.currentTarget.dataset.type || 'user';
+    wx.navigateTo({ url: `/pages/agreement/agreement?type=${type}` });
+  },
+
+
+
+  goCodes() {
+    if (!this.data.hasLogin) {
+      this.goLogin({ currentTarget: { dataset: { type: 'wx' } } });
+      return;
+    }
+    wx.navigateTo({ url: '/pages/codes/codes' });
+  },
+
+  goHealthDevice() {
+    const token = wx.getStorageSync('token') || '';
+    // 不把 token 拼在 URL 里，改用 postMessage 传递或 cookie 方式
+    const url = encodeURIComponent('https://web.yiyangiot.com/device/#/');
+    wx.navigateTo({ url: `/pages/webview/webview?url=${url}&token=${encodeURIComponent(token)}` });
+  },
+
+  // ===== 店铺绑定 =====
+  async loadMyStore() {
+    try {
+      const user = this.data.userInfo || {};
+      const storeId = user.storeId || user.store_id;
+      if (!storeId) {
+        this.setData({ myStore: null });
+        return;
+      }
+      const stores = await api.request({ url: '/api/auth/stores', method: 'GET' }).catch(() => []);
+      const myStore = (stores || []).find(s => s.id === storeId);
+      this.setData({ myStore: myStore || null });
+    } catch (err) {
+      console.error('加载店铺信息失败:', err);
+    }
+  },
+
+  goStoreList() {
+    // 跳转到门店选择页面
+    wx.navigateTo({ url: '/pages/stores/stores' });
+  },
+
+  // 跳转守望者注册申请
+  goGuardianRegister() {
+    wx.navigateTo({ url: '/pages/guardian/register/register' });
+  },
+
+  // 联系客服
+  goCustomerService() {
+    wx.showModal({
+      title: '联系客服',
+      content: '客服电话：400-888-8888\n服务时间：周一至周五 9:00-18:00',
+      showCancel: false,
+      confirmText: '知道了'
+    });
+  },
+
+  // 帮助中心
+  goHelp() {
+    wx.navigateTo({ url: '/pages/help-center/help-center' });
+  },
+
+  // 设置
+  goSetting() {
+    this.startEdit();
+  },
+
+  // 跳转到时间存折
+  goTimePassbook() {
+    wx.navigateTo({ url: '/pages/time-passbook/time-passbook' });
+  },
+
+  // 跳转到订单列表
+  goOrderList() {
+    wx.navigateTo({ url: '/pages/my-orders/my-orders' });
+  },
+
+  // 跳转到分销中心
+  goDistributor() {
+    if (!this.data.hasLogin) {
+      this.goLogin('wx');
+      return;
+    }
+    wx.navigateTo({ url: '/pages/distributor/distributor' });
+  },
+
+  // 弹窗内部点击不关闭
+  noop() {},
+});

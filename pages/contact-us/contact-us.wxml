@@ -1,0 +1,73 @@
+<!-- 页面导航 -->
+<page-nav title="联系我们"></page-nav>
+
+
+<view class="container">
+  <!-- 品牌信息 -->
+  <view class="brand-section">
+    <view class="brand-icon">🏠</view>
+    <view class="brand-name">银龄时光</view>
+    <view class="brand-slogan">让每一位老人安享幸福晚年</view>
+  </view>
+
+  <!-- 联系方式列表 -->
+  <view class="contact-section">
+    <view class="contact-card">
+      <!-- 客服电话 -->
+      <view class="contact-item" bindtap="onCall">
+        <view class="contact-icon icon-phone">📞</view>
+        <view class="contact-content">
+          <view class="contact-label">客服电话</view>
+          <view class="contact-value">{{phone}}</view>
+        </view>
+        <view class="contact-arrow" bindtap="onCopyPhone">📋</view>
+      </view>
+
+      <!-- 微信号 -->
+      <view class="contact-item" bindtap="onCopyWechat">
+        <view class="contact-icon icon-wechat">💬</view>
+        <view class="contact-content">
+          <view class="contact-label">微信号</view>
+          <view class="contact-value">{{wechatId}}</view>
+        </view>
+        <view class="contact-arrow" bindtap="onCopyWechat">📋</view>
+      </view>
+
+      <!-- 门店地址 -->
+      <view class="contact-item" bindtap="onNavigateToStore">
+        <view class="contact-icon icon-address">📍</view>
+        <view class="contact-content">
+          <view class="contact-label">门店地址</view>
+          <view class="contact-value">{{address}}</view>
+        </view>
+        <view class="contact-arrow" bindtap="onCopyAddress">📋</view>
+      </view>
+
+      <!-- 营业时间 -->
+      <view class="contact-item">
+        <view class="contact-icon icon-time">🕐</view>
+        <view class="contact-content">
+          <view class="contact-label">营业时间</view>
+          <view class="contact-value service-hours">{{serviceHours}}</view>
+        </view>
+        <view class="contact-arrow">›</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 温馨提示 -->
+  <view class="tip-section">
+    <view class="tip-card">
+      <view class="tip-icon">💡</view>
+      <view class="tip-text">服务时间：周一至周日 09:00-21:00，非服务时间可通过微信公众号留言，我们将在工作日第一时间回复。</view>
+    </view>
+  </view>
+
+  <!-- 底部一键拨打 -->
+  <view class="call-section">
+    <button class="call-btn" bindtap="onCall">
+      <text class="call-btn-icon">📞</text>
+      <text class="call-btn-text">拨打客服电话 {{phone}}</text>
+    </button>
+  </view>
+</view>

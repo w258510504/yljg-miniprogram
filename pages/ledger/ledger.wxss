@@ -1,0 +1,224 @@
+/* 餐饮台账首页 */
+
+/* 门店头部 */
+.ledger-header {
+  background: linear-gradient(135deg, #ff9500 0%, #ff6b35 100%);
+  padding: 32rpx 32rpx 20rpx;
+}
+.ledger-store-info {
+  display: flex;
+  align-items: center;
+  background: rgba(255,255,255,0.2);
+  border-radius: 32rpx;
+  padding: 14rpx 28rpx;
+  width: fit-content;
+}
+.ledger-store-icon { font-size: 28rpx; margin-right: 10rpx; }
+.ledger-store-name {
+  font-size: 28rpx;
+  color: #fff;
+  font-weight: 600;
+  max-width: 300rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ledger-store-arrow {
+  font-size: 24rpx;
+  color: rgba(255,255,255,0.7);
+  margin-left: 12rpx;
+}
+
+/* 今日支出卡片 */
+.today-card {
+  margin: -10rpx 24rpx 24rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx 32rpx;
+  box-shadow: 0 2rpx 16rpx rgba(0,0,0,0.06);
+  position: relative;
+  z-index: 1;
+}
+.today-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+.today-label { font-size: 26rpx; color: #999; }
+.today-sub { font-size: 24rpx; color: #ff9500; font-weight: 600; }
+.today-amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  padding: 16rpx 0;
+}
+.today-yuan { font-size: 36rpx; color: #333; font-weight: 700; margin-right: 4rpx; }
+.today-number { font-size: 64rpx; color: #ff6b35; font-weight: 900; line-height: 1; }
+.today-bottom { text-align: center; }
+.today-count { font-size: 24rpx; color: #999; }
+
+/* 快捷操作 */
+.action-row {
+  display: flex;
+  margin: 0 24rpx 24rpx;
+  gap: 16rpx;
+}
+.action-item {
+  flex: 1;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx 0;
+  text-align: center;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04);
+}
+.action-icon-wrap {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  margin: 0 auto 10rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.scan-bg { background: linear-gradient(135deg, #e3f2fd, #bbdefb); }
+.add-bg { background: linear-gradient(135deg, #fff3e0, #ffe0b2); }
+.stats-bg { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); }
+.store-bg { background: linear-gradient(135deg, #fce4ec, #f8bbd0); }
+.action-icon { font-size: 36rpx; }
+.action-text {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #333;
+}
+.action-desc {
+  display: block;
+  font-size: 20rpx;
+  color: #999;
+  margin-top: 4rpx;
+}
+
+/* 通用卡片 */
+.section {
+  margin: 0 24rpx 24rpx;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 28rpx;
+}
+.section-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60rpx 24rpx;
+}
+.empty-icon { font-size: 64rpx; margin-bottom: 12rpx; }
+.empty-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+.empty-desc { font-size: 24rpx; color: #999; }
+
+/* 加载中 */
+.loading-state {
+  text-align: center;
+  padding: 40rpx;
+  color: #999;
+  font-size: 26rpx;
+}
+
+/* 流水列表 */
+.expense-list { }
+.expense-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+.expense-item:last-child { border-bottom: none; }
+.expense-left { display: flex; align-items: center; flex: 1; overflow: hidden; }
+.expense-category {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #fff;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+.category-vegetable { background: #34c759; }
+.category-meat { background: #ff3b30; }
+.category-seafood { background: #42a5f5; }
+.category-grain { background: #ffb347; }
+.category-seasoning { background: #a29bfe; }
+.category-frozen { background: #26c6da; }
+.category-beverage { background: #ab47bc; }
+.category-dried { background: #8d6e63; }
+.category-fruit { background: #ff7043; }
+.category-tableware { background: #78909c; }
+.category-cleaning { background: #66bb6a; }
+.category-other { background: #bdbdbd; }
+
+.expense-info {
+  flex: 1;
+  overflow: hidden;
+}
+.expense-cat {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+}
+.expense-items {
+  display: block;
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 4rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.expense-time {
+  display: block;
+  font-size: 22rpx;
+  color: #ccc;
+  margin-top: 2rpx;
+}
+
+.expense-right {
+  text-align: right;
+  margin-left: 16rpx;
+  flex-shrink: 0;
+}
+.expense-amount {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #ff6b35;
+}
+.expense-photo {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 8rpx;
+  overflow: hidden;
+  margin-top: 8rpx;
+  background: #f5f5f5;
+}
+.expense-photo image {
+  width: 100%;
+  height: 100%;
+}

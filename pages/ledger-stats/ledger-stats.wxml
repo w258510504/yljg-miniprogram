@@ -1,0 +1,90 @@
+<!-- 页面导航 -->
+<page-nav title="月度统计"></page-nav>
+
+<view class="container" style="padding-top:calc({{statusBarHeight}}px + 88rpx);">
+
+  <!-- 月份切换 -->
+  <view class="month-bar">
+    <view class="month-arrow" bindtap="prevMonth">‹</view>
+    <text class="month-label">{{monthLabel}}</text>
+    <view class="month-arrow" bindtap="nextMonth">›</view>
+  </view>
+
+  <!-- 导出按钮 -->
+  <view class="export-bar">
+    <button class="export-btn" bindtap="exportLedger">
+      <text class="export-icon">📥</text>
+      <text>导出台账报表</text>
+    </button>
+  </view>
+
+  <!-- 汇总卡片 -->
+  <view class="summary-card">
+    <view class="summary-item">
+      <text class="summary-value">¥{{totalAmount}}</text>
+      <text class="summary-label">月度总支出</text>
+    </view>
+    <view class="summary-divider"></view>
+    <view class="summary-item">
+      <text class="summary-value">{{totalCount}}</text>
+      <text class="summary-label">记账笔数</text>
+    </view>
+    <view class="summary-divider"></view>
+    <view class="summary-item">
+      <text class="summary-value">{{days.length}}</text>
+      <text class="summary-label">有记录日</text>
+    </view>
+  </view>
+
+  <!-- 分类统计 -->
+  <view class="section">
+    <view class="section-title">📂 分类统计</view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{categories.length === 0}}">
+      <text class="empty-icon">📊</text>
+      <text class="empty-title">本月暂无记录</text>
+    </view>
+
+    <!-- 分类列表 -->
+    <view class="category-list" wx:if="{{categories.length > 0}}">
+      <view class="category-row" wx:for="{{categories}}" wx:key="category">
+        <view class="cat-info">
+          <view class="cat-dot category-{{item.catClass}}"></view>
+          <text class="cat-name">{{item.category}}</text>
+        </view>
+        <view class="cat-bar-wrap">
+          <view class="cat-bar" style="width: {{item.amount / categories[0].amount * 100}}%"></view>
+        </view>
+        <view class="cat-right">
+          <text class="cat-amount">¥{{item.amount}}</text>
+          <text class="cat-count">{{item.count}}笔</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 每日明细 -->
+  <view class="section">
+    <view class="section-title">📅 每日明细</view>
+
+    <view class="day-list" wx:if="{{days.length > 0}}">
+      <view class="day-row" wx:for="{{days}}" wx:key="date" bindtap="viewDay" data-date="{{item.date}}">
+        <view class="day-date">
+          <text class="day-week">{{item.date}}</text>
+        </view>
+        <view class="day-info">
+          <text class="day-amount">¥{{item.amount}}</text>
+          <text class="day-count">{{item.count}} 笔</text>
+        </view>
+        <text class="day-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{days.length === 0}}">
+      <text class="empty-icon">📅</text>
+      <text class="empty-title">本月暂无记录</text>
+    </view>
+  </view>
+
+</view>

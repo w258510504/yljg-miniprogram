@@ -1,0 +1,33 @@
+<!-- 页面导航 -->
+<page-nav title="我的团队"></page-nav>
+
+
+<!-- 我的团队 -->
+<view class="container">
+  <view class="summary-card">
+    <view class="summary-item">
+      <view class="summary-value" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">{{total}}</view>
+      <view class="summary-label">团队成员</view>
+    </view>
+  </view>
+
+  <view class="list-section">
+    <view class="list-item" wx:for="{{list}}" wx:key="id">
+      <view class="item-avatar">👤</view>
+      <view class="item-info">
+        <view class="item-name">{{item.name || '分销商'}}</view>
+        <view class="item-code">邀请码: {{item.invite_code}}</view>
+      </view>
+      <view class="item-stats">
+        <view class="stat">销售 ¥{{item.total_sales}}</view>
+        <view class="stat">佣金 ¥{{item.total_commission}}</view>
+      </view>
+    </view>
+
+    <view class="empty" wx:if="{{!list.length}}">
+      <view class="empty-icon">👥</view>
+      <view class="empty-text">暂无团队成员</view>
+      <view class="empty-tip">分享邀请码邀请好友加入</view>
+    </view>
+  </view>
+</view>

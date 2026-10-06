@@ -1,0 +1,98 @@
+<!-- 页面导航 -->
+<page-nav title="隐私政策"></page-nav>
+
+<!-- pages/privacy/privacy.wxml -->
+<scroll-view class="agreement-page" scroll-y>
+  <view class="container">
+    <view class="header">
+      <text class="title">颐养到家隐私政策</text>
+      <text class="subtitle">最近更新日期：2026年7月4日</text>
+      <text class="subtitle">生效日期：2026年7月4日</text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">引言</text>
+      <text class="content">颐养到家（以下简称"我们"）深知个人信息对您的重要性，并按照法律法规要求，采取相应安全保护措施，致力于保护您的个人信息安全可控。鉴于此，我们制定本《隐私政策》并提示：在使用我们的服务前，请您务必仔细阅读并透彻理解本政策，在确认充分理解并同意后再开始使用。</text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">一、我们如何收集和使用您的个人信息</text>
+      <text class="content">我们仅会出于本政策所述的以下目的，收集和使用您的个人信息：</text>
+      
+      <view class="subsection">
+        <text class="subsection-title">1. 账号注册与登录</text>
+        <text class="content">当您注册或登录颐养到家账号时，我们会通过微信开放平台获取您的 openid 和 unionid 用于身份识别；您也可以选择使用手机号注册，我们会收集您的手机号码用于账号绑定和身份验证。</text>
+        <text class="content">敏感权限：手机号授权</text>
+      </view>
+
+      <view class="subsection">
+        <text class="subsection-title">2. 紧急求助与位置服务</text>
+        <text class="content">当您使用紧急求助（SOS）功能、查看附近门店、推荐附近服务时，我们需要获取您的位置信息，用于快速定位您的位置、调度附近的服务人员、向您的紧急联系人发送位置信息。</text>
+        <text class="content">敏感权限：地理位置</text>
+      </view>
+
+      <view class="subsection">
+        <text class="subsection-title">3. 头像与意见反馈</text>
+        <text class="content">当您上传头像、提交问题反馈时，我们可能需要调用您的相机或相册权限。</text>
+        <text class="content">敏感权限：摄像头、相册</text>
+      </view>
+
+      <view class="subsection">
+        <text class="subsection-title">4. 紧急联系人</text>
+        <text class="content">当您使用紧急求助功能时，需要您事先设置紧急联系人的姓名和手机号，用于在紧急情况下通知您的家人。</text>
+      </view>
+
+      <view class="subsection">
+        <text class="subsection-title">5. 订单与支付</text>
+        <text class="content">当您在乐龄商城下单购物、使用积分兑换、申请佣金提现时，我们会收集订单信息、收货地址、支付凭证用于交易完成。</text>
+      </view>
+
+      <view class="subsection">
+        <text class="subsection-title">6. 客服与售后</text>
+        <text class="content">当您联系我们的客服或申请售后时，我们可能会保存您与我们的沟通记录（含账号信息、订单信息、您提供的图片）以便解决问题。</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <text class="section-title">二、我们如何存储和保护您的个人信息</text>
+      <text class="content">1. 存储地点：您的个人信息存储在位于中国境内的服务器。</text>
+      <text class="content">2. 存储期限：一般而言，我们仅在为实现服务目的所必需的最短时间内保留您的个人信息。您主动上传的图片等数据可在使用后删除；账号注销后，您的个人信息将在 15 个工作日内删除或匿名化处理。</text>
+      <text class="content">3. 安全措施：我们使用符合业界标准的安全防护措施保护您的个人信息，包括但不限于加密传输（HTTPS）、数据加密存储、访问权限控制、安全审计等。</text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">三、我们如何共享、转让、公开披露您的个人信息</text>
+      <text class="content">1. 共享：我们不会与任何第三方共享您的个人信息，除非获得您的明确同意或法律法规要求。</text>
+      <text class="content">2. 委托处理：为提供智能服务，部分功能可能调用第三方 AI 服务（如腾讯混元大模型或 DeepSeek），但仅传输必要的服务数据，且受严格保密协议约束。</text>
+      <text class="content">3. 转让：仅在合并、收购或破产清算时，如涉及个人信息转让，我们会要求新持有方继续受本政策约束。</text>
+      <text class="content">4. 公开披露：我们不会公开披露您的个人信息，除非获得您的明确同意或法律法规要求。</text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">四、您的权利</text>
+      <text class="content">您依法享有对您个人信息的访问、更正、删除、注销、撤回授权、获取个人信息副本等权利。您可以通过"我的 → 设置 → 隐私设置"行使上述权利，或联系我们的客服。</text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">五、未成年人保护</text>
+      <text class="content">颐养到家主要面向中老年人群。如您是不满 14 周岁的未成年人，请在监护人陪同下阅读本政策并使用我们的服务。我们不会主动收集未成年人的个人信息。</text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">六、隐私政策的修订</text>
+      <text class="content">为给您提供更优质的服务，我们可能会适时修订本政策。未经您明确同意，我们不会削减您按照本政策所应享有的权利。对于重大变更，我们会通过弹窗、推送等显著方式告知。</text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">七、联系我们</text>
+      <text class="content">如您对本政策或您的个人信息保护有任何疑问、意见或建议，请通过以下方式联系我们：</text>
+      <text class="content">客服电话：18056723466</text>
+      <text class="content">客服邮箱：258510504@qq.com</text>
+      <text class="content">联系地址：河南省鹿邑县紫气大道东段老干部活动中心银铃港湾养老运营中心</text>
+    </view>
+
+    <view class="footer">
+      <text class="footer-text">颐养到家 · 守护您的银龄生活</text>
+    </view>
+  </view>
+</scroll-view>

@@ -1,0 +1,58 @@
+<!-- 页面导航 -->
+<page-nav title="门店管理"></page-nav>
+
+<view class="container" style="padding-top:calc({{statusBarHeight}}px + 88rpx);">
+
+  <!-- 说明 -->
+  <view class="tip-bar">
+    <text class="tip-text">💡 多门店模式下，每个门店的支出数据独立统计。可用于管理食堂、活动中心等多个点。</text>
+  </view>
+
+  <!-- 门店列表 -->
+  <view class="section">
+    <view class="section-title">我的门店</view>
+
+    <view class="store-item {{currentStore && currentStore.id === item.id ? 'active' : ''}}"
+      wx:for="{{stores}}" wx:key="id">
+      <view class="store-main" bindtap="switchStore" data-id="{{item.id}}">
+        <view class="store-icon">🏪</view>
+        <view class="store-info">
+          <text class="store-name">{{item.name}}</text>
+          <text class="store-addr" wx:if="{{item.address}}">{{item.address}}</text>
+        </view>
+        <view class="store-check" wx:if="{{currentStore && currentStore.id === item.id}}">✓ 当前</view>
+      </view>
+      <view class="store-del" bindtap="deleteStore" data-id="{{item.id}}" data-name="{{item.name}}">删除</view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{stores.length === 0}}">
+      <text class="empty-icon">🏪</text>
+      <text class="empty-title">暂无门店</text>
+      <text class="empty-desc">点击下方按钮添加第一个门店</text>
+    </view>
+  </view>
+
+  <!-- 添加按钮 -->
+  <view class="add-section">
+    <button class="add-btn" bindtap="showAddForm">+ 添加门店</button>
+  </view>
+
+  <!-- 添加弹窗 -->
+  <view class="modal-mask" wx:if="{{showAdd}}" bindtap="hideAddForm">
+    <view class="modal-content" catchtap="">
+      <text class="modal-title">添加门店</text>
+      <view class="modal-form">
+        <input class="modal-input" placeholder="门店名称（如：幸福食堂）"
+          value="{{newStoreName}}" bindinput="onNameInput" focus />
+        <input class="modal-input" placeholder="地址（选填）"
+          value="{{newStoreAddress}}" bindinput="onAddressInput" />
+      </view>
+      <view class="modal-actions">
+        <button class="modal-cancel" bindtap="hideAddForm">取消</button>
+        <button class="modal-confirm" bindtap="confirmAdd">确认添加</button>
+      </view>
+    </view>
+  </view>
+
+</view>

@@ -1,0 +1,89 @@
+<!-- pages/service/recommend/recommend.wxml -->
+<!-- 颐养到家 - 服务分类列表页 v3.0 (2026-07-22 恢复版) -->
+<view class="page">
+  <!-- 页面导航 -->
+  <view class="nav-bar" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-content">
+      <text class="nav-title">颐养到家</text>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading-box" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <view wx:else class="content">
+    <!-- 服务分类标签 -->
+    <view class="category-section">
+      <view class="section-title">服务分类</view>
+      <view class="category-list">
+        <!-- 全部按钮 -->
+        <view 
+          class="category-item {{selectedCategoryId === null ? 'active' : ''}}" 
+          bindtap="showAll"
+        >
+          <text class="category-icon">🏠</text>
+          <text class="category-name">全部</text>
+        </view>
+        <!-- 分类列表 -->
+        <view 
+          wx:for="{{categories}}" 
+          wx:key="id"
+          class="category-item {{selectedCategoryId === item.id ? 'active' : ''}}"
+          bindtap="selectCategory"
+          data-id="{{item.id}}"
+        >
+          <text class="category-icon">{{item.icon || '📋'}}</text>
+          <text class="category-name">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 服务列表 -->
+    <view class="service-section">
+      <view class="section-title">
+        {{selectedCategoryId ? '该分类下的服务' : '全部服务'}}
+        <text class="service-count">({{services.length}}项)</text>
+      </view>
+      
+      <view class="service-list" wx:if="{{services.length > 0}}">
+        <view 
+          wx:for="{{services}}" 
+          wx:key="id"
+          class="service-card {{(selectedCategoryId && item.category_id != selectedCategoryId) ? 'hidden' : ''}}"
+          bindtap="goServiceDetail"
+          data-id="{{item.id}}"
+        >
+          <view class="service-main">
+            <view class="service-info">
+              <text class="service-name">{{item.name}}</text>
+              <text class="service-desc">{{item.description || item.desc || '暂无描述'}}</text>
+              <view class="service-meta">
+                <text class="service-category" wx:if="{{item.categoryName}}">{{item.categoryName}}</text>
+                <text class="service-category" wx:elif="{{item.category}}">{{item.category}}</text>
+              </view>
+            </view>
+            <view class="service-price-block">
+              <text class="price-label">¥</text>
+              <text class="price-value">{{item.price || item.price_cash || '面议'}}</text>
+              <text class="price-unit">起</text>
+            </view>
+          </view>
+          <view class="service-action">
+            <button class="btn-book" bindtap="goAppointment" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="goAppointment">
+              立即预约
+            </button>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-box" wx:else>
+        <text class="empty-icon">📭</text>
+        <text class="empty-text">暂无可用服务</text>
+        <text class="empty-tip">下拉刷新试试</text>
+      </view>
+    </view>
+  </view>
+</view>
