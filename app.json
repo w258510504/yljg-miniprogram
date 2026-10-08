@@ -43,6 +43,8 @@
     "pages/guardian/guardian/guardian",
     "pages/guardian/register/register",
     "pages/guardian-orders/guardian-orders",
+    "pages/guardian-my-orders/guardian-my-orders",
+    "pages/guardian-order-detail/guardian-order-detail",
     "pages/agreement/agreement",
     "pages/privacy/privacy",
     "pages/product-detail/product-detail",

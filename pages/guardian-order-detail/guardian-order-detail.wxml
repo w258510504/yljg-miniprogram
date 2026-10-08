@@ -1,0 +1,141 @@
+<page-nav title="订单详情"></page-nav>
+
+<view class="page" wx:if="{{!loading && order}}">
+
+  <!-- 状态卡 -->
+  <view class="status-card">
+    <text class="status-text" style="color:{{order.statusColor}}">{{order.statusText}}</text>
+    <text class="status-tip">{{order.statusTip}}</text>
+    <view class="order-no" bindtap="copyOrderNo">
+      订单号 {{order.orderNo}} · 点击复制
+    </view>
+  </view>
+
+  <!-- 服务进度 -->
+  <view class="card">
+    <view class="card-title">服务进度</view>
+    <view class="timeline">
+      <view class="tl-item {{item.done ? 'done' : ''}}" wx:for="{{steps}}" wx:key="label">
+        <view class="tl-dot"></view>
+        <view class="tl-body">
+          <text class="tl-label">{{item.label}}</text>
+          <text class="tl-time" wx:if="{{item.time}}">{{item.time}}</text>
+          <text class="tl-hint" wx:if="{{item.hint}}">{{item.hint}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 服务信息 -->
+  <view class="card">
+    <view class="card-title">{{order.serviceName}}</view>
+    <view class="row">
+      <text class="k">服务对象</text>
+      <text class="v">{{order.patientName || '—'}}</text>
+    </view>
+    <view class="row">
+      <text class="k">联系电话</text>
+      <text class="v">{{order.patientPhone || '—'}}</text>
+    </view>
+    <view class="row" wx:if="{{order.hospital}}">
+      <text class="k">服务机构</text>
+      <text class="v">{{order.hospital}}{{order.department ? ' · ' + order.department : ''}}</text>
+    </view>
+    <view class="row">
+      <text class="k">预约时间</text>
+      <text class="v">{{order.scheduledText}}</text>
+    </view>
+    <view class="row">
+      <text class="k">服务地址</text>
+      <text class="v">{{order.address || '—'}}</text>
+    </view>
+    <view class="row" wx:if="{{order.remarks}}">
+      <text class="k">备注</text>
+      <text class="v">{{order.remarks}}</text>
+    </view>
+    <view class="row">
+      <text class="k">下单时间</text>
+      <text class="v">{{order.createTime}}</text>
+    </view>
+    <view class="row" wx:if="{{order.price}}">
+      <text class="k">服务费用</text>
+      <text class="v price">{{order.price}}</text>
+    </view>
+  </view>
+
+  <!-- 陪诊师 -->
+  <view class="card" wx:if="{{order.guardianName}}">
+    <view class="card-title">服务人员</view>
+    <view class="guardian">
+      <view class="g-avatar">{{order.guardianName}}</view>
+      <view class="g-info">
+        <text class="g-name">{{order.guardianName}}</text>
+        <text class="g-tip">银龄守望者 · 服务中</text>
+      </view>
+      <view class="g-call" bindtap="callGuardian" wx:if="{{order.guardianPhone}}">拨打</view>
+    </view>
+  </view>
+
+  <!-- 服务报告 -->
+  <view class="card" wx:if="{{order.serviceReport}}">
+    <view class="card-title">服务记录</view>
+    <text class="report">{{order.serviceReport}}</text>
+  </view>
+
+  <!-- 我的评价 -->
+  <view class="card" wx:if="{{order.rated}}">
+    <view class="card-title">我的评价</view>
+    <view class="my-rating">
+      <text class="my-stars">{{order.rating}} 星</text>
+      <text class="my-comment">{{order.comment || '未填写评语'}}</text>
+    </view>
+  </view>
+
+  <!-- 底部占位，避免被操作条遮住 -->
+  <view class="foot-space"></view>
+</view>
+
+<!-- 加载中 -->
+<view class="loading" wx:if="{{loading}}">
+  <view class="spinner"></view>
+  <text>加载中...</text>
+</view>
+
+<!-- 底部操作条 -->
+<view class="foot-bar" wx:if="{{!loading && order}}">
+  <view class="fb-btn ghost" bindtap="contactService">联系客服</view>
+  <view class="fb-btn ghost" wx:if="{{order.canCancel}}" bindtap="cancelOrder">取消预约</view>
+  <view class="fb-btn primary" wx:if="{{order.canReview}}" bindtap="openReview">评价服务</view>
+</view>
+
+<!-- 评价弹窗 -->
+<view class="review-mask" wx:if="{{showReview}}" bindtap="closeReview">
+  <view class="review-panel" catchtap="">
+    <view class="rv-title">评价这次服务</view>
+    <view class="rv-sub">{{order.serviceName}} · {{order.guardianName || '陪诊师'}}</view>
+
+    <view class="stars">
+      <text
+        class="star {{rating >= item ? 'on' : ''}}"
+        wx:for="{{starList}}"
+        wx:key="*this"
+        data-value="{{item}}"
+        bindtap="setRating"
+      >★</text>
+    </view>
+    <text class="rating-text">{{ratingText}}</text>
+
+    <textarea
+      class="rv-textarea"
+      placeholder="说说这次服务怎么样（选填）"
+      maxlength="500"
+      value="{{comment}}"
+      bindinput="onCommentInput"
+    />
+
+    <view class="rv-foot">
+      <button class="rv-cancel" bindtap="closeReview">暂不评价</button>
+      <button class="rv-submit" bindtap="submitReview" loading="{{submitting}}">提交评价</button>
+    </view>
+  </view>
+</view>

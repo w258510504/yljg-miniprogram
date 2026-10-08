@@ -433,10 +433,38 @@ function createGuardianOrder(data) {
   return request({ url: '/api/guardian/orders', method: 'POST', data });
 }
 
+// ===== 陪诊师（守望者）端：我的工单，必须用 guardian_token =====
 function getGuardianOrders(page = 1, pageSize = 20, status = '') {
   let url = `/api/guardian/orders?page=${page}&pageSize=${pageSize}`;
   if (status) url += `&status=${status}`;
+  return request({ url, guardianToken: true });
+}
+
+// ===== 用户端：我的陪诊订单（用普通用户 token，不是陪诊师 token）=====
+function guardianMyBookings(page = 1, pageSize = 20, status = '') {
+  let url = `/api/guardian/my-orders?page=${page}&pageSize=${pageSize}`;
+  if (status) url += `&status=${status}`;
   return request({ url });
+}
+
+function guardianBookingDetail(id) {
+  return request({ url: `/api/guardian/my-orders/${id}` });
+}
+
+function cancelGuardianBooking(id, reason = '') {
+  return request({ url: `/api/guardian/my-orders/${id}/cancel`, method: 'POST', data: { reason } });
+}
+
+function reviewGuardianBooking(id, data) {
+  return request({ url: `/api/guardian/my-orders/${id}/review`, method: 'POST', data });
+}
+
+function updateGuardianPatient(id, data) {
+  return request({ url: `/api/guardian/patients/${id}`, method: 'PUT', data });
+}
+
+function deleteGuardianPatient(id) {
+  return request({ url: `/api/guardian/patients/${id}`, method: 'DELETE' });
 }
 
 function staffGetTodayStats() {
@@ -643,9 +671,17 @@ module.exports = {
   getGuardianPackageDetail,
   getGuardianPatients,
   addGuardianPatient,
+  updateGuardianPatient,
+  deleteGuardianPatient,
   getGuardianHospitals,
   createGuardianOrder,
   getGuardianOrders,
+
+  // 用户端陪诊订单 API
+  guardianMyBookings,
+  guardianBookingDetail,
+  cancelGuardianBooking,
+  reviewGuardianBooking,
 
   // 门店 API
   nearbyStores,

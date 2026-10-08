@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "我的陪诊订单",
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

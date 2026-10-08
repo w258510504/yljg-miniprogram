@@ -101,10 +101,43 @@
           <input class="bf-input" placeholder="请输入姓名" value="{{bfName}}" bindinput="onNameInput" />
         </view>
 
+        <!-- 性别（未选服务对象时手填） -->
+        <view class="bf-row" wx:if="{{!bfPatientId}}">
+          <text class="bf-label">性别</text>
+          <picker mode="selector" range="{{genders}}" bindchange="onGenderChange">
+            <view class="bf-picker">
+              {{bfGender || '请选择'}}
+              <text class="bf-picker-arrow">▼</text>
+            </view>
+          </picker>
+        </view>
+
         <!-- 手机 -->
         <view class="bf-row">
           <text class="bf-label">联系电话</text>
           <input class="bf-input" type="number" maxlength="11" placeholder="请输入手机号" value="{{bfPhone}}" bindinput="onPhoneInput" />
+        </view>
+
+        <!-- 预约日期 -->
+        <view class="bf-row">
+          <text class="bf-label">预约日期</text>
+          <picker mode="date" value="{{bfDate}}" start="{{minDate}}" bindchange="onDateChange">
+            <view class="bf-picker">
+              {{bfDate || '请选择日期'}}
+              <text class="bf-picker-arrow">▼</text>
+            </view>
+          </picker>
+        </view>
+
+        <!-- 预约时间 -->
+        <view class="bf-row">
+          <text class="bf-label">预约时间</text>
+          <picker mode="time" value="{{bfTime}}" bindchange="onTimeChange">
+            <view class="bf-picker">
+              {{bfTime || '请选择时间'}}
+              <text class="bf-picker-arrow">▼</text>
+            </view>
+          </picker>
         </view>
 
         <!-- 服务机构（生活陪护类） -->

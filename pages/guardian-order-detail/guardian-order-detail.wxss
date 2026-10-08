@@ -1,0 +1,399 @@
+/* pages/guardian-order-detail/guardian-order-detail.wxss */
+/* 陪诊订单详情 —— 适老化：大字号、高对比 */
+
+.page {
+  min-height: 100vh;
+  background: #f5f7fa;
+  padding: 12px 12px 0;
+  box-sizing: border-box;
+}
+
+/* ===== 状态卡 ===== */
+.status-card {
+  background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%);
+  border-radius: 14px;
+  padding: 22px 18px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+}
+
+.status-text {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.status-tip {
+  font-size: 15px;
+  color: #6b7280;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.order-no {
+  font-size: 13px;
+  color: #9ca3af;
+  margin-top: 14px;
+}
+
+/* ===== 卡片 ===== */
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.card-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.k {
+  color: #9ca3af;
+  width: 80px;
+  flex-shrink: 0;
+}
+
+.v {
+  color: #333;
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+}
+
+.v.price {
+  color: #e11d48;
+  font-weight: 700;
+  font-size: 17px;
+}
+
+/* ===== 时间轴 ===== */
+.timeline {
+  padding-left: 4px;
+}
+
+.tl-item {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+  padding-bottom: 20px;
+}
+
+.tl-item:last-child {
+  padding-bottom: 0;
+}
+
+.tl-item::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 18px;
+  bottom: 0;
+  width: 2px;
+  background: #e5e7eb;
+}
+
+.tl-item:last-child::before {
+  display: none;
+}
+
+.tl-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e5e7eb;
+  flex-shrink: 0;
+  margin-top: 4px;
+  z-index: 1;
+}
+
+.tl-item.done .tl-dot {
+  background: #16a34a;
+  box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.15);
+}
+
+.tl-body {
+  margin-left: 14px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.tl-label {
+  font-size: 16px;
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+.tl-item.done .tl-label {
+  color: #1a1a1a;
+  font-weight: 700;
+}
+
+.tl-time {
+  font-size: 13px;
+  color: #6b7280;
+  margin-top: 2px;
+}
+
+.tl-hint {
+  font-size: 13px;
+  color: #b45309;
+  margin-top: 2px;
+}
+
+/* ===== 服务人员 ===== */
+.guardian {
+  display: flex;
+  align-items: center;
+}
+
+.g-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff7ed;
+  color: #ff9500;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-align: center;
+  line-height: 1.1;
+  padding: 2px;
+}
+
+.g-info {
+  flex: 1;
+  margin-left: 12px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.g-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.g-tip {
+  font-size: 13px;
+  color: #9ca3af;
+  margin-top: 3px;
+}
+
+.g-call {
+  background: #ff9500;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 9px 20px;
+  border-radius: 999px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* ===== 服务记录 / 评价 ===== */
+.report {
+  font-size: 15px;
+  color: #374151;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.my-rating {
+  display: flex;
+  flex-direction: column;
+}
+
+.my-stars {
+  color: #ff9500;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.my-comment {
+  font-size: 15px;
+  color: #4b5563;
+  margin-top: 6px;
+  line-height: 1.6;
+}
+
+/* ===== 底部操作条 ===== */
+.foot-space {
+  height: 90px;
+}
+
+.foot-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 10px;
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.fb-btn {
+  flex: 1;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  padding: 15px 0;
+  border-radius: 999px;
+  line-height: 1;
+}
+
+.fb-btn.ghost {
+  color: #4b5563;
+  border: 1px solid #d1d5db;
+  background: #fff;
+}
+
+.fb-btn.primary {
+  color: #fff;
+  background: #ff9500;
+  box-shadow: 0 6px 16px rgba(255, 149, 0, 0.3);
+}
+
+/* ===== 评价弹窗 ===== */
+.review-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 999;
+  display: flex;
+  align-items: flex-end;
+}
+
+.review-panel {
+  width: 100%;
+  background: #fff;
+  border-radius: 18px 18px 0 0;
+  padding: 22px 18px calc(18px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.rv-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a1a;
+  text-align: center;
+}
+
+.rv-sub {
+  font-size: 14px;
+  color: #9ca3af;
+  text-align: center;
+  margin-top: 6px;
+}
+
+.stars {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.star {
+  font-size: 44px;
+  color: #e5e7eb;
+  padding: 0 8px;
+  line-height: 1;
+}
+
+.star.on {
+  color: #ff9500;
+}
+
+.rating-text {
+  display: block;
+  text-align: center;
+  font-size: 15px;
+  color: #ff9500;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.rv-textarea {
+  width: 100%;
+  height: 100px;
+  background: #f5f7fa;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 15px;
+  margin-top: 16px;
+  box-sizing: border-box;
+}
+
+.rv-foot {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.rv-cancel,
+.rv-submit {
+  flex: 1;
+  font-size: 17px;
+  font-weight: 700;
+  padding: 14px 0;
+  border-radius: 999px;
+  line-height: 1;
+}
+
+.rv-cancel {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.rv-submit {
+  background: #ff9500;
+  color: #fff;
+}
+
+/* ===== 加载 ===== */
+.loading {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+  font-size: 15px;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #e5e7eb;
+  border-top-color: #ff9500;
+  border-radius: 50%;
+  margin-bottom: 12px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

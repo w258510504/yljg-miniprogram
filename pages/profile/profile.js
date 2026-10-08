@@ -255,6 +255,11 @@ Page({
     wx.navigateTo({ url: '/pages/my-orders/my-orders' });
   },
 
+  // 我的陪诊订单
+  goGuardianMyOrders() {
+    wx.navigateTo({ url: '/pages/guardian-my-orders/guardian-my-orders' });
+  },
+
   // 跳转到分销中心
   goDistributor() {
     if (!this.data.hasLogin) {

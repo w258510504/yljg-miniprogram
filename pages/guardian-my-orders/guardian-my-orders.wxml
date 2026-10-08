@@ -1,0 +1,104 @@
+<page-nav title="我的陪诊订单"></page-nav>
+
+<view class="page">
+
+  <!-- 状态筛选 -->
+  <view class="tabs">
+    <view
+      class="tab {{currentTab === item.key ? 'active' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="key"
+      data-key="{{item.key}}"
+      bindtap="switchTab"
+    >{{item.label}}</view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading" wx:if="{{loading}}">
+    <view class="spinner"></view>
+    <text>加载中...</text>
+  </view>
+
+  <!-- 订单列表 -->
+  <view class="list" wx:elif="{{shown.length > 0}}">
+    <view class="card" wx:for="{{shown}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+
+      <!-- 顶部：服务名 + 状态 -->
+      <view class="card-head">
+        <view class="svc">
+          <text class="svc-name">{{item.serviceName}}</text>
+          <text class="svc-sub">订单号 {{item.orderNo}}</text>
+        </view>
+        <text class="status" style="color:{{item.statusColor}}">{{item.statusText}}</text>
+      </view>
+
+      <!-- 状态提示 -->
+      <view class="tip" wx:if="{{item.statusTip}}">{{item.statusTip}}</view>
+
+      <!-- 信息区 -->
+      <view class="info">
+        <view class="row" wx:if="{{item.patientName}}">
+          <text class="k">服务对象</text>
+          <text class="v">{{item.patientName}}</text>
+        </view>
+        <view class="row" wx:if="{{item.hospital}}">
+          <text class="k">服务机构</text>
+          <text class="v">{{item.hospital}}</text>
+        </view>
+        <view class="row">
+          <text class="k">预约时间</text>
+          <text class="v">{{item.scheduledText}}</text>
+        </view>
+        <view class="row" wx:if="{{item.address}}">
+          <text class="k">服务地址</text>
+          <text class="v ellipsis">{{item.address}}</text>
+        </view>
+        <view class="row" wx:if="{{item.guardianName}}">
+          <text class="k">陪诊师</text>
+          <text class="v">{{item.guardianName}}</text>
+        </view>
+      </view>
+
+      <!-- 已评价展示 -->
+      <view class="rated" wx:if="{{item.rated}}">
+        <text class="stars">{{item.rating}} 星</text>
+        <text class="rated-text">已评价</text>
+      </view>
+
+      <!-- 底部：金额 + 操作 -->
+      <view class="card-foot">
+        <text class="price">{{item.price}}</text>
+        <view class="actions">
+          <view
+            class="btn ghost"
+            wx:if="{{item.canCancel}}"
+            catchtap="cancelOrder"
+            data-id="{{item.id}}"
+          >取消预约</view>
+          <view
+            class="btn primary"
+            wx:if="{{item.canReview}}"
+            catchtap="goReview"
+            data-id="{{item.id}}"
+          >去评价</view>
+          <view
+            class="btn ghost"
+            wx:if="{{item.guardianPhone && item.status === 'service_assigned'}}"
+            catchtap="callGuardian"
+            data-phone="{{item.guardianPhone}}"
+          >联系陪诊师</view>
+          <view class="btn ghost" catchtap="goDetail" data-id="{{item.id}}">查看详情</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty" wx:else>
+    <text class="empty-icon">🧾</text>
+    <text class="empty-title">还没有陪诊订单</text>
+    <text class="empty-sub">需要人陪同去医院、代办跑腿，都可以预约陪诊师</text>
+    <view class="empty-btn" bindtap="goBooking">去预约陪诊</view>
+  </view>
+
+</view>

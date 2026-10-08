@@ -1,0 +1,244 @@
+/* pages/guardian-my-orders/guardian-my-orders.wxss */
+/* 我的陪诊订单 —— 适老化：大字号、高对比、暖色系 */
+
+.page {
+  min-height: 100vh;
+  background: #f5f7fa;
+  padding: 0 0 40px;
+}
+
+/* ===== 状态筛选 ===== */
+.tabs {
+  display: flex;
+  background: #fff;
+  padding: 10px 8px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  font-size: 16px;
+  color: #6b7280;
+  padding: 10px 0;
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.tab.active {
+  color: #fff;
+  background: #ff9500;
+  font-weight: 700;
+}
+
+/* ===== 列表 ===== */
+.list {
+  padding: 12px 12px 0;
+}
+
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.svc {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.svc-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.svc-sub {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 4px;
+}
+
+.status {
+  font-size: 16px;
+  font-weight: 700;
+  margin-left: 10px;
+  flex-shrink: 0;
+}
+
+.tip {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #b45309;
+  background: #fffbeb;
+  border-radius: 8px;
+  padding: 8px 10px;
+  line-height: 1.4;
+}
+
+/* ===== 信息行 ===== */
+.info {
+  margin-top: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.k {
+  color: #9ca3af;
+  width: 76px;
+  flex-shrink: 0;
+}
+
+.v {
+  color: #333;
+  flex: 1;
+  min-width: 0;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== 已评价 ===== */
+.rated {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+}
+
+.stars {
+  color: #ff9500;
+  font-size: 15px;
+  font-weight: 700;
+  margin-right: 8px;
+}
+
+.rated-text {
+  font-size: 13px;
+  color: #16a34a;
+}
+
+/* ===== 底部 ===== */
+.card-foot {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f3f5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.price {
+  font-size: 19px;
+  font-weight: 700;
+  color: #e11d48;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn {
+  font-size: 15px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.btn.ghost {
+  color: #4b5563;
+  border: 1px solid #d1d5db;
+  background: #fff;
+}
+
+.btn.primary {
+  color: #fff;
+  background: #ff9500;
+  border: 1px solid #ff9500;
+}
+
+/* ===== 空状态 / 加载 ===== */
+.empty {
+  padding: 80px 32px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 56px;
+  margin-bottom: 16px;
+}
+
+.empty-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.empty-sub {
+  font-size: 15px;
+  color: #9ca3af;
+  margin-top: 10px;
+  line-height: 1.6;
+}
+
+.empty-btn {
+  margin-top: 26px;
+  background: #ff9500;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  padding: 14px 40px;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(255, 149, 0, 0.3);
+}
+
+.loading {
+  padding: 80px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #9ca3af;
+  font-size: 15px;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #e5e7eb;
+  border-top-color: #ff9500;
+  border-radius: 50%;
+  margin-bottom: 12px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

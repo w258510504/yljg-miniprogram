@@ -14,10 +14,17 @@ Page({
     bfPatientId: '',
     bfName: '',
     bfPhone: '',
+    bfGender: '',
     bfHospital: '',
     bfAddress: '',
     bfRemark: '',
     hospitals: [],
+
+    // 预约日期/时间
+    bfDate: '',
+    bfTime: '09:00',
+    minDate: '',
+    genders: ['男', '女'],
 
     // 8大服务分类
     categories: [
@@ -97,21 +104,29 @@ Page({
 
   onLoad(options) {
     const cat = options.category || 'companion';
-    this.setData({ curCat: cat });
+    const today = this.fmtDate(new Date());
+    const tomorrow = this.fmtDate(new Date(Date.now() + 24 * 3600 * 1000));
+    this.setData({ curCat: cat, minDate: today, bfDate: tomorrow });
     this.loadPatients();
     this.loadHospitals();
     this.switchCat({ currentTarget: { dataset: { key: cat } } });
   },
 
-  // 加载外出陪同人
+  // 日期格式化 yyyy-MM-dd
+  fmtDate(d) {
+    const p = n => (n < 10 ? '0' + n : '' + n);
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  },
+
+  // 加载外出陪同人（注意：api.request 已解包，返回值就是数组本身）
   async loadPatients() {
     try {
       const res = await api.getGuardianPatients();
-      if (res && res.code === 0) {
-        this.setData({ patients: res.data || [] });
-      }
+      const list = Array.isArray(res) ? res : ((res && res.list) || []);
+      this.setData({ patients: list });
     } catch (e) {
-      console.error('加载外出陪同人失败:', e);
+      console.error('加载服务对象失败:', e);
+      this.setData({ patients: [] });
     }
   },
 
@@ -119,11 +134,11 @@ Page({
   async loadHospitals() {
     try {
       const res = await api.getGuardianHospitals();
-      if (res && res.code === 0) {
-        this.setData({ hospitals: res.data || [] });
-      }
+      const list = Array.isArray(res) ? res : ((res && res.list) || []);
+      this.setData({ hospitals: list });
     } catch (e) {
       console.error('加载服务机构失败:', e);
+      this.setData({ hospitals: [] });
     }
   },
 
@@ -152,15 +167,19 @@ Page({
   // 选择服务
   onService(e) {
     const item = e.currentTarget.dataset.item;
+    const tomorrow = this.fmtDate(new Date(Date.now() + 24 * 3600 * 1000));
     this.setData({
       showBooking: true,
       bookingItem: item,
       bfPatientId: '',
       bfName: '',
       bfPhone: '',
+      bfGender: '',
       bfHospital: '',
       bfAddress: '',
       bfRemark: '',
+      bfDate: tomorrow,
+      bfTime: '09:00',
     });
     // 预填手机号
     const userInfo = getApp().globalData.userInfo || {};
@@ -173,36 +192,54 @@ Page({
     this.setData({ showBooking: false });
   },
 
-  // 选择已有外出陪同人
+  // 选择已有服务对象
   selectPatient(e) {
     const id = e.currentTarget.dataset.id;
-    const patient = this.data.patients.find(p => p.id === id);
+    const patient = this.data.patients.find(p => String(p.id) === String(id));
     if (patient) {
       this.setData({
-        bfPatientId: id,
+        bfPatientId: patient.id,
         bfName: patient.name || '',
         bfPhone: patient.phone || '',
+        bfGender: patient.gender || '',
       });
     }
   },
 
-  // 添加外出陪同人
+  // 添加服务对象
   async addPatient() {
-    const name = await this.inputDialog('外出陪同人姓名');
+    const name = await this.inputDialog('服务对象姓名', '如：张大爷');
     if (!name) return;
-    const phone = await this.inputDialog('联系电话');
+    const phone = await this.inputDialog('联系电话', '11 位手机号');
     if (!phone) return;
-    try {
-      const res = await api.addGuardianPatient({ name, phone, relationship: '家属' });
-      if (res && res.code === 0) {
-        wx.showToast({ title: '添加成功', icon: 'success' });
-        this.loadPatients();
-      } else {
-        wx.showToast({ title: res.message || '添加失败', icon: 'none' });
-      }
-    } catch (e) {
-      wx.showToast({ title: '添加失败', icon: 'none' });
+    if (!/^1[3-9]\d{9}$/.test(phone)) {
+      wx.showToast({ title: '手机号格式不正确', icon: 'none' });
+      return;
     }
+    const gender = await this.chooseGender();
+    if (!gender) return;
+    try {
+      await api.addGuardianPatient({ name, phone, gender, relation: '本人' });
+      wx.showToast({ title: '添加成功', icon: 'success' });
+      this.loadPatients();
+    } catch (err) {
+      wx.showToast({ title: (err && err.message) || '添加失败', icon: 'none' });
+    }
+  },
+
+  // 选择性别
+  chooseGender() {
+    return new Promise(resolve => {
+      wx.showActionSheet({
+        itemList: ['男', '女'],
+        success: res => resolve(res.tapIndex === 0 ? '男' : '女'),
+        fail: () => resolve(''),
+      });
+    });
+  },
+
+  onGenderChange(e) {
+    this.setData({ bfGender: String(e.detail.value) === '0' ? '男' : '女' });
   },
 
   // 输入对话框
@@ -226,6 +263,8 @@ Page({
     const hospital = this.data.hospitals[e.detail.value];
     this.setData({ bfHospital: hospital });
   },
+  onDateChange(e) { this.setData({ bfDate: e.detail.value }); },
+  onTimeChange(e) { this.setData({ bfTime: e.detail.value }); },
   onRemarkInput(e) { this.setData({ bfRemark: e.detail.value }); },
 
   // 获取位置
@@ -242,11 +281,29 @@ Page({
 
   // 提交预约
   async submitBooking() {
-    const { bookingItem, bfPatientId, bfName, bfPhone, bfHospital, bfAddress, bfRemark } = this.data;
+    const {
+      bookingItem, bfPatientId, bfName, bfPhone, bfGender,
+      bfHospital, bfAddress, bfRemark, bfDate, bfTime, curCat, patients,
+    } = this.data;
 
-    // 校验
+    // ===== 校验 =====
+    const patientName = bfName || ((patients.find(p => String(p.id) === String(bfPatientId)) || {}).name || '');
+    if (!patientName) {
+      wx.showToast({ title: '请填写服务对象姓名', icon: 'none' });
+      return;
+    }
     if (!bfPhone || !/^1[3-9]\d{9}$/.test(bfPhone)) {
       wx.showToast({ title: '请输入正确手机号', icon: 'none' });
+      return;
+    }
+    // 陪诊类必须选医院
+    if (curCat === 'companion' && !(bfHospital && bfHospital.id)) {
+      wx.showToast({ title: '请选择服务机构/医院', icon: 'none' });
+      return;
+    }
+    // 陪诊类必须选时间
+    if (curCat === 'companion' && !bfDate) {
+      wx.showToast({ title: '请选择预约日期', icon: 'none' });
       return;
     }
     if (!bfAddress) {
@@ -255,41 +312,41 @@ Page({
     }
 
     this.setData({ submitting: true });
+
+    const postData = {
+      service_id: bookingItem.id,
+      service_name: bookingItem.name,
+      patient_name: patientName,
+      patient_phone: bfPhone,
+      patient_gender: bfGender || '',
+      patient_age: '',
+      service_address: bfAddress,
+      appointment_date: bfDate || '',
+      appointment_time: bfTime || '',
+      remarks: bfRemark,
+      guardian_service_cat: curCat,           // 服务分类
+      guardian_service_icon: bookingItem.icon, // 服务图标
+    };
+    if (bfHospital && bfHospital.id) {
+      postData.hospital_name = bfHospital.name;
+      postData.department = '';
+    }
+
     try {
-      const postData = {
-        service_id: bookingItem.id,
-        service_name: bookingItem.name,
-        patient_name: bfName || (bfPatientId ? (this.data.patients.find(p => p.id === bfPatientId) || {}).name : ''),
-        patient_phone: bfPhone,
-        patient_gender: '',
-        patient_age: '',
-        service_address: bfAddress,
-        appointment_date: '',
-        appointment_time: '',
-        remarks: bfRemark,
-        guardian_service_cat: this.data.curCat,  // 服务分类
-        guardian_service_icon: bookingItem.icon,  // 服务图标
-      };
-      if (bfHospital && bfHospital.id) {
-        postData.hospital_name = bfHospital.name;
-        postData.department = '';
-      }
-
+      // 注意：api.request 已解包，成功直接返回 data；失败会 reject
       const res = await api.createGuardianOrder(postData);
+      this.setData({ submitting: false, showBooking: false });
+      wx.showToast({ title: '预约成功！', icon: 'success' });
+      setTimeout(() => {
+        // 跳到「用户自己的」陪诊订单页（原来错跳到陪诊师工作台，用户会被卡住）
+        wx.navigateTo({
+          url: `/pages/guardian-order-detail/guardian-order-detail?id=${res && (res.order_id || res.id) || ''}`,
+          fail: () => wx.navigateTo({ url: '/pages/guardian-my-orders/guardian-my-orders' }),
+        });
+      }, 1200);
+    } catch (err) {
       this.setData({ submitting: false });
-
-      if (res.code === 0) {
-        wx.showToast({ title: '预约成功！', icon: 'success' });
-        this.setData({ showBooking: false });
-        setTimeout(() => {
-          wx.navigateTo({ url: '/pages/guardian-orders/guardian-orders' });
-        }, 1500);
-      } else {
-        wx.showToast({ title: res.message || '预约失败', icon: 'none' });
-      }
-    } catch (e) {
-      this.setData({ submitting: false });
-      wx.showToast({ title: '网络错误，请重试', icon: 'none' });
+      wx.showToast({ title: (err && err.message) || '预约失败，请重试', icon: 'none' });
     }
   },
 
