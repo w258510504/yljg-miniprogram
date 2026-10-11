@@ -43,17 +43,17 @@ Page({
       const { keyword, page, pageSize } = this.data;
       const res = await staffGetCustomers(page, pageSize, keyword);
 
-      if (res.code === 0) {
-        // WXML不支持?.slice()，预计算姓名首字
-        const list = (res.data || []).map(c => ({
-          ...c,
-          avatarText: (c.name || '?')[0] || '?',
-        }));
-        this.setData({
-          customers: page === 1 ? list : [...this.data.customers, ...list],
-          hasMore: list.length >= pageSize
-        });
-      }
+      // api.request 已解包：res 是数组，或 { list: [...] } / { data: [...] }
+      const rawList = Array.isArray(res) ? res : ((res && (res.list || res.data)) || []);
+      // WXML不支持?.slice()，预计算姓名首字
+      const list = rawList.map(c => ({
+        ...c,
+        avatarText: (c.name || '?')[0] || '?',
+      }));
+      this.setData({
+        customers: page === 1 ? list : [...this.data.customers, ...list],
+        hasMore: list.length >= pageSize
+      });
     } catch (err) {
       console.error('加载客户失败:', err);
       this.setData({ customers: this.getMockCustomers() });

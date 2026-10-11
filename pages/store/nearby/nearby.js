@@ -44,7 +44,8 @@ Page({
   async loadNearbyStores(lat, lng) {
     try {
       const res = await api.getNearbyStores(lat, lng);
-      const stores = res.stores || [];
+      // api.request 已解包 res.data.data，返回的直接是数组
+      const stores = Array.isArray(res) ? res : ((res && (res.data || res.stores || res.list)) || []);
 
       // 生成地图标记
       const markers = stores.map((store, index) => ({
@@ -84,25 +85,15 @@ Page({
       });
     } catch (err) {
       console.error('加载附近门店失败:', err);
-      // 使用模拟数据
+      // 不再用假门店数据兜底，明确提示用户
       this.setData({
-        stores: [
-          {
-            id: 1,
-            name: '银辉日用品店',
-            address: '北京市朝阳区建国路XX号SOHO现代城',
-            distance: 1500,
-            business_hours: '09:00-18:00',
-            phone: '010-12345678',
-            latitude: lat + 0.01,
-            longitude: lng + 0.01,
-          },
-        ],
+        stores: [],
         markers: [
           { id: 0, latitude: lat, longitude: lng, title: '我的位置', iconPath: '/images/user-marker.png' },
         ],
         loading: false,
       });
+      wx.showToast({ title: '附近门店加载失败，请稍后重试', icon: 'none' });
     }
   },
 

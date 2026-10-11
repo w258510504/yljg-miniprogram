@@ -64,20 +64,20 @@ Page({
     wx.showLoading({ title: '加载中...' });
     try {
       const res = await getStoreDetail(storeId);
-      if (res.code === 0) {
-        const services = (res.data && res.data.services) || [];
-        this.setData({
-          store: res.data || {},
-          services: services
-        });
-        // 如果有预选服务ID，自动选中
-        if (preselectedServiceId) {
-          const svc = services.find(s => String(s.id) === String(preselectedServiceId));
-          if (svc) {
-            this.setData({ selectedService: svc });
-            this.calculateCost();
-            this.checkCanSubmit();
-          }
+      // api.request 已解包，res 直接就是门店对象（含 services）
+      const store = res || {};
+      const services = store.services || [];
+      this.setData({
+        store: store,
+        services: services
+      });
+      // 如果有预选服务ID，自动选中
+      if (preselectedServiceId) {
+        const svc = services.find(s => String(s.id) === String(preselectedServiceId));
+        if (svc) {
+          this.setData({ selectedService: svc });
+          this.calculateCost();
+          this.checkCanSubmit();
         }
       }
     } catch (err) {
@@ -199,7 +199,7 @@ Page({
 
     wx.showLoading({ title: '提交中...' });
     try {
-      const res = await createAppointment({
+      await createAppointment({
         storeId,
         serviceId: selectedService.id,
         serviceDate: selectedDate,
@@ -208,17 +208,14 @@ Page({
         remark
       });
 
-      if (res.code === 0) {
-        wx.showToast({ title: '预约成功', icon: 'success' });
-        setTimeout(() => {
-          wx.navigateTo({ url: '/pages/orders/orders' });
-        }, 1500);
-      } else {
-        wx.showToast({ title: res.message || '预约失败', icon: 'none' });
-      }
+      // api.request 已解包：能走到这里即预约成功，失败会 reject 进 catch
+      wx.showToast({ title: '预约成功', icon: 'success' });
+      setTimeout(() => {
+        wx.navigateTo({ url: '/pages/orders/orders' });
+      }, 1500);
     } catch (err) {
       console.error('预约失败:', err);
-      wx.showToast({ title: '网络错误', icon: 'none' });
+      wx.showToast({ title: (err && err.message) || '预约失败，请重试', icon: 'none' });
     } finally {
       wx.hideLoading();
     }

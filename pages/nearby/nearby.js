@@ -58,21 +58,27 @@ Page({
         pageSize
       });
 
-      if (res.code === 0) {
-        const list = res.data || [];
-        // 计算距离（米）
-        const stores = list.map((s, i) => ({
-          ...s,
-          distance: s.distance || 0,
-          isOpen: s.is_open === 1 || s.is_open === true || s.isOpen === true,
-          tags: this.getCategoryTag(s.type)
-        }));
+      // api.request 已解包 res.data.data，这里拿到的直接就是数组
+      // 兼容后端未来可能改成分页对象 { list: [...] } 的情况
+      const rawList = Array.isArray(res) ? res : ((res && (res.data || res.list)) || []);
 
-        this.setData({
-          stores: page === 1 ? stores : [...this.data.stores, ...stores],
-          hasMore: stores.length >= pageSize
-        });
-      }
+      // 前端二次过滤关键字（后端 nearby 接口暂不支持 keyword）
+      const kw = (keyword || '').trim();
+      const filtered = kw
+        ? rawList.filter(s => (s.name || '').indexOf(kw) > -1 || (s.address || '').indexOf(kw) > -1)
+        : rawList;
+
+      const stores = filtered.map((s) => ({
+        ...s,
+        distance: s.distance || 0,
+        isOpen: s.is_open === 1 || s.is_open === true || s.isOpen === true,
+        tags: this.getCategoryTag(s.type)
+      }));
+
+      this.setData({
+        stores: page === 1 ? stores : [...this.data.stores, ...stores],
+        hasMore: false
+      });
     } catch (err) {
       console.error('加载门店失败:', err);
       this.setData({ stores: [] });

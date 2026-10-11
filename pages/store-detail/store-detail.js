@@ -25,9 +25,8 @@ Page({
     wx.showLoading({ title: '加载中...' });
     try {
       const res = await getStoreDetail(id);
-      if (res.code === 0) {
-        this.setData({ store: res.data || {} });
-      }
+      // api.request 已解包，res 直接就是门店对象
+      this.setData({ store: res || {} });
     } catch (err) {
       console.error('加载门店详情失败:', err);
       // 显示mock数据

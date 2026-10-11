@@ -57,35 +57,26 @@ Page({
     this.setData({ verifying: true, verifyResult: null });
 
     try {
-      const res = await api.staffVerifyCode(code);
-      if (res.code === 0) {
-        // 核销成功
-        this.setData({
-          verifyResult: {
-            success: true,
-            orderNo: res.data.orderNo,
-            goodsName: res.data.goodsName,
-            points: res.data.points,
-            userName: res.data.userName,
-            verifyTime: this.formatTime(new Date())
-          }
-        });
-        wx.showToast({ title: '核销成功', icon: 'success' });
-        this.loadRecentList();
-      } else {
-        this.setData({
-          verifyResult: {
-            success: false,
-            message: res.message || '核销失败'
-          }
-        });
-      }
+      // api.request 已解包：能走到这里就是核销成功，失败会 reject 进 catch
+      const res = (await api.staffVerifyCode(code)) || {};
+      this.setData({
+        verifyResult: {
+          success: true,
+          orderNo: res.orderNo,
+          goodsName: res.goodsName,
+          points: res.points,
+          userName: res.userName,
+          verifyTime: this.formatTime(new Date())
+        }
+      });
+      wx.showToast({ title: '核销成功', icon: 'success' });
+      this.loadRecentList();
     } catch (err) {
       console.error('核销失败:', err);
       this.setData({
         verifyResult: {
           success: false,
-          message: err.message || '网络错误'
+          message: (err && err.message) || '核销失败，请重试'
         }
       });
     } finally {
@@ -97,9 +88,9 @@ Page({
   async loadRecentList() {
     try {
       const res = await api.staffGetVerifyHistory(1, 20);
-      if (res.code === 0) {
-        this.setData({ recentList: res.data.list || [] });
-      }
+      // api.request 已解包：res 是数组，或 { list: [...] }
+      const list = Array.isArray(res) ? res : ((res && (res.list || res.data)) || []);
+      this.setData({ recentList: list });
     } catch (err) {
       console.error('加载核销记录失败:', err);
     }

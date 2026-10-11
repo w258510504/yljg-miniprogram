@@ -45,22 +45,19 @@ Page({
     try {
       wx.showLoading({ title: '加载中...' });
       const res = await api.staffGetVerifyHistory(1, 100);
-      if (res.code === 0) {
-        const orders = res.data.list || [];
-        const totalCount = orders.length;
-        const totalPoints = orders.reduce((sum, order) => sum + (order.points || 0), 0);
+      // api.request 已解包：res 是数组，或 { list: [...] }
+      const orders = Array.isArray(res) ? res : ((res && (res.list || res.data)) || []);
+      const totalCount = orders.length;
+      const totalPoints = orders.reduce((sum, order) => sum + (order.points || 0), 0);
 
-        this.setData({
-          orders: orders.map(order => ({
-            ...order,
-            verifyTime: this.formatTime(order.verifyTime)
-          })),
-          totalCount,
-          totalPoints
-        });
-      } else {
-        wx.showToast({ title: res.message || '加载失败', icon: 'none' });
-      }
+      this.setData({
+        orders: orders.map(order => ({
+          ...order,
+          verifyTime: this.formatTime(order.verifyTime)
+        })),
+        totalCount,
+        totalPoints
+      });
     } catch (err) {
       console.error('加载订单失败:', err);
       wx.showToast({ title: '网络错误', icon: 'none' });
