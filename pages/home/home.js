@@ -229,7 +229,7 @@ Page({
       stores: '/pages/stores/stores',
       orders: '/pages/my-orders/my-orders',
       profile: '/pages/profile/profile',
-      'nearby-store': '/pages/store/nearby/nearby',
+      'nearby-store': '/pages/nearby/nearby',
       'nearby-service': '/pages/service/recommend/recommend',
       'health-device': '/pages/healthdevice/healthdevice',
     };

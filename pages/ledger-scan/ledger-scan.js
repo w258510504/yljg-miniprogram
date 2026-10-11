@@ -66,56 +66,57 @@ Page({
       wx.hideLoading();
       that.setData({ recognizing: false });
 
-      if (result.code === 0 && result.data) {
-        var data = result.data;
-        var items = data.items || [];
+      // 注意：api.request 内部已解包，result 就是后端 data 本身（不是 { code, data }）。
+      // 之前写成 result.code === 0 恒为 false，导致每次扫描都提示"识别失败"。
+      var data = result || {};
+      var items = Array.isArray(data.items) ? data.items : [];
 
-        // 填充表单
-        if (items.length > 0) {
-          var filledItems = items.map(function(item) {
-            return {
-              name: item.name || '',
-              price: item.price !== null ? String(item.price) : ''
-            };
-          });
-          that.setData({ items: filledItems, recognizingItems: filledItems });
-        }
+      // 填充明细
+      if (items.length > 0) {
+        var filledItems = items.map(function(item) {
+          return {
+            name: item.name || '',
+            price: item.price !== null && item.price !== undefined ? String(item.price) : ''
+          };
+        });
+        that.setData({ items: filledItems, recognizingItems: filledItems });
+      }
 
-        // 填充备注
-        if (data.note) {
-          that.setData({ note: data.note });
-        }
+      // 填充备注（商户名）
+      if (data.note) {
+        that.setData({ note: data.note });
+      }
 
-        // 填充总金额
-        if (data.total !== null) {
-          that.setData({ totalAmount: data.total.toFixed(2) });
+      // 填充总金额：优先用模型结果，缺失时用明细汇总兜底
+      if (data.total !== null && data.total !== undefined && !isNaN(Number(data.total))) {
+        that.setData({ totalAmount: Number(data.total).toFixed(2) });
+      } else if (items.length > 0) {
+        var sum = 0;
+        for (var k = 0; k < items.length; k++) {
+          sum += parseFloat(items[k].price) || 0;
         }
+        if (sum > 0) {
+          that.setData({ totalAmount: sum.toFixed(2) });
+        }
+      }
 
-        // 自动识别分类
-        if (data.storeName) {
-          // 根据门店名提示
-          wx.showToast({
-            title: '识别到 ' + items.length + ' 个商品',
-            icon: 'success',
-            duration: 1500
-          });
-        } else if (items.length === 0) {
-          wx.showToast({ title: '未识别到商品，请手动填写', icon: 'none' });
-        } else {
-          wx.showToast({
-            title: '识别到 ' + items.length + ' 个商品，可自行调整',
-            icon: 'none',
-            duration: 1500
-          });
-        }
+      // 结果提示
+      if (items.length === 0) {
+        wx.showToast({ title: '未识别到商品，请手动填写', icon: 'none', duration: 2000 });
       } else {
-        wx.showToast({ title: result.message || '识别失败，请手动填写', icon: 'none' });
+        wx.showToast({
+          title: '识别到 ' + items.length + ' 个商品，请核对后保存',
+          icon: 'none',
+          duration: 2000
+        });
       }
     }).catch(function(err) {
       wx.hideLoading();
       that.setData({ recognizing: false });
       console.error('OCR error:', err);
-      wx.showToast({ title: '识别失败，请手动填写', icon: 'none' });
+      // 展示后端返回的真实原因（图片过大 / 密钥未配置 / 额度不足等）
+      var msg = (err && (err.message || err.msg)) || '识别失败，请手动填写';
+      wx.showToast({ title: msg, icon: 'none', duration: 2500 });
     });
   },
 

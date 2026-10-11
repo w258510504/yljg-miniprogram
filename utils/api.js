@@ -173,6 +173,22 @@ function getWxCode() {
   return new Promise((resolve, reject) => { wx.login({ success: r => resolve(r.code), fail: reject }); });
 }
 
+/**
+ * 修改 / 首次设置密码（需登录）
+ * @param {string} newPassword 新密码（6-20位）
+ * @param {string} [oldPassword] 原密码——已设过密码时必填
+ */
+function changePassword(newPassword, oldPassword) {
+  const data = { newPassword };
+  if (oldPassword) data.oldPassword = oldPassword;
+  return request({ url: '/api/auth/change-password', method: 'POST', data });
+}
+
+/** 查询当前账号是否已设过密码（决定"修改密码"页是否显示原密码栏） */
+function getPasswordStatus() {
+  return request({ url: '/api/auth/password-status' });
+}
+
 function checkLogin() { return !!wx.getStorageSync(TOKEN_KEY); }
 function getUserInfo() { return wx.getStorageSync(USER_KEY); }
 function getMe() { return request({ url: '/api/auth/me' }); }
@@ -597,6 +613,8 @@ module.exports = {
   phoneLogin,
   register,
   bindPhone,
+  changePassword,
+  getPasswordStatus,
   getUserInfo,
   getMe,
   getPointsBalance,

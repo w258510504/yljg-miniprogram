@@ -5,6 +5,7 @@ const app = getApp();
 Page({
   data: {
     tabIndex: 0,   // 0=微信快捷登录 1=账号密码登录 2=注册
+    mode: 'login', // 长者 Tab 内的子模式：login | register | bind
     loading: false,
     wxLoading: false,
     errorMsg: '',
@@ -77,7 +78,17 @@ Page({
 
   switchTab(e) {
     const idx = parseInt(e.currentTarget.dataset.tab);
-    this.setData({ tabIndex: idx, errorMsg: '' });
+    this.setData({ tabIndex: idx, errorMsg: '', mode: 'login' });
+  },
+
+  // 切换到手机号注册
+  goRegisterMode() {
+    this.setData({ mode: 'register', errorMsg: '' });
+  },
+
+  // 从注册/绑定返回登录
+  backToLogin() {
+    this.setData({ mode: 'login', errorMsg: '' });
   },
 
   // 返回首页（"先逛逛" / 返回按钮共用）
@@ -172,13 +183,22 @@ Page({
           wx.showToast({ title: '登录成功', icon: 'success' });
         }
         setTimeout(() => wx.switchTab({ url: '/pages/home/home' }), 800);
-      } else {
-        // 兑底：后端自动注册失败等罕见情况，引导手机号登录
-        this.setData({
-          loading: false,
-          errorMsg: '微信登录失败，请重试或使用手机号登录',
-        });
+        return;
       }
+
+      // user === null：全新的微信用户，后端要求先绑定手机号才能建档
+      const pendingOpenid = app.globalData._pendingOpenid;
+      if (pendingOpenid) {
+        this.setData({ loading: false, mode: 'bind', errorMsg: '' });
+        wx.showToast({ title: '微信授权成功，请绑定手机号', icon: 'none', duration: 2000 });
+        return;
+      }
+
+      // 真正的失败（网络异常等）
+      this.setData({
+        loading: false,
+        errorMsg: '微信登录失败，请重试或使用手机号登录',
+      });
     }).catch(err => {
       this.setData({ loading: false, errorMsg: err.message || '微信登录失败，请重试' });
     });

@@ -115,11 +115,20 @@
         <view class="menu-arrow">›</view>
       </view>
       
+      <view class="menu-item" bindtap="goPassword">
+        <view class="menu-icon icon-setting">🔒</view>
+        <view class="menu-content">
+          <view class="menu-title">修改密码</view>
+          <view class="menu-desc">设置或修改登录密码</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+
       <view class="menu-item" bindtap="goSetting">
         <view class="menu-icon icon-setting">⚙️</view>
         <view class="menu-content">
-          <view class="menu-title">设置</view>
-          <view class="menu-desc">账号与系统设置</view>
+          <view class="menu-title">个人资料</view>
+          <view class="menu-desc">修改姓名与手机号</view>
         </view>
         <view class="menu-arrow">›</view>
       </view>
@@ -152,10 +161,6 @@
       <view class="form-group">
         <text class="form-label">手机号</text>
         <input class="form-input" placeholder="请输入手机号" value="{{editForm.phone}}" bindinput="onInputChange" data-field="phone" maxlength="11" />
-      </view>
-      <view class="form-group">
-        <text class="form-label">密码（选填）</text>
-        <input class="form-input" type="safe-password" placeholder="设置密码" value="{{editForm.password}}" bindinput="onInputChange" data-field="password" />
       </view>
       
       <view class="form-buttons">

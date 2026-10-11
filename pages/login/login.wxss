@@ -471,3 +471,36 @@
 .tip-link:active {
   opacity: 0.7;
 }
+
+/* ===== 2026-10-11 新增：注册 / 绑定手机号 模式的补充样式 ===== */
+
+/* 底部"还没有账号？去注册"切换行 */
+.switch-tip {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 28rpx;
+}
+.switch-text {
+  font-size: 28rpx;
+  color: #8a6040;
+}
+.switch-link {
+  font-size: 28rpx;
+  color: #ff9500;
+  font-weight: 600;
+  margin-left: 8rpx;
+  padding: 8rpx 4rpx;
+}
+
+/* 门店选择器（复用于注册 / 绑定模式） */
+.picker-value {
+  font-size: 34rpx;
+  color: #2d3748;
+  padding: 12rpx 0;
+  min-height: 44rpx;
+  line-height: 1.5;
+}
+.picker-value.placeholder {
+  color: #b8b8b8;
+}

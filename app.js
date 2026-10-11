@@ -97,6 +97,9 @@ App({
       if (result.type === 'logged_in') {
         this.globalData.userInfo = result.user;
         this.globalData.hasLogin = true;
+        // 登录成功，清掉待绑定状态
+        this.globalData._pendingOpenid = null;
+        this.globalData._pendingUnionid = null;
         // 关键：登录成功后缓存用户信息（含 openid），避免每次 onLaunch 都触发重新登录
         wx.setStorageSync(api.USER_KEY, result.user);
         if (result.token) {
@@ -109,12 +112,18 @@ App({
       if (result.openid) {
         this.globalData._pendingOpenid = result.openid;
         this.globalData._pendingUnionid = result.unionid;
+      } else {
+        this.globalData._pendingOpenid = null;
+        this.globalData._pendingUnionid = null;
       }
       this.globalData.userInfo = null;
       this.globalData.hasLogin = false;
       return null;
     }).catch(err => {
       console.error('登录失败:', err);
+      // 网络异常等失败时清空，避免登录页误判为"需要绑定手机号"
+      this.globalData._pendingOpenid = null;
+      this.globalData._pendingUnionid = null;
       this.globalData.userInfo = null;
       this.globalData.hasLogin = false;
       return null;

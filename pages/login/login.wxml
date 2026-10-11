@@ -41,57 +41,190 @@
 
     <!-- ===== Tab 0: 长者登录 ===== -->
     <view class="tab-panel" wx:if="{{tabIndex === 0}}">
-      <!-- 微信一键登录按钮 -->
-      <button class="btn-wx" bindtap="onWxLogin" loading="{{loading}}" hover-class="btn-wx-hover">
-        <view class="btn-wx-icon-wrap">
-          <text class="btn-wx-icon">💬</text>
-        </view>
-        <text class="btn-wx-text">微信一键登录</text>
-      </button>
 
-      <!-- 分割线 -->
-      <view class="login-divider">
-        <view class="divider-line"></view>
-        <text class="divider-text">或使用手机号登录</text>
-        <view class="divider-line"></view>
-      </view>
-
-      <!-- 手机号登录表单 -->
-      <view class="form-card">
-        <view class="form-item">
-          <view class="form-label-wrap">
-            <text class="form-label-icon">📱</text>
-            <text class="form-label">手机号</text>
+      <!-- ---------- 模式一：登录 ---------- -->
+      <block wx:if="{{mode === 'login'}}">
+        <!-- 微信一键登录按钮 -->
+        <button class="btn-wx" bindtap="onWxLogin" loading="{{loading}}" hover-class="btn-wx-hover">
+          <view class="btn-wx-icon-wrap">
+            <text class="btn-wx-icon">💬</text>
           </view>
-          <input class="form-input" type="number" maxlength="11" placeholder="请输入已录入的手机号"
-                 value="{{elderForm.phone}}" bindinput="onElderInput" data-field="phone" />
+          <text class="btn-wx-text">微信一键登录</text>
+        </button>
+
+        <!-- 分割线 -->
+        <view class="login-divider">
+          <view class="divider-line"></view>
+          <text class="divider-text">或使用手机号登录</text>
+          <view class="divider-line"></view>
         </view>
-        <view class="form-divider"></view>
-        <view class="form-item">
-          <view class="form-label-wrap">
-            <text class="form-label-icon">🔑</text>
-            <text class="form-label">密码</text>
+
+        <!-- 手机号登录表单 -->
+        <view class="form-card">
+          <view class="form-item">
+            <view class="form-label-wrap">
+              <text class="form-label-icon">📱</text>
+              <text class="form-label">手机号</text>
+            </view>
+            <input class="form-input" type="number" maxlength="11" placeholder="请输入已录入的手机号"
+                   value="{{elderForm.phone}}" bindinput="onElderInput" data-field="phone" />
           </view>
-          <input class="form-input" password placeholder="默认密码 123456"
-                 value="{{elderForm.password}}" bindinput="onElderInput" data-field="password" />
+          <view class="form-divider"></view>
+          <view class="form-item">
+            <view class="form-label-wrap">
+              <text class="form-label-icon">🔑</text>
+              <text class="form-label">密码</text>
+            </view>
+            <input class="form-input" password placeholder="默认密码 123456"
+                   value="{{elderForm.password}}" bindinput="onElderInput" data-field="password" />
+          </view>
         </view>
-      </view>
 
-      <button class="btn-primary" bindtap="onElderLogin" loading="{{loading}}" hover-class="btn-primary-hover">
-        手机号登录
-      </button>
-      <text class="tip-note">💡 门店已录入的长者，输入手机号+密码即可登录</text>
+        <button class="btn-primary" bindtap="onElderLogin" loading="{{loading}}" hover-class="btn-primary-hover">
+          手机号登录
+        </button>
+        <text class="tip-note">💡 门店已录入的长者，输入手机号+密码即可登录</text>
 
-      <!-- 定位提示 -->
-      <view class="location-tip" wx:if="{{locationStatus}}">
-        <text>📍 {{locationStatus}}</text>
-      </view>
+        <!-- 注册入口 -->
+        <view class="switch-tip">
+          <text class="switch-text">还没有账号？</text>
+          <text class="switch-link" bindtap="goRegisterMode">手机号注册</text>
+        </view>
 
-      <!-- 微信绑定提示 -->
-      <view class="bind-wx-tip" wx:if="{{showBindWx}}">
-        <text class="bind-wx-text">建议绑定微信，下次可直接微信登录</text>
-        <button class="btn-bind-wx" bindtap="onBindWx" size="mini">绑定微信</button>
-      </view>
+        <!-- 定位提示 -->
+        <view class="location-tip" wx:if="{{locationStatus}}">
+          <text>📍 {{locationStatus}}</text>
+        </view>
+
+        <!-- 微信绑定提示 -->
+        <view class="bind-wx-tip" wx:if="{{showBindWx}}">
+          <text class="bind-wx-text">建议绑定微信，下次可直接微信登录</text>
+          <button class="btn-bind-wx" bindtap="onBindWx" size="mini">绑定微信</button>
+        </view>
+      </block>
+
+      <!-- ---------- 模式二：手机号注册 ---------- -->
+      <block wx:elif="{{mode === 'register'}}">
+        <view class="staff-tip">
+          <text>📝 填写以下信息完成注册</text>
+        </view>
+        <view class="form-card">
+          <view class="form-item">
+            <view class="form-label-wrap">
+              <text class="form-label-icon">👤</text>
+              <text class="form-label">姓名</text>
+            </view>
+            <input class="form-input" placeholder="请输入您的姓名"
+                   value="{{regForm.name}}" bindinput="onRegInput" data-field="name" />
+          </view>
+          <view class="form-divider"></view>
+          <view class="form-item">
+            <view class="form-label-wrap">
+              <text class="form-label-icon">📱</text>
+              <text class="form-label">手机号</text>
+            </view>
+            <input class="form-input" type="number" maxlength="11" placeholder="请输入11位手机号"
+                   value="{{regForm.phone}}" bindinput="onRegInput" data-field="phone" />
+          </view>
+          <view class="form-divider"></view>
+          <view class="form-item">
+            <view class="form-label-wrap">
+              <text class="form-label-icon">🔑</text>
+              <text class="form-label">密码</text>
+            </view>
+            <input class="form-input" password placeholder="请设置密码（至少6位）"
+                   value="{{regForm.password}}" bindinput="onRegInput" data-field="password" />
+          </view>
+          <view class="form-divider"></view>
+          <view class="form-item">
+            <view class="form-label-wrap">
+              <text class="form-label-icon">🔑</text>
+              <text class="form-label">确认密码</text>
+            </view>
+            <input class="form-input" password placeholder="请再输入一次密码"
+                   value="{{regForm.confirmPassword}}" bindinput="onRegInput" data-field="confirmPassword" />
+          </view>
+          <view class="form-divider"></view>
+          <view class="form-item">
+            <view class="form-label-wrap">
+              <text class="form-label-icon">🏪</text>
+              <text class="form-label">所在门店</text>
+            </view>
+            <picker mode="selector" range="{{storeList}}" range-key="name" bindchange="onStoreChange">
+              <view class="picker-value {{regStoreName ? '' : 'placeholder'}}">
+                {{regStoreName || '请选择您所在的门店'}}
+              </view>
+            </picker>
+          </view>
+        </view>
+
+        <button class="btn-primary" bindtap="onRegister" loading="{{loading}}" hover-class="btn-primary-hover">
+          注册并登录
+        </button>
+        <text class="tip-note">💡 注册后也可用微信一键登录同一账号</text>
+
+        <view class="switch-tip">
+          <text class="switch-text">已有账号？</text>
+          <text class="switch-link" bindtap="backToLogin">返回登录</text>
+        </view>
+      </block>
+
+      <!-- ---------- 模式三：微信登录后绑定手机号 ---------- -->
+      <block wx:elif="{{mode === 'bind'}}">
+        <view class="staff-tip">
+          <text>📱 微信已授权，绑定手机号后即可使用</text>
+        </view>
+        <view class="form-card">
+          <view class="form-item">
+            <view class="form-label-wrap">
+              <text class="form-label-icon">📱</text>
+              <text class="form-label">手机号</text>
+            </view>
+            <input class="form-input" type="number" maxlength="11" placeholder="请输入11位手机号"
+                   value="{{loginForm.phone}}" bindinput="onPhoneInput" data-field="phone" />
+          </view>
+          <view class="form-divider"></view>
+          <view class="form-item">
+            <view class="form-label-wrap">
+              <text class="form-label-icon">🔑</text>
+              <text class="form-label">设置密码</text>
+            </view>
+            <input class="form-input" password placeholder="请设置密码（至少6位）"
+                   value="{{loginForm.password}}" bindinput="onPhoneInput" data-field="password" />
+          </view>
+          <view class="form-divider"></view>
+          <view class="form-item">
+            <view class="form-label-wrap">
+              <text class="form-label-icon">👤</text>
+              <text class="form-label">姓名</text>
+            </view>
+            <input class="form-input" placeholder="请输入您的姓名"
+                   value="{{loginForm.name}}" bindinput="onPhoneInput" data-field="name" />
+          </view>
+          <view class="form-divider"></view>
+          <view class="form-item">
+            <view class="form-label-wrap">
+              <text class="form-label-icon">🏪</text>
+              <text class="form-label">所在门店</text>
+            </view>
+            <picker mode="selector" range="{{storeList}}" range-key="name" bindchange="onWxStoreChange">
+              <view class="picker-value {{wxStoreName ? '' : 'placeholder'}}">
+                {{wxStoreName || '请选择您所在的门店（选填）'}}
+              </view>
+            </picker>
+          </view>
+        </view>
+
+        <button class="btn-primary" bindtap="onWxBindPhone" loading="{{loading}}" hover-class="btn-primary-hover">
+          绑定并登录
+        </button>
+        <text class="tip-note">💡 绑定后，手机号和微信两种方式都能登录</text>
+
+        <view class="switch-tip">
+          <text class="switch-link" bindtap="backToLogin">返回登录</text>
+        </view>
+      </block>
+
     </view>
 
     <!-- ===== Tab 1: 员工登录 ===== -->

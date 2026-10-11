@@ -126,7 +126,7 @@ Page({
   },
 
   async saveEdit() {
-    const { name, phone, password } = this.data.editForm;
+    const { name, phone } = this.data.editForm;
     if (!name.trim()) {
       wx.showToast({ title: '请输入姓名', icon: 'none' });
       return;
@@ -138,10 +138,8 @@ Page({
 
     this.setData({ saving: true });
     try {
+      // 密码已独立到「修改密码」页处理，这里只更新资料，避免出现"看起来改了其实没改"的假成功
       const data = { name, phone: phone || undefined };
-      if (password && password.length >= 6) {
-        data.password = password;
-      }
       await api.request({
         url: '/api/user/profile',
         method: 'PUT',
@@ -243,6 +241,15 @@ Page({
   // 设置
   goSetting() {
     this.startEdit();
+  },
+
+  // 修改密码
+  goPassword() {
+    if (!this.data.hasLogin) {
+      this.goLogin({ currentTarget: { dataset: { type: 'wx' } } });
+      return;
+    }
+    wx.navigateTo({ url: '/pages/password/password' });
   },
 
   // 跳转到时间存折

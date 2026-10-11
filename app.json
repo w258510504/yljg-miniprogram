@@ -6,6 +6,7 @@
     "pages/market/market",
     "pages/profile/profile",
     "pages/login/login",
+    "pages/password/password",
     "pages/time-passbook/time-passbook",
     "pages/silver-guardian/silver-guardian",
     "pages/select-store/select-store",
