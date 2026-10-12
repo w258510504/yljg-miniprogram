@@ -412,11 +412,42 @@
 /* 协议提示 */
 .agreement-tip {
   display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  padding: 40rpx 40rpx 0;
+  gap: 12rpx;
+}
+
+/* 协议勾选框：默认不选中，必须用户主动勾选（2026-10-12 审核整改） */
+.agree-checkbox {
+  flex-shrink: 0;
+  width: 32rpx;
+  height: 32rpx;
+  margin-top: 4rpx;
+  border: 2rpx solid #d8b89a;
+  border-radius: 8rpx;
+  background: #ffffff;
+  display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  padding: 40rpx 40rpx 0;
-  gap: 4rpx;
+}
+
+.agree-checkbox.checked {
+  background: #ff9500;
+  border-color: #ff9500;
+}
+
+.agree-check-mark {
+  font-size: 20rpx;
+  color: #ffffff;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.agree-text {
+  flex: 1;
+  line-height: 1.5;
 }
 
 .agreement-text {

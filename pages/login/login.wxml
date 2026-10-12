@@ -280,12 +280,17 @@
     <text>⚠️ {{errorMsg}}</text>
   </view>
 
-  <!-- 协议提示 -->
+  <!-- 协议提示：用户必须主动勾选，不得默认同意（2026-10-12 审核整改） -->
   <view class="agreement-tip">
-    <text class="agreement-text">登录即表示同意</text>
-    <text class="agreement-link" bindtap="goAgreement" data-type="user">《用户协议》</text>
-    <text class="agreement-text">和</text>
-    <text class="agreement-link" bindtap="goAgreement" data-type="privacy">《隐私政策》</text>
+    <view class="agree-checkbox {{agreeChecked ? 'checked' : ''}}" bindtap="toggleAgree">
+      <text wx:if="{{agreeChecked}}" class="agree-check-mark">✓</text>
+    </view>
+    <view class="agree-text">
+      <text class="agreement-text">我已阅读并同意</text>
+      <text class="agreement-link" bindtap="goAgreement" data-type="user">《用户协议》</text>
+      <text class="agreement-text">和</text>
+      <text class="agreement-link" bindtap="goAgreement" data-type="privacy">《隐私政策》</text>
+    </view>
   </view>
 
 </view>

@@ -10,6 +10,8 @@ Page({
     wxLoading: false,
     errorMsg: '',
     locationStatus: '',
+    // 协议勾选状态：默认不勾选，必须用户主动勾选才能登录/注册（2026-10-12 审核整改）
+    agreeChecked: false,
 
     phoneLoginMode: false,
     wxOpenid: '',
@@ -104,6 +106,20 @@ Page({
     }
   },
 
+  // ===== 协议勾选（2026-10-12 审核整改：不得默认同意，必须用户主动勾选）=====
+  toggleAgree() {
+    this.setData({ agreeChecked: !this.data.agreeChecked, errorMsg: '' });
+  },
+
+  // 提交前校验：未勾选协议一律拦截
+  _checkAgree() {
+    if (!this.data.agreeChecked) {
+      this.setData({ errorMsg: '请先阅读并勾选同意《用户协议》和《隐私政策》' });
+      return false;
+    }
+    return true;
+  },
+
   requestLocation() {
     return new Promise((resolve) => {
       this.setData({ locationStatus: '正在获取定位信息...' });
@@ -173,6 +189,7 @@ Page({
   },
 
   onWxLogin() {
+    if (!this._checkAgree()) return;
     this.setData({ loading: true, errorMsg: '' });
     app.login().then(user => {
       if (user) {
@@ -205,6 +222,7 @@ Page({
   },
 
   onWxBindPhone() {
+    if (!this._checkAgree()) return;
     const { loginForm } = this.data;
     if (!loginForm.phone || !/^1[3-9]\d{9}$/.test(loginForm.phone)) {
       this.setData({ errorMsg: '请输入正确的11位手机号' });
@@ -270,6 +288,7 @@ Page({
   },
 
   onStaffLogin() {
+    if (!this._checkAgree()) return;
     const { phone, password } = this.data.pwdForm;
     if (!phone || !/^1[3-9]\d{9}$/.test(phone)) {
       this.setData({ errorMsg: '请输入正确的11位手机号' });
@@ -310,6 +329,7 @@ Page({
   },
 
   onElderLogin() {
+    if (!this._checkAgree()) return;
     const { phone, password } = this.data.elderForm;
     if (!phone || !/^1[3-9]\d{9}$/.test(phone)) {
       this.setData({ errorMsg: '请输入正确的11位手机号' });
@@ -400,6 +420,7 @@ Page({
   },
 
   onRegister() {
+    if (!this._checkAgree()) return;
     const { name, phone, password, confirmPassword, store_id } = this.data.regForm;
     if (!name.trim()) {
       this.setData({ errorMsg: '请输入姓名' });

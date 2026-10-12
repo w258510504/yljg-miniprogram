@@ -99,7 +99,10 @@
     "chooseAddress",
     "chooseLocation",
     "choosePoi",
-    "getLocation"
+    "getLocation",
+    "chooseImage",
+    "chooseMedia",
+    "onLocationChange"
   ],
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents"
