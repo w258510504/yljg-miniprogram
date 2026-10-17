@@ -96,12 +96,9 @@
     }
   },
   "requiredPrivateInfos": [
-    "chooseAddress",
-    "chooseLocation",
-    "choosePoi",
     "getLocation",
-    "chooseImage",
-    "chooseMedia",
+    "chooseLocation",
+    "startLocationUpdate",
     "onLocationChange"
   ],
   "sitemapLocation": "sitemap.json",
