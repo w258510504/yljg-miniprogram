@@ -15,6 +15,25 @@ Page({
   onLoad() {
     this.loadContacts();
     this.getUserLocation();
+    this.trySubscribeSOS();
+  },
+
+  // 引导订阅 SOS 紧急求助提醒（一次性订阅，攒发送次数）
+  async trySubscribeSOS() {
+    try {
+      const res = await api.getWxTemplates();
+      const list = (res && res.list) || [];
+      const sosTpl = list.find(t => t.key === 'sos');
+      if (!sosTpl || !sosTpl.templateId) return; // 模板未配置，跳过
+      const tmplIds = [sosTpl.templateId];
+      const authRes = await api.subscribeMessage(tmplIds);
+      const accepted = tmplIds.filter(tid => authRes[tid] === 'accept');
+      if (accepted.length) {
+        await api.reportSubscribe(accepted);
+      }
+    } catch (e) {
+      console.error('订阅引导失败:', e);
+    }
   },
 
   // 返回上一页

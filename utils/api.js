@@ -340,6 +340,29 @@ function deleteEmergencyContact(id) {
   return request({ url: `/api/emergency/contacts/${id}/delete`, method: 'POST' });
 }
 
+// ===== 微信订阅消息 =====
+// 获取可订阅的模板列表（后端配置下发）
+function getWxTemplates() {
+  return request({ url: '/api/wx/templates' });
+}
+
+// 请求订阅授权（一次性订阅，返回 { [tmplId]: 'accept'|'reject'|'ban' }）
+function subscribeMessage(templateIds) {
+  return new Promise((resolve) => {
+    if (!templateIds || !templateIds.length) return resolve({});
+    wx.requestSubscribeMessage({
+      tmplIds: templateIds,
+      success: (res) => resolve(res || {}),
+      fail: () => resolve({}),
+    });
+  });
+}
+
+// 上报订阅授权结果（accept 的模板）
+function reportSubscribe(templateIds) {
+  return request({ url: '/api/wx/subscribe', method: 'POST', data: { templateIds } });
+}
+
 function getTaskTrack(taskId) {
   return request({ url: `/api/task/${taskId}/track` });
 }
@@ -673,6 +696,11 @@ module.exports = {
   getEmergencyContacts,
   addEmergencyContact,
   deleteEmergencyContact,
+
+  // 微信订阅消息
+  getWxTemplates,
+  subscribeMessage,
+  reportSubscribe,
   getTaskTrack,
   reportTaskLocation,
   getNearbyRecommend,
