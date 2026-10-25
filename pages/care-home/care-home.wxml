@@ -1,0 +1,58 @@
+<view class="care-page">
+  <!-- 顶部角色卡 -->
+  <view class="role-card">
+    <view class="role-icon">{{roleIcon}}</view>
+    <view class="role-title">{{roleTitle}}</view>
+    <view class="role-tag" wx:if="{{isRescuer}}">救援人员</view>
+    <view class="role-tag family" wx:if="{{userType === 'child'}}">家属关爱</view>
+  </view>
+
+  <!-- 待命接单（志愿者/社区） -->
+  <view class="card" wx:if="{{isRescuer}}">
+    <view class="card-title">待命接单</view>
+    <view class="duty-row">
+      <view class="duty-text">
+        <view class="duty-main">附近 5 公里内的求助通知</view>
+        <view class="duty-sub">开启后，老人 SOS 求助将就近推送到您的手机（需保持小程序运行）</view>
+      </view>
+      <switch checked="{{onDuty}}" bindchange="toggleDuty" color="#ff9500" />
+    </view>
+    <view class="duty-status {{onDuty ? 'on' : ''}}">
+      {{onDuty ? '● 待命中，正在上报位置' : '○ 未待命'}}
+    </view>
+  </view>
+
+  <!-- 家属：我的父母 -->
+  <view class="card" wx:if="{{userType === 'child'}}">
+    <view class="card-title">我的父母</view>
+    <view class="elder-list" wx:if="{{elderList.length > 0}}">
+      <view class="elder-item" wx:for="{{elderList}}" wx:key="id" bindtap="viewElder" data-id="{{item.id}}">
+        <view class="elder-avatar">{{item.name ? item.name[0] : '长'}}</view>
+        <view class="elder-info">
+          <view class="elder-name">{{item.name}}</view>
+          <view class="elder-phone">{{item.phone || '未留手机号'}}</view>
+        </view>
+        <view class="elder-arrow">›</view>
+      </view>
+    </view>
+    <view class="elder-empty" wx:else>
+      <text>{{loadingElders ? '加载中...' : '尚未绑定父母'}}</text>
+    </view>
+    <button class="btn-bind" bindtap="bindElder">+ 绑定父母</button>
+    <view class="bind-tip">绑定后，父母发出紧急求助（SOS）会第一时间推送到您的微信</view>
+  </view>
+
+  <!-- 快捷入口 -->
+  <view class="card">
+    <view class="card-title">快捷入口</view>
+    <view class="entry-grid">
+      <view class="entry-item" bindtap="goElderHome">
+        <view class="entry-icon">🏠</view>
+        <view class="entry-text">长者端首页</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 退出登录 -->
+  <button class="btn-logout" bindtap="onLogout">退出登录</button>
+</view>

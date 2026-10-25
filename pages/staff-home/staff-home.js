@@ -1,5 +1,6 @@
 const app = getApp();
 const api = require('../../utils/api');
+const locReporter = require('../../utils/location-report');
 
 Page({
   data: {
@@ -11,6 +12,7 @@ Page({
     todayEmergency: 0,
     pendingCount: 0,
     todayVolunteers: 0,
+    onDuty: false,
     showVerifyResult: false,
     verifyResult: null,
     showAuditList: false,
@@ -38,6 +40,28 @@ Page({
     const staffInfo = api.getStaffInfo() || {};
     this.setData({ staffInfo });
     this.loadTodayStats();
+    // 恢复待命状态（开关持久化）
+    const onDuty = wx.getStorageSync('staff_on_duty') === true;
+    this.setData({ onDuty });
+    if (onDuty) locReporter.start('staff');
+  },
+
+  onUnload() {
+    locReporter.stop();
+  },
+
+  // 待命接单：开启后定时上报位置，用于 SOS 5 公里就近通知
+  toggleDuty() {
+    const onDuty = !this.data.onDuty;
+    this.setData({ onDuty });
+    wx.setStorageSync('staff_on_duty', onDuty);
+    if (onDuty) {
+      locReporter.start('staff');
+      wx.showToast({ title: '已开启待命，就近接单中', icon: 'success' });
+    } else {
+      locReporter.stop();
+      wx.showToast({ title: '已关闭待命', icon: 'none' });
+    }
   },
 
   loadTodayStats() {
@@ -240,6 +264,8 @@ Page({
       content: '确定要退出员工登录吗？',
       success: (res) => {
         if (res.confirm) {
+          locReporter.stop();
+          wx.removeStorageSync('staff_on_duty');
           wx.removeStorageSync(api.STAFF_TOKEN_KEY);
           wx.removeStorageSync(api.STAFF_USER_KEY);
           app.globalData.isStaff = false;

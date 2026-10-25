@@ -11,6 +11,9 @@ const USER_KEY = 'userInfo';
 const STAFF_TOKEN_KEY = 'staffToken';
 const STAFF_USER_KEY = 'staffInfo';
 const GUARDIAN_TOKEN_KEY = 'guardian_token';
+// 关爱端（志愿者/社区工作者/家属）独立 token，避免与长者 token 互相覆盖
+const CARE_TOKEN_KEY = 'careToken';
+const CARE_USER_KEY = 'careInfo';
 
 /**
  * 封装请求方法
@@ -20,6 +23,7 @@ function request(options, retryCount = 0) {
     let tokenKey = TOKEN_KEY;
     if (options.staffToken) tokenKey = STAFF_TOKEN_KEY;
     else if (options.guardianToken) tokenKey = 'guardian_token';
+    else if (options.careToken) tokenKey = CARE_TOKEN_KEY;
     const token = options.noToken ? '' : wx.getStorageSync(tokenKey);
 
     wx.request({
@@ -373,6 +377,53 @@ function bindStaff(code) {
   return request({ url: '/api/wx/bind-staff', method: 'POST', data: { code }, staffToken: true });
 }
 
+// ===== 关爱端（志愿者/社区工作者/家属）=====
+// 关爱端手机号登录（志愿者/社区/家属，独立 careToken 存储）
+function careLogin(phone, password) {
+  return request({ url: '/api/auth/phone-login', method: 'POST', data: { phone, password }, noToken: true })
+    .then(data => {
+      wx.setStorageSync(CARE_TOKEN_KEY, data.token);
+      wx.setStorageSync(CARE_USER_KEY, data.user);
+      return data.user;
+    });
+}
+
+// 关爱端注册（user_type: volunteer/community/child；家属可带 bind_elder_id）
+function careRegister(payload) {
+  return request({ url: '/api/auth/register', method: 'POST', data: payload, noToken: true })
+    .then(data => {
+      wx.setStorageSync(CARE_TOKEN_KEY, data.token);
+      wx.setStorageSync(CARE_USER_KEY, data.user);
+      return data.user;
+    });
+}
+
+function checkCareLogin() { return !!wx.getStorageSync(CARE_TOKEN_KEY); }
+function getCareInfo() { return wx.getStorageSync(CARE_USER_KEY) || null; }
+function careLogout() {
+  wx.removeStorageSync(CARE_TOKEN_KEY);
+  wx.removeStorageSync(CARE_USER_KEY);
+}
+
+// 救援人员位置上报（员工/志愿者/社区工作者，用于 SOS 5公里就近通知）
+// accountType: 'staff' | 'volunteer' | 'community'
+function reportRescuerLocation(lat, lng, accountType) {
+  const opts = { url: '/api/wx/report-location', method: 'POST', data: { lat, lng, accountType } };
+  if (accountType === 'staff') opts.staffToken = true;
+  else opts.careToken = true;
+  return request(opts);
+}
+
+// 家属查询绑定的父母（长者）信息
+function getMyElders() {
+  return request({ url: '/api/wx/my-elders', careToken: true });
+}
+
+// 家属绑定父母（已登录家属，凭长者手机号定位长者）
+function bindElderToFamily(payload) {
+  return request({ url: '/api/wx/bind-elder', method: 'POST', data: payload, careToken: true });
+}
+
 function getTaskTrack(taskId) {
   return request({ url: `/api/task/${taskId}/track` });
 }
@@ -691,6 +742,18 @@ module.exports = {
   USER_KEY,
   STAFF_TOKEN_KEY,
   STAFF_USER_KEY,
+  CARE_TOKEN_KEY,
+  CARE_USER_KEY,
+
+  // 关爱端（志愿者/社区/家属）
+  careLogin,
+  careRegister,
+  checkCareLogin,
+  getCareInfo,
+  careLogout,
+  reportRescuerLocation,
+  getMyElders,
+  bindElderToFamily,
 
   // 积分规则
   getPointsRules,

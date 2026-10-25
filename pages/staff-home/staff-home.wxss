@@ -65,6 +65,21 @@ page { background: #f5f5f5; }
 .role { font-size: 24rpx; color: rgba(255,255,255,0.8); margin-top: 4rpx; }
 .logout { color: #fff; font-size: 26rpx; padding: 8rpx 20rpx; border: 1rpx solid rgba(255,255,255,0.6); border-radius: 24rpx; }
 
+/* 待命接单开关 */
+.duty-card {
+  margin: 20rpx 24rpx 0;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 26rpx 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.duty-left { flex: 1; margin-right: 20rpx; }
+.duty-title { font-size: 30rpx; font-weight: bold; color: #333; margin-bottom: 8rpx; }
+.duty-sub { font-size: 24rpx; color: #999; line-height: 1.5; }
+.duty-status { margin: 8rpx 24rpx 0; font-size: 24rpx; color: #07c160; font-weight: 600; }
+
 /* 待审核提示 */
 .pending-bar {
   background: #fff7e6; border-bottom: 1rpx solid #ffd591;

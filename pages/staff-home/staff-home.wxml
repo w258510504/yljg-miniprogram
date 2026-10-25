@@ -26,6 +26,16 @@
     <view class="logout" bindtap="onLogout">退出</view>
   </view>
 
+  <!-- 待命接单（位置上报，用于 SOS 就近通知） -->
+  <view class="duty-card">
+    <view class="duty-left">
+      <view class="duty-title">🆘 待命接单</view>
+      <view class="duty-sub">开启后，附近 5 公里内老人 SOS 求助将推送到您手机</view>
+    </view>
+    <switch checked="{{onDuty}}" bindchange="toggleDuty" color="#ff9500" />
+  </view>
+  <view class="duty-status" wx:if="{{onDuty}}">● 待命中，正在上报位置</view>
+
   <!-- 待审核提示 -->
   <view class="pending-bar" wx:if="{{pendingCount}}" bindtap="goPointsAudit">
     <text class="pending-icon">🔔</text>

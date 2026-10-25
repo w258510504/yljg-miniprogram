@@ -27,18 +27,45 @@ Page({
     regForm: { name: '', phone: '', password: '', confirmPassword: '', store_id: '' },
     regStoreName: '',
 
+    // 关爱端（志愿者/社区/家属）登录注册
+    careMode: 'login', // login | register
+    careForm: { name: '', phone: '', password: '' },
+    careTitle: '志愿者',
+    careIcon: '🤝',
+    careDesc: '',
+    careType: 'volunteer', // volunteer | community | child
+
     storeList: [],
     storeLoading: false,
   },
 
   onLoad(query) {
     const { from, tab } = query || {};
-    // 默认显示长者登录 Tab（0=长者, 1=员工）
-    // 只有明确传入 tab=1 时才切换到员工登录
-    if (tab !== undefined && parseInt(tab) === 1) {
-      this.setData({ tabIndex: 1, errorMsg: '' });
+    // 默认显示长者登录 Tab（0=长者, 1=员工, 2=守望者, 3=志愿者, 4=社区, 5=家属）
+    const t = parseInt(tab);
+    if (t >= 0 && t <= 5) {
+      this.setData({ tabIndex: t, errorMsg: '' });
+      if (t >= 3) this.applyCareTab(t);
     }
     this.loadStores();
+  },
+
+  // 关爱端角色配置
+  applyCareTab(tabIndex) {
+    const CFG = {
+      3: { title: '志愿者', icon: '🤝', type: 'volunteer', desc: '参与志愿服务，就近响应老人求助，服务赚积分' },
+      4: { title: '社区工作者', icon: '🏘️', type: 'community', desc: '服务本片区老人，接收片区求助与关怀任务' },
+      5: { title: '家属', icon: '👨‍👩‍👧', type: 'child', desc: '绑定父母，无论多远都能收到老人紧急求助提醒' },
+    };
+    const c = CFG[tabIndex] || CFG[3];
+    this.setData({
+      careTitle: c.title,
+      careIcon: c.icon,
+      careType: c.type,
+      careDesc: c.desc,
+      careMode: 'login',
+      careForm: { name: '', phone: '', password: '' },
+    });
   },
 
   loadStores() {
@@ -81,6 +108,70 @@ Page({
   switchTab(e) {
     const idx = parseInt(e.currentTarget.dataset.tab);
     this.setData({ tabIndex: idx, errorMsg: '', mode: 'login' });
+    if (idx >= 3) this.applyCareTab(idx);
+  },
+
+  // ===== 关爱端（志愿者/社区/家属）=====
+  onCareInput(e) {
+    const field = e.currentTarget.dataset.field;
+    this.setData({ [`careForm.${field}`]: e.detail.value, errorMsg: '' });
+  },
+
+  switchCareMode(e) {
+    const mode = e.currentTarget.dataset.mode;
+    this.setData({ careMode: mode, errorMsg: '' });
+  },
+
+  onCareLogin() {
+    if (!this._checkAgree()) return;
+    const { phone, password } = this.data.careForm;
+    if (!phone || !/^1[3-9]\d{9}$/.test(phone)) {
+      this.setData({ errorMsg: '请输入正确的11位手机号' });
+      return;
+    }
+    if (!password) {
+      this.setData({ errorMsg: '请输入密码' });
+      return;
+    }
+
+    this.setData({ loading: true, errorMsg: '', locationStatus: '登录中...' });
+
+    api.careLogin(phone, password).then(user => {
+      this.requestLocation().then(() => {
+        wx.showToast({ title: '登录成功', icon: 'success' });
+        setTimeout(() => wx.redirectTo({ url: '/pages/care-home/care-home' }), 600);
+      });
+    }).catch(err => {
+      this.setData({ loading: false, locationStatus: '', errorMsg: err.message || '手机号或密码错误' });
+    });
+  },
+
+  onCareRegister() {
+    if (!this._checkAgree()) return;
+    const { name, phone, password } = this.data.careForm;
+    if (!name || !name.trim()) {
+      this.setData({ errorMsg: '请输入姓名' });
+      return;
+    }
+    if (!phone || !/^1[3-9]\d{9}$/.test(phone)) {
+      this.setData({ errorMsg: '请输入正确的11位手机号' });
+      return;
+    }
+    if (!password || password.length < 6) {
+      this.setData({ errorMsg: '密码至少需要6位' });
+      return;
+    }
+
+    this.setData({ loading: true, errorMsg: '', locationStatus: '注册中...' });
+
+    api.careRegister({ phone, password, name: name.trim(), user_type: this.data.careType }).then(user => {
+      this.requestLocation().then(() => {
+        wx.showToast({ title: '注册成功', icon: 'success' });
+        setTimeout(() => wx.redirectTo({ url: '/pages/care-home/care-home' }), 600);
+      });
+    }).catch(err => {
+      this.setData({ loading: false, locationStatus: '', errorMsg: err.message || '注册失败，请重试' });
+    });
   },
 
   // 切换到手机号注册

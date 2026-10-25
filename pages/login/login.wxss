@@ -151,19 +151,25 @@
 }
 
 /* Tab 切换 */
+.tab-scroll {
+  margin: 24rpx 0 40rpx;
+  width: 100%;
+}
+
 .tab-bar {
-  display: flex;
+  display: inline-flex;
   background: #fff5e6;
   border-radius: 20rpx;
   padding: 8rpx;
-  margin: 24rpx 0 40rpx;
+  white-space: nowrap;
 }
 
 .tab-item {
-  flex: 1;
+  flex: none;
+  min-width: 136rpx;
   text-align: center;
-  padding: 18rpx 0;
-  font-size: 30rpx;
+  padding: 18rpx 20rpx;
+  font-size: 28rpx;
   color: #8a6040;
   font-weight: 700;
   border-radius: 16rpx;
@@ -464,6 +470,11 @@
 
 /* ===== 守望者入口 ===== */
 .guardian-intro {
+  text-align: center;
+  padding: 20px 0 24px;
+}
+
+.care-intro {
   text-align: center;
   padding: 20px 0 24px;
 }
