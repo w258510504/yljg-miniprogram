@@ -39,88 +39,78 @@ Page({
     this.stopTimer();
   },
 
-  // 加载订单列表
+  // 加载订单列表（2026-10-25 对接真实后端）
+  // 后端状态: pending_grab(待抢单) service_assigned(已派单) service_start(服务中) pending_check(待验收) completed
+  // 前端 Tab: pending / accepted / in_service / completed
+  STATUS_MAP: {
+    accepted: 'service_assigned',
+    in_service: 'service_start',
+    completed: 'completed'
+  },
+
   async loadOrders() {
     this.setData({ loading: true });
+    const tab = this.data.currentStatus;
 
     try {
+      // 「待接单」Tab 拉抢单大厅；其余 Tab 拉我的接单（按状态筛选）
+      const url = tab === 'pending'
+        ? '/api/guardian/grab-orders'
+        : '/api/guardian/orders?status=' + this.STATUS_MAP[tab];
       const data = await api.request({
-        url: '/api/guardian/my-orders',
+        url,
         method: 'GET',
+        guardianToken: true
       });
 
-      const pending = (data.orders || []).filter(o => o.status === 'pending');
+      const STATUS_TEXT = {
+        pending_grab: '待接单',
+        service_assigned: '已接单',
+        service_start: '服务中',
+        pending_check: '待验收',
+        completed: '已完成'
+      };
+      // 后端状态 → 前端 Tab 状态（wxml 按 pending/accepted/in_service/completed 分支渲染按钮）
+      const TAB_OF = {
+        pending_grab: 'pending',
+        service_assigned: 'accepted',
+        service_start: 'in_service',
+        pending_check: 'completed',
+        completed: 'completed'
+      };
+      const orders = (data.orders || []).map(o => ({
+        id: o.id,
+        orderNo: o.order_no,
+        serviceName: o.service_name || o.service_type || '上门服务',
+        serviceType: o.service_type || '',
+        customerName: o.elder_name || '长者',
+        customerPhone: o.elder_phone_mask || o.elder_phone || '',
+        address: o.service_address || '',
+        price: o.final_price || o.service_price || 0,
+        status: TAB_OF[o.status] || o.status,
+        statusText: STATUS_TEXT[o.status] || o.status,
+        serviceTime: o.scheduled_at || '',
+        startTime: o.check_in_at ? new Date(o.check_in_at).getTime() : null,
+        completeTime: o.completed_at || ''
+      }));
       this.setData({
-        orders: data.orders || [],
-        pendingCount: pending.length,
+        orders,
+        filteredOrders: orders,
+        pendingCount: tab === 'pending' ? orders.length : this.data.pendingCount,
         loading: false
       });
     } catch (err) {
-      // 使用 mock 数据
-      this.setData({
-        orders: [
-          {
-            id: 1,
-            orderNo: 'GD20260628001',
-            serviceName: '日常探访陪护',
-            serviceType: '探访陪护',
-            customerName: '张大爷',
-            customerPhone: '13800138001',
-            address: '北京市朝阳区望京街道花家地小区3号楼201',
-            latitude: 39.995,
-            longitude: 116.481,
-            price: 80,
-            status: 'pending',
-            statusText: '待接单',
-            serviceTime: '2026-06-28 14:00'
-          },
-          {
-            id: 2,
-            orderNo: 'GD20260628002',
-            serviceName: '上门生活服务',
-            serviceType: '生活服务健康',
-            customerName: '李奶奶',
-            customerPhone: '13800138002',
-            address: '北京市朝阳区南湖西园小区',
-            latitude: 39.99,
-            longitude: 116.47,
-            price: 150,
-            status: 'accepted',
-            statusText: '已接单',
-            serviceTime: '2026-06-28 15:30'
-          },
-          {
-            id: 3,
-            orderNo: 'GD20260628003',
-            serviceName: '居家生活照料',
-            serviceType: '生活代办',
-            customerName: '王阿姨',
-            customerPhone: '13800138003',
-            address: '北京市朝阳区望京西园四区',
-            latitude: 39.99,
-            longitude: 116.46,
-            price: 60,
-            status: 'in_service',
-            statusText: '服务中',
-            startTime: Date.now() - 3600000, // 1小时前开始
-            serviceDuration: '01:00'
-          }
-        ],
-        pendingCount: 1,
-        loading: false
-      });
+      this.setData({ orders: [], filteredOrders: [], loading: false });
+      wx.showToast({ title: err.message || '加载失败', icon: 'none' });
     }
   },
 
   // 切换状态
   switchStatus(e) {
     const status = e.currentTarget.dataset.status;
+    if (status === this.data.currentStatus) return;
     this.setData({ currentStatus: status });
-  },
-
-  // 过滤订单
-  get filteredOrders() {
-    return this.data.orders.filter(o => o.status === this.data.currentStatus);
+    this.loadOrders();
   },
 
   // 接单
@@ -136,8 +126,9 @@ Page({
 
           try {
             await api.request({
-              url: `/api/guardian/orders/${id}/check-in`,
+              url: `/api/guardian/grab-orders/${id}/grab`,
               method: 'POST',
+              guardianToken: true
             });
 
             wx.hideLoading();
@@ -145,19 +136,7 @@ Page({
             this.loadOrders();
           } catch (err) {
             wx.hideLoading();
-            // Mock 成功
-            const orders = this.data.orders.map(o => {
-              if (o.id === id) {
-                o.status = 'accepted';
-                o.statusText = '已接单';
-              }
-              return o;
-            });
-            this.setData({
-              orders,
-              pendingCount: this.data.pendingCount - 1
-            });
-            wx.showToast({ title: '接单成功（预览模式）', icon: 'none' });
+            wx.showToast({ title: err.message || '接单失败', icon: 'none' });
           }
         }
       }
@@ -209,9 +188,10 @@ Page({
             await api.request({
               url: `/api/guardian/orders/${id}/check-in`,
               method: 'POST',
+              guardianToken: true,
               data: {
-                latitude: location && location.latitude,
-                longitude: location && location.longitude
+                lat: location && location.latitude,
+                lng: location && location.longitude
               }
             });
 
@@ -220,17 +200,7 @@ Page({
             this.loadOrders();
           } catch (err) {
             wx.hideLoading();
-            // Mock 成功
-            const orders = this.data.orders.map(o => {
-              if (o.id === id) {
-                o.status = 'in_service';
-                o.statusText = '服务中';
-                o.startTime = Date.now();
-              }
-              return o;
-            });
-            this.setData({ orders });
-            wx.showToast({ title: '开始服务（预览模式）', icon: 'none' });
+            wx.showToast({ title: err.message || '签到失败', icon: 'none' });
           }
         }
       }
@@ -360,11 +330,12 @@ Page({
       await api.request({
         url: `/api/guardian/orders/${currentOrder.id}/check-out`,
         method: 'POST',
+        guardianToken: true,
         data: {
-          note: serviceNote,
-          latitude: location && location.latitude,
-          longitude: location && location.longitude,
-          photos: photoUrls.join(',')  // 逗号分隔的URL字符串
+          lat: location && location.latitude,
+          lng: location && location.longitude,
+          photos: photoUrls,           // 后端要数组，存库时 JSON.stringify
+          service_report: serviceNote  // 服务报告
         }
       });
 
@@ -377,22 +348,8 @@ Page({
       this.loadOrders();
     } catch (err) {
       wx.hideLoading();
-      // Mock 成功
-      const orders = this.data.orders.map(o => {
-        if (o.id === currentOrder.id) {
-          o.status = 'completed';
-          o.statusText = '已完成';
-          o.completeTime = new Date().toLocaleString('zh-CN');
-          o.totalDuration = '01:30';
-        }
-        return o;
-      });
-      this.setData({
-        orders,
-        showCompleteModal: false,
-        submitting: false
-      });
-      wx.showToast({ title: '服务完成（预览模式）', icon: 'none' });
+      this.setData({ submitting: false });
+      wx.showToast({ title: err.message || '签退失败', icon: 'none' });
     }
   },
 

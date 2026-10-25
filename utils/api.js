@@ -33,7 +33,9 @@ function request(options, retryCount = 0) {
       },
       success: (res) => {
         if (res.data.code === 0) {
-          resolve(res.data.data);
+          // 兜底（2026-10-25）：部分接口返回扁平结构 {code:0, token, orders,...} 没有 data 包裹，
+          // 原来直接 resolve(res.data.data) 会得到 undefined，调用方读 res.token/res.orders 直接报错
+          resolve(res.data.data !== undefined ? res.data.data : res.data);
         } else if (res.data.code === 401) {
           if (options.noToken) {
             reject({ code: 401, message: '登录失败，请检查手机号和密码' });
