@@ -253,12 +253,12 @@ Page({
     }
   },
 
-  // 切换到守望者端：有守望者登录态 → 直达接单工作台；没有 → 去注册页
+  // 切换到守望者端：有守望者登录态 → 直达接单工作台；没有 → 去登录页守望者 Tab（可登录可注册）
   goGuardianHome() {
     if (wx.getStorageSync('guardian_token')) {
       wx.navigateTo({ url: '/pages/guardian-orders/guardian-orders' });
     } else {
-      wx.navigateTo({ url: '/pages/guardian/register/register' });
+      wx.navigateTo({ url: '/pages/login/login?tab=2' });
     }
   },
 
