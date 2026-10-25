@@ -1,0 +1,78 @@
+<!-- 平安签到页：每日报平安 → 积分 → 商城兑换 -->
+<page-nav title="平安签到"></page-nav>
+
+<view class="container">
+  <!-- 顶部问候 -->
+  <view class="hero">
+    <view class="hero-greeting">{{signedToday ? '今天已报平安，真棒！' : '今天报平安了吗？'}}</view>
+    <view class="hero-sub">每天报一声平安，家人安心，还能攒积分换好礼</view>
+  </view>
+
+  <!-- 一键报平安大按钮 -->
+  <view class="signin-circle {{signedToday ? 'signed' : ''}}" bindtap="doSignin">
+    <view class="circle-inner">
+      <text class="circle-icon">{{signedToday ? '✅' : '🕊️'}}</text>
+      <text class="circle-text">{{signedToday ? '今日已报平安' : '一键报平安'}}</text>
+      <text class="circle-points" wx:if="{{!signedToday}}">签到 +5 积分</text>
+    </view>
+  </view>
+
+  <!-- 统计卡片 -->
+  <view class="stats-row">
+    <view class="stat-card">
+      <view class="stat-value">{{continuousDays}}</view>
+      <view class="stat-label">连续天数</view>
+    </view>
+    <view class="stat-card">
+      <view class="stat-value">{{points}}</view>
+      <view class="stat-label">当前积分</view>
+    </view>
+    <view class="stat-card">
+      <view class="stat-value">{{totalPoints}}</view>
+      <view class="stat-label">累计积分</view>
+    </view>
+  </view>
+
+  <!-- 最近 7 天日历 -->
+  <view class="card">
+    <view class="card-title">最近 7 天</view>
+    <view class="calendar">
+      <view class="cal-item {{item.isToday ? 'today' : ''}} {{item.signed ? 'signed' : ''}}" wx:for="{{calendar}}" wx:key="date">
+        <text class="cal-weekday">{{item.weekday}}</text>
+        <view class="cal-day">{{item.signed ? '✓' : item.day}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 积分兑换入口 -->
+  <view class="card action-card" bindtap="goMarket">
+    <view class="action-left">
+      <text class="action-icon">🎁</text>
+      <view class="action-text">
+        <text class="action-title">积分兑好礼</text>
+        <text class="action-sub">去乐龄商城用积分兑换实物和门店服务</text>
+      </view>
+    </view>
+    <text class="action-arrow">›</text>
+  </view>
+
+  <!-- 紧急求助入口 -->
+  <view class="card action-card" bindtap="goSOS">
+    <view class="action-left">
+      <text class="action-icon">🆘</text>
+      <view class="action-text">
+        <text class="action-title">紧急求助</text>
+        <text class="action-sub">遇到紧急情况，一键呼叫家人和社区</text>
+      </view>
+    </view>
+    <text class="action-arrow">›</text>
+  </view>
+
+  <!-- 贴心守护说明 -->
+  <view class="card notice-card">
+    <view class="notice-title">🔔 贴心守护</view>
+    <view class="notice-text">如果您连续几天没有报平安，我们会及时提醒您的家人和社区工作人员关心您。请每天记得来报个平安哦～</view>
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>

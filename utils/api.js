@@ -603,6 +603,24 @@ function getTimeBankRules() {
   return request({ url: '/api/time-bank/rules' });
 }
 
+// ===== 平安签到（复刻「在吗在吗」报平安钩子）=====
+// 长者每日一键报平安 → 得积分 → 商城兑换；连续N天未签到触发失联预警
+function peaceSignin(data) {
+  return request({ url: '/api/peace-signin/signin', method: 'POST', data: data || {} });
+}
+
+function getPeaceSigninStatus() {
+  return request({ url: '/api/peace-signin/status' });
+}
+
+function getPeaceSigninCalendar(days = 7) {
+  return request({ url: `/api/peace-signin/calendar?days=${days}` });
+}
+
+function getPeaceSigninStats() {
+  return request({ url: '/api/peace-signin/stats' });
+}
+
 // ============================================================
 // module.exports - 所有函数已在上方定义为独立 function
 // ============================================================
@@ -726,4 +744,10 @@ module.exports = {
   getTimeBankVolunteers,
   applyTimeBankVolunteer,
   getTimeBankRules,
+
+  // 平安签到
+  peaceSignin,
+  getPeaceSigninStatus,
+  getPeaceSigninCalendar,
+  getPeaceSigninStats,
 };

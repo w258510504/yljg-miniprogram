@@ -93,6 +93,42 @@
   border: 1.5px solid #b3e5fc;
 }
 
+.module-card.peace-signin {
+  background: linear-gradient(135deg, #fff7e8 0%, #ffe9c4 100%);
+  border: 1.5px solid #ffc98a;
+}
+
+.module-card.peace-signin::after {
+  content: "🕊️";
+}
+
+.module-card.peace-signin .module-title {
+  color: #b3541e;
+}
+
+.module-card.peace-signin .module-arrow {
+  color: #ff8c00;
+}
+
+.module-card.peace-signin .module-desc {
+  color: #b07a4a;
+}
+
+.peace-cta {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12rpx 32rpx;
+  background: linear-gradient(135deg, #ffb347, #ff8c00);
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 700;
+  border-radius: 32rpx;
+  box-shadow: 0 6rpx 20rpx rgba(255, 140, 0, 0.28);
+}
+
 /* 银龄守护头部 */
 .guardian-header {
   display: flex;

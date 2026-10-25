@@ -208,6 +208,10 @@ Page({
     wx.navigateTo({ url: '/pages/time-passbook/time-passbook' });
   },
 
+  goPeaceSignin() {
+    wx.navigateTo({ url: '/pages/peace-signin/peace-signin' });
+  },
+
   goGuardian() {
     wx.navigateTo({ url: '/pages/guardian/guardian/guardian' });
   },

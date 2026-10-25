@@ -35,6 +35,16 @@
 
   <!-- 核心模块 -->
   <view class="core-modules">
+    <!-- 每日平安签到（复刻「在吗在吗」报平安钩子） -->
+    <view class="module-card peace-signin" bindtap="goPeaceSignin">
+      <view class="module-header">
+        <view class="module-title">🕊️ 每日平安签到</view>
+        <view class="module-arrow">›</view>
+      </view>
+      <view class="module-desc">每天报一声平安，家人安心，攒积分换好礼</view>
+      <view class="peace-cta">去报平安 +5积分</view>
+    </view>
+
     <!-- 时间存折 -->
     <view class="module-card time-bank" bindtap="goTimePassbook">
       <view class="module-header">

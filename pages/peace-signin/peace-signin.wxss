@@ -1,0 +1,247 @@
+/* pages/peace-signin/peace-signin.wxss - 平安签到（适老化：大按钮、暖色高对比） */
+
+page {
+  background: #faf7f2;
+}
+
+.container {
+  min-height: 100vh;
+  padding: 20rpx 24rpx 0;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+/* ===== 顶部问候 ===== */
+.hero {
+  padding: 16rpx 8rpx 8rpx;
+}
+
+.hero-greeting {
+  font-size: 44rpx;
+  font-weight: 800;
+  color: #2d1a0a;
+  line-height: 1.3;
+}
+
+.hero-sub {
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  color: #9a8c7d;
+  line-height: 1.5;
+}
+
+/* ===== 报平安大按钮 ===== */
+.signin-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 28rpx auto 32rpx;
+}
+
+.circle-inner {
+  width: 360rpx;
+  height: 360rpx;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ffb347 0%, #ff8c00 60%, #ff6b35 100%);
+  box-shadow: 0 16rpx 48rpx rgba(255, 140, 0, 0.35), inset 0 -8rpx 24rpx rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  transition: transform 0.12s ease;
+}
+
+.signin-circle:active .circle-inner {
+  transform: scale(0.94);
+}
+
+.circle-icon {
+  font-size: 80rpx;
+}
+
+.circle-text {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 2rpx;
+}
+
+.circle-points {
+  font-size: 26rpx;
+  color: #fff6e8;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.22);
+  padding: 6rpx 20rpx;
+  border-radius: 24rpx;
+}
+
+/* 已签到状态 */
+.signin-circle.signed .circle-inner {
+  background: linear-gradient(145deg, #48bb78 0%, #2f9e5e 100%);
+  box-shadow: 0 16rpx 40rpx rgba(72, 187, 120, 0.3), inset 0 -8rpx 24rpx rgba(0, 0, 0, 0.06);
+}
+
+/* ===== 统计卡片 ===== */
+.stats-row {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.stat-card {
+  flex: 1;
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx 12rpx;
+  text-align: center;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
+}
+
+.stat-value {
+  font-size: 48rpx;
+  font-weight: 900;
+  color: #ff8c00;
+  line-height: 1.1;
+}
+
+.stat-label {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #9a8c7d;
+}
+
+/* ===== 卡片通用 ===== */
+.card {
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #2d1a0a;
+  margin-bottom: 20rpx;
+}
+
+/* ===== 7天日历 ===== */
+.calendar {
+  display: flex;
+  justify-content: space-between;
+}
+
+.cal-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.cal-weekday {
+  font-size: 24rpx;
+  color: #9a8c7d;
+}
+
+.cal-day {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #6b6157;
+  background: #f5f0ea;
+}
+
+.cal-item.signed .cal-day {
+  background: #e8f7ee;
+  color: #2f9e5e;
+}
+
+.cal-item.today .cal-day {
+  border: 3rpx solid #ff8c00;
+  color: #ff8c00;
+  background: #fff6e8;
+}
+
+.cal-item.today.signed .cal-day {
+  background: #e8f7ee;
+  color: #2f9e5e;
+  border: 3rpx solid #48bb78;
+}
+
+/* ===== 操作入口 ===== */
+.action-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 28rpx;
+}
+
+.action-card:active {
+  background: #faf5ee;
+}
+
+.action-left {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  flex: 1;
+}
+
+.action-icon {
+  font-size: 52rpx;
+}
+
+.action-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.action-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #2d1a0a;
+}
+
+.action-sub {
+  font-size: 24rpx;
+  color: #9a8c7d;
+  line-height: 1.4;
+}
+
+.action-arrow {
+  font-size: 40rpx;
+  color: #c9b8a6;
+  font-weight: 600;
+}
+
+/* ===== 贴心守护说明 ===== */
+.notice-card {
+  background: #fff8ec;
+  border: 1.5rpx solid #ffe0b3;
+}
+
+.notice-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #8b5a1e;
+  margin-bottom: 12rpx;
+}
+
+.notice-text {
+  font-size: 26rpx;
+  color: #a97e4a;
+  line-height: 1.6;
+}
+
+.safe-bottom {
+  height: calc(env(safe-area-inset-bottom) + 40rpx);
+}
