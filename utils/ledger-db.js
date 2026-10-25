@@ -42,6 +42,16 @@ function getToday() {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
+// 读取当前选中的子门店名（ledger-stores 页切换时写入 'ledgerCurrentSubStore'）
+// 各门店台账数据隔离：记账带上了这个名字，查询/统计/导出也只返回这个门店的数据
+function getCurrentSubStoreName() {
+  try {
+    const s = wx.getStorageSync('ledgerCurrentSubStore');
+    if (s && s.name) return s.name;
+  } catch (e) {}
+  return '';
+}
+
 function getNow() {
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
@@ -102,7 +112,7 @@ function addExpense(data) {
       amount: parseFloat(data.amount) || 0,
       items: data.items || '',
       expenseDate: data.date || getToday(),
-      subStore: data.storeName || '',
+      subStore: data.storeName || getCurrentSubStoreName() || '',
       photoPath: data.photoPath || '',
       note: data.note || '',
     },
@@ -111,33 +121,38 @@ function addExpense(data) {
 }
 
 function getExpensesByDate(date) {
+  const sub = getCurrentSubStoreName();
   return api.request({
-    url: '/api/ledger/expenses?date=' + (date || getToday()) + '&pageSize=200',
+    url: '/api/ledger/expenses?date=' + (date || getToday()) + '&pageSize=200' + (sub ? '&subStore=' + encodeURIComponent(sub) : ''),
     staffToken: true,
   }).then(data => withCatClass(data.list || []));
 }
 
 function getExpensesByMonth(yearMonth) {
+  const sub = getCurrentSubStoreName();
   return api.request({
-    url: '/api/ledger/expenses?yearMonth=' + yearMonth + '&pageSize=500',
+    url: '/api/ledger/expenses?yearMonth=' + yearMonth + '&pageSize=500' + (sub ? '&subStore=' + encodeURIComponent(sub) : ''),
     staffToken: true,
   }).then(data => withCatClass(data.list || []));
 }
 
 function getTodayStats() {
+  const sub = getCurrentSubStoreName();
   return api.request({
-    url: '/api/ledger/stats/today',
+    url: '/api/ledger/stats/today' + (sub ? '?subStore=' + encodeURIComponent(sub) : ''),
     staffToken: true,
   }).catch(() => ({ todayTotal: '0.00', todayCount: 0 }));
 }
 
 function getMonthStats(yearMonth) {
+  const sub = getCurrentSubStoreName();
+  const q = sub ? '&subStore=' + encodeURIComponent(sub) : '';
   // 后端返回 stats 结构，再获取 list 用于明细
   return new Promise((resolve, reject) => {
     Promise.all([
-      api.request({ url: '/api/ledger/stats/month?yearMonth=' + yearMonth, staffToken: true })
+      api.request({ url: '/api/ledger/stats/month?yearMonth=' + yearMonth + q, staffToken: true })
         .catch(() => ({ totalAmount: '0.00', totalCount: 0, categories: [], days: [] })),
-      api.request({ url: '/api/ledger/expenses?yearMonth=' + yearMonth + '&pageSize=500', staffToken: true })
+      api.request({ url: '/api/ledger/expenses?yearMonth=' + yearMonth + '&pageSize=500' + q, staffToken: true })
         .then(data => data.list || [])
         .catch(() => []),
     ]).then(([stats, list]) => {
@@ -175,8 +190,9 @@ function getExpenseById(id) {
 }
 
 function getAllExpenses() {
+  const sub = getCurrentSubStoreName();
   return api.request({
-    url: '/api/ledger/expenses?pageSize=500',
+    url: '/api/ledger/expenses?pageSize=500' + (sub ? '&subStore=' + encodeURIComponent(sub) : ''),
     staffToken: true,
   }).then(data => withCatClass(data.list || []));
 }
@@ -184,8 +200,9 @@ function getAllExpenses() {
 // ===== 数据导出 =====
 
 function exportMonthLedger(yearMonth) {
+  const sub = getCurrentSubStoreName();
   return api.request({
-    url: '/api/ledger/export?yearMonth=' + yearMonth,
+    url: '/api/ledger/export?yearMonth=' + yearMonth + (sub ? '&subStore=' + encodeURIComponent(sub) : ''),
     staffToken: true,
   }).then(data => data.text);
 }

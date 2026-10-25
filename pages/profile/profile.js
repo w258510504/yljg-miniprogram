@@ -5,6 +5,7 @@ const app = getApp();
 Page({
   data: {
     hasLogin: false,
+    hasStaffLogin: false,
     userInfo: null,
     points: 0,
     monthEarn: 0,
@@ -34,8 +35,10 @@ Page({
   async loadUserInfo() {
     const userInfo = app.globalData.userInfo;
     const hasLogin = app.globalData.hasLogin && !!userInfo;
+    // 员工登录态独立存储（STAFF_TOKEN_KEY），与长者端互不干扰
+    const hasStaffLogin = api.checkStaffLogin();
 
-    this.setData({ hasLogin, userInfo, loading: false });
+    this.setData({ hasLogin, hasStaffLogin, userInfo, loading: false });
 
     if (hasLogin) {
       this.loadData();
@@ -236,6 +239,16 @@ Page({
   // 帮助中心
   goHelp() {
     wx.navigateTo({ url: '/pages/help-center/help-center' });
+  },
+
+  // 切换到员工端：员工登录态还在 → 直接回工作台；已退出 → 去登录页的员工登录 Tab
+  goStaffHome() {
+    if (api.checkStaffLogin()) {
+      // reLaunch 清掉 tab 栈，避免按返回键又飘回长者端
+      wx.reLaunch({ url: '/pages/staff-home/staff-home' });
+    } else {
+      wx.navigateTo({ url: '/pages/login/login?tab=1' });
+    }
   },
 
   // 设置

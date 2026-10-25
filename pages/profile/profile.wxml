@@ -89,6 +89,15 @@
         </view>
         <view class="menu-arrow">›</view>
       </view>
+
+      <view class="menu-item" wx:if="{{hasStaffLogin}}" bindtap="goStaffHome">
+        <view class="menu-icon icon-store">👨‍💼</view>
+        <view class="menu-content">
+          <view class="menu-title">员工工作台</view>
+          <view class="menu-desc">一键返回员工端，无需重新登录</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
       
       <view class="menu-item" bindtap="goDistributor">
         <view class="menu-icon">💎</view>

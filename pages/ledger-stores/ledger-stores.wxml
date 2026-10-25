@@ -22,7 +22,7 @@
         </view>
         <view class="store-check" wx:if="{{currentStore && currentStore.id === item.id}}">✓ 当前</view>
       </view>
-      <view class="store-del" bindtap="deleteStore" data-id="{{item.id}}" data-name="{{item.name}}">删除</view>
+      <view class="store-del" wx:if="{{!item.isMain}}" bindtap="deleteStore" data-id="{{item.id}}" data-name="{{item.name}}">删除</view>
     </view>
 
     <!-- 空状态 -->

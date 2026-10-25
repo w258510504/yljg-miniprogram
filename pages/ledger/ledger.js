@@ -30,6 +30,11 @@ Page({
   loadStoreInfo() {
     var staffInfo = api.getStaffInfo();
     var storeName = (staffInfo && staffInfo.storeName) || '当前门店';
+    // 选中了子门店就显示子门店名（各门店台账数据隔离的可见反馈）
+    try {
+      var sub = wx.getStorageSync('ledgerCurrentSubStore');
+      if (sub && sub.name) storeName = sub.name;
+    } catch (e) {}
     this.setData({ storeName: storeName });
   },
 
