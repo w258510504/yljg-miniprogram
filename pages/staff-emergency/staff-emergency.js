@@ -55,47 +55,46 @@ Page({
       const data = await api.request({
         url: '/api/emergency/list',
         method: 'GET',
+        staffToken: true,
       });
 
-      const pending = (data.pending || []).map(item => ({
-        ...item,
-        distance: this.calculateDistance(item.latitude, item.longitude)
+      const list = (data.list || []).map(item => ({
+        id: item.id,
+        userName: item.user_name || '长者',
+        phone: item.user_phone || '',
+        address: item.address || '',
+        latitude: item.lat,
+        longitude: item.lng,
+        status: item.status,
+        type: item.type,
+        storeName: item.store_name || '',
+        sosType: item.type === 'fall' ? '跌倒报警' : '一键SOS',
+        timeAgo: this.formatTimeAgo(item.created_at),
+        acceptTime: item.handled_at ? this.formatTimeAgo(item.handled_at) : '',
+        distance: this.calculateDistance(item.lat, item.lng),
       }));
 
       this.setData({
-        pendingList: pending,
-        processingList: data.processing || []
+        pendingList: list.filter(i => i.status === 0),
+        processingList: list.filter(i => i.status === 1),
       });
     } catch (err) {
-      // 使用 mock 数据
-      this.setData({
-        pendingList: [
-          {
-            id: 1,
-            userName: '张大爷',
-            phone: '13800138001',
-            address: '北京市朝阳区望京街道花家地小区3号楼',
-            latitude: 39.995,
-            longitude: 116.481,
-            distance: '1.2km',
-            timeAgo: '2分钟前',
-            sosType: '一键SOS'
-          },
-          {
-            id: 2,
-            userName: '李奶奶',
-            phone: '13800138002',
-            address: '北京市朝阳区望京街道南湖西园小区',
-            latitude: 39.99,
-            longitude: 116.47,
-            distance: '2.5km',
-            timeAgo: '5分钟前',
-            sosType: '跌倒报警'
-          }
-        ],
-        processingList: []
-      });
+      // 拉取失败清空，绝不用假数据误导员工
+      this.setData({ pendingList: [], processingList: [] });
     }
+  },
+
+  // 相对时间显示（x分钟前）
+  formatTimeAgo(dateStr) {
+    if (!dateStr) return '';
+    const diff = Date.now() - new Date(dateStr).getTime();
+    if (diff < 0) return '刚刚';
+    const min = Math.floor(diff / 60000);
+    if (min < 1) return '刚刚';
+    if (min < 60) return min + '分钟前';
+    const hour = Math.floor(min / 60);
+    if (hour < 24) return hour + '小时前';
+    return Math.floor(hour / 24) + '天前';
   },
 
   // 计算距离
@@ -160,6 +159,8 @@ Page({
             await api.request({
               url: `/api/emergency/${id}/handle`,
               method: 'POST',
+              data: { action: 'accept' },
+              staffToken: true,
             });
 
             wx.hideLoading();
@@ -167,17 +168,7 @@ Page({
             this.loadEmergencyList();
           } catch (err) {
             wx.hideLoading();
-            // Mock 成功
-            const pending = this.data.pendingList.filter(p => p.id !== id);
-            const item = this.data.pendingList.find(p => p.id === id);
-            if (item) {
-              item.acceptTime = '刚刚';
-              this.setData({
-                pendingList: pending,
-                processingList: [item, ...this.data.processingList]
-              });
-            }
-            wx.showToast({ title: '已接受（预览模式）', icon: 'none' });
+            wx.showToast({ title: (err && err.message) || '操作失败', icon: 'none' });
           }
         }
       }
@@ -224,13 +215,13 @@ Page({
     wx.showLoading({ title: '提交中...' });
 
     try {
+      const resultText = completeResult === 'referred' ? '已转介' : completeResult === 'false_alarm' ? '误报' : '已解决';
+      const remark = resultText + '：' + completeNote.trim();
       await api.request({
         url: `/api/emergency/${currentEmergencyId}/handle`,
         method: 'POST',
-        data: {
-          result: completeResult,
-          note: completeNote.trim()
-        }
+        data: { action: 'resolve', remark },
+        staffToken: true,
       });
 
       wx.hideLoading();
@@ -242,14 +233,8 @@ Page({
       this.loadEmergencyList();
     } catch (err) {
       wx.hideLoading();
-      // Mock 成功
-      const processing = this.data.processingList.filter(p => p.id !== currentEmergencyId);
-      this.setData({
-        processingList: processing,
-        showCompleteModal: false,
-        submitting: false
-      });
-      wx.showToast({ title: '已完成（预览模式）', icon: 'none' });
+      this.setData({ submitting: false });
+      wx.showToast({ title: (err && err.message) || '操作失败', icon: 'none' });
     }
   },
 

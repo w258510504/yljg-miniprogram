@@ -88,43 +88,26 @@ Page({
     this.setData({ isSending: true });
 
     try {
-      // 确保有位置
-      if (!this.data.userLocation) {
-        this.getUserLocation();
-      }
+      // 重新获取位置（带超时）；拿不到位置也不阻断求助发出
+      const loc = await this.getLocationWithTimeout();
 
-      const loc = this.data.userLocation;
       const res = await api.sendEmergencyAlert({
         type: 'manual',
-        lat: loc ? loc.lat : 0,
-        lng: loc ? loc.lng : 0,
+        lat: loc ? loc.lat : null,
+        lng: loc ? loc.lng : null,
         address: '',
       });
 
-      const alertId = res.alert_id || 'LOCAL_' + Date.now();
+      const alertId = res.alert_id;
       this.setData({ alertId });
-
-      // 紧急求助后端尚未实现完整，本地模式下直接拨打电话
-      if (alertId.startsWith('LOCAL_')) {
-        wx.showModal({
-          title: '紧急求助已记录',
-          content: '紧急求助功能正在完善中。如果您需要立即帮助，请直接拨打以下电话：\n120（急救）\n110（报警）\n或联系您的门店工作人员。',
-          confirmText: '拨打120',
-          cancelText: '关闭',
-          success: (modalRes) => {
-            if (modalRes.confirm) {
-              wx.makePhoneCall({ phoneNumber: '120' });
-            }
-          }
-        });
-      } else {
-        wx.showToast({ title: '求助已发送', icon: 'success' });
+      wx.showToast({ title: (res.message || '求助已发送'), icon: 'success' });
+      if (alertId) {
         wx.navigateTo({ url: `/pages/emergency/status/status?alertId=${alertId}` });
       }
     } catch (err) {
       wx.showModal({
         title: '紧急求助',
-        content: '网络异常，紧急求助未能发送。请直接拨打120（急救）或110（报警）。',
+        content: '求助未能发送：' + ((err && err.message) || '请检查网络') + '。请立即拨打120（急救）或110（报警）。',
         confirmText: '拨打120',
         cancelText: '关闭',
         success: (res) => {
@@ -134,6 +117,22 @@ Page({
     } finally {
       this.setData({ isSending: false, countdown: 0, sosStarted: false });
     }
+  },
+
+  // 带超时获取位置，失败返回 null（不阻断求助）
+  getLocationWithTimeout() {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (val) => {
+        if (!done) { done = true; resolve(val); }
+      };
+      wx.getLocation({
+        type: 'gcj02',
+        success: (res) => finish({ lat: res.latitude, lng: res.longitude }),
+        fail: () => finish(null),
+      });
+      setTimeout(() => finish(null), 3000);
+    });
   },
 
   // 启动实时追踪
