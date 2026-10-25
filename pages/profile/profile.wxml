@@ -40,6 +40,32 @@
     <button class="login-btn" bindtap="goLogin">立即登录</button>
   </view>
 
+  <!-- 工作台切换：员工/守望者登录态存在即显示，不受长者登录态限制。
+       员工从员工端切到长者端时长者端并未登录，入口必须可见才能回去 -->
+  <view wx:if="{{hasStaffLogin || hasGuardianLogin}}" class="menu-section">
+    <view class="section-title-text">工作台</view>
+
+    <view class="menu-card">
+      <view class="menu-item" wx:if="{{hasStaffLogin}}" bindtap="goStaffHome">
+        <view class="menu-icon icon-store">👨‍💼</view>
+        <view class="menu-content">
+          <view class="menu-title">员工工作台</view>
+          <view class="menu-desc">一键返回员工端，无需重新登录</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+
+      <view class="menu-item" wx:if="{{hasGuardianLogin}}" bindtap="goGuardianHome">
+        <view class="menu-icon icon-health">🛡️</view>
+        <view class="menu-content">
+          <view class="menu-title">守望者工作台</view>
+          <view class="menu-desc">一键进入守望者端接单</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+  </view>
+
   <!-- 我的服务 -->
   <view wx:if="{{hasLogin}}" class="menu-section">
     <view class="section-title-text">我的服务</view>
@@ -90,24 +116,6 @@
         <view class="menu-arrow">›</view>
       </view>
 
-      <view class="menu-item" wx:if="{{hasStaffLogin}}" bindtap="goStaffHome">
-        <view class="menu-icon icon-store">👨‍💼</view>
-        <view class="menu-content">
-          <view class="menu-title">员工工作台</view>
-          <view class="menu-desc">一键返回员工端，无需重新登录</view>
-        </view>
-        <view class="menu-arrow">›</view>
-      </view>
-
-      <view class="menu-item" wx:if="{{hasGuardianLogin}}" bindtap="goGuardianHome">
-        <view class="menu-icon icon-health">🛡️</view>
-        <view class="menu-content">
-          <view class="menu-title">守望者工作台</view>
-          <view class="menu-desc">一键进入守望者端接单</view>
-        </view>
-        <view class="menu-arrow">›</view>
-      </view>
-      
       <view class="menu-item" bindtap="goDistributor">
         <view class="menu-icon">💎</view>
         <view class="menu-content">
