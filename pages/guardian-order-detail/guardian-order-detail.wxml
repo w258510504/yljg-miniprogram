@@ -11,17 +11,59 @@
     </view>
   </view>
 
-  <!-- 服务进度 -->
+  <!-- 服务跟踪 -->
   <view class="card">
-    <view class="card-title">服务进度</view>
+    <view class="card-title">服务跟踪</view>
+
+    <view class="track-phase">服务前</view>
     <view class="timeline">
-      <view class="tl-item {{item.done ? 'done' : ''}}" wx:for="{{steps}}" wx:key="label">
+      <view class="tl-item {{item.done ? 'done' : ''}}" wx:for="{{trackBefore}}" wx:key="label">
         <view class="tl-dot"></view>
         <view class="tl-body">
           <text class="tl-label">{{item.label}}</text>
           <text class="tl-time" wx:if="{{item.time}}">{{item.time}}</text>
           <text class="tl-hint" wx:if="{{item.hint}}">{{item.hint}}</text>
         </view>
+      </view>
+    </view>
+
+    <view class="track-phase">服务中</view>
+    <view class="timeline">
+      <view class="tl-item {{item.done ? 'done' : ''}}" wx:for="{{trackDuring}}" wx:key="label">
+        <view class="tl-dot"></view>
+        <view class="tl-body">
+          <text class="tl-label">{{item.label}}</text>
+          <text class="tl-time" wx:if="{{item.time}}">{{item.time}}</text>
+          <text class="tl-hint" wx:if="{{item.hint}}">{{item.hint}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="track-phase">服务后</view>
+    <view class="timeline">
+      <view class="tl-item {{item.done ? 'done' : ''}}" wx:for="{{trackAfter}}" wx:key="label">
+        <view class="tl-dot"></view>
+        <view class="tl-body">
+          <text class="tl-label">{{item.label}}</text>
+          <text class="tl-time" wx:if="{{item.time}}">{{item.time}}</text>
+          <text class="tl-hint" wx:if="{{item.hint}}">{{item.hint}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 服务照片 -->
+    <view class="track-photos" wx:if="{{trackPhotos.length > 0}}">
+      <view class="track-phase">服务照片</view>
+      <view class="photo-grid">
+        <image
+          class="photo-item"
+          wx:for="{{trackPhotos}}"
+          wx:key="*this"
+          src="{{item}}"
+          mode="aspectFill"
+          bindtap="previewPhoto"
+          data-url="{{item}}"
+        />
       </view>
     </view>
   </view>
@@ -77,9 +119,13 @@
   </view>
 
   <!-- 服务报告 -->
-  <view class="card" wx:if="{{order.serviceReport}}">
+  <view class="card" wx:if="{{order.serviceReport || trackAfter.length}}">
     <view class="card-title">服务记录</view>
-    <text class="report">{{order.serviceReport}}</text>
+    <view class="row" wx:if="{{order.checkStatusText}}">
+      <text class="k">验收状态</text>
+      <text class="v" style="color:{{order.checkStatusColor}}">{{order.checkStatusText}}</text>
+    </view>
+    <text class="report" wx:if="{{order.serviceReport}}">{{order.serviceReport}}</text>
   </view>
 
   <!-- 我的评价 -->

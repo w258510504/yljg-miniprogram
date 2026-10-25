@@ -543,3 +543,126 @@
 .btn-confirm::after {
   border: none;
 }
+
+/* 订单跟踪弹窗 */
+.track-modal {
+  width: 88%;
+  max-width: 340px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.track-order-no {
+  font-size: 11px;
+  color: #a0aec0;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.track-scroll {
+  flex: 1;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.track-phase {
+  font-size: 12px;
+  font-weight: 700;
+  color: #52c41a;
+  margin: 14px 0 8px;
+  padding-left: 8px;
+  border-left: 3px solid #52c41a;
+}
+
+.track-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 14px;
+  position: relative;
+}
+
+.track-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #d9d9d9;
+  background: white;
+  margin-top: 2px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.track-dot.done {
+  border-color: #52c41a;
+  background: #52c41a;
+}
+
+.track-dot.middle {
+  border-color: #1890ff;
+  background: #1890ff;
+}
+
+.track-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 16px;
+  bottom: -2px;
+  width: 2px;
+  background: #e2e8f0;
+}
+
+.track-body {
+  flex: 1;
+}
+
+.track-step-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2d3748;
+}
+
+.track-step-time {
+  font-size: 11px;
+  color: #a0aec0;
+  margin-top: 2px;
+}
+
+.track-step-desc {
+  font-size: 11px;
+  color: #718096;
+  margin-top: 2px;
+}
+
+.track-photos-block {
+  margin-top: 8px;
+}
+
+.track-photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.track-photo {
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+}
+
+.track-report-block {
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+.track-report {
+  font-size: 12px;
+  color: #4a5568;
+  background: #f7fafc;
+  border-radius: 10px;
+  padding: 12px;
+  line-height: 1.6;
+}

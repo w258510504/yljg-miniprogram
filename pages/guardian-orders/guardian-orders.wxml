@@ -87,8 +87,8 @@
           <button class="btn-action btn-accept" bindtap="acceptOrder" data-id="{{item.id}}">
             接单
           </button>
-          <button class="btn-action btn-detail" bindtap="viewDetail" data-item="{{item}}">
-            查看详情
+          <button class="btn-action btn-detail" bindtap="openTrack" data-item="{{item}}">
+            订单跟踪
           </button>
         </block>
 
@@ -103,6 +103,9 @@
           <button class="btn-action btn-start" bindtap="startService" data-id="{{item.id}}">
             开始服务
           </button>
+          <button class="btn-action btn-detail" bindtap="openTrack" data-item="{{item}}">
+            订单跟踪
+          </button>
         </block>
 
         <!-- 服务中 -->
@@ -113,6 +116,9 @@
           <button class="btn-action btn-complete" bindtap="openCompleteModal" data-item="{{item}}">
             完成服务
           </button>
+          <button class="btn-action btn-detail" bindtap="openTrack" data-item="{{item}}">
+            订单跟踪
+          </button>
         </block>
 
         <!-- 已完成 -->
@@ -121,8 +127,8 @@
             <text class="complete-label">完成时间：{{item.completeTime}}</text>
             <text class="complete-label">服务时长：{{item.totalDuration}}</text>
           </view>
-          <button class="btn-action btn-detail" bindtap="viewDetail" data-item="{{item}}">
-            查看详情
+          <button class="btn-action btn-detail" bindtap="openTrack" data-item="{{item}}">
+            订单跟踪
           </button>
         </block>
       </view>
@@ -173,6 +179,75 @@
         <button class="btn-confirm" bindtap="submitComplete" loading="{{submitting}}">
           确认完成
         </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单跟踪弹窗（服务前/中/后） -->
+  <view class="modal-mask" wx:if="{{showTrackModal}}" bindtap="closeTrack">
+    <view class="modal-content track-modal" catchtap="">
+      <view class="modal-title">订单跟踪</view>
+      <view class="track-order-no">订单号：{{trackOrder.orderNo}}</view>
+
+      <scroll-view scroll-y class="track-scroll">
+        <!-- 服务前 -->
+        <view class="track-phase">服务前</view>
+        <view class="track-step" wx:for="{{trackBefore}}" wx:key="title">
+          <view class="track-dot {{item.done ? 'done' : ''}}"></view>
+          <view class="track-body">
+            <view class="track-step-title">{{item.title}}</view>
+            <view class="track-step-time" wx:if="{{item.time}}">{{item.time}}</view>
+            <view class="track-step-desc" wx:if="{{item.desc}}">{{item.desc}}</view>
+          </view>
+        </view>
+
+        <!-- 服务中 -->
+        <view class="track-phase">服务中</view>
+        <view class="track-step" wx:for="{{trackDuring}}" wx:key="title">
+          <view class="track-dot {{item.done ? 'middle' : ''}}"></view>
+          <view class="track-body">
+            <view class="track-step-title">{{item.title}}</view>
+            <view class="track-step-time" wx:if="{{item.time}}">{{item.time}}</view>
+            <view class="track-step-desc" wx:if="{{item.desc}}">{{item.desc}}</view>
+          </view>
+        </view>
+
+        <!-- 服务后 -->
+        <view class="track-phase">服务后</view>
+        <view class="track-step" wx:for="{{trackAfter}}" wx:key="title">
+          <view class="track-dot {{item.done ? 'done' : ''}}"></view>
+          <view class="track-body">
+            <view class="track-step-title">{{item.title}}</view>
+            <view class="track-step-time" wx:if="{{item.time}}">{{item.time}}</view>
+            <view class="track-step-desc" wx:if="{{item.desc}}">{{item.desc}}</view>
+          </view>
+        </view>
+
+        <!-- 服务照片 -->
+        <view class="track-photos-block" wx:if="{{trackPhotos.length > 0}}">
+          <view class="track-phase">服务照片</view>
+          <view class="track-photo-grid">
+            <image
+              class="track-photo"
+              wx:for="{{trackPhotos}}"
+              wx:key="*this"
+              src="{{item}}"
+              mode="aspectFill"
+              bindtap="previewTrackPhoto"
+              data-url="{{item}}"
+            />
+          </view>
+        </view>
+
+        <!-- 服务报告 -->
+        <view class="track-report-block" wx:if="{{trackReport}}">
+          <view class="track-phase">服务报告</view>
+          <view class="track-report">{{trackReport}}</view>
+        </view>
+      </scroll-view>
+
+      <view class="modal-actions">
+        <button class="btn-cancel" bindtap="closeTrack">关闭</button>
       </view>
     </view>
   </view>

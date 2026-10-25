@@ -211,6 +211,38 @@
 }
 
 /* ===== 服务记录 / 评价 ===== */
+/* 服务跟踪分段 */
+.track-phase {
+  font-size: 13px;
+  font-weight: 700;
+  color: #16a34a;
+  margin: 16px 0 8px;
+  padding-left: 8px;
+  border-left: 3px solid #16a34a;
+}
+
+.track-phase:first-child {
+  margin-top: 0;
+}
+
+.track-photos {
+  margin-top: 16px;
+}
+
+.photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.photo-item {
+  width: 90rpx;
+  height: 90rpx;
+  border-radius: 12rpx;
+  background: #f3f4f6;
+}
+
 .report {
   font-size: 15px;
   color: #374151;

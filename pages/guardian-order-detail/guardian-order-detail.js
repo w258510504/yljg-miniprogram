@@ -21,8 +21,11 @@ Page({
     id: 0,
     loading: true,
     order: null,
-    // 进度时间轴
-    steps: [],
+    // 服务跟踪（服务前/中/后三段式）
+    trackBefore: [],
+    trackDuring: [],
+    trackAfter: [],
+    trackPhotos: [],
     // 评价
     showReview: false,
     rating: 5,
@@ -53,8 +56,17 @@ Page({
   async loadDetail() {
     try {
       const res = await api.guardianBookingDetail(this.data.id);
-      const order = this.buildOrder(res || {});
-      this.setData({ order, loading: false, steps: this.buildSteps(res || {}) });
+      const raw = res || {};
+      const order = this.buildOrder(raw);
+      const track = this.buildTrack(raw);
+      this.setData({
+        order,
+        loading: false,
+        trackBefore: track.before,
+        trackDuring: track.during,
+        trackAfter: track.after,
+        trackPhotos: track.photos,
+      });
     } catch (err) {
       console.error('加载订单详情失败:', err);
       this.setData({ loading: false });
@@ -87,6 +99,8 @@ Page({
       guardianPhone: o.guardian_phone || '',
       guardianAvatar: o.guardian_avatar || '',
       serviceReport: o.service_report || '',
+      checkStatusText: ({ pending: '待总部核验', approved: '总部核验通过', rejected: '核验未通过' })[o.check_status] || '',
+      checkStatusColor: ({ pending: '#8b5cf6', approved: '#16a34a', rejected: '#ef4444' })[o.check_status] || '#9ca3af',
       price: (o.final_price === 0 || o.final_price) ? `¥${parseFloat(o.final_price).toFixed(2)}` : '',
       createTime: this.fmtDateTime(o.created_at),
       rating: o.elder_rating || 0,
@@ -97,22 +111,59 @@ Page({
     };
   },
 
-  // ===== 服务进度时间轴 =====
-  buildSteps(o) {
-    const mk = (label, time, fallback) => ({ label, time: time ? this.fmtDateTime(time) : '', done: !!time, hint: fallback || '' });
-    const steps = [
-      mk('提交预约', o.created_at),
-    ];
-    // 接单时间：优先 grabbed_at（抢单）/ assigned_at（派单）
+  // ===== 服务跟踪（服务前/中/后三段式）=====
+  // 与守望者端时间轴同源（同一张 guardian_orders 表），下单人可同步了解服务过程
+  buildTrack(o) {
+    const CHECK_STATUS_TEXT = {
+      pending: '待总部核验',
+      approved: '总部核验通过',
+      rejected: '核验未通过，客服将联系您'
+    };
+    const mk = (label, time, hint) => ({
+      label,
+      time: time ? this.fmtDateTime(time) : '',
+      done: !!time,
+      hint: hint || ''
+    });
+
     const acceptedAt = o.grabbed_at || o.assigned_at;
-    steps.push(mk('陪诊师接单', acceptedAt, o.guardian_name ? `陪诊师：${o.guardian_name}` : ''));
-    steps.push(mk('上门签到', o.check_in_at));
-    steps.push(mk('服务完成签退', o.check_out_at));
-    steps.push(mk('订单完成', o.completed_at));
-    if (o.status === 'cancelled') {
-      steps.push({ label: '订单已取消', time: '', done: true, hint: o.cancel_reason || '' });
+
+    const before = [
+      mk('提交预约', o.created_at),
+      mk('陪诊师接单', acceptedAt, o.guardian_name ? `陪诊师：${o.guardian_name}` : ''),
+      mk('预约上门', o.scheduled_at)
+    ];
+
+    const during = [
+      mk('上门签到', o.check_in_at,
+        (o.check_in_at && (o.check_in_lat && o.check_in_lng)) ? '已记录打卡定位' : (o.check_in_at ? '已到达服务地点' : ''))
+    ];
+
+    const after = [
+      mk('服务完成签退', o.check_out_at, ''),
+      mk('总部核验', o.completed_at, CHECK_STATUS_TEXT[o.check_status] || '待总部核验')
+    ];
+    // 计算服务时长
+    if (o.check_in_at && o.check_out_at) {
+      const mins = Math.max(0, Math.round((new Date(o.check_out_at) - new Date(o.check_in_at)) / 60000));
+      after[0].hint = `服务时长约 ${mins} 分钟`;
+    } else if (o.check_status === 'approved') {
+      after[1].done = true;
     }
-    return steps;
+
+    // 服务照片（check_out_photos 可能是数组或 JSON 字符串）
+    let photos = [];
+    try {
+      if (typeof o.check_out_photos === 'string') {
+        const arr = JSON.parse(o.check_out_photos);
+        photos = Array.isArray(arr) ? arr : [];
+      } else if (Array.isArray(o.check_out_photos)) {
+        photos = o.check_out_photos;
+      }
+    } catch (e) { photos = []; }
+    photos = photos.map(p => (p && p.indexOf('http') === 0) ? p : ('https://api.ysjbj.cn' + p));
+
+    return { before, during, after, photos };
   },
 
   fmtDateTime(v) {
@@ -162,6 +213,13 @@ Page({
     const no = this.data.order && this.data.order.orderNo;
     if (!no) return;
     wx.setClipboardData({ data: no });
+  },
+
+  previewPhoto(e) {
+    const url = e.currentTarget.dataset.url;
+    if (url && this.data.trackPhotos.length) {
+      wx.previewImage({ current: url, urls: this.data.trackPhotos });
+    }
   },
 
   // ===== 评价 =====

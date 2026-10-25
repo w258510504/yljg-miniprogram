@@ -17,12 +17,16 @@ Page({
     submitting: false,
     // 计时器
     timer: null,
-    statusText: {
-      pending: '待接单',
-      accepted: '已接单',
-      in_service: '服务中',
-      completed: '已完成'
-    }
+    // 当前Tab文案（字符串，供空状态提示用）
+    statusText: '待接单',
+    // 订单跟踪弹窗
+    showTrackModal: false,
+    trackOrder: null,
+    trackBefore: [],
+    trackDuring: [],
+    trackAfter: [],
+    trackPhotos: [],
+    trackReport: ''
   },
 
   onLoad() {
@@ -46,6 +50,26 @@ Page({
     accepted: 'service_assigned',
     in_service: 'service_start',
     completed: 'completed'
+  },
+
+  // Tab 文案（字符串，供空状态提示）
+  STATUS_TEXT_MAP: {
+    pending: '待接单',
+    accepted: '已接单',
+    in_service: '服务中',
+    completed: '已完成'
+  },
+
+  // 解析服务照片（JSON 列可能是数组或字符串）
+  parsePhotos(v) {
+    if (!v) return [];
+    if (Array.isArray(v)) return v;
+    try {
+      const arr = JSON.parse(v);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
   },
 
   async loadOrders() {
@@ -90,6 +114,18 @@ Page({
         status: TAB_OF[o.status] || o.status,
         statusText: STATUS_TEXT[o.status] || o.status,
         serviceTime: o.scheduled_at || '',
+        // —— 订单跟踪（服务前/中/后）字段 ——
+        createdAt: o.created_at || '',
+        grabbedAt: o.grabbed_at || '',
+        assignedAt: o.assigned_at || '',
+        scheduledAt: o.scheduled_at || '',
+        checkInAt: o.check_in_at || '',
+        checkInLoc: (o.check_in_lat && o.check_in_lng) ? (o.check_in_lat + ', ' + o.check_in_lng) : '',
+        checkOutAt: o.check_out_at || '',
+        checkOutPhotos: this.parsePhotos(o.check_out_photos).map(p => p.indexOf('http') === 0 ? p : ('https://api.ysjbj.cn' + p)),
+        serviceReport: o.service_report || '',
+        checkStatus: o.check_status || 'pending',
+        completedAt: o.completed_at || '',
         startTime: o.check_in_at ? new Date(o.check_in_at).getTime() : null,
         completeTime: o.completed_at || ''
       }));
@@ -97,6 +133,7 @@ Page({
         orders,
         filteredOrders: orders,
         pendingCount: tab === 'pending' ? orders.length : this.data.pendingCount,
+        statusText: this.STATUS_TEXT_MAP[tab] || '',
         loading: false
       });
     } catch (err) {
@@ -109,7 +146,7 @@ Page({
   switchStatus(e) {
     const status = e.currentTarget.dataset.status;
     if (status === this.data.currentStatus) return;
-    this.setData({ currentStatus: status });
+    this.setData({ currentStatus: status, statusText: this.STATUS_TEXT_MAP[status] || '' });
     this.loadOrders();
   },
 
@@ -353,20 +390,67 @@ Page({
     }
   },
 
-  // 查看详情
-  viewDetail(e) {
+  // 打开订单跟踪（服务前/中/后）
+  openTrack(e) {
     const item = e.currentTarget.dataset.item;
-    wx.showModal({
-      title: '订单详情',
-      content: `订单号：${item.orderNo}\n服务：${item.serviceName}\n客户：${item.customerName}\n地址：${item.address}\n金额：¥${item.price}`,
-      showCancel: false
+    const fmt = (t) => t ? String(t).replace('T', ' ').slice(0, 16) : '';
+    const CHECK_STATUS_TEXT = {
+      pending: '待平台验收',
+      approved: '验收已通过',
+      rejected: '验收未通过，请联系平台'
+    };
+
+    const before = [
+      { title: '工单生成', time: fmt(item.createdAt), desc: '工单已进入系统', done: !!item.createdAt },
+      { title: '守望者接单', time: fmt(item.grabbedAt || item.assignedAt),
+        desc: (item.grabbedAt || item.assignedAt) ? '已确定由您负责此工单' : '等待守望者接单',
+        done: !!(item.grabbedAt || item.assignedAt) },
+      { title: '预约上门', time: fmt(item.scheduledAt), desc: '', done: !!item.scheduledAt }
+    ];
+
+    const during = [
+      { title: '上门签到', time: fmt(item.checkInAt),
+        desc: item.checkInAt ? (item.checkInLoc ? '已记录打卡定位' : '已到达服务地点') : '尚未签到',
+        done: !!item.checkInAt }
+    ];
+
+    const after = [
+      { title: '服务签退', time: fmt(item.checkOutAt), desc: '服务完成后签退', done: !!item.checkOutAt },
+      { title: '平台验收', time: fmt(item.completedAt),
+        desc: CHECK_STATUS_TEXT[item.checkStatus] || '待平台验收',
+        done: item.checkStatus === 'approved' }
+    ];
+    // 计算服务时长
+    if (item.checkInAt && item.checkOutAt) {
+      const mins = Math.max(0, Math.round((new Date(item.checkOutAt) - new Date(item.checkInAt)) / 60000));
+      after[0].desc = '服务完成，时长约 ' + mins + ' 分钟';
+    }
+
+    this.setData({
+      showTrackModal: true,
+      trackOrder: item,
+      trackBefore: before,
+      trackDuring: during,
+      trackAfter: after,
+      trackPhotos: item.checkOutPhotos || [],
+      trackReport: item.serviceReport || ''
     });
+  },
+
+  closeTrack() {
+    this.setData({ showTrackModal: false, trackOrder: null });
+  },
+
+  // 预览跟踪里的服务照片
+  previewTrackPhoto(e) {
+    const url = e.currentTarget.dataset.url;
+    wx.previewImage({ current: url, urls: this.data.trackPhotos });
   },
 
   // 启动计时器
   startTimer() {
     this.stopTimer();
-    this.timer = setInterval(() => {
+      this.timer = setInterval(() => {
       const orders = this.data.orders.map(o => {
         if (o.status === 'in_service' && o.startTime) {
           const elapsed = Math.floor((Date.now() - o.startTime) / 1000);
@@ -377,7 +461,7 @@ Page({
         }
         return o;
       });
-      this.setData({ orders });
+      this.setData({ orders, filteredOrders: orders });
     }, 1000);
   },
 
