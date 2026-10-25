@@ -98,6 +98,15 @@
         </view>
         <view class="menu-arrow">›</view>
       </view>
+
+      <view class="menu-item" wx:if="{{hasGuardianLogin}}" bindtap="goGuardianHome">
+        <view class="menu-icon icon-health">🛡️</view>
+        <view class="menu-content">
+          <view class="menu-title">守望者工作台</view>
+          <view class="menu-desc">一键进入守望者端接单</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
       
       <view class="menu-item" bindtap="goDistributor">
         <view class="menu-icon">💎</view>
@@ -115,7 +124,7 @@
     <view class="section-title-text">其他</view>
     
     <view class="menu-card">
-      <view class="menu-item" bindtap="goGuardianRegister">
+      <view class="menu-item" wx:if="{{!hasGuardianLogin}}" bindtap="goGuardianRegister">
         <view class="menu-icon icon-health">💚</view>
         <view class="menu-content">
           <view class="menu-title">注册守望者</view>
