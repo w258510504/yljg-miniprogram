@@ -1,0 +1,26 @@
+<!-- 家属绑定页：子女绑定父母 + 授权订阅 -->
+<page-nav title="绑定家人"></page-nav>
+
+<view class="container">
+  <view class="hero">
+    <view class="hero-icon">👨‍👩‍👧</view>
+    <view class="hero-title">绑定家人，接收安全提醒</view>
+    <view class="hero-sub" wx:if="{{elderName}}">您将绑定「{{elderName}}」，其紧急求助会第一时间推送到您的微信</view>
+    <view class="hero-sub" wx:else>绑定后，长者的紧急求助会第一时间推送到您的微信</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">📢 您将收到这些提醒</view>
+    <view class="tip-item">🆘 长者紧急求助提醒</view>
+    <view class="tip-item">⚠️ 设备异常报警提醒</view>
+    <view class="tip-item">🚶 老人久未走动提醒</view>
+  </view>
+
+  <button class="bind-btn {{bound ? 'done' : ''}}" bindtap="doBind" disabled="{{binding || bound}}">
+    {{bound ? '✓ 已绑定' : (binding ? '绑定中...' : '确认绑定并开启提醒')}}
+  </button>
+
+  <view class="success-tip" wx:if="{{bound}}">✅ 绑定成功，紧急求助将推送到您的微信</view>
+
+  <view class="note">绑定即表示同意接收长者的安全提醒，可随时解绑</view>
+</view>

@@ -57,7 +57,8 @@
     "pages/distributor-withdraw/distributor-withdraw",
     "pages/distributor-withdraw-list/distributor-withdraw-list",
     "pages/points-dynamic/points-dynamic",
-    "pages/peace-signin/peace-signin"
+    "pages/peace-signin/peace-signin",
+    "pages/family-bind/family-bind"
   ],
   "window": {
     "backgroundTextStyle": "light",

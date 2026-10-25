@@ -74,10 +74,28 @@ Page({
       const res = await api.peaceSignin({});
       wx.showToast({ title: (res && res.message) || '报平安成功', icon: 'success' });
       this.loadStatus();
+      this.trySubscribe(); // 签到后引导授权（攒订阅次数）
     } catch (err) {
       wx.showToast({ title: (err && err.message) || '签到失败，请稍后再试', icon: 'none' });
     } finally {
       this.setData({ signing: false });
+    }
+  },
+
+  // 引导订阅（签到后弹授权，一次性订阅攒发送次数）
+  async trySubscribe() {
+    try {
+      const res = await api.getWxTemplates();
+      const list = (res && res.list) || [];
+      const tmplIds = list.map(t => t.templateId).filter(Boolean);
+      if (!tmplIds.length) return;
+      const authRes = await api.subscribeMessage(tmplIds);
+      const accepted = tmplIds.filter(tid => authRes[tid] === 'accept');
+      if (accepted.length) {
+        await api.reportSubscribe(accepted);
+      }
+    } catch (e) {
+      console.error('订阅引导失败:', e);
     }
   },
 

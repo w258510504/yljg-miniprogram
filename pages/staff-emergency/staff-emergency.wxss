@@ -48,6 +48,38 @@
   min-height: 100vh;
 }
 
+.bind-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 16px 0;
+  padding: 16px 20px;
+  background: #fff6e8;
+  border: 1px solid #ffd699;
+  border-radius: 12px;
+}
+
+.bind-tip-text {
+  font-size: 26rpx;
+  color: #8b5a1e;
+  font-weight: 600;
+  flex: 1;
+}
+
+.bind-tip-btn {
+  font-size: 24rpx;
+  color: #fff;
+  background: linear-gradient(135deg, #ffb347, #ff8c00);
+  border-radius: 24rpx;
+  padding: 8rpx 24rpx;
+  line-height: 1.4;
+  margin: 0 0 0 16rpx;
+}
+
+.bind-tip-btn::after {
+  border: none;
+}
+
 /* 头部 */
 .page-header {
   background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);

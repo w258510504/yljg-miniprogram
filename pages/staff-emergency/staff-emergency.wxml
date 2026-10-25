@@ -4,6 +4,12 @@
 
 <!-- 员工端 - 紧急求助处理 -->
 <view class="container">
+  <!-- 绑定微信接收提醒 -->
+  <view class="bind-tip" wx:if="{{!boundOpenid}}">
+    <text class="bind-tip-text">📢 开启微信接收，紧急求助实时推送</text>
+    <button class="bind-tip-btn" bindtap="bindWechat">去开启</button>
+  </view>
+
   <!-- 待处理求助 -->
   <view class="section" wx:if="{{pendingList.length > 0}}">
     <view class="section-title">

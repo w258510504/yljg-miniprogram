@@ -13,15 +13,42 @@ Page({
     completeResult: 'resolved',
     completeNote: '',
     submitting: false,
+    boundOpenid: false,
   },
 
   onLoad() {
+    this.setData({ boundOpenid: !!wx.getStorageSync('staffBoundOpenid') });
     this.getCurrentLocation();
     this.loadEmergencyList();
     // 每30秒刷新一次
     this.timer = setInterval(() => {
       this.loadEmergencyList();
     }, 30000);
+  },
+
+  // 绑定微信，接收紧急求助实时推送
+  async bindWechat() {
+    try {
+      wx.showLoading({ title: '绑定中...' });
+      const code = await api.getWxCode();
+      await api.bindStaff(code);
+      // 绑定成功后引导授权订阅
+      const res = await api.getWxTemplates();
+      const list = (res && res.list) || [];
+      const tmplIds = list.map(t => t.templateId).filter(Boolean);
+      if (tmplIds.length) {
+        const authRes = await api.subscribeMessage(tmplIds);
+        const accepted = tmplIds.filter(tid => authRes[tid] === 'accept');
+        if (accepted.length) await api.reportSubscribe(accepted);
+      }
+      wx.hideLoading();
+      wx.setStorageSync('staffBoundOpenid', '1');
+      this.setData({ boundOpenid: true });
+      wx.showToast({ title: '已开启实时提醒', icon: 'success' });
+    } catch (err) {
+      wx.hideLoading();
+      wx.showToast({ title: (err && err.message) || '绑定失败', icon: 'none' });
+    }
   },
 
   onShow() {

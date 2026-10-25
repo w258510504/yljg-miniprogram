@@ -158,6 +158,27 @@ page { background: #fef2f2; }
   font-weight: bold;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.invite-btn {
+  font-size: 24rpx;
+  color: #ff8c00;
+  background: #fff6e8;
+  border: 1rpx solid #ffd699;
+  border-radius: 24rpx;
+  padding: 8rpx 20rpx;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.invite-btn::after {
+  border: none;
+}
+
 .contact-item {
   display: flex;
   align-items: center;

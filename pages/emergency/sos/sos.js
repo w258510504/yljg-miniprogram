@@ -10,9 +10,16 @@ Page({
     alertId: null,
     sosStarted: false,
     isCounting: false, // 替代 countdown > 0 避免 WXML 里写 >
+    elderId: null,
+    elderName: '',
   },
 
   onLoad() {
+    const userInfo = api.getUserInfo() || {};
+    this.setData({
+      elderId: userInfo.id || null,
+      elderName: userInfo.name || '',
+    });
     this.loadContacts();
     this.getUserLocation();
     this.trySubscribeSOS();
@@ -39,6 +46,15 @@ Page({
   // 返回上一页
   goBack() {
     wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/home/home' }) });
+  },
+
+  // 分享给家人绑定（带长者 id 和姓名）
+  onShareAppMessage() {
+    const { elderId, elderName } = this.data;
+    return {
+      title: '绑定家人，接收紧急求助提醒',
+      path: `/pages/family-bind/family-bind?elderId=${elderId || ''}&elderName=${encodeURIComponent(elderName || '')}`,
+    };
   },
 
   // 返回首页

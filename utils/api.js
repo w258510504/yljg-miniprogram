@@ -341,9 +341,9 @@ function deleteEmergencyContact(id) {
 }
 
 // ===== 微信订阅消息 =====
-// 获取可订阅的模板列表（后端配置下发）
+// 获取可订阅的模板列表（后端配置下发，公开）
 function getWxTemplates() {
-  return request({ url: '/api/wx/templates' });
+  return request({ url: '/api/wx/templates', noToken: true });
 }
 
 // 请求订阅授权（一次性订阅，返回 { [tmplId]: 'accept'|'reject'|'ban' }）
@@ -361,6 +361,16 @@ function subscribeMessage(templateIds) {
 // 上报订阅授权结果（accept 的模板）
 function reportSubscribe(templateIds) {
   return request({ url: '/api/wx/subscribe', method: 'POST', data: { templateIds } });
+}
+
+// 家属绑定长者（凭 code 换 openid，家属未登录时也需访问）
+function bindFamily(code, elderId, name) {
+  return request({ url: '/api/wx/bind-family', method: 'POST', data: { code, elderId, name }, noToken: true });
+}
+
+// 员工绑定微信（凭 code 换 openid，员工登录态）
+function bindStaff(code) {
+  return request({ url: '/api/wx/bind-staff', method: 'POST', data: { code }, staffToken: true });
 }
 
 function getTaskTrack(taskId) {
@@ -701,6 +711,8 @@ module.exports = {
   getWxTemplates,
   subscribeMessage,
   reportSubscribe,
+  bindFamily,
+  bindStaff,
   getTaskTrack,
   reportTaskLocation,
   getNearbyRecommend,

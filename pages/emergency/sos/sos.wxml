@@ -31,7 +31,10 @@
   <view class="contacts-section">
     <view class="section-header">
       <text class="section-title">紧急联系人</text>
-      <text class="add-btn" bindtap="addContact">+ 添加</text>
+      <view class="header-actions">
+        <text class="add-btn" bindtap="addContact">+ 添加</text>
+        <button class="invite-btn" open-type="share">邀请家人绑定</button>
+      </view>
     </view>
     
     <view class="contact-list" wx:if="{{contacts.length}}">
