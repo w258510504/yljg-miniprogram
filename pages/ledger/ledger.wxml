@@ -98,6 +98,7 @@
           <view class="expense-photo" wx:if="{{item.photoPath}}" catchtap="previewPhoto" data-src="{{item.photoPath}}">
             <image src="{{item.photoPath}}" mode="aspectFill" />
           </view>
+          <view class="expense-del" catchtap="onDeleteExpense" data-id="{{item.id}}">删除</view>
         </view>
       </view>
     </view>

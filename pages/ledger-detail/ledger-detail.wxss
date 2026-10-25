@@ -126,6 +126,16 @@
   font-weight: 700;
   color: #ff6b35;
 }
+/* 单条删除按钮（当天记错了可删掉这一条） */
+.expense-del {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #ff4d4f;
+  padding: 4rpx 20rpx;
+  border: 1rpx solid #ffccc7;
+  border-radius: 8rpx;
+  background: #fff2f0;
+}
 .expense-photo {
   width: 80rpx;
   height: 80rpx;

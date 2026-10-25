@@ -87,13 +87,14 @@ Page({
     wx.navigateTo({ url: '/pages/ledger-detail/ledger-detail?date=' + date });
   },
 
-  // 长按删除
-  onLongPress(e) {
+  // 删除确认（点"删除"按钮和长按都走这里）
+  confirmDelete(id) {
     var that = this;
-    var id = e.currentTarget.dataset.id;
+    if (!id) return;
     wx.showModal({
       title: '删除确认',
-      content: '确定要删除这条记录吗？',
+      content: '确定要删除这条记录吗？删除后不可恢复。',
+      confirmColor: '#ff3b30',
       success: function(res) {
         if (res.confirm) {
           ledgerDB.deleteExpense(id).then(function() {
@@ -105,6 +106,16 @@ Page({
         }
       }
     });
+  },
+
+  // 点"删除"按钮
+  onDeleteExpense(e) {
+    this.confirmDelete(e.currentTarget.dataset.id);
+  },
+
+  // 长按删除（保留，方便老用户）
+  onLongPress(e) {
+    this.confirmDelete(e.currentTarget.dataset.id);
   },
 
   // 预览图片
