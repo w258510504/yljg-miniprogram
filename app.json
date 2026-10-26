@@ -96,13 +96,20 @@
   "permission": {
     "scope.userLocation": {
       "desc": "用于获取您的位置信息，提供附近门店服务和定位服务"
+    },
+    "scope.userLocationBackground": {
+      "desc": "用于待命接单时，即使离开小程序也能就近接收老人的紧急求助提醒"
     }
   },
   "requiredPrivateInfos": [
     "getLocation",
     "chooseLocation",
     "startLocationUpdate",
-    "onLocationChange"
+    "onLocationChange",
+    "startLocationUpdateBackground"
+  ],
+  "requiredBackgroundModes": [
+    "location"
   ],
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents"

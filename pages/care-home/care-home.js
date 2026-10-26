@@ -47,9 +47,9 @@ Page({
       isRescuer,
       onDuty,
     });
-    // 若开关曾开启，恢复位置上报
+    // 若开关曾开启，静默恢复位置上报（不弹授权窗）
     if (isRescuer && onDuty) {
-      locReporter.start(cfg.type);
+      locReporter.start(cfg.type, { silent: true });
     }
     if (utype === 'child') {
       this.loadElders();

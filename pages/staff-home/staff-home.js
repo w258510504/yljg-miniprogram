@@ -40,10 +40,10 @@ Page({
     const staffInfo = api.getStaffInfo() || {};
     this.setData({ staffInfo });
     this.loadTodayStats();
-    // 恢复待命状态（开关持久化）
+    // 恢复待命状态（开关持久化，静默恢复不弹授权窗）
     const onDuty = wx.getStorageSync('staff_on_duty') === true;
     this.setData({ onDuty });
-    if (onDuty) locReporter.start('staff');
+    if (onDuty) locReporter.start('staff', { silent: true });
   },
 
   onUnload() {
