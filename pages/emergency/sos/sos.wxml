@@ -78,7 +78,7 @@
   <view class="sos-float">
     <view
       class="sos-ring {{!sosActive && !isSending ? 'idle' : ''}}"
-      style="background: conic-gradient(from -90deg, {{pressColor}} 0% {{progress}}%, rgba(255,255,255,0.14) {{progress}}% 100%)"
+      style="background: conic-gradient(from -90deg, {{pressColor}} 0% {{progress}}%, #e3ebf7 {{progress}}% 100%)"
     >
       <view
         class="sos-button"

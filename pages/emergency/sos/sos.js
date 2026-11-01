@@ -115,7 +115,7 @@ Page({
     this._pressStart = Date.now();
     this._lastRemain = 3;
     const PINK = [255, 138, 155];  // 起始粉色
-    const RED = [209, 39, 39];     // 终点深红
+    const RED = [192, 57, 43];     // 终点深红（浅底上更醒目）
     this._pressTimer = setInterval(() => {
       const elapsed = Date.now() - this._pressStart;
       const p = Math.min(100, Math.floor(elapsed / 30)); // 3000ms → 100%

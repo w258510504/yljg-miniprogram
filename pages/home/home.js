@@ -257,6 +257,46 @@ Page({
     wx.navigateTo({ url: '/pages/emergency/sos/sos' });
   },
 
+  // 添加紧急联系人（姓名 + 电话两步弹窗，同 SOS 页流程）
+  addContact() {
+    wx.showModal({
+      title: '添加紧急联系人',
+      editable: true,
+      placeholderText: '请输入联系人姓名',
+      success: (res) => {
+        if (!res.confirm || !res.content) return;
+        wx.showModal({
+          title: '输入电话',
+          editable: true,
+          placeholderText: '请输入手机号',
+          success: async (r2) => {
+            if (!r2.confirm || !r2.content) return;
+            try {
+              await api.addEmergencyContact({
+                name: res.content,
+                phone: r2.content,
+                relationship: '家属',
+                priority: 0,
+              });
+              wx.showToast({ title: '添加成功', icon: 'success' });
+            } catch (err) {
+              wx.showToast({ title: (err && err.message) || '添加失败', icon: 'none' });
+            }
+          },
+        });
+      },
+    });
+  },
+
+  // 分享邀请家人绑定（带长者 id 和姓名）
+  onShareAppMessage() {
+    const u = (app.globalData && app.globalData.userInfo) || {};
+    return {
+      title: '绑定家人，接收紧急求助提醒',
+      path: `/pages/family-bind/family-bind?elderId=${u.id || ''}&elderName=${encodeURIComponent(u.name || '')}`,
+    };
+  },
+
   goHealthDevice() {
     const token = wx.getStorageSync('token') || '';
     const url = encodeURIComponent('https://web.yiyangiot.com/device/#/');

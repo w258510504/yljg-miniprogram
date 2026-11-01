@@ -1,7 +1,7 @@
-/* pages/emergency/sos/sos.wxss —— 深红主题 + 纹理背景 + 底部居中大圆钮 */
-page { background: #2b0d12; }
+/* pages/emergency/sos/sos.wxss —— 浅蓝主题（与主页一致）+ 纹理背景 + 底部居中大圆钮 */
+page { background: #e4edfc; }
 
-/* ===== 自定义导航（融入深红背景，去掉全局紫色） ===== */
+/* ===== 自定义导航（浅色，与主页蓝底融合） ===== */
 .nav {
   position: fixed;
   top: 0;
@@ -15,7 +15,7 @@ page { background: #2b0d12; }
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  background: rgba(43, 13, 18, 0.88);
+  background: rgba(207, 223, 250, 0.92);
 }
 
 .nav-back {
@@ -30,16 +30,16 @@ page { background: #2b0d12; }
 .back-bar {
   width: 3px;
   height: 36rpx;
-  background: rgba(255, 255, 255, 0.9);
+  background: #5a7bb5;
   border-radius: 2px;
   margin-right: 6rpx;
 }
-.back-arrow { color: #fff; font-size: 48rpx; font-weight: 300; line-height: 1; margin-top: -2rpx; }
+.back-arrow { color: #1c2e55; font-size: 48rpx; font-weight: 500; line-height: 1; margin-top: -2rpx; }
 .nav-title {
   flex: 1;
-  color: #fff;
+  color: #1c2e55;
   font-size: 36rpx;
-  font-weight: 700;
+  font-weight: 800;
   text-align: center;
   padding-right: 72rpx;
   overflow: hidden;
@@ -48,83 +48,81 @@ page { background: #2b0d12; }
 }
 .nav-right { width: 72rpx; }
 
-/* ===== 页面主体 ===== */
+/* ===== 页面主体（与主页同款浅蓝渐变） ===== */
 .emergency-page {
   position: relative;
   min-height: 100vh;
-  padding: calc(env(safe-area-inset-top) + 44px + 30rpx) 32rpx 0;
+  padding: calc(env(safe-area-inset-top) + 44px + 30rpx) 24rpx 0;
   box-sizing: border-box;
-  /* 深红渐变背景 */
-  background: linear-gradient(165deg, #4a1218 0%, #3a0f15 42%, #2b0d12 100%);
-  padding-bottom: 520rpx; /* 给底部悬浮大圆钮留空间 */
+  background: linear-gradient(180deg, #cfdffa 0%, #e4edfc 45%, #f5f8fd 100%);
+  padding-bottom: 540rpx; /* 给底部悬浮大圆钮留空间 */
 }
 
-/* 背景纹理层：暖光斑 + 斜线纹理（不挡点击） */
+/* 背景纹理层：光斑 + 斜线纹理（同主页风格，不挡点击） */
 .bg-texture {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(circle at 85% 10%, rgba(255, 118, 118, 0.16), transparent 46%),
-    radial-gradient(circle at 8% 38%, rgba(255, 168, 120, 0.10), transparent 42%),
-    radial-gradient(circle at 50% 92%, rgba(255, 90, 90, 0.08), transparent 45%),
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0, rgba(255, 255, 255, 0.03) 2rpx, transparent 2rpx, transparent 24rpx);
+    radial-gradient(circle at 85% 8%, rgba(120, 160, 240, 0.20), transparent 46%),
+    radial-gradient(circle at 5% 35%, rgba(120, 160, 240, 0.15), transparent 42%),
+    radial-gradient(circle at 50% 95%, rgba(160, 190, 255, 0.16), transparent 45%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.10) 0 4rpx, transparent 4rpx 36rpx);
 }
 
 /* 内容压在纹理之上 */
 .sos-hero, .contacts-section, .quick-calls { position: relative; z-index: 1; }
 
-/* ===== 顶部提示（大字加粗） ===== */
+/* ===== 顶部提示（大字加粗，深蓝主色） ===== */
 .sos-hero {
   text-align: center;
   padding: 36rpx 12rpx 40rpx;
 }
 .sos-hero-title {
   display: block;
-  color: #ffffff;
+  color: #1c2e55;
   font-size: 52rpx;
   font-weight: 800;
   letter-spacing: 2rpx;
-  text-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.35);
 }
 .sos-hero-sub {
   display: block;
-  color: #ffb3ad;
+  color: #c0392b;
   font-size: 34rpx;
-  font-weight: 700;
+  font-weight: 800;
   margin-top: 18rpx;
 }
 .sos-hero-sub2 {
   display: block;
-  color: rgba(255, 255, 255, 0.6);
+  color: #7a8aa8;
   font-size: 26rpx;
   font-weight: 600;
   margin-top: 12rpx;
 }
 
-/* ===== 卡片通用：玻璃质感 + 细斜纹 ===== */
+/* ===== 卡片通用：白卡 + 细斜纹（同主页卡片质感） ===== */
 .contacts-section, .quick-call-item {
   background:
-    linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.05)),
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0, rgba(255, 255, 255, 0.025) 2rpx, transparent 2rpx, transparent 26rpx);
-  border: 2rpx solid rgba(255, 255, 255, 0.13);
-  box-shadow: 0 10rpx 30rpx rgba(0, 0, 0, 0.28);
+    linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.88)),
+    repeating-linear-gradient(115deg, rgba(120, 160, 240, 0.06) 0, rgba(120, 160, 240, 0.06) 3rpx, transparent 3rpx, transparent 30rpx);
+  border: 1rpx solid #dfe7f5;
+  box-shadow: 0 6rpx 20rpx rgba(60, 90, 150, 0.07);
   box-sizing: border-box;
 }
 
 /* ===== 紧急联系人 ===== */
 .contacts-section {
-  border-radius: 30rpx;
+  border-radius: 28rpx;
   padding: 32rpx 28rpx;
-  margin-bottom: 28rpx;
+  margin: 0 8rpx 28rpx;
 }
 
 .section-header { margin-bottom: 22rpx; }
 .section-title {
   font-size: 36rpx;
   font-weight: 800;
-  color: #ffffff;
+  color: #1c2e55;
   letter-spacing: 1rpx;
 }
 
@@ -140,22 +138,26 @@ page { background: #2b0d12; }
   align-items: center;
   justify-content: center;
   gap: 10rpx;
-  padding: 24rpx 0;
+  padding: 26rpx 0;
   border-radius: 44rpx;
-  font-size: 30rpx;
-  font-weight: 700;
+  font-size: 31rpx;
+  font-weight: 800;
   line-height: 1.3;
+  border: 1rpx solid transparent;
+  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.9), 0 6rpx 18rpx rgba(60, 90, 150, 0.08);
 }
 .action-icon { font-size: 32rpx; font-weight: 800; }
+/* 添加联系人：红系浅底（同主页求助按钮配色） */
 .add-action {
-  background: rgba(231, 76, 60, 0.28);
-  border: 2rpx solid rgba(255, 122, 110, 0.55);
-  color: #ffd9d5;
+  background-color: #f8d3d3;
+  border-color: #ecb8b8;
+  color: #c0392b;
 }
+/* 邀请家人：橙系浅底 */
 .invite-action {
-  background: rgba(255, 180, 80, 0.16);
-  border: 2rpx solid rgba(255, 193, 128, 0.5);
-  color: #ffe6c2;
+  background-color: #fdeecd;
+  border-color: #f3d9a8;
+  color: #b0721c;
   margin: 0;
 }
 .invite-action::after { border: none; }
@@ -164,7 +166,7 @@ page { background: #2b0d12; }
   display: flex;
   align-items: center;
   padding: 22rpx 0;
-  border-bottom: 2rpx solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1rpx solid #eef2f9;
 }
 .contact-item:last-child { border-bottom: none; }
 
@@ -172,9 +174,9 @@ page { background: #2b0d12; }
   width: 80rpx;
   height: 80rpx;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  border: 2rpx solid rgba(255, 255, 255, 0.15);
-  color: #ffb3ad;
+  background: #fdecec;
+  border: 1rpx solid #f3d3d0;
+  color: #c0392b;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -184,8 +186,8 @@ page { background: #2b0d12; }
   flex-shrink: 0;
 }
 .contact-info { flex: 1; display: flex; flex-direction: column; }
-.contact-name { font-size: 34rpx; font-weight: 700; color: #ffffff; }
-.contact-rel { font-size: 25rpx; color: rgba(255, 255, 255, 0.55); margin-top: 6rpx; }
+.contact-name { font-size: 34rpx; font-weight: 800; color: #1c2e55; }
+.contact-rel { font-size: 25rpx; color: #8a94aa; margin-top: 6rpx; }
 
 .btn-call {
   background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
@@ -197,28 +199,28 @@ page { background: #2b0d12; }
   border: none;
   line-height: 1.3;
   margin: 0;
-  box-shadow: 0 6rpx 16rpx rgba(231, 76, 60, 0.35);
+  box-shadow: 0 6rpx 16rpx rgba(231, 76, 60, 0.3);
 }
 .btn-call::after { border: none; }
 
 .empty-contacts { text-align: center; padding: 40rpx 0 16rpx; }
-.empty-text { font-size: 32rpx; font-weight: 700; color: rgba(255, 255, 255, 0.75); display: block; }
-.empty-tip { font-size: 26rpx; color: rgba(255, 255, 255, 0.45); margin-top: 12rpx; display: block; font-weight: 600; }
+.empty-text { font-size: 32rpx; font-weight: 700; color: #8a94aa; display: block; }
+.empty-tip { font-size: 26rpx; color: #a8b2c6; margin-top: 12rpx; display: block; font-weight: 600; }
 
 /* ===== 快捷电话 ===== */
-.quick-calls { display: flex; gap: 20rpx; }
+.quick-calls { display: flex; gap: 20rpx; margin: 0 8rpx; }
 .quick-call-item {
   flex: 1;
   border-radius: 26rpx;
   padding: 28rpx 16rpx;
   text-align: center;
 }
-.card-hover { transform: scale(0.97); background-color: rgba(255, 255, 255, 0.1); }
+.card-hover { transform: scale(0.97); }
 .quick-icon { font-size: 52rpx; display: block; }
-.quick-label { font-size: 26rpx; font-weight: 700; color: rgba(255, 255, 255, 0.68); display: block; margin-top: 10rpx; }
-.quick-number { font-size: 48rpx; font-weight: 800; color: #ffd9d4; display: block; margin-top: 8rpx; letter-spacing: 2rpx; }
+.quick-label { font-size: 26rpx; font-weight: 700; color: #7a8aa8; display: block; margin-top: 10rpx; }
+.quick-number { font-size: 48rpx; font-weight: 800; color: #c0392b; display: block; margin-top: 8rpx; letter-spacing: 2rpx; }
 
-/* ===== 底部居中悬浮 SOS 大圆钮 ===== */
+/* ===== 底部居中悬浮 SOS 大圆钮（浅底上鲜红最醒目） ===== */
 .sos-float {
   position: fixed;
   left: 0;
@@ -231,7 +233,7 @@ page { background: #2b0d12; }
   pointer-events: none; /* 提示文字不挡触摸 */
 }
 
-/* 进度圈：长按时由粉色渐变到红色并绕圈点亮 */
+/* 进度圈：长按时由粉色渐变到红色并绕圈点亮；外圈白色光晕与浅底分离 */
 .sos-ring {
   width: 330rpx;
   height: 330rpx;
@@ -239,17 +241,17 @@ page { background: #2b0d12; }
   padding: 16rpx;
   box-sizing: border-box;
   pointer-events: auto;
-  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.5);
+  box-shadow: 0 16rpx 48rpx rgba(120, 60, 60, 0.28), 0 0 0 10rpx rgba(255, 255, 255, 0.7);
 }
 
 /* 待机呼吸动画（有动感） */
 .sos-ring.idle { animation: ringPulse 2.4s ease-in-out infinite; }
 @keyframes ringPulse {
-  0%, 100% { transform: scale(1); box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.5); }
-  50% { transform: scale(1.05); box-shadow: 0 26rpx 76rpx rgba(209, 39, 39, 0.55); }
+  0%, 100% { transform: scale(1); box-shadow: 0 16rpx 48rpx rgba(120, 60, 60, 0.22), 0 0 0 10rpx rgba(255, 255, 255, 0.7); }
+  50% { transform: scale(1.05); box-shadow: 0 24rpx 68rpx rgba(192, 57, 43, 0.45), 0 0 0 12rpx rgba(255, 255, 255, 0.8); }
 }
 
-/* 圆钮本体：颜色由 JS 按进度插值（粉 → 红） */
+/* 圆钮本体：颜色由 JS 按进度插值（粉 → 深红） */
 .sos-button {
   width: 100%;
   height: 100%;
@@ -259,8 +261,8 @@ page { background: #2b0d12; }
   align-items: center;
   justify-content: center;
   box-shadow:
-    inset 0 -10rpx 26rpx rgba(0, 0, 0, 0.28),
-    inset 0 8rpx 18rpx rgba(255, 255, 255, 0.22);
+    inset 0 -10rpx 26rpx rgba(0, 0, 0, 0.22),
+    inset 0 8rpx 18rpx rgba(255, 255, 255, 0.28);
 }
 
 .sos-main {
@@ -269,20 +271,18 @@ page { background: #2b0d12; }
   font-weight: 800;
   line-height: 1;
   letter-spacing: 2rpx;
-  text-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.35);
+  text-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.25);
 }
 .sos-sub {
-  color: rgba(255, 255, 255, 0.95);
+  color: #ffffff;
   font-size: 27rpx;
   font-weight: 700;
   margin-top: 12rpx;
-  text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.3);
 }
 
 .sos-float-hint {
   margin-top: 22rpx;
-  color: rgba(255, 255, 255, 0.58);
+  color: #7a8aa8;
   font-size: 26rpx;
   font-weight: 600;
-  text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.4);
 }

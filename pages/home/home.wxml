@@ -32,6 +32,24 @@
     </view>
   </view>
 
+  <!-- 亲情守护：添加紧急联系人 / 邀请家人绑定 -->
+  <view class="family-card">
+    <view class="family-head">
+      <view class="family-title">亲情守护</view>
+      <view class="family-desc">求助时第一时间通知家人</view>
+    </view>
+    <view class="family-actions">
+      <view class="family-btn add" hover-class="family-btn-hover" hover-stay-time="80" bindtap="addContact">
+        <text class="family-btn-icon">＋</text>
+        <text>添加联系人</text>
+      </view>
+      <button class="family-btn invite" hover-class="family-btn-hover" hover-stay-time="80" open-type="share">
+        <text class="family-btn-icon">👨‍👩‍👧</text>
+        <text>邀请家人绑定</text>
+      </button>
+    </view>
+  </view>
+
   <!-- 时间存折（核心卡片，带积分统计） -->
   <view class="timebank-card" hover-class="card-hover" bindtap="goTimePassbook">
     <view class="tb-icon">⏰</view>

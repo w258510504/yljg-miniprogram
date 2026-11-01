@@ -214,6 +214,81 @@ page {
   color: #ffffff !important;
 }
 
+/* ===== 亲情守护（添加联系人 / 邀请家人） ===== */
+.family-card {
+  margin-top: 24rpx;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1rpx solid #dfe7f5;
+  border-radius: 28rpx;
+  padding: 26rpx 28rpx;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 6rpx 20rpx rgba(60, 90, 150, 0.07);
+}
+
+.family-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.family-title {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #1c2e55;
+}
+
+.family-desc {
+  font-size: 24rpx;
+  color: #8a94aa;
+}
+
+.family-actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 22rpx;
+}
+
+.family-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  padding: 26rpx 0;
+  border-radius: 44rpx;
+  font-size: 31rpx;
+  font-weight: 800;
+  line-height: 1.3;
+  border: 1rpx solid transparent;
+  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.9), 0 6rpx 18rpx rgba(60, 90, 150, 0.08);
+  transition: transform 0.15s ease;
+}
+
+.family-btn.add {
+  background-color: #f8d3d3;
+  border-color: #ecb8b8;
+  color: #c0392b;
+}
+
+.family-btn.invite {
+  background-color: #fdeecd;
+  border-color: #f3d9a8;
+  color: #b0721c;
+  margin: 0;
+}
+
+.family-btn.invite::after { border: none; }
+
+.family-btn-icon {
+  font-size: 32rpx;
+  font-weight: 800;
+}
+
+.family-btn-hover {
+  transform: scale(0.97);
+}
+
 /* ===== 时间存折卡片 ===== */
 .timebank-card {
   margin-top: 24rpx;
