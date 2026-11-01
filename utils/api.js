@@ -332,6 +332,11 @@ function getEmergencyTracking(id) {
   return request({ url: `/api/emergency/${id}/tracking` });
 }
 
+// 上报追踪位置（POST，sos.js 实时追踪用）
+function reportEmergencyTracking(id, data) {
+  return request({ url: `/api/emergency/${id}/tracking`, method: 'POST', data });
+}
+
 function getEmergencyContacts() {
   return request({ url: '/api/emergency/contacts' });
 }
@@ -766,6 +771,7 @@ module.exports = {
   getEmergencyList,
   handleEmergency,
   getEmergencyTracking,
+  reportEmergencyTracking,
   getEmergencyContacts,
   addEmergencyContact,
   deleteEmergencyContact,

@@ -237,14 +237,16 @@ Page({
     this.alertId = alertId;
   },
 
-  // 上报追踪位置
+  // 上报追踪位置（POST 位置坐标，10 秒节流）
   reportTrackingLocation(alertId, res) {
     const now = Date.now();
     if (this.lastTrackReport && now - this.lastTrackReport < 10000) return;
 
-    api.getEmergencyTracking(alertId).then(() => {
-      // 位置已记录
-    }).catch(() => {});
+    api.reportEmergencyTracking(alertId, {
+      lat: res.latitude,
+      lng: res.longitude,
+      timestamp: now,
+    }).catch(() => { /* 上报失败不阻断 */ });
 
     this.lastTrackReport = now;
   },

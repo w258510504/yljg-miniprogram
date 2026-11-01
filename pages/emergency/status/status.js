@@ -17,9 +17,17 @@ Page({
     this.setData({ statusBarHeight: systemInfo.statusBarHeight || 20 });
     this.setData({ alertId: options.alertId });
     this.loadAlertDetail(options.alertId);
+
+    // 定时刷新：只在这里建一个定时器（严禁在 loadAlertDetail 里再建，会指数级套娃刷爆请求）
+    this.refreshTimer = setInterval(() => {
+      this.loadAlertDetail(this.data.alertId);
+    }, 10000);
   },
 
   async loadAlertDetail(alertId) {
+    // 防重入：上一次还没回来就跳过本轮
+    if (this._loading) return;
+    this._loading = true;
     try {
       // 获取求助详情
       const res = await api.getEmergencyList(0);
@@ -30,19 +38,34 @@ Page({
           status: this.getStatusFromCode(alert.status),
           statusText: this.getStatusText(alert.status),
         });
+        // 已处理完成就不再轮询
+        if (alert.status === 2) this.stopPolling();
       }
 
       // 获取轨迹坐标
       const tracks = await api.getEmergencyTracking(alertId);
       this.setData({ tracks: (tracks && tracks.tracks) || [] });
+      this._failCount = 0; // 成功一次就清零失败计数
     } catch (err) {
       console.error('加载求助详情失败:', err);
+      this._failCount = (this._failCount || 0) + 1;
+      // 连续失败 3 次：停轮询，避免接口异常时刷屏几千条错误
+      if (this._failCount >= 3) {
+        this.stopPolling();
+        this.setData({ statusText: '状态获取失败，请稍后重新查看' });
+        wx.showToast({ title: '状态获取失败，已停止刷新', icon: 'none' });
+      }
+    } finally {
+      this._loading = false;
     }
+  },
 
-    // 定时刷新
-    this.refreshTimer = setInterval(() => {
-      this.loadAlertDetail(this.data.alertId);
-    }, 10000);
+  // 停止轮询
+  stopPolling() {
+    if (this.refreshTimer) {
+      clearInterval(this.refreshTimer);
+      this.refreshTimer = null;
+    }
   },
 
   getStatusFromCode(code) {
@@ -61,9 +84,12 @@ Page({
 
   // 停止刷新
   onUnload() {
-    if (this.refreshTimer) {
-      clearInterval(this.refreshTimer);
-    }
+    this.stopPolling();
+  },
+
+  // 页面隐藏（跳走/切后台）也停轮询
+  onHide() {
+    this.stopPolling();
   },
 
   // 取消求助
