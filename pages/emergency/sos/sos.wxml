@@ -11,19 +11,9 @@
     </view>
   </view>
 
-  <!-- SOS按钮区域 -->
-  <view class="sos-container">
-    <view 
-      class="sos-button {{sosStarted && isCounting ? 'counting' : ''}} {{isSending ? 'sending' : ''}}"
-      bindlongpress="onSosLongPress"
-      bindtouchend="cancelSos"
-    >
-      <text class="sos-text" wx:if="{{!sosStarted && !isSending}}">SOS 长按3秒求助</text>
-      <text class="sos-countdown" wx:if="{{sosStarted && isCounting}}">{{countdown}}</text>
-      <text class="sos-sending" wx:if="{{isSending}}">发送中...</text>
-    </view>
-    
-    <text class="sos-hint">遇到紧急情况，长按上方按钮3秒</text>
+  <!-- 页面提示 -->
+  <view class="sos-top-tip">
+    <text class="sos-hint">遇到紧急情况，长按下方红色按钮 3 秒</text>
     <text class="sos-hint-sub">系统将自动发送您的位置给紧急联系人和门店</text>
   </view>
 
@@ -70,6 +60,19 @@
       <text class="quick-icon">🚒</text>
       <text class="quick-label">消防电话</text>
       <text class="quick-number">119</text>
+    </view>
+  </view>
+
+  <!-- 底部固定呼救按钮（方便大拇指） -->
+  <view class="sos-bottom-bar">
+    <view 
+      class="sos-button {{sosStarted && isCounting ? 'counting' : ''}} {{isSending ? 'sending' : ''}}"
+      bindlongpress="onSosLongPress"
+      bindtouchend="cancelSos"
+    >
+      <text class="sos-text" wx:if="{{!sosStarted && !isSending}}">🆘 长按 3 秒紧急求助</text>
+      <text class="sos-countdown" wx:if="{{sosStarted && isCounting}}">{{countdown}}</text>
+      <text class="sos-sending" wx:if="{{isSending}}">发送中...</text>
     </view>
   </view>
 </view>
