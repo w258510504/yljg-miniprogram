@@ -1,38 +1,39 @@
-<!-- 首页 v3.1 - 科技感 + 适老化大字号版 -->
+<!-- 首页 v3.2 - 蓝底淡雅 + 装饰 + 按下变色 -->
 <view class="page">
-  <!-- 顶部科技感头部 -->
-  <view class="header">
-    <view class="header-content">
-      <view class="greeting">
-        <view class="greeting-name">{{userInfo.name || '长辈您好'}}</view>
-        <view class="greeting-sub">今日也要平安健康，积分换好礼</view>
-      </view>
-      <view class="points-badge">
-        <text class="points-num">{{points === '--' ? '--' : points}}</text>
-        <text class="points-label">积分</text>
-      </view>
+  <!-- 背景装饰：光斑 + 斜线纹理 -->
+  <view class="deco deco-1"></view>
+  <view class="deco deco-2"></view>
+  <view class="deco deco-3"></view>
+  <view class="deco deco-lines"></view>
+
+  <!-- 问候 + 积分 -->
+  <view class="top">
+    <view class="greeting">
+      <view class="greeting-name">{{userInfo.name || '长辈您好'}}</view>
+      <view class="greeting-sub">愿您平安健康每一天</view>
+    </view>
+    <view class="points-pill">
+      <text class="points-num">{{points === '--' ? '--' : points}}</text>
+      <text class="points-label">积分</text>
     </view>
   </view>
 
-  <!-- 核心操作区 -->
+  <!-- 两个核心按钮（并排，按下变深色） -->
   <view class="hero">
-    <!-- 平安签到 -->
-    <view class="hero-btn signin" bindtap="goPeaceSignin">
+    <view class="hero-btn signin" hover-class="hero-btn-hover-signin" hover-stay-time="80" bindtap="goPeaceSignin">
       <view class="hero-icon">🕊️</view>
-      <view class="hero-title">今日平安签到</view>
-      <view class="hero-sub">点一下报平安 · 送 5 积分</view>
+      <view class="hero-title">平安签到</view>
+      <view class="hero-sub">报平安 +5积分</view>
     </view>
-
-    <!-- 紧急求助 -->
-    <view class="hero-btn sos" bindtap="goToSOS">
+    <view class="hero-btn sos" hover-class="hero-btn-hover-sos" hover-stay-time="80" bindtap="goToSOS">
       <view class="hero-icon">🆘</view>
       <view class="hero-title">紧急求助</view>
-      <view class="hero-sub">遇到困难 · 长按呼救</view>
+      <view class="hero-sub">长按呼救</view>
     </view>
   </view>
 
   <!-- 时间存折（核心卡片，带积分统计） -->
-  <view class="timebank-card" bindtap="goTimePassbook">
+  <view class="timebank-card" hover-class="card-hover" bindtap="goTimePassbook">
     <view class="tb-icon">⏰</view>
     <view class="tb-main">
       <view class="tb-title">时间存折</view>
@@ -56,19 +57,19 @@
   <view class="section">
     <view class="section-title">常用功能</view>
     <view class="func-grid">
-      <view class="func-item" bindtap="goToPage" data-page="market">
+      <view class="func-item" hover-class="func-hover" bindtap="goToPage" data-page="market">
         <view class="func-icon-wrap shop"><text class="func-icon">🛍️</text></view>
         <view class="func-name">乐龄商城</view>
       </view>
-      <view class="func-item" bindtap="goToPage" data-page="tasks">
+      <view class="func-item" hover-class="func-hover" bindtap="goToPage" data-page="tasks">
         <view class="func-icon-wrap care"><text class="func-icon">🏥</text></view>
         <view class="func-name">颐养到家</view>
       </view>
-      <view class="func-item" bindtap="goToPage" data-page="orders">
+      <view class="func-item" hover-class="func-hover" bindtap="goToPage" data-page="orders">
         <view class="func-icon-wrap order"><text class="func-icon">📋</text></view>
         <view class="func-name">我的订单</view>
       </view>
-      <view class="func-item" bindtap="goToPage" data-page="stores">
+      <view class="func-item" hover-class="func-hover" bindtap="goToPage" data-page="stores">
         <view class="func-icon-wrap store"><text class="func-icon">🏪</text></view>
         <view class="func-name">附近门店</view>
       </view>
@@ -132,15 +133,15 @@
 
       <!-- 其他功能 -->
       <view class="func-grid">
-        <view class="func-item" bindtap="goHealthDevice">
+        <view class="func-item" hover-class="func-hover" bindtap="goHealthDevice">
           <view class="func-icon-wrap device"><text class="func-icon">📱</text></view>
           <view class="func-name">设备管理</view>
         </view>
-        <view class="func-item" bindtap="goGuardian">
+        <view class="func-item" hover-class="func-hover" bindtap="goGuardian">
           <view class="func-icon-wrap help"><text class="func-icon">❓</text></view>
           <view class="func-name">帮助中心</view>
         </view>
-        <view class="func-item" bindtap="goToSOS">
+        <view class="func-item" hover-class="func-hover" bindtap="goToSOS">
           <view class="func-icon-wrap contact"><text class="func-icon">📞</text></view>
           <view class="func-name">联系我们</view>
         </view>
@@ -173,7 +174,7 @@
   </view>
 
   <!-- 悬浮紧急求助按钮 -->
-  <view class="floating-sos" bindtap="goToSOS">
+  <view class="floating-sos" hover-class="floating-sos-hover" hover-stay-time="100" bindtap="goToSOS">
     <text class="fs-icon">🆘</text>
     <text class="fs-text">求助</text>
   </view>
