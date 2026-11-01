@@ -35,7 +35,9 @@ Page({
       success: function(res) {
         var path = res.tempFiles[0].tempFilePath;
         that.setData({ photoPath: path });
-        that._doOcr(path);
+        that.compressImage(path).then(function(compressedPath) {
+          that._doOcr(compressedPath);
+        });
       }
     });
   },
@@ -51,8 +53,27 @@ Page({
       success: function(res) {
         var path = res.tempFiles[0].tempFilePath;
         that.setData({ photoPath: path });
-        that._doOcr(path);
+        that.compressImage(path).then(function(compressedPath) {
+          that._doOcr(compressedPath);
+        });
       }
+    });
+  },
+
+  // 压缩图片（2026-11-01 修复：wx.chooseMedia 的 sizeType:'compressed' 已失效，
+  // 拍到的原图 base64 会超后端 4MB 限制被拒；这里手动 wx.compressImage 压缩）
+  compressImage(src) {
+    return new Promise(function(resolve) {
+      wx.compressImage({
+        src: src,
+        quality: 60,
+        success: function(res) {
+          resolve(res.tempFilePath);
+        },
+        fail: function() {
+          resolve(src); // 压缩失败用原图兜底
+        }
+      });
     });
   },
 
