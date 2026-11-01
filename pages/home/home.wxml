@@ -1,24 +1,29 @@
-<!-- 首页 v3.0 - 适老化大字号版 -->
-<view class="container">
-  <!-- 顶部问候 + 积分 -->
-  <view class="greeting-bar">
-    <view class="greeting-left">
-      <view class="greeting-name">{{userInfo.name || '长辈您好'}}</view>
-      <view class="greeting-hi">祝您健康，平安每一天</view>
-    </view>
-    <view class="points-pill" bindtap="goToPage" data-page="profile">
-      <text class="points-num">{{points === '--' ? '--' : points}}</text>
-      <text class="points-label">积分</text>
+<!-- 首页 v3.1 - 科技感 + 适老化大字号版 -->
+<view class="page">
+  <!-- 顶部科技感头部 -->
+  <view class="header">
+    <view class="header-content">
+      <view class="greeting">
+        <view class="greeting-name">{{userInfo.name || '长辈您好'}}</view>
+        <view class="greeting-sub">今日也要平安健康，积分换好礼</view>
+      </view>
+      <view class="points-badge">
+        <text class="points-num">{{points === '--' ? '--' : points}}</text>
+        <text class="points-label">积分</text>
+      </view>
     </view>
   </view>
 
-  <!-- 两大核心按钮：平安签到 + 紧急求助 -->
-  <view class="hero-actions">
+  <!-- 核心操作区 -->
+  <view class="hero">
+    <!-- 平安签到 -->
     <view class="hero-btn signin" bindtap="goPeaceSignin">
       <view class="hero-icon">🕊️</view>
       <view class="hero-title">今日平安签到</view>
       <view class="hero-sub">点一下报平安 · 送 5 积分</view>
     </view>
+
+    <!-- 紧急求助 -->
     <view class="hero-btn sos" bindtap="goToSOS">
       <view class="hero-icon">🆘</view>
       <view class="hero-title">紧急求助</view>
@@ -26,25 +31,46 @@
     </view>
   </view>
 
+  <!-- 时间存折（核心卡片，带积分统计） -->
+  <view class="timebank-card" bindtap="goTimePassbook">
+    <view class="tb-icon">⏰</view>
+    <view class="tb-main">
+      <view class="tb-title">时间存折</view>
+      <view class="tb-desc">存下每一份爱心，兑换暖心好礼</view>
+    </view>
+    <view class="tb-stats">
+      <view class="tb-stat">
+        <text class="tb-num">{{points === '--' ? '0' : points}}</text>
+        <text class="tb-label">积分</text>
+      </view>
+      <view class="tb-divider"></view>
+      <view class="tb-stat">
+        <text class="tb-num">{{todayPoints || 0}}</text>
+        <text class="tb-label">今日</text>
+      </view>
+    </view>
+    <view class="tb-arrow">›</view>
+  </view>
+
   <!-- 常用功能 -->
   <view class="section">
     <view class="section-title">常用功能</view>
     <view class="func-grid">
       <view class="func-item" bindtap="goToPage" data-page="market">
-        <view class="func-icon">🛍️</view>
+        <view class="func-icon-wrap shop"><text class="func-icon">🛍️</text></view>
         <view class="func-name">乐龄商城</view>
       </view>
       <view class="func-item" bindtap="goToPage" data-page="tasks">
-        <view class="func-icon">🏥</view>
+        <view class="func-icon-wrap care"><text class="func-icon">🏥</text></view>
         <view class="func-name">颐养到家</view>
       </view>
-      <view class="func-item" bindtap="goTimePassbook">
-        <view class="func-icon">⏰</view>
-        <view class="func-name">时间存折</view>
-      </view>
       <view class="func-item" bindtap="goToPage" data-page="orders">
-        <view class="func-icon">📋</view>
+        <view class="func-icon-wrap order"><text class="func-icon">📋</text></view>
         <view class="func-name">我的订单</view>
+      </view>
+      <view class="func-item" bindtap="goToPage" data-page="stores">
+        <view class="func-icon-wrap store"><text class="func-icon">🏪</text></view>
+        <view class="func-name">附近门店</view>
       </view>
     </view>
   </view>
@@ -107,20 +133,16 @@
       <!-- 其他功能 -->
       <view class="func-grid">
         <view class="func-item" bindtap="goHealthDevice">
-          <view class="func-icon">📱</view>
+          <view class="func-icon-wrap device"><text class="func-icon">📱</text></view>
           <view class="func-name">设备管理</view>
         </view>
         <view class="func-item" bindtap="goGuardian">
-          <view class="func-icon">❓</view>
+          <view class="func-icon-wrap help"><text class="func-icon">❓</text></view>
           <view class="func-name">帮助中心</view>
         </view>
         <view class="func-item" bindtap="goToSOS">
-          <view class="func-icon">📞</view>
+          <view class="func-icon-wrap contact"><text class="func-icon">📞</text></view>
           <view class="func-name">联系我们</view>
-        </view>
-        <view class="func-item" bindtap="goToPage" data-page="stores">
-          <view class="func-icon">🏪</view>
-          <view class="func-name">附近门店</view>
         </view>
       </view>
 

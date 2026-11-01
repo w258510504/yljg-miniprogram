@@ -1,112 +1,256 @@
-/* 首页 v3.0 - 适老化大字号版 */
+/* 首页 v3.1 - 科技感 + 适老化大字号版 */
 
 page {
-  background: #f6f7f9;
+  background: linear-gradient(180deg, #eef2ff 0%, #f5f7fb 30%, #f6f7f9 100%);
 }
 
-.container {
-  padding: 24rpx 24rpx calc(env(safe-area-inset-bottom) + 140rpx);
+.page {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 160rpx);
 }
 
-/* ===== 顶部问候 ===== */
-.greeting-bar {
+/* ===== 入场动画 ===== */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(36rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 签到按钮呼吸动效 */
+@keyframes signinPulse {
+  0%, 100% {
+    box-shadow: 0 8rpx 28rpx rgba(34, 197, 94, 0.35);
+  }
+  50% {
+    box-shadow: 0 8rpx 28rpx rgba(34, 197, 94, 0.55), 0 0 0 12rpx rgba(34, 197, 94, 0.12);
+  }
+}
+
+/* 悬浮求助按钮呼吸 */
+@keyframes sosPulse {
+  0%, 100% {
+    box-shadow: 0 8rpx 24rpx rgba(231, 76, 60, 0.4);
+  }
+  50% {
+    box-shadow: 0 8rpx 24rpx rgba(231, 76, 60, 0.6), 0 0 0 14rpx rgba(231, 76, 60, 0.15);
+  }
+}
+
+/* ===== 顶部科技感头部 ===== */
+.header {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2d5be3 60%, #3b82f6 100%);
+  padding: calc(env(safe-area-inset-top) + 40rpx) 32rpx 120rpx;
+  border-radius: 0 0 44rpx 44rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  right: -80rpx;
+  top: -80rpx;
+  width: 320rpx;
+  height: 320rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.header-content {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20rpx 8rpx 24rpx;
+  position: relative;
+  z-index: 1;
 }
 
-.greeting-left {
+.greeting {
   flex: 1;
 }
 
 .greeting-name {
-  font-size: 44rpx;
-  font-weight: 700;
-  color: #1a1a1a;
+  font-size: 46rpx;
+  font-weight: 800;
+  color: #ffffff;
   line-height: 1.3;
+  letter-spacing: 1rpx;
 }
 
-.greeting-hi {
-  font-size: 28rpx;
-  color: #8a8a8a;
-  margin-top: 6rpx;
+.greeting-sub {
+  font-size: 27rpx;
+  color: rgba(255, 255, 255, 0.82);
+  margin-top: 8rpx;
 }
 
-.points-pill {
-  background: #fff5e6;
-  border-radius: 28rpx;
-  padding: 14rpx 28rpx;
+.points-badge {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1rpx solid rgba(255, 255, 255, 0.28);
+  border-radius: 32rpx;
+  padding: 16rpx 30rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 120rpx;
+  min-width: 130rpx;
+  backdrop-filter: blur(8rpx);
 }
 
 .points-num {
-  font-size: 38rpx;
-  font-weight: 700;
-  color: #ff9500;
+  font-size: 40rpx;
+  font-weight: 800;
+  color: #ffd166;
   line-height: 1.2;
 }
 
 .points-label {
   font-size: 24rpx;
-  color: #ad6800;
+  color: rgba(255, 255, 255, 0.85);
 }
 
-/* ===== 两大核心按钮 ===== */
-.hero-actions {
-  margin-bottom: 24rpx;
+/* ===== 核心操作区 ===== */
+.hero {
+  margin: -80rpx 24rpx 0;
+  position: relative;
+  z-index: 2;
 }
 
 .hero-btn {
-  border-radius: 28rpx;
-  padding: 36rpx 32rpx;
-  margin-bottom: 20rpx;
+  border-radius: 30rpx;
+  padding: 38rpx 32rpx;
+  margin-bottom: 22rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUp 0.55s ease both;
 }
 
 .hero-btn.signin {
-  background: #3aa757;
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  animation: signinPulse 2.2s ease-in-out infinite, fadeInUp 0.55s ease both;
 }
 
 .hero-btn.sos {
-  background: #e74c3c;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  animation: fadeInUp 0.55s 0.08s ease both;
+  box-shadow: 0 10rpx 30rpx rgba(220, 38, 38, 0.35);
+}
+
+.hero-btn:active {
+  transform: scale(0.97);
 }
 
 .hero-icon {
-  font-size: 68rpx;
+  font-size: 70rpx;
   margin-bottom: 8rpx;
 }
 
 .hero-title {
-  font-size: 42rpx;
-  font-weight: 700;
+  font-size: 44rpx;
+  font-weight: 800;
   color: #ffffff;
   line-height: 1.3;
+  letter-spacing: 2rpx;
 }
 
 .hero-sub {
-  font-size: 28rpx;
+  font-size: 27rpx;
   color: rgba(255, 255, 255, 0.92);
-  margin-top: 8rpx;
+  margin-top: 10rpx;
 }
 
-/* ===== 区块 ===== */
+/* ===== 时间存折卡片 ===== */
+.timebank-card {
+  margin: 24rpx;
+  background: linear-gradient(135deg, #ffffff 0%, #fffaf0 100%);
+  border-radius: 28rpx;
+  padding: 30rpx 28rpx;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 8rpx 24rpx rgba(30, 58, 138, 0.08);
+  animation: fadeInUp 0.55s 0.16s ease both;
+}
+
+.timebank-card:active {
+  transform: scale(0.98);
+}
+
+.tb-icon {
+  font-size: 60rpx;
+  margin-right: 20rpx;
+}
+
+.tb-main {
+  flex: 1;
+}
+
+.tb-title {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #1a1a1a;
+}
+
+.tb-desc {
+  font-size: 25rpx;
+  color: #999999;
+  margin-top: 6rpx;
+}
+
+.tb-stats {
+  display: flex;
+  align-items: center;
+}
+
+.tb-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 80rpx;
+}
+
+.tb-num {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #ff9500;
+  line-height: 1.2;
+}
+
+.tb-label {
+  font-size: 22rpx;
+  color: #999999;
+}
+
+.tb-divider {
+  width: 1rpx;
+  height: 48rpx;
+  background: #f0e8dc;
+  margin: 0 16rpx;
+}
+
+.tb-arrow {
+  font-size: 40rpx;
+  color: #cccccc;
+  margin-left: 16rpx;
+}
+
+/* ===== 区块卡片 ===== */
 .section {
+  margin: 0 24rpx 24rpx;
   background: #ffffff;
-  border-radius: 24rpx;
-  padding: 28rpx 24rpx;
-  margin-bottom: 24rpx;
+  border-radius: 28rpx;
+  padding: 30rpx 28rpx;
+  box-shadow: 0 6rpx 20rpx rgba(30, 58, 138, 0.06);
+  animation: fadeInUp 0.55s 0.22s ease both;
 }
 
 .section-title {
   font-size: 34rpx;
-  font-weight: 700;
+  font-weight: 800;
   color: #1a1a1a;
   margin-bottom: 24rpx;
 }
@@ -122,18 +266,65 @@ page {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 24rpx 0;
+  padding: 20rpx 0;
+  transition: transform 0.15s ease;
+}
+
+.func-item:active {
+  transform: scale(0.94);
+}
+
+.func-icon-wrap {
+  width: 116rpx;
+  height: 116rpx;
+  border-radius: 34rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14rpx;
+  transition: transform 0.2s ease;
+}
+
+.func-item:active .func-icon-wrap {
+  transform: scale(1.08);
+}
+
+.func-icon-wrap.shop {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+}
+
+.func-icon-wrap.care {
+  background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+}
+
+.func-icon-wrap.order {
+  background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+}
+
+.func-icon-wrap.store {
+  background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+}
+
+.func-icon-wrap.device {
+  background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+}
+
+.func-icon-wrap.help {
+  background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+}
+
+.func-icon-wrap.contact {
+  background: linear-gradient(135deg, #fee2e2, #fecaca);
 }
 
 .func-icon {
-  font-size: 72rpx;
-  margin-bottom: 12rpx;
+  font-size: 62rpx;
 }
 
 .func-name {
-  font-size: 32rpx;
-  color: #333333;
-  font-weight: 500;
+  font-size: 31rpx;
+  color: #2d3748;
+  font-weight: 700;
 }
 
 /* ===== 更多服务折叠 ===== */
@@ -146,14 +337,14 @@ page {
 
 .more-title {
   font-size: 34rpx;
-  font-weight: 700;
+  font-weight: 800;
   color: #1a1a1a;
 }
 
 .more-arrow {
-  font-size: 28rpx;
-  color: #ff9500;
-  font-weight: 600;
+  font-size: 27rpx;
+  color: #2d5be3;
+  font-weight: 700;
 }
 
 /* ===== 银龄守护 ===== */
@@ -171,17 +362,18 @@ page {
 
 .guardian-name {
   font-size: 32rpx;
-  font-weight: 700;
+  font-weight: 800;
   color: #1a1a1a;
   margin-right: 12rpx;
 }
 
 .guardian-badge {
   font-size: 22rpx;
-  color: #ff9500;
-  background: #fff5e6;
+  color: #2d5be3;
+  background: #eef2ff;
   border-radius: 16rpx;
   padding: 4rpx 14rpx;
+  font-weight: 600;
 }
 
 .guardian-grid {
@@ -203,13 +395,14 @@ page {
 }
 
 .gc-name {
-  font-size: 26rpx;
+  font-size: 25rpx;
   color: #555555;
+  font-weight: 600;
 }
 
 .guardian-entry {
   margin-top: 20rpx;
-  background: #fff8f0;
+  background: linear-gradient(135deg, #eef2ff, #e0e7ff);
   border-radius: 20rpx;
   padding: 22rpx 24rpx;
   display: flex;
@@ -224,13 +417,13 @@ page {
 .gd-text {
   flex: 1;
   font-size: 28rpx;
-  color: #8a6040;
-  font-weight: 500;
+  color: #3b4a7a;
+  font-weight: 700;
 }
 
 .gd-arrow {
   font-size: 32rpx;
-  color: #ccc;
+  color: #a5b4d8;
 }
 
 /* ===== 动态子区块 ===== */
@@ -242,7 +435,7 @@ page {
 
 .sub-title {
   font-size: 30rpx;
-  font-weight: 700;
+  font-weight: 800;
   color: #1a1a1a;
   margin-bottom: 18rpx;
 }
@@ -270,7 +463,7 @@ page {
 .sub-card-name {
   font-size: 28rpx;
   color: #333333;
-  font-weight: 500;
+  font-weight: 700;
   white-space: normal;
 }
 
@@ -278,6 +471,7 @@ page {
   font-size: 26rpx;
   color: #ff9500;
   margin-top: 8rpx;
+  font-weight: 700;
 }
 
 /* ===== 悬浮求助按钮 ===== */
@@ -285,26 +479,26 @@ page {
   position: fixed;
   right: 28rpx;
   bottom: calc(env(safe-area-inset-bottom) + 180rpx);
-  width: 120rpx;
-  height: 120rpx;
-  background: #e74c3c;
+  width: 128rpx;
+  height: 128rpx;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   border-radius: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8rpx 24rpx rgba(231, 76, 60, 0.4);
+  animation: sosPulse 2s ease-in-out infinite;
   z-index: 100;
 }
 
 .fs-icon {
-  font-size: 48rpx;
+  font-size: 50rpx;
 }
 
 .fs-text {
   font-size: 24rpx;
   color: #ffffff;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* ===== 积分申请弹窗 ===== */
@@ -330,7 +524,7 @@ page {
 
 .modal-title {
   font-size: 36rpx;
-  font-weight: 700;
+  font-weight: 800;
   color: #1a1a1a;
   text-align: center;
   margin-bottom: 24rpx;
@@ -354,13 +548,13 @@ page {
   flex: 1;
   font-size: 30rpx;
   color: #333333;
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .modal-rule-points {
   font-size: 30rpx;
   color: #ff9500;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .modal-textarea {
@@ -404,7 +598,7 @@ page {
   padding: 24rpx 0;
   border-radius: 20rpx;
   font-size: 32rpx;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .modal-btn.cancel {
@@ -413,6 +607,6 @@ page {
 }
 
 .modal-btn.confirm {
-  background: #ff9500;
+  background: linear-gradient(135deg, #ffb347 0%, #ff9500 100%);
   color: #ffffff;
 }
