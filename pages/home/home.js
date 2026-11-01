@@ -20,7 +20,8 @@ Page({
     isStaff: false,
     currentStore: '',
     recommendedServices: [],
-    featuredServices: []
+    featuredServices: [],
+    showMore: false
   },
 
   onLoad() {
@@ -210,6 +211,11 @@ Page({
 
   goPeaceSignin() {
     wx.navigateTo({ url: '/pages/peace-signin/peace-signin' });
+  },
+
+  // 展开/收起「更多服务」
+  toggleMore() {
+    this.setData({ showMore: !this.data.showMore });
   },
 
   goGuardian() {

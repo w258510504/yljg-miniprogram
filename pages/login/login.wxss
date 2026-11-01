@@ -546,3 +546,49 @@
 .picker-value.placeholder {
   color: #b8b8b8;
 }
+
+/* ===== 长者端适老化放大（只作用于长者 Tab，员工/志愿者/社区/家属保持原样） ===== */
+.elder-panel .form-item {
+  padding: 28rpx 0;
+}
+.elder-panel .form-label-wrap {
+  min-width: 170rpx;
+}
+.elder-panel .form-label-icon {
+  font-size: 34rpx;
+}
+.elder-panel .form-label {
+  font-size: 34rpx;
+}
+.elder-panel .form-input {
+  font-size: 38rpx;
+}
+.elder-panel .btn-primary {
+  font-size: 40rpx;
+  padding: 34rpx 0;
+}
+.elder-panel .btn-wx-text {
+  font-size: 36rpx;
+}
+.elder-panel .tip-note {
+  font-size: 28rpx;
+}
+.elder-panel .divider-text {
+  font-size: 28rpx;
+}
+.elder-panel .switch-text,
+.elder-panel .switch-link {
+  font-size: 30rpx;
+}
+.elder-panel .picker-value {
+  font-size: 36rpx;
+}
+.elder-panel .staff-tip text {
+  font-size: 28rpx;
+}
+
+/* 长者端输入框灰色提示文字放大 */
+.ph-big {
+  font-size: 34rpx;
+  color: #b8b8b8;
+}
