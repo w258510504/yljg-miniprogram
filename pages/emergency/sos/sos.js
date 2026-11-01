@@ -9,7 +9,13 @@ Page({
     userLocation: null,
     alertId: null,
     sosStarted: false,
-    isCounting: false, // 替代 countdown > 0 避免 WXML 里写 >
+    isCounting: false, // 兼容旧字段
+    // 长按渐变状态：粉 → 红
+    sosActive: false,  // 是否正在按住
+    progress: 0,       // 0-100 进度圈
+    remainSec: 3,      // 剩余秒数
+    pressColor: '#ff8a9b',      // 当前按钮色（粉起步）
+    pressColorLight: '#ffc2ca', // 高光色
     elderId: null,
     elderName: '',
   },
@@ -94,27 +100,67 @@ Page({
     });
   },
 
-  // SOS按钮长按触发
-  onSosLongPress() {
-    if (this.data.sosStarted) return;
-    this.setData({ countdown: 3, sosStarted: true, isCounting: true });
-
-    this.sosTimer = setInterval(() => {
-      const newCount = this.data.countdown - 1;
-      this.setData({ countdown: newCount, isCounting: newCount > 0 });
-
-      if (newCount <= 0) {
-        clearInterval(this.sosTimer);
+  // ===== SOS 长按逻辑：按住期间颜色由粉渐变到红，进度圈绕圈点亮 =====
+  // 按下开始
+  startSosPress() {
+    if (this.data.isSending || this.data.sosActive) return;
+    this._sosFired = false;
+    this.setData({
+      sosActive: true,
+      progress: 0,
+      remainSec: 3,
+      pressColor: '#ff8a9b',
+      pressColorLight: '#ffc2ca',
+    });
+    this._pressStart = Date.now();
+    this._lastRemain = 3;
+    const PINK = [255, 138, 155];  // 起始粉色
+    const RED = [209, 39, 39];     // 终点深红
+    this._pressTimer = setInterval(() => {
+      const elapsed = Date.now() - this._pressStart;
+      const p = Math.min(100, Math.floor(elapsed / 30)); // 3000ms → 100%
+      const t = p / 100;
+      // 颜色线性插值：粉 → 红
+      const c = PINK.map((v, i) => Math.round(v + (RED[i] - v) * t));
+      const cl = c.map((v) => Math.min(255, v + 40)); // 高光色
+      const remain = Math.max(1, Math.ceil((3000 - elapsed) / 1000));
+      this.setData({
+        progress: p,
+        remainSec: remain,
+        pressColor: `rgb(${c[0]},${c[1]},${c[2]})`,
+        pressColorLight: `rgb(${cl[0]},${cl[1]},${cl[2]})`,
+      });
+      // 每过一秒震动一下，提示还在按
+      if (remain !== this._lastRemain) {
+        this._lastRemain = remain;
+        try { wx.vibrateShort({ type: 'light' }); } catch (e) { /* 老基础库忽略 */ }
+      }
+      if (p >= 100) {
+        clearInterval(this._pressTimer);
+        this._pressTimer = null;
+        this._sosFired = true;
         this.sendEmergencyAlert();
       }
-    }, 1000);
+    }, 60);
   },
 
-  // 取消SOS
-  cancelSos() {
-    if (this.sosTimer) {
-      clearInterval(this.sosTimer);
-      this.setData({ countdown: 0, sosStarted: false, isCounting: false });
+  // 松开 / 滑出：未满 3 秒则取消并复位为粉色
+  endSosPress() {
+    if (!this.data.sosActive) return;
+    if (this._pressTimer) {
+      clearInterval(this._pressTimer);
+      this._pressTimer = null;
+    }
+    this.setData({
+      sosActive: false,
+      progress: 0,
+      remainSec: 3,
+      pressColor: '#ff8a9b',
+      pressColorLight: '#ffc2ca',
+    });
+    // 中途松手才提示（已触发的不再提示）
+    if (!this._sosFired) {
+      wx.showToast({ title: '已松开，需长按满 3 秒', icon: 'none' });
     }
   },
 
@@ -150,7 +196,16 @@ Page({
         }
       });
     } finally {
-      this.setData({ isSending: false, countdown: 0, sosStarted: false });
+      this.setData({
+        isSending: false,
+        countdown: 0,
+        sosStarted: false,
+        sosActive: false,
+        progress: 0,
+        remainSec: 3,
+        pressColor: '#ff8a9b',
+        pressColorLight: '#ffc2ca',
+      });
     }
   },
 
@@ -238,8 +293,12 @@ Page({
     wx.makePhoneCall({ phoneNumber: phone });
   },
 
-  // 停止追踪
+  // 停止追踪 & 清理长按计时器
   onUnload() {
+    if (this._pressTimer) {
+      clearInterval(this._pressTimer);
+      this._pressTimer = null;
+    }
     wx.stopLocationUpdate();
     wx.offLocationChange();
   },

@@ -1,32 +1,43 @@
-<!-- 页面导航 -->
-<page-nav title="紧急求助"></page-nav>
-
 <!--pages/emergency/sos/sos.wxml-->
-<view class="emergency-page">
-  <!-- 顶部导航 -->
-  <view class="emergency-nav">
-    <view class="nav-btn exit-btn" bindtap="goHome">
-      <text class="nav-label">首页</text>
-      <text class="nav-arrow">⌂</text>
-    </view>
+<!-- 自定义深红主题导航（去掉全局紫色 page-nav，避免与红色主题冲突） -->
+<view class="nav">
+  <view class="nav-back" bindtap="goBack" hover-class="nav-back-hover">
+    <view class="back-bar"></view>
+    <text class="back-arrow">‹</text>
   </view>
+  <text class="nav-title">紧急求助</text>
+  <view class="nav-right"></view>
+</view>
 
-  <!-- 页面提示 -->
-  <view class="sos-top-tip">
-    <text class="sos-hint">遇到紧急情况，长按下方红色按钮 3 秒</text>
-    <text class="sos-hint-sub">系统将自动发送您的位置给紧急联系人和门店</text>
+<view class="emergency-page">
+  <!-- 背景纹理层：光斑 + 斜线纹理 -->
+  <view class="bg-texture"></view>
+
+  <!-- 顶部提示（大字加粗） -->
+  <view class="sos-hero">
+    <text class="sos-hero-title">遇到紧急情况</text>
+    <text class="sos-hero-sub">长按下方红色按钮 3 秒</text>
+    <text class="sos-hero-sub2">系统将自动发送您的位置给紧急联系人和附近门店</text>
   </view>
 
   <!-- 紧急联系人 -->
   <view class="contacts-section">
     <view class="section-header">
       <text class="section-title">紧急联系人</text>
-      <view class="header-actions">
-        <text class="add-btn" bindtap="addContact">+ 添加</text>
-        <button class="invite-btn" open-type="share">邀请家人绑定</button>
-      </view>
     </view>
-    
+
+    <!-- 两个大操作按钮：添加联系人 / 邀请家人绑定 -->
+    <view class="header-actions">
+      <view class="action-btn add-action" bindtap="addContact">
+        <text class="action-icon">＋</text>
+        <text class="action-text">添加联系人</text>
+      </view>
+      <button class="action-btn invite-action" open-type="share">
+        <text class="action-icon">👨‍👩‍👧</text>
+        <text class="action-text">邀请家人绑定</text>
+      </button>
+    </view>
+
     <view class="contact-list" wx:if="{{contacts.length}}">
       <view class="contact-item" wx:for="{{contacts}}" wx:key="id">
         <view class="contact-avatar">{{item.name[0]}}</view>
@@ -37,7 +48,7 @@
         <button class="btn-call" bindtap="callContact" data-phone="{{item.phone}}">呼叫</button>
       </view>
     </view>
-    
+
     <view class="empty-contacts" wx:else>
       <text class="empty-text">暂无紧急联系人</text>
       <text class="empty-tip">添加联系人后，求助时会自动通知他们</text>
@@ -46,33 +57,50 @@
 
   <!-- 快捷电话 -->
   <view class="quick-calls">
-    <view class="quick-call-item" bindtap="callContact" data-phone="120">
+    <view class="quick-call-item" bindtap="callContact" data-phone="120" hover-class="card-hover">
       <text class="quick-icon">🏥</text>
       <text class="quick-label">急救中心</text>
       <text class="quick-number">120</text>
     </view>
-    <view class="quick-call-item" bindtap="callContact" data-phone="110">
+    <view class="quick-call-item" bindtap="callContact" data-phone="110" hover-class="card-hover">
       <text class="quick-icon">🚓</text>
       <text class="quick-label">报警电话</text>
       <text class="quick-number">110</text>
     </view>
-    <view class="quick-call-item" bindtap="callContact" data-phone="119">
+    <view class="quick-call-item" bindtap="callContact" data-phone="119" hover-class="card-hover">
       <text class="quick-icon">🚒</text>
       <text class="quick-label">消防电话</text>
       <text class="quick-number">119</text>
     </view>
   </view>
 
-  <!-- 底部固定呼救按钮（方便大拇指） -->
-  <view class="sos-bottom-bar">
-    <view 
-      class="sos-button {{sosStarted && isCounting ? 'counting' : ''}} {{isSending ? 'sending' : ''}}"
-      bindlongpress="onSosLongPress"
-      bindtouchend="cancelSos"
+  <!-- 底部居中悬浮 SOS 大圆钮（方便大拇指） -->
+  <view class="sos-float">
+    <view
+      class="sos-ring {{!sosActive && !isSending ? 'idle' : ''}}"
+      style="background: conic-gradient(from -90deg, {{pressColor}} 0% {{progress}}%, rgba(255,255,255,0.14) {{progress}}% 100%)"
     >
-      <text class="sos-text" wx:if="{{!sosStarted && !isSending}}">🆘 长按 3 秒紧急求助</text>
-      <text class="sos-countdown" wx:if="{{sosStarted && isCounting}}">{{countdown}}</text>
-      <text class="sos-sending" wx:if="{{isSending}}">发送中...</text>
+      <view
+        class="sos-button"
+        style="background: radial-gradient(circle at 32% 28%, {{pressColorLight}}, {{pressColor}})"
+        bindtouchstart="startSosPress"
+        bindtouchend="endSosPress"
+        bindtouchcancel="endSosPress"
+      >
+        <block wx:if="{{isSending}}">
+          <text class="sos-main">发送中</text>
+          <text class="sos-sub">请稍候…</text>
+        </block>
+        <block wx:elif="{{sosActive}}">
+          <text class="sos-main">{{remainSec}}</text>
+          <text class="sos-sub">保持按住</text>
+        </block>
+        <block wx:else>
+          <text class="sos-main">SOS</text>
+          <text class="sos-sub">长按 3 秒</text>
+        </block>
+      </view>
     </view>
+    <text class="sos-float-hint">长按 3 秒 · 自动通知家人和门店</text>
   </view>
 </view>
