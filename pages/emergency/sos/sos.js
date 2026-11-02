@@ -136,6 +136,7 @@ Page({
         try { wx.vibrateShort({ type: 'light' }); } catch (e) { /* 老基础库忽略 */ }
       }
       if (p >= 100) {
+        if (this._sosFired) return; // 防止多个计时器重复发报
         clearInterval(this._pressTimer);
         this._pressTimer = null;
         this._sosFired = true;

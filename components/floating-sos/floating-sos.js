@@ -6,8 +6,8 @@ const api = require('../../utils/api');
 
 Component({
   data: {
-    leftPct: 60,   // 相对视口宽度的百分比（偏右中，不贴边）
-    topPct: 45,    // 相对视口高度的百分比（偏上，不贴底）
+    leftPct: 66,   // 相对视口宽度的百分比（右半偏内，右手大拇指区，不贴边不靠左）
+    topPct: 62,    // 相对视口高度的百分比（下半部，不贴底不贴上）
     dragging: false,
     pressing: false,
     progress: 0,
@@ -28,16 +28,16 @@ Component({
       const sys = (wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync());
       this.windowWidth = sys.windowWidth;
       this.windowHeight = sys.windowHeight;
-      this.sizeRpx = 150;
+      this.sizeRpx = 170;
       this.sizePx = sys.windowWidth / 750 * this.sizeRpx;
 
       const saved = wx.getStorageSync('floatingSosPos');
       if (saved && typeof saved.leftPct === 'number' && typeof saved.topPct === 'number') {
         this.setData({ leftPct: saved.leftPct, topPct: saved.topPct });
       } else {
-        // 默认：右中偏上（不贴右边缘、不贴底部 tabBar）
-        const leftPx = this.windowWidth * 0.6 - this.sizePx / 2;
-        const topPx = this.windowHeight * 0.45;
+        // 默认：右手大拇指区（右侧偏内、下半部，不贴边/不上/不靠左）
+        const leftPx = this.windowWidth * 0.66 - this.sizePx / 2;
+        const topPx = this.windowHeight * 0.62;
         this.setData({
           leftPct: this.clampPct(leftPx / this.windowWidth * 100),
           topPct: this.clampPct(topPx / this.windowHeight * 100)
@@ -120,6 +120,8 @@ Component({
 
     // 开始长按：颜色由粉渐变到红，倒数 3→1，满 3 秒直接发报
     startPress() {
+      // 防重入：已有计时器先清掉，避免多计时器叠加重复发报
+      if (this._pressTimer) { clearInterval(this._pressTimer); this._pressTimer = null; }
       if (this.data.dragging || this._pressFired) return;
       this._pressFired = false;
       this.setData({
@@ -149,6 +151,7 @@ Component({
           try { wx.vibrateShort({ type: 'light' }); } catch (e) { /* 老基础库忽略 */ }
         }
         if (p >= 100) {
+          if (this._pressFired) return; // 防止多个计时器重复发报
           clearInterval(this._pressTimer);
           this._pressTimer = null;
           this._pressFired = true;
@@ -174,6 +177,8 @@ Component({
 
     // 直接发出紧急求助（长按满 3 秒触发）
     async sendEmergencyAlert() {
+      if (this._firing) return; // 防止并发/重复发报
+      this._firing = true;
       try {
         const loc = await this.getLocationWithTimeout();
         const res = await api.sendEmergencyAlert({
@@ -197,6 +202,8 @@ Component({
             if (r.confirm) wx.makePhoneCall({ phoneNumber: '120' });
           }
         });
+      } finally {
+        this._firing = false;
       }
     },
 

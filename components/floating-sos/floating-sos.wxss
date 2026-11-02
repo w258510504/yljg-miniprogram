@@ -1,20 +1,19 @@
-/* 悬浮紧急求助按钮 - 水滴形 + 半透明红玻璃渐变 + 实体凸起手感 + 可拖动 */
+/* 悬浮紧急求助按钮 - 圆形 + 半透明红玻璃渐变 + 实体凸起手感 + 可拖动 + 长按3秒直发 */
 .floating-sos {
   position: fixed;
-  width: 150rpx;
-  height: 150rpx;
-  /* 水滴形：圆角 + 右下尖角，旋转 45° 后尖角朝下 */
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(45deg);
+  width: 170rpx;
+  height: 170rpx;
+  /* 正圆 + 玻璃质感 */
+  border-radius: 50%;
   /* 玻璃高光 + 水滴填充色（--fill 由 JS 控制粉→红渐变） */
   background:
     radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 42%),
     var(--fill, rgba(255, 135, 135, 0.78));
-  /* 底部厚度投影 + 顶边高光 + 底边暗影 = 实体按键凸起感 */
+  /* 底部厚度投影 + 顶边高光 + 底边暗影 = 实体按键凸起感（像一颗有体积的玻璃球） */
   box-shadow:
-    0 10rpx 22rpx rgba(210, 95, 90, 0.34),
-    inset 0 4rpx 0 rgba(255, 255, 255, 0.6),
-    inset 0 -8rpx 0 rgba(195, 75, 70, 0.3);
+    0 12rpx 24rpx rgba(210, 95, 90, 0.34),
+    inset 0 5rpx 0 rgba(255, 255, 255, 0.6),
+    inset 0 -9rpx 0 rgba(195, 75, 70, 0.3);
   z-index: 9999;
   opacity: 0.82;
   transition: opacity 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
@@ -23,24 +22,24 @@
 /* 拖动中：变实、放大、阴影加深，方便看清落点 */
 .floating-sos.dragging {
   opacity: 1;
-  transform: rotate(45deg) scale(1.12);
+  transform: scale(1.1);
   box-shadow:
-    0 16rpx 34rpx rgba(210, 95, 90, 0.5),
-    inset 0 4rpx 0 rgba(255, 255, 255, 0.75),
-    inset 0 -8rpx 0 rgba(195, 75, 70, 0.3);
+    0 18rpx 36rpx rgba(210, 95, 90, 0.5),
+    inset 0 5rpx 0 rgba(255, 255, 255, 0.75),
+    inset 0 -9rpx 0 rgba(195, 75, 70, 0.3);
 }
 
 /* 长按中：按下下沉、厚度变薄，像真实按键被压住 */
 .floating-sos.pressing {
   opacity: 1;
-  transform: rotate(45deg) scale(0.93);
+  transform: scale(0.93);
   box-shadow:
-    0 4rpx 10rpx rgba(210, 95, 90, 0.45),
+    0 5rpx 12rpx rgba(210, 95, 90, 0.45),
     inset 0 3rpx 0 rgba(255, 255, 255, 0.45),
     inset 0 -4rpx 0 rgba(195, 75, 70, 0.32);
 }
 
-/* 内容回正（抵消父级 45° 旋转） */
+/* 内容居中（不再需要回正旋转） */
 .fs-inner {
   position: absolute;
   inset: 0;
@@ -48,16 +47,15 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transform: rotate(-45deg);
 }
 
 .fs-icon {
-  font-size: 48rpx;
+  font-size: 52rpx;
   line-height: 1;
 }
 
 .fs-text {
-  font-size: 24rpx;
+  font-size: 26rpx;
   color: #ffffff;
   font-weight: 800;
   margin-top: 2rpx;
@@ -67,7 +65,7 @@
 
 /* 长按倒数秒数 */
 .fs-count {
-  font-size: 66rpx;
+  font-size: 72rpx;
   color: #ffffff;
   font-weight: 900;
   line-height: 1;
