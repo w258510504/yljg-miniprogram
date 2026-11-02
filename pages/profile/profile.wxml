@@ -196,4 +196,7 @@
       </view>
     </view>
   </view>
+
+  <!-- 悬浮紧急求助按钮（可拖动 + 半透明） -->
+  <floating-sos></floating-sos>
 </view>

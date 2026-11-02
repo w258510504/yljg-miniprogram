@@ -1,0 +1,10 @@
+<!-- 悬浮紧急求助按钮：可拖动 + 半透明 -->
+<!-- 交互：按住拖动 = 挪动位置（位置跨页共享）；轻点 = 进入求助页 -->
+<view class="floating-sos {{dragging ? 'dragging' : ''}}"
+      style="left:{{leftPct}}%; top:{{topPct}}%;"
+      catchtouchstart="onTouchStart"
+      catchtouchmove="onTouchMove"
+      catchtouchend="onTouchEnd">
+  <view class="fs-icon">🆘</view>
+  <view class="fs-text">求助</view>
+</view>

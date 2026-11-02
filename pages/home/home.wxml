@@ -191,11 +191,8 @@
     </block>
   </view>
 
-  <!-- 悬浮紧急求助按钮 -->
-  <view class="floating-sos" hover-class="floating-sos-hover" hover-stay-time="100" bindtap="goToSOS">
-    <text class="fs-icon">🆘</text>
-    <text class="fs-text">求助</text>
-  </view>
+  <!-- 悬浮紧急求助按钮（可拖动 + 半透明，位置跨页共享） -->
+  <floating-sos></floating-sos>
 
   <!-- 积分申请弹窗 -->
   <view class="modal-mask" wx:if="{{showApplyModal}}" bindtap="closeApplyModal">

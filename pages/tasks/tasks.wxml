@@ -149,4 +149,6 @@
   <!-- ===== 底部占位 ===== -->
   <view style="height: 40px;"></view>
 
+  <!-- 悬浮紧急求助按钮（可拖动 + 半透明） -->
+  <floating-sos></floating-sos>
 </view>

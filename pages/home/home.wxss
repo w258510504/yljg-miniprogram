@@ -617,48 +617,8 @@ page {
   font-weight: 700;
 }
 
-/* ===== 悬浮求助按钮 ===== */
-.floating-sos {
-  position: fixed;
-  right: 28rpx;
-  bottom: calc(env(safe-area-inset-bottom) + 180rpx);
-  width: 128rpx;
-  height: 128rpx;
-  background-color: #f5c3c3;
-  border: 1rpx solid #ecb8b8;
-  border-radius: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  box-shadow: inset 0 2rpx 0 rgba(255, 255, 255, 0.6), 0 8rpx 0 #e3a5a5, 0 14rpx 26rpx rgba(190, 80, 70, 0.34);
-  z-index: 100;
-  transition: background-color 0.28s ease, box-shadow 0.18s ease, transform 0.18s ease;
-}
-
-.floating-sos-hover {
-  background-color: #e74c3c !important;
-  border-color: #c0392b !important;
-  transform: translateY(4rpx);
-  box-shadow: inset 0 2rpx 0 rgba(255, 255, 255, 0.3), 0 4rpx 0 #c0392b, 0 8rpx 16rpx rgba(190, 60, 50, 0.4) !important;
-}
-
-.fs-icon {
-  font-size: 48rpx;
-}
-
-.fs-text {
-  font-size: 24rpx;
-  color: #c0392b;
-  font-weight: 700;
-  transition: color 0.28s ease;
-}
-
-.floating-sos-hover .fs-text {
-  color: #ffffff !important;
-}
-
 /* ===== 积分申请弹窗 ===== */
+/* 注：悬浮求助按钮已抽成 components/floating-sos 组件，样式在组件内 */
 .modal-mask {
   position: fixed;
   top: 0;

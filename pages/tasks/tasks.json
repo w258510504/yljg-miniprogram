@@ -1,4 +1,7 @@
 {
   "navigationBarTitleText": "颐养到家",
-  "navigationStyle": "custom"
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "floating-sos": "/components/floating-sos/floating-sos"
+  }
 }

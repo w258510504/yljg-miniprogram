@@ -1,6 +1,7 @@
 {
   "usingComponents": {
-    "page-nav": "/components/page-nav/page-nav"
+    "page-nav": "/components/page-nav/page-nav",
+    "floating-sos": "/components/floating-sos/floating-sos"
   },
   "navigationBarTitleText": "积分商城",
   "navigationStyle": "custom"

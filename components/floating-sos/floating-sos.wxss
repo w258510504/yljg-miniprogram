@@ -1,0 +1,40 @@
+/* 悬浮紧急求助按钮 - 半透明红玻璃质感 + 凸起投影 + 可拖动 */
+.floating-sos {
+  position: fixed;
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(225, 60, 50, 0.82);
+  box-shadow:
+    0 6rpx 18rpx rgba(190, 60, 50, 0.35),
+    inset 0 2rpx 0 rgba(255, 255, 255, 0.45);
+  z-index: 9999;
+  opacity: 0.82;
+  transition: opacity 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
+}
+
+/* 拖动中：变实、放大、阴影加深，方便看清落点 */
+.floating-sos.dragging {
+  opacity: 1;
+  transform: scale(1.12);
+  box-shadow:
+    0 14rpx 32rpx rgba(190, 60, 50, 0.5),
+    inset 0 2rpx 0 rgba(255, 255, 255, 0.6);
+}
+
+.fs-icon {
+  font-size: 44rpx;
+  line-height: 1;
+}
+
+.fs-text {
+  font-size: 22rpx;
+  color: #ffffff;
+  font-weight: 700;
+  margin-top: 2rpx;
+  letter-spacing: 1rpx;
+}
