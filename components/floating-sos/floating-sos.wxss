@@ -50,7 +50,7 @@
 }
 
 .fs-sos {
-  font-size: 48rpx;
+  font-size: 64rpx;
   color: #b71c1c;
   font-weight: 900;
   line-height: 1.05;
