@@ -57,16 +57,33 @@ Page({
   },
 
   // ===== 待命接单（志愿者/社区）=====
-  toggleDuty() {
+  async toggleDuty() {
     const onDuty = !this.data.onDuty;
     this.setData({ onDuty });
     wx.setStorageSync('rescue_on_duty', onDuty);
     if (onDuty) {
+      // 开启待命：先引导授权 SOS 订阅（否则 5 公里内也收不到求助推送），再启动位置上报
+      await this.ensureSosSubscribe();
       locReporter.start(this.data.userType);
       wx.showToast({ title: '已开启待命，就近接单中', icon: 'success' });
     } else {
       locReporter.stop();
       wx.showToast({ title: '已关闭待命', icon: 'none' });
+    }
+  },
+
+  // 引导授权 SOS 紧急求助订阅（一次性订阅，攒发送次数；关爱端用 careToken 上报）
+  async ensureSosSubscribe() {
+    try {
+      const res = await api.getWxTemplates();
+      const list = (res && res.list) || [];
+      const tmplIds = list.map((t) => t.templateId).filter(Boolean);
+      if (!tmplIds.length) return;
+      const authRes = await api.subscribeMessage(tmplIds);
+      const accepted = tmplIds.filter((tid) => authRes[tid] === 'accept');
+      if (accepted.length) await api.reportSubscribe(accepted, { careToken: true });
+    } catch (e) {
+      console.error('志愿者/社区 SOS 订阅授权失败:', e);
     }
   },
 

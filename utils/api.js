@@ -367,9 +367,9 @@ function subscribeMessage(templateIds) {
   });
 }
 
-// 上报订阅授权结果（accept 的模板）
-function reportSubscribe(templateIds) {
-  return request({ url: '/api/wx/subscribe', method: 'POST', data: { templateIds } });
+// 上报订阅授权结果（accept 的模板）。options 可传 { careToken:true } 用于关爱端上报
+function reportSubscribe(templateIds, options = {}) {
+  return request({ url: '/api/wx/subscribe', method: 'POST', data: { templateIds }, ...options });
 }
 
 // 家属绑定长者（凭 code 换 openid，家属未登录时也需访问）
