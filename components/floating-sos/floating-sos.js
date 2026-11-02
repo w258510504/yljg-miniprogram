@@ -6,14 +6,14 @@ const api = require('../../utils/api');
 
 Component({
   data: {
-    leftPct: 82,   // 相对视口宽度的百分比
-    topPct: 60,    // 相对视口高度的百分比
+    leftPct: 60,   // 相对视口宽度的百分比（偏右中，不贴边）
+    topPct: 45,    // 相对视口高度的百分比（偏上，不贴底）
     dragging: false,
     pressing: false,
     progress: 0,
     remainSec: 3,
-    // 水滴填充色（粉起步，长按过程渐变到深红）
-    pressColor: 'rgba(255,138,155,0.82)'
+    // 水滴填充色（粉起步，长按过程渐变到红）
+    pressColor: 'rgba(255,150,160,0.8)'
   },
 
   lifetimes: {
@@ -35,9 +35,9 @@ Component({
       if (saved && typeof saved.leftPct === 'number' && typeof saved.topPct === 'number') {
         this.setData({ leftPct: saved.leftPct, topPct: saved.topPct });
       } else {
-        // 默认：右侧、垂直偏下（避开底部 tabBar）
-        const leftPx = this.windowWidth - this.sizePx - 16;
-        const topPx = this.windowHeight * 0.6;
+        // 默认：右中偏上（不贴右边缘、不贴底部 tabBar）
+        const leftPx = this.windowWidth * 0.6 - this.sizePx / 2;
+        const topPx = this.windowHeight * 0.45;
         this.setData({
           leftPct: this.clampPct(leftPx / this.windowWidth * 100),
           topPct: this.clampPct(topPx / this.windowHeight * 100)
@@ -126,12 +126,12 @@ Component({
         pressing: true,
         progress: 0,
         remainSec: 3,
-        pressColor: 'rgba(255,138,155,0.82)'
+        pressColor: 'rgba(255,150,160,0.8)'
       });
       this._pressStart = Date.now();
       this._lastRemain = 3;
-      const PINK = [255, 138, 155];  // 起始粉色
-      const RED = [200, 40, 40];     // 终点深红
+      const PINK = [255, 150, 160];  // 起始粉色（浅）
+      const RED = [235, 90, 85];      // 终点红（亮红，不深）
       this._pressTimer = setInterval(() => {
         const elapsed = Date.now() - this._pressStart;
         const p = Math.min(100, Math.floor(elapsed / 30)); // 3000ms → 100%
@@ -168,7 +168,7 @@ Component({
         pressing: false,
         progress: 0,
         remainSec: 3,
-        pressColor: 'rgba(255,138,155,0.82)'
+        pressColor: 'rgba(255,150,160,0.8)'
       });
     },
 

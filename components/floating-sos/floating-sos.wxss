@@ -8,15 +8,15 @@
   transform: rotate(45deg);
   /* 玻璃高光 + 水滴填充色（--fill 由 JS 控制粉→红渐变） */
   background:
-    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 42%),
-    var(--fill, rgba(225, 60, 50, 0.82));
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 42%),
+    var(--fill, rgba(255, 135, 135, 0.78));
   /* 底部厚度投影 + 顶边高光 + 底边暗影 = 实体按键凸起感 */
   box-shadow:
-    0 10rpx 22rpx rgba(190, 50, 40, 0.4),
-    inset 0 4rpx 0 rgba(255, 255, 255, 0.55),
-    inset 0 -8rpx 0 rgba(150, 20, 20, 0.38);
+    0 10rpx 22rpx rgba(210, 95, 90, 0.34),
+    inset 0 4rpx 0 rgba(255, 255, 255, 0.6),
+    inset 0 -8rpx 0 rgba(195, 75, 70, 0.3);
   z-index: 9999;
-  opacity: 0.8;
+  opacity: 0.82;
   transition: opacity 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
 }
 
@@ -25,9 +25,9 @@
   opacity: 1;
   transform: rotate(45deg) scale(1.12);
   box-shadow:
-    0 16rpx 34rpx rgba(190, 50, 40, 0.55),
-    inset 0 4rpx 0 rgba(255, 255, 255, 0.7),
-    inset 0 -8rpx 0 rgba(150, 20, 20, 0.38);
+    0 16rpx 34rpx rgba(210, 95, 90, 0.5),
+    inset 0 4rpx 0 rgba(255, 255, 255, 0.75),
+    inset 0 -8rpx 0 rgba(195, 75, 70, 0.3);
 }
 
 /* 长按中：按下下沉、厚度变薄，像真实按键被压住 */
@@ -35,9 +35,9 @@
   opacity: 1;
   transform: rotate(45deg) scale(0.93);
   box-shadow:
-    0 4rpx 10rpx rgba(190, 50, 40, 0.5),
-    inset 0 3rpx 0 rgba(255, 255, 255, 0.4),
-    inset 0 -4rpx 0 rgba(150, 20, 20, 0.4);
+    0 4rpx 10rpx rgba(210, 95, 90, 0.45),
+    inset 0 3rpx 0 rgba(255, 255, 255, 0.45),
+    inset 0 -4rpx 0 rgba(195, 75, 70, 0.32);
 }
 
 /* 内容回正（抵消父级 45° 旋转） */
