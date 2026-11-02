@@ -26,7 +26,7 @@
       <view class="hero-sub">报平安 +5积分</view>
     </view>
     <view class="hero-btn sos" hover-class="hero-btn-hover-sos" hover-stay-time="80" bindtap="goToSOS">
-      <view class="hero-icon">🆘</view>
+      <view class="hero-icon hero-sos-icon">SOS</view>
       <view class="hero-title">紧急求助</view>
       <view class="hero-sub">长按呼救</view>
     </view>

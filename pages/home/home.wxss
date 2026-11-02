@@ -157,6 +157,15 @@ page {
   z-index: 1;
 }
 
+/* 紧急求助按钮上的 SOS 红字（替代 🆘 表情，更大更醒目） */
+.hero-sos-icon {
+  font-size: 64rpx;
+  color: #b71c1c;
+  font-weight: 900;
+  letter-spacing: 2rpx;
+  line-height: 1.05;
+}
+
 .hero-title {
   font-size: 36rpx;
   font-weight: 800;
