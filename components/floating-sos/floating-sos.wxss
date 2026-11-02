@@ -1,40 +1,75 @@
-/* 悬浮紧急求助按钮 - 半透明红玻璃质感 + 凸起投影 + 可拖动 */
+/* 悬浮紧急求助按钮 - 水滴形 + 半透明红玻璃渐变 + 实体凸起手感 + 可拖动 */
 .floating-sos {
   position: fixed;
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: rgba(225, 60, 50, 0.82);
+  width: 150rpx;
+  height: 150rpx;
+  /* 水滴形：圆角 + 右下尖角，旋转 45° 后尖角朝下 */
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(45deg);
+  /* 玻璃高光 + 水滴填充色（--fill 由 JS 控制粉→红渐变） */
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 42%),
+    var(--fill, rgba(225, 60, 50, 0.82));
+  /* 底部厚度投影 + 顶边高光 + 底边暗影 = 实体按键凸起感 */
   box-shadow:
-    0 6rpx 18rpx rgba(190, 60, 50, 0.35),
-    inset 0 2rpx 0 rgba(255, 255, 255, 0.45);
+    0 10rpx 22rpx rgba(190, 50, 40, 0.4),
+    inset 0 4rpx 0 rgba(255, 255, 255, 0.55),
+    inset 0 -8rpx 0 rgba(150, 20, 20, 0.38);
   z-index: 9999;
-  opacity: 0.82;
+  opacity: 0.8;
   transition: opacity 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
 }
 
 /* 拖动中：变实、放大、阴影加深，方便看清落点 */
 .floating-sos.dragging {
   opacity: 1;
-  transform: scale(1.12);
+  transform: rotate(45deg) scale(1.12);
   box-shadow:
-    0 14rpx 32rpx rgba(190, 60, 50, 0.5),
-    inset 0 2rpx 0 rgba(255, 255, 255, 0.6);
+    0 16rpx 34rpx rgba(190, 50, 40, 0.55),
+    inset 0 4rpx 0 rgba(255, 255, 255, 0.7),
+    inset 0 -8rpx 0 rgba(150, 20, 20, 0.38);
+}
+
+/* 长按中：按下下沉、厚度变薄，像真实按键被压住 */
+.floating-sos.pressing {
+  opacity: 1;
+  transform: rotate(45deg) scale(0.93);
+  box-shadow:
+    0 4rpx 10rpx rgba(190, 50, 40, 0.5),
+    inset 0 3rpx 0 rgba(255, 255, 255, 0.4),
+    inset 0 -4rpx 0 rgba(150, 20, 20, 0.4);
+}
+
+/* 内容回正（抵消父级 45° 旋转） */
+.fs-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-45deg);
 }
 
 .fs-icon {
-  font-size: 44rpx;
+  font-size: 48rpx;
   line-height: 1;
 }
 
 .fs-text {
-  font-size: 22rpx;
+  font-size: 24rpx;
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 800;
   margin-top: 2rpx;
   letter-spacing: 1rpx;
+  text-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.25);
+}
+
+/* 长按倒数秒数 */
+.fs-count {
+  font-size: 66rpx;
+  color: #ffffff;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
 }

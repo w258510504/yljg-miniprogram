@@ -17,6 +17,18 @@ page {
   padding-bottom: calc(env(safe-area-inset-bottom) + 80px);
 }
 
+/* 调试信息条（主题色，不再刺眼黄） */
+.debug-bar {
+  margin: 8px 16px 0;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #1c2e55;
+  background: rgba(120, 160, 240, 0.16);
+  border: 1rpx solid rgba(120, 160, 240, 0.4);
+  border-radius: 12px;
+  text-align: center;
+}
+
 /* ===== 顶部栏 ===== */
 .header {
   background: transparent;
@@ -187,13 +199,29 @@ page {
 
 .fc-book-btn {
   width: 100%;
-  background: linear-gradient(135deg, #ff9500, #ff6b00);
+  background: linear-gradient(180deg, #ff8a3d 0%, #ff6b00 100%);
   color: white;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
   text-align: center;
-  padding: 8px 0;
-  border-radius: 20px;
+  padding: 10px 0;
+  border-radius: 22px;
+  border: 1rpx solid rgba(255, 255, 255, 0.45);
+  /* 实体凸起：底部厚度阴影 + 顶边高光 */
+  box-shadow:
+    0 5rpx 0 #d95400,
+    0 10rpx 18rpx rgba(255, 107, 0, 0.35),
+    inset 0 2rpx 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+/* 按下：按钮下沉、厚度变薄，像真实按键被压 */
+.fc-book-btn:active {
+  transform: translateY(4rpx);
+  box-shadow:
+    0 1rpx 0 #d95400,
+    0 4rpx 8rpx rgba(255, 107, 0, 0.35),
+    inset 0 2rpx 0 rgba(255, 255, 255, 0.45);
 }
 
 /* ===== 员工展示 ===== */

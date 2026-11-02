@@ -145,14 +145,27 @@ page, .page {
 
 .login-btn {
   display: inline-block;
-  background: linear-gradient(135deg, #5b8def 0%, #3a5fb0 100%);
+  background: linear-gradient(180deg, #5b8def 0%, #3a5fb0 100%);
   color: white;
-  padding: 12px 48px;
-  border-radius: 22px;
+  padding: 13px 48px;
+  border-radius: 24px;
   font-size: 15px;
-  font-weight: 700;
-  border: none;
-  box-shadow: 0 3px 12px rgba(58, 95, 176, 0.35);
+  font-weight: 800;
+  border: 1rpx solid rgba(255, 255, 255, 0.45);
+  /* 实体凸起：底部厚度阴影 + 顶边高光 */
+  box-shadow:
+    0 6rpx 0 #2f4d8f,
+    0 12rpx 20rpx rgba(58, 95, 176, 0.35),
+    inset 0 2rpx 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.login-btn:active {
+  transform: translateY(5rpx);
+  box-shadow:
+    0 1rpx 0 #2f4d8f,
+    0 5rpx 10rpx rgba(58, 95, 176, 0.35),
+    inset 0 2rpx 0 rgba(255, 255, 255, 0.45);
 }
 
 .login-btn::after {
@@ -358,6 +371,21 @@ page, .page {
 }
 
 .form-btn.save {
-  background: linear-gradient(135deg, #5b8def 0%, #3a5fb0 100%);
+  background: linear-gradient(180deg, #5b8def 0%, #3a5fb0 100%);
   color: white;
+  border: 1rpx solid rgba(255, 255, 255, 0.45);
+  /* 实体凸起：底部厚度阴影 + 顶边高光 */
+  box-shadow:
+    0 5rpx 0 #2f4d8f,
+    0 10rpx 16rpx rgba(58, 95, 176, 0.32),
+    inset 0 2rpx 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.form-btn.save:active {
+  transform: translateY(4rpx);
+  box-shadow:
+    0 1rpx 0 #2f4d8f,
+    0 4rpx 8rpx rgba(58, 95, 176, 0.32),
+    inset 0 2rpx 0 rgba(255, 255, 255, 0.45);
 }

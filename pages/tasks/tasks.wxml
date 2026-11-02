@@ -1,7 +1,7 @@
 <!-- 颐养到家 - 8大服务分类 + 员工展示 + 热门服务列表 -->
 <view class="container">
   <!-- 调试信息（开发阶段显示） -->
-  <view style="background:#ffeb3b;padding:10px;font-size:12px;color:#333;" wx:if="{{true}}">
+  <view class="debug-bar" wx:if="{{true}}">
     分类:{{categories.length}} 服务:{{allServices.length}} 精选:{{featuredServices.length}} 护工:{{caregivers.length}}
   </view>
 

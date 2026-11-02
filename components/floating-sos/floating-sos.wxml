@@ -1,10 +1,18 @@
-<!-- 悬浮紧急求助按钮：可拖动 + 半透明 -->
-<!-- 交互：按住拖动 = 挪动位置（位置跨页共享）；轻点 = 进入求助页 -->
-<view class="floating-sos {{dragging ? 'dragging' : ''}}"
-      style="left:{{leftPct}}%; top:{{topPct}}%;"
+<!-- 悬浮紧急求助按钮：水滴形 + 半透明渐变 + 实体手感 + 可拖动 + 长按3秒直发 -->
+<!-- 交互：按住拖动=挪位置(跨页共享)；轻点=进求助页；长按满3秒=直接发出紧急求助 -->
+<view class="floating-sos {{dragging ? 'dragging' : ''}} {{pressing ? 'pressing' : ''}}"
+      style="left:{{leftPct}}%; top:{{topPct}}%; --fill:{{pressColor}};"
       catchtouchstart="onTouchStart"
       catchtouchmove="onTouchMove"
-      catchtouchend="onTouchEnd">
-  <view class="fs-icon">🆘</view>
-  <view class="fs-text">求助</view>
+      catchtouchend="onTouchEnd"
+      catchtouchcancel="onTouchEnd">
+  <view class="fs-inner">
+    <block wx:if="{{pressing}}">
+      <view class="fs-count">{{remainSec}}</view>
+    </block>
+    <block wx:else>
+      <view class="fs-icon">🆘</view>
+      <view class="fs-text">求助</view>
+    </block>
+  </view>
 </view>

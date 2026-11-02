@@ -246,13 +246,27 @@ page {
 }
 
 .product-btn {
-  background: linear-gradient(135deg, #ffb347 0%, #ff9500 100%);
+  background: linear-gradient(180deg, #ffb347 0%, #ff9500 100%);
   color: white;
-  padding: 6px 14px;
-  border-radius: 12px;
+  padding: 8px 16px;
+  border-radius: 14px;
   font-size: 12px;
-  font-weight: 600;
-  border: none;
+  font-weight: 800;
+  border: 1rpx solid rgba(255, 255, 255, 0.45);
+  /* 实体凸起：底部厚度阴影 + 顶边高光 */
+  box-shadow:
+    0 4rpx 0 #d97e00,
+    0 8rpx 14rpx rgba(255, 149, 0, 0.32),
+    inset 0 2rpx 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.product-btn:active {
+  transform: translateY(4rpx);
+  box-shadow:
+    0 1rpx 0 #d97e00,
+    0 3rpx 7rpx rgba(255, 149, 0, 0.32),
+    inset 0 2rpx 0 rgba(255, 255, 255, 0.45);
 }
 
 .product-btn::after {
