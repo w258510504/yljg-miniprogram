@@ -49,18 +49,34 @@
   justify-content: center;
 }
 
-.fs-icon {
-  font-size: 52rpx;
-  line-height: 1;
+.fs-sos {
+  font-size: 48rpx;
+  color: #b71c1c;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 1rpx;
+  /* 白色描边光晕：保证深红字在粉红玻璃上清晰醒目 */
+  text-shadow:
+    0 1rpx 0 rgba(255, 255, 255, 0.95),
+    0 -1rpx 0 rgba(255, 255, 255, 0.95),
+    1rpx 0 0 rgba(255, 255, 255, 0.9),
+    -1rpx 0 0 rgba(255, 255, 255, 0.9),
+    0 2rpx 5rpx rgba(255, 255, 255, 0.8);
 }
 
 .fs-text {
-  font-size: 26rpx;
-  color: #ffffff;
-  font-weight: 800;
-  margin-top: 2rpx;
-  letter-spacing: 1rpx;
-  text-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.25);
+  font-size: 34rpx;
+  color: #c62828;
+  font-weight: 900;
+  margin-top: 4rpx;
+  letter-spacing: 3rpx;
+  /* 白色描边光晕：同上 */
+  text-shadow:
+    0 1rpx 0 rgba(255, 255, 255, 0.95),
+    0 -1rpx 0 rgba(255, 255, 255, 0.95),
+    1rpx 0 0 rgba(255, 255, 255, 0.9),
+    -1rpx 0 0 rgba(255, 255, 255, 0.9),
+    0 2rpx 5rpx rgba(255, 255, 255, 0.8);
 }
 
 /* 长按倒数秒数 */

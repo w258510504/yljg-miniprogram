@@ -11,7 +11,7 @@
       <view class="fs-count">{{remainSec}}</view>
     </block>
     <block wx:else>
-      <view class="fs-icon">🆘</view>
+      <view class="fs-sos">SOS</view>
       <view class="fs-text">求助</view>
     </block>
   </view>
