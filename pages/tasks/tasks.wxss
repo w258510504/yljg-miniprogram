@@ -3,7 +3,13 @@
  * ================================================================ */
 
 page {
-  background: #f7f8fa;
+  background:
+    radial-gradient(circle at 82% 6%, rgba(120,160,240,0.22), rgba(120,160,240,0) 42%),
+    radial-gradient(circle at 8% 28%, rgba(120,160,240,0.15), rgba(120,160,240,0) 40%),
+    radial-gradient(circle at 76% 82%, rgba(160,190,255,0.18), rgba(160,190,255,0) 42%),
+    repeating-linear-gradient(115deg, rgba(255,255,255,0.06) 0 4rpx, transparent 4rpx 36rpx),
+    linear-gradient(180deg, #cfdffa 0%, #e4edfc 45%, #f5f8fd 100%);
+  background-attachment: fixed;
 }
 
 .container {
@@ -13,7 +19,8 @@ page {
 
 /* ===== 顶部栏 ===== */
 .header {
-  background: white;
+  background: transparent;
+  box-shadow: none;
   padding: 0 16px 12px;
 }
 
@@ -40,7 +47,7 @@ page {
 .header-title {
   font-size: 18px;
   font-weight: 800;
-  color: #1a1a1a;
+  color: #1c2e55;
   letter-spacing: 2px;
 }
 
@@ -70,8 +77,8 @@ page {
 
 .section-title {
   font-size: 16px;
-  font-weight: 700;
-  color: #1a1a1a;
+  font-weight: 800;
+  color: #1c2e55;
 }
 
 .section-sub {
@@ -81,14 +88,18 @@ page {
 
 .section-more {
   font-size: 13px;
-  color: #ff9500;
+  color: #e6a23c;
   font-weight: 600;
 }
 
 /* ===== 精选服务横向滚动 ===== */
 .featured-section {
-  background: white;
-  margin-bottom: 8px;
+  background: rgba(255,255,255,0.92);
+  margin: 24rpx 24rpx 16rpx;
+  border: 1rpx solid #dfe7f5;
+  border-radius: 24rpx;
+  box-shadow: 0 6rpx 20rpx rgba(60,90,150,0.07);
+  overflow: hidden;
 }
 
 .featured-scroll {
@@ -187,8 +198,12 @@ page {
 
 /* ===== 员工展示 ===== */
 .caregiver-section {
-  background: white;
-  margin-bottom: 8px;
+  background: rgba(255,255,255,0.92);
+  margin: 24rpx 24rpx 16rpx;
+  border: 1rpx solid #dfe7f5;
+  border-radius: 24rpx;
+  box-shadow: 0 6rpx 20rpx rgba(60,90,150,0.07);
+  overflow: hidden;
 }
 
 .role-tabs {
@@ -288,8 +303,12 @@ page {
 
 /* ===== 全部分类 ===== */
 .categories-section {
-  background: white;
-  margin-bottom: 8px;
+  background: rgba(255,255,255,0.92);
+  margin: 24rpx 24rpx 16rpx;
+  border: 1rpx solid #dfe7f5;
+  border-radius: 24rpx;
+  box-shadow: 0 6rpx 20rpx rgba(60,90,150,0.07);
+  overflow: hidden;
 }
 
 .filter-tabs {
@@ -387,7 +406,12 @@ page {
 
 /* ===== 热门服务列表 ===== */
 .hot-services-section {
-  background: white;
+  background: rgba(255,255,255,0.92);
+  margin: 24rpx 24rpx 16rpx;
+  border: 1rpx solid #dfe7f5;
+  border-radius: 24rpx;
+  box-shadow: 0 6rpx 20rpx rgba(60,90,150,0.07);
+  overflow: hidden;
   padding-bottom: 16px;
 }
 
@@ -470,7 +494,7 @@ page {
 
 .si-pts {
   font-size: 13px;
-  color: #9c27b0;
+  color: #4a6bd6;
   font-weight: 600;
 }
 

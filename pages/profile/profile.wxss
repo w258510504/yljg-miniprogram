@@ -1,16 +1,24 @@
 /* ===== 我的 v2.1 - 精致适老化 ===== */
 
-.page { background: #fafbfc; }
+page, .page {
+  background:
+    radial-gradient(circle at 82% 6%, rgba(120,160,240,0.22), rgba(120,160,240,0) 42%),
+    radial-gradient(circle at 8% 28%, rgba(120,160,240,0.15), rgba(120,160,240,0) 40%),
+    radial-gradient(circle at 76% 82%, rgba(160,190,255,0.18), rgba(160,190,255,0) 42%),
+    repeating-linear-gradient(115deg, rgba(255,255,255,0.06) 0 4rpx, transparent 4rpx 36rpx),
+    linear-gradient(180deg, #cfdffa 0%, #e4edfc 45%, #f5f8fd 100%);
+  background-attachment: fixed;
+}
 
 .container {
   padding-bottom: calc(env(safe-area-inset-bottom) + 70px);
-  background: #fafbfc;
+  background: transparent;
   min-height: 100vh;
 }
 
 /* ===== 用户信息头部 ===== */
 .user-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #5b8def 0%, #3a5fb0 100%);
   padding: 48px 16px 80px;
   position: relative;
   overflow: hidden;
@@ -97,7 +105,7 @@
 .stat-value {
   font-size: 22px;
   font-weight: 800;
-  color: #667eea;
+  color: #4a6bd6;
   margin-bottom: 4px;
 }
 
@@ -137,14 +145,14 @@
 
 .login-btn {
   display: inline-block;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #5b8def 0%, #3a5fb0 100%);
   color: white;
   padding: 12px 48px;
   border-radius: 22px;
   font-size: 15px;
   font-weight: 700;
   border: none;
-  box-shadow: 0 3px 12px rgba(102, 126, 234, 0.35);
+  box-shadow: 0 3px 12px rgba(58, 95, 176, 0.35);
 }
 
 .login-btn::after {
@@ -158,8 +166,8 @@
 
 .section-title-text {
   font-size: 15px;
-  font-weight: 700;
-  color: #2d3748;
+  font-weight: 800;
+  color: #1c2e55;
   margin-bottom: 10px;
   padding-left: 4px;
 }
@@ -204,7 +212,7 @@
 }
 
 .menu-icon.icon-order {
-  background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+  background: linear-gradient(135deg, #a8c5fd, #6c9bf2);
 }
 
 .menu-icon.icon-device {
@@ -350,6 +358,6 @@
 }
 
 .form-btn.save {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #5b8def 0%, #3a5fb0 100%);
   color: white;
 }
