@@ -72,7 +72,10 @@ function report(lat, lng) {
   const now = Date.now();
   if (now - lastReportAt < REPORT_THROTTLE) return;
   lastReportAt = now;
+  // 原有：SOS「5 公里内就近通知」救援人员位置
   api.reportRescuerLocation(lat, lng, currentType).catch(() => {});
+  // 新增（阶段 B）：同步上报到社区大屏实时位置层，服务人员/志愿者"打开定位(待命)"后即在屏幕上显示
+  api.request({ url: '/api/location/heartbeat', method: 'POST', data: { lat, lng } }).catch(() => {});
 }
 
 function getLocationAndReport() {
