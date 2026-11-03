@@ -130,6 +130,14 @@ Page({
     this.setData({ [`editForm.${field}`]: e.detail.value });
   },
 
+  // 微信昵称快速填入（input type=nickname 的 bind:nickname 事件）
+  onNickname(e) {
+    const nick = e.detail && e.detail.nickname;
+    if (nick) {
+      this.setData({ 'editForm.name': nick });
+    }
+  },
+
   async saveEdit() {
     const { name, phone } = this.data.editForm;
     if (!name.trim()) {

@@ -19,6 +19,10 @@ Component({
   lifetimes: {
     attached() {
       this.initPosition();
+    },
+    detached() {
+      if (this._holdTimer) { clearTimeout(this._holdTimer); this._holdTimer = null; }
+      if (this._pressTimer) { clearInterval(this._pressTimer); this._pressTimer = null; }
     }
   },
 
@@ -59,17 +63,25 @@ Component({
       this.startY = t.clientY;
       this.moved = false;
       this._touchStart = Date.now();
-      // 按下即开始长按计时（满 3 秒触发）
-      this.startPress();
+      // 先进入"按住预备"：连续按住满 350ms 且未移动，才进入 3 秒倒数发报，
+      // 避免手指一碰/轻微蹭到就触发倒计时（灵敏度过高问题）
+      if (this._holdTimer) { clearTimeout(this._holdTimer); this._holdTimer = null; }
+      this._holdTimer = setTimeout(() => {
+        this._holdTimer = null;
+        if (!this.moved && !this.data.dragging && !this._pressFired) {
+          this.startPress();
+        }
+      }, 350);
     },
 
     onTouchMove(e) {
       const t = e.touches[0];
       const dx = t.clientX - this.startX;
       const dy = t.clientY - this.startY;
-      // 移动超过 8px 判定为拖动 → 取消长按，转为挪位置
-      if (!this.moved && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+      // 移动超过 10px 判定为拖动 → 取消预备/长按，转为挪位置
+      if (!this.moved && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
         this.moved = true;
+        if (this._holdTimer) { clearTimeout(this._holdTimer); this._holdTimer = null; }
         this.cancelPress();
       }
       if (!this.moved) return;
@@ -87,6 +99,9 @@ Component({
     },
 
     onTouchEnd() {
+      // 清理预备计时器
+      if (this._holdTimer) { clearTimeout(this._holdTimer); this._holdTimer = null; }
+
       if (this.data.dragging) {
         // 拖动结束，保存位置
         wx.setStorageSync('floatingSosPos', {
@@ -103,17 +118,11 @@ Component({
       }
 
       if (this.data.pressing) {
-        // 中途松手（未满足 3 秒）：短按进求助页，长按未满足提示
+        // 倒数期间松手（未满足 3 秒）→ 取消，提示需长按满 3 秒
         this.cancelPress();
-        const dur = Date.now() - this._touchStart;
-        if (dur < 350) {
-          // 轻点 → 进入求助页
-          wx.navigateTo({ url: '/pages/emergency/sos/sos' });
-        } else {
-          wx.showToast({ title: '需长按满 3 秒', icon: 'none' });
-        }
+        wx.showToast({ title: '需长按满 3 秒', icon: 'none' });
       } else {
-        // 兜底：普通轻点进求助页
+        // 预备期内松手（轻点）→ 进入求助页
         wx.navigateTo({ url: '/pages/emergency/sos/sos' });
       }
     },

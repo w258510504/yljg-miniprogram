@@ -183,7 +183,7 @@
       
       <view class="form-group">
         <text class="form-label">姓名</text>
-        <input class="form-input" placeholder="请输入姓名" value="{{editForm.name}}" bindinput="onInputChange" data-field="name" />
+        <input class="form-input" type="nickname" placeholder="点此快速填入微信昵称" value="{{editForm.name}}" bindinput="onInputChange" bind:nickname="onNickname" data-field="name" />
       </view>
       <view class="form-group">
         <text class="form-label">手机号</text>
