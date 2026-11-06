@@ -1,0 +1,32 @@
+<!-- 我的套餐订单 -->
+<page-nav title="我的套餐订单"></page-nav>
+
+<view class="page">
+  <view class="head-tip">这里只显示您在平台统一下单的套餐记录；门店接单后会按订单中填写的电话与您联系确认。</view>
+
+  <view wx:if="{{loading}}" class="empty">加载中…</view>
+
+  <block wx:elif="{{orders.length}}">
+    <view wx:for="{{orders}}" wx:key="id" class="order-card">
+      <view class="order-top">
+        <view class="order-no">订单号 {{item.orderNo}}</view>
+        <view class="status {{item.statusCls}}">{{item.statusText}}</view>
+      </view>
+      <view class="order-name">{{item.packageName}}</view>
+      <view class="order-row">服务门店：{{item.storeName}}</view>
+      <view class="order-row">期望时间：{{item.serviceDate}} {{item.serviceTime}}</view>
+      <view class="order-bottom">
+        <view class="order-price">{{item.price}} {{item.priceUnit}} <text wx:if="{{item.quantity > 1}}">× {{item.quantity}}</text></view>
+        <view class="order-time">{{item.createdAt}}</view>
+      </view>
+    </view>
+  </block>
+
+  <view wx:else class="empty">
+    <view class="empty-title">还没有套餐订单</view>
+    <view class="empty-sub">选好门店和套餐，在平台统一下单即可</view>
+    <view class="empty-btn" bindtap="goPackages">去看看套餐</view>
+  </view>
+
+  <view class="fine">套餐费用以入户评估、签订服务协议为准，本页不提供在线支付。</view>
+</view>

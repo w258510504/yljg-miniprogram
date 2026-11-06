@@ -2,6 +2,7 @@
 // 服务详情页 v2.0 2026-07-16 服务详情完整内容版
 const { getServiceDetail } = require('../../utils/api');
 const PKG = require('../../utils/package-data');
+const STORE = require('../../utils/package-store');
 
 // 8个分类ID → 中文名称映射（审核友好显示名）
 const CAT_NAMES = {
@@ -91,6 +92,12 @@ Page({
           },
           categoryName: catName,
           relatedPackages: PKG.matchByServiceName(svc.name || ''),
+        });
+
+        // SaaS：门店自定义套餐价格/关键词合并后再刷新「相关套餐」卡片
+        const self = this;
+        STORE.ensure().then(function () {
+          self.setData({ relatedPackages: PKG.matchByServiceName(svc.name || '') });
         });
 
         console.log('[service-detail] 加载成功:', svc.name, '| 分类:', catName);

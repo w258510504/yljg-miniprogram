@@ -1,13 +1,14 @@
 /**
- * 养老服务套餐数据（对外价格公示）
+ * 养老服务套餐数据（SaaS 平台默认模板）
  * 来源：鹿邑县银铃港湾养老运营管理有限公司《养老服务价格公示（对外报价单）》
  *
- * 设计说明：
- * 1. 纯前端结构化配置，不依赖后端接口与数据库，小程序上传后即可展示；
- * 2. 后续如需运营侧改价，把 getPackages() 换成 api.request('/api/...') 即可，页面代码零改动；
- * 3. 涉及政策补助的表述统一采用中性写法，价格与优惠信息完整保留，
- *    具体以入户评估、签订服务协议为准；
- * 4. 套餐只做展示 + 咨询/预约，不做在线支付。
+ * 设计说明（2026-11-06 SaaS 改造）：
+ * 1. 这里只保留「平台默认套餐模板」，不含任何门店名称、地址、电话、微信号、二维码；
+ * 2. 门店名称 / 地址 / 营业时间 / 套餐价格 / 服务明细，一律由
+ *    GET /api/saas/public/config?storeId=xxx 下发，经 applyStoreConfig() 覆盖；
+ * 3. 接口不可用（旧后端 / 断网）时自动回落到平台默认模板，页面仍可正常浏览；
+ * 4. 公共频道不展示门店联系方式，统一引导到平台在线下单页；
+ * 5. 本页不做在线支付，订单由 /api/saas/orders 统一落库，供平台后续分账结算。
  */
 
 // 5 个主套餐，按「照护强度」从轻到重分层；每个套餐可带 1 个升级档
@@ -199,39 +200,88 @@ const COMPARE = {
   ]
 };
 
+// 平台默认公示文案：不含任何门店专属信息，门店数据由接口覆盖
 const NOTES = {
   lead: '为什么找我们？因为我们把价格做到了实处——请一位护工 5500～6000 元/月，我们的全失能照护包只要 4680 元，符合条件办理专项补助后只要 3880 元。省钱，还不减服务。',
   subsidyTitle: '关于专项服务补助',
   subsidy: '符合条件的老人，服务费可按 50% 抵扣，每月最高抵 800 元。具体能不能用、能抵多少，以当地政策为准，我们帮您办手续、跑流程，不让您多跑一趟。',
-  brand: '鹿邑县银铃港湾养老运营管理有限公司',
+  brand: '银龄时光 · 社区养老服务',
   slogan: '专业照护 · 实在价格 · 就在您身边',
-  addr: '地址：紫气大道东段老干部活动中心',
-  hours: '营业时间：每天 8:00 – 18:00',
-  disclaimer: '以上为服务价格公示，具体服务内容与最终价格以入户评估、签订服务协议为准；价格如有调整，以最新公示为准。本公司不收取任何未公示费用。',
-  noOnlinePay: '本页仅作服务与价格公示，不提供在线付款；咨询、预约上门评估请通过页面底部联系方式。'
+  addr: '',
+  hours: '',
+  storeName: '',
+  storeId: 0,
+  disclaimer: '以上为服务价格公示，具体服务内容与最终价格以入户评估、签订服务协议为准；价格如有调整，以最新公示为准。平台不收取任何未公示费用。',
+  noOnlinePay: '套餐统一在平台在线预约下单，由您选择的门店接单服务；本页不公开展示门店联系电话。',
+  orderTip: '所有套餐都在平台统一下单，服务由您选择的门店承接'
 };
 
-const CONTACT = {
-  phone: '18056723466',
-  label: '咨询 / 预约上门评估',
-  hint: '微信同号，随时可以找我们'
-};
+// 运行态：接口下发的门店配置覆盖平台默认模板
+let ACTIVE_PACKAGES = PACKAGES.map(function (p) { return Object.assign({}, p); });
+let STORE_INFO = null;
+let ORDER_ENABLED = true;
 
-function getPackages() { return PACKAGES; }
-function getPackageById(id) { return PACKAGES.find(function (p) { return p.id === id; }) || null; }
+/**
+ * 合并门店配置（接口 /api/saas/public/config 的 data）
+ * - packages：门店自定义项，按 id 覆盖；status=false 视为已下架，不展示
+ * - notes / store：门店名称、地址、营业时间，绝不返回电话与二维码
+ */
+function applyStoreConfig(cfg) {
+  if (!cfg || typeof cfg !== 'object') return;
+  const list = Array.isArray(cfg.packages) ? cfg.packages : [];
+  ACTIVE_PACKAGES = PACKAGES.map(function (base) {
+    const o = list.filter(function (x) { return x && x.id === base.id; })[0];
+    if (!o) return Object.assign({}, base);
+    const merged = Object.assign({}, base);
+    Object.keys(o).forEach(function (k) {
+      if (k === 'id' || k === 'custom' || k === 'status') return;
+      if (o[k] !== undefined && o[k] !== null && o[k] !== '') merged[k] = o[k];
+    });
+    if (o.status === false) merged._off = true;
+    return merged;
+  }).filter(function (p) { return !p._off; });
+
+  STORE_INFO = cfg.store || null;
+  ORDER_ENABLED = cfg.orderEnabled !== false;
+  const n = cfg.notes || {};
+  Object.keys(n).forEach(function (k) { if (n[k] !== undefined && n[k] !== null) NOTES[k] = n[k]; });
+  if (STORE_INFO) {
+    NOTES.brand = STORE_INFO.name || NOTES.brand;
+    NOTES.storeName = STORE_INFO.name || '';
+    NOTES.storeId = STORE_INFO.id || 0;
+  }
+}
+
+/** 恢复平台默认模板（切换门店 / 接口失败时调用） */
+function resetStoreConfig() {
+  ACTIVE_PACKAGES = PACKAGES.map(function (p) { return Object.assign({}, p); });
+  STORE_INFO = null;
+  ORDER_ENABLED = true;
+  NOTES.brand = '银龄时光 · 社区养老服务';
+  NOTES.addr = '';
+  NOTES.hours = '';
+  NOTES.storeName = '';
+  NOTES.storeId = 0;
+}
+
+function getPackages() { return ACTIVE_PACKAGES; }
+function getPackageById(id) { return ACTIVE_PACKAGES.find(function (p) { return p.id === id; }) || null; }
 function getTiers() { return TIERS; }
 function getCompare() { return COMPARE; }
+function getStoreInfo() { return STORE_INFO; }
+function isOrderEnabled() { return ORDER_ENABLED; }
+function hasStore() { return !!(STORE_INFO && STORE_INFO.id); }
 
 // 供单项服务详情页做「相关套餐」匹配：按关键词命中，返回前 2 个套餐的精简卡片
 function matchByServiceName(name) {
   var text = String(name || '');
-  var scored = PACKAGES.map(function (p) {
-    var hit = p.keywords.filter(function (k) { return text.indexOf(k) >= 0; }).length;
+  var scored = ACTIVE_PACKAGES.map(function (p) {
+    var hit = (p.keywords || []).filter(function (k) { return text.indexOf(k) >= 0; }).length;
     return { pkg: p, hit: hit };
   }).filter(function (x) { return x.hit > 0; });
   // 服务名没命中关键词时，兜底给入门 + 主推两个方案，保证详情页始终有向上引导
   if (!scored.length) {
-    scored = PACKAGES.slice(0, 2).map(function (p) { return { pkg: p, hit: 0 }; });
+    scored = ACTIVE_PACKAGES.slice(0, 2).map(function (p) { return { pkg: p, hit: 0 }; });
   }
   scored.sort(function (a, b) { return b.hit - a.hit || a.pkg.level - b.pkg.level; });
   return scored.slice(0, 2).map(function (x) {
@@ -245,6 +295,10 @@ module.exports = {
   getTiers: getTiers,
   getCompare: getCompare,
   matchByServiceName: matchByServiceName,
-  NOTES: NOTES,
-  CONTACT: CONTACT
+  applyStoreConfig: applyStoreConfig,
+  resetStoreConfig: resetStoreConfig,
+  getStoreInfo: getStoreInfo,
+  isOrderEnabled: isOrderEnabled,
+  hasStore: hasStore,
+  NOTES: NOTES
 };

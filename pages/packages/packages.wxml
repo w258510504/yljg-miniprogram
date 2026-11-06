@@ -1,13 +1,25 @@
-<!-- 服务套餐频道页：价格公示 + 分层套餐 + 对比 + 咨询 -->
+<!-- 服务套餐频道页：按门店动态价格公示 + 统一在线下单 -->
 <page-nav title="服务套餐"></page-nav>
 
 <view class="page">
-  <!-- 品牌与公示说明 -->
+  <!-- 品牌与公示说明（门店名来自后端） -->
   <view class="hero">
     <view class="hero-brand">{{notes.brand}}</view>
     <view class="hero-title">养老服务价格公示</view>
     <view class="hero-slogan">{{notes.slogan}}</view>
     <view class="hero-lead">{{notes.lead}}</view>
+  </view>
+
+  <!-- 当前服务门店：只展示门店名/地址/时间，不含电话与二维码 -->
+  <view class="store-strip">
+    <view class="store-strip-main">
+      <view class="store-strip-title">当前服务门店</view>
+      <view class="store-strip-name">{{hasStore ? storeName : '尚未选择服务门店'}}</view>
+      <view wx:if="{{hasStore && storeAddr}}" class="store-strip-line">{{storeAddr}}</view>
+      <view wx:if="{{hasStore && storeHours}}" class="store-strip-line">服务时间：{{storeHours}}</view>
+      <view wx:if="{{!hasStore}}" class="store-strip-line">选择门店后，价格与服务内容按该门店展示</view>
+    </view>
+    <view class="store-strip-btn" catchtap="openPicker">切换门店</view>
   </view>
 
   <!-- 分层筛选 -->
@@ -90,24 +102,37 @@
     <view class="note-text">{{notes.subsidy}}</view>
   </view>
 
-  <!-- 联系方式 -->
-  <view class="contact-card">
-    <view class="contact-label">{{contact.label}}</view>
-    <view class="contact-phone">{{contact.phone}}</view>
-    <view class="contact-hint">{{contact.hint}}</view>
-    <view class="contact-line">{{notes.addr}}</view>
-    <view class="contact-line">{{notes.hours}}</view>
+  <!-- 统一下单说明（替代原「电话/微信」联系卡） -->
+  <view class="order-note">
+    <view class="order-note-title">怎么办理？</view>
+    <view class="order-note-text">{{notes.orderTip}}</view>
+    <view class="order-note-text">{{notes.noOnlinePay}}</view>
+    <view wx:if="{{hasStore && storeAddr}}" class="order-note-line">服务地址：{{storeAddr}}</view>
   </view>
 
   <view class="fine">{{notes.disclaimer}}</view>
-  <view class="fine">{{notes.noOnlinePay}}</view>
 
   <view class="more-link" bindtap="goServices">按次预约单项服务，去「颐养到家」 ›</view>
 
   <view class="bottom-placeholder"></view>
 </view>
 
+<!-- 底部统一在线下单，不再有拨号/复制微信 -->
 <view class="bottom-bar">
-  <view class="cta-copy" bindtap="copyWechat">复制微信</view>
-  <view class="cta-call" bindtap="callPhone">电话咨询 · 预约上门评估</view>
+  <view class="cta-secondary" bindtap="goMyOrders">我的订单</view>
+  <view class="cta-order" bindtap="goOrder">{{orderEnabled ? '立即在线预约下单' : '暂不可下单'}}</view>
+</view>
+
+<!-- 门店选择浮层 -->
+<view wx:if="{{showPicker}}" class="picker-mask" bindtap="closePicker">
+  <view class="picker-panel" catchtap="noop">
+    <view class="picker-head">选择服务门店<text class="picker-close" catchtap="closePicker">✕</text></view>
+    <view class="picker-tip">价格与服务内容按所选门店展示，下单后由该门店接单服务</view>
+    <scroll-view class="picker-list" scroll-y>
+      <view wx:for="{{storeList}}" wx:key="id" class="picker-item" bindtap="pickStore" data-id="{{item.id}}" data-name="{{item.name}}">
+        <view class="picker-item-name">{{item.name}}</view>
+        <view class="picker-item-addr">{{item.address || ''}}</view>
+      </view>
+    </scroll-view>
+  </view>
 </view>

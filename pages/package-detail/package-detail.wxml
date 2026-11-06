@@ -1,4 +1,4 @@
-<!-- 套餐详情页 -->
+<!-- 套餐详情页：门店动态价格 + 统一在线下单 -->
 <page-nav title="套餐详情"></page-nav>
 
 <view class="page" wx:if="{{pkg}}">
@@ -27,6 +27,17 @@
     <view class="d-audience">适合：{{pkg.audience}}</view>
   </view>
 
+  <!-- 当前服务门店（不含电话/二维码） -->
+  <view class="d-store">
+    <view class="d-store-main">
+      <view class="d-store-title">服务门店</view>
+      <view class="d-store-name">{{hasStore ? storeName : '尚未选择服务门店'}}</view>
+      <view wx:if="{{hasStore && storeAddr}}" class="d-store-line">{{storeAddr}}</view>
+      <view wx:if="{{hasStore && storeHours}}" class="d-store-line">服务时间：{{storeHours}}</view>
+    </view>
+    <view class="d-store-btn" catchtap="openPicker">切换</view>
+  </view>
+
   <view class="d-section">
     <view class="d-title">服务内容<text class="d-count">共 {{pkg.itemCount}} 项</text></view>
     <view wx:for="{{pkg.items}}" wx:key="*this" class="d-item">
@@ -37,7 +48,7 @@
   <view wx:if="{{pkg.upgrade}}" class="d-upgrade">
     <view class="d-upgrade-head">{{pkg.upgrade.name}}<text class="d-upgrade-price">{{pkg.upgrade.price}} {{pkg.upgrade.priceUnit}}</text></view>
     <view class="d-upgrade-desc">{{pkg.upgrade.desc}}</view>
-    <view class="d-upgrade-hint">升级档同样欢迎来电咨询，我们按老人实际情况帮您选</view>
+    <view class="d-upgrade-hint">可在下单页备注中说明需要升级档，由门店与您确认</view>
   </view>
 
   <view wx:if="{{pkg.tip}}" class="d-tip">{{pkg.tip}}</view>
@@ -71,21 +82,33 @@
     </scroll-view>
   </view>
 
-  <view class="d-contact">
-    <view class="d-contact-label">{{contact.label}}</view>
-    <view class="d-contact-phone">{{contact.phone}}</view>
-    <view class="d-contact-hint">{{contact.hint}}</view>
-    <view class="d-contact-line">{{notes.addr}}</view>
-    <view class="d-contact-line">{{notes.hours}}</view>
+  <!-- 统一下单说明（替代原电话/微信联系卡） -->
+  <view class="d-ordernote">
+    <view class="d-ordernote-title">怎么办理？</view>
+    <view class="d-ordernote-text">{{notes.orderTip}}</view>
+    <view class="d-ordernote-text">{{notes.noOnlinePay}}</view>
+    <view wx:if="{{hasStore && storeAddr}}" class="d-ordernote-line">服务地址：{{storeAddr}}</view>
   </view>
 
   <view class="fine">{{notes.disclaimer}}</view>
-  <view class="fine">{{notes.noOnlinePay}}</view>
 
   <view class="bottom-placeholder"></view>
 </view>
 
 <view class="bottom-bar">
-  <view class="cta-copy" bindtap="copyWechat">复制微信</view>
-  <view class="cta-call" bindtap="callPhone">电话咨询 · 预约上门评估</view>
+  <view class="cta-secondary" bindtap="goMyOrders">我的订单</view>
+  <view class="cta-order" bindtap="goOrder">{{orderEnabled ? '立即在线预约下单' : '暂不可下单'}}</view>
+</view>
+
+<view wx:if="{{showPicker}}" class="picker-mask" bindtap="closePicker">
+  <view class="picker-panel" catchtap="noop">
+    <view class="picker-head">选择服务门店<text class="picker-close" catchtap="closePicker">✕</text></view>
+    <view class="picker-tip">价格与服务内容按所选门店展示，下单后由该门店接单服务</view>
+    <scroll-view class="picker-list" scroll-y>
+      <view wx:for="{{storeList}}" wx:key="id" class="picker-item" bindtap="pickStore" data-id="{{item.id}}" data-name="{{item.name}}">
+        <view class="picker-item-name">{{item.name}}</view>
+        <view class="picker-item-addr">{{item.address || ''}}</view>
+      </view>
+    </scroll-view>
+  </view>
 </view>

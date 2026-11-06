@@ -59,9 +59,12 @@
   <view class="tip-section">
     <view class="tip-card">
       <view class="tip-icon">💡</view>
-      <view class="tip-text">服务时间：周一至周日 09:00-21:00，非服务时间可通过微信公众号留言，我们将在工作日第一时间回复。</view>
+      <view class="tip-text">办理套餐、预约服务请统一在平台在线下单，由您选择的门店接单服务；页面不公示门店电话。</view>
     </view>
   </view>
+
+  <!-- 统一在线下单入口 -->
+  <view class="order-guide" bindtap="goOrder">选择门店 · 在线预约下单 ›</view>
 
   <!-- 底部一键拨打 -->
   <view class="call-section">

@@ -243,3 +243,15 @@
   font-size: 17px;
   font-weight: 900;
 }
+
+.order-guide {
+  margin: 16px 20px 8px;
+  padding: 14px 0;
+  text-align: center;
+  background: #fff7ea;
+  border: 1px solid #ffd9a8;
+  border-radius: 12px;
+  color: #c47a12;
+  font-size: 15px;
+  font-weight: 700;
+}

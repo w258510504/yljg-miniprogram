@@ -1,8 +1,10 @@
 /**
- * 服务套餐频道页
- * 数据来自 utils/package-data.js（纯前端配置，后续可平滑替换为接口）
+ * 服务套餐频道页（SaaS）
+ * 套餐模板在 utils/package-data.js；门店名称/地址/价格由 package-store 从后端合并。
+ * 公共频道不展示门店电话与二维码，统一引导在线下单。
  */
 const PKG = require('../../utils/package-data');
+const STORE = require('../../utils/package-store');
 
 function decorate(list) {
   return list.map(function (p) {
@@ -22,10 +24,10 @@ function decorate(list) {
       subsidyText: p.subsidyText,
       audience: p.audience,
       summary: p.summary,
-      itemCount: p.items.length,
-      previewItems: p.items.slice(0, 4),
-      restItems: p.items.slice(4),
-      hasMore: p.items.length > 4,
+      itemCount: (p.items || []).length,
+      previewItems: (p.items || []).slice(0, 4),
+      restItems: (p.items || []).slice(4),
+      hasMore: (p.items || []).length > 4,
       hasUpgrade: !!p.upgrade
     };
   });
@@ -39,24 +41,59 @@ Page({
     expandedId: '',
     compare: null,
     notes: null,
-    contact: null
+    storeName: '',
+    storeAddr: '',
+    storeHours: '',
+    hasStore: false,
+    orderEnabled: true,
+    showPicker: false,
+    storeList: []
   },
 
   onLoad: function () {
-    this.setData({
-      tiers: PKG.getTiers(),
-      displayPackages: decorate(PKG.getPackages()),
-      compare: PKG.getCompare(),
+    this.setData({ tiers: PKG.getTiers(), compare: PKG.getCompare(), notes: PKG.NOTES });
+    this._loaded = true;
+    this.load();
+  },
+
+  onShow: function () {
+    // 从下单页选完门店返回时刷新（ensure 有缓存，不重复请求）
+    if (this._loaded) STORE.ensure().then(this.refresh.bind(this));
+    this._loaded = true;
+  },
+
+  refresh: function () {
+    const self = this;
+    const all = PKG.getPackages();
+    const key = self.data.activeTier;
+    const list = key === 'all' ? all : all.filter(function (p) { return p.tierShort === key; });
+    const info = PKG.getStoreInfo();
+    self.setData({
+      displayPackages: decorate(list),
       notes: PKG.NOTES,
-      contact: PKG.CONTACT
+      storeName: info ? (info.name || '') : '',
+      storeAddr: info ? (info.address || '') : '',
+      storeHours: info ? (info.businessHours || '') : '',
+      hasStore: !!(info && info.id),
+      orderEnabled: PKG.isOrderEnabled()
     });
+  },
+
+  load: function () {
+    const self = this;
+    return STORE.ensure().then(function () { self.refresh(); });
+  },
+
+  // 初次进入与切换门店后都走这里
+  onPullDownRefresh: function () {
+    STORE.invalidate();
+    this.load().then(function () { wx.stopPullDownRefresh(); });
   },
 
   onFilter: function (e) {
     const key = e.currentTarget.dataset.key;
-    const all = PKG.getPackages();
-    const list = key === 'all' ? all : all.filter(function (p) { return p.tierShort === key; });
-    this.setData({ activeTier: key, expandedId: '', displayPackages: decorate(list) });
+    this.setData({ activeTier: key, expandedId: '' });
+    this.refresh();
   },
 
   toggleItems: function (e) {
@@ -68,15 +105,37 @@ Page({
     wx.navigateTo({ url: '/pages/package-detail/package-detail?id=' + e.currentTarget.dataset.id });
   },
 
-  callPhone: function () {
-    wx.makePhoneCall({ phoneNumber: PKG.CONTACT.phone, fail: function () {} });
+  goOrder: function () {
+    wx.navigateTo({ url: '/pages/package-order/package-order' });
   },
 
-  copyWechat: function () {
-    wx.setClipboardData({
-      data: PKG.CONTACT.phone,
-      success: function () { wx.showToast({ title: '微信号已复制', icon: 'none' }); }
+  goMyOrders: function () {
+    wx.navigateTo({ url: '/pages/package-orders/package-orders' });
+  },
+
+  openPicker: function () {
+    const self = this;
+    STORE.loadStores().then(function (list) {
+      if (!list.length) {
+        wx.showToast({ title: '暂无可选门店，请稍后再试', icon: 'none' });
+        return;
+      }
+      self.setData({ storeList: list, showPicker: true });
     });
+  },
+
+  closePicker: function () { this.setData({ showPicker: false }); },
+
+  noop: function () {},
+
+  pickStore: function (e) {
+    const id = e.currentTarget.dataset.id;
+    const name = e.currentTarget.dataset.name;
+    STORE.setCurrentStore(id, name);
+    STORE.invalidate();
+    this.setData({ showPicker: false });
+    this.load();
+    wx.showToast({ title: '已切换至' + name, icon: 'none' });
   },
 
   goServices: function () {

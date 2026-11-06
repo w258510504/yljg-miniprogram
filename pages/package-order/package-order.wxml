@@ -1,0 +1,109 @@
+<!-- 套餐统一在线下单页 -->
+<page-nav title="在线预约下单"></page-nav>
+
+<view class="page">
+  <view class="top-tip">
+    <view class="top-tip-title">平台统一在线下单</view>
+    <view class="top-tip-text">所有套餐均由平台统一记录订单，再由您选择的门店接单服务；本页不收取费用，具体服务与价格以入户评估、签订服务协议为准。</view>
+  </view>
+
+  <!-- 服务门店 -->
+  <view class="card">
+    <view class="card-title">1. 选择服务门店 <text class="req">*</text></view>
+    <view class="select-row" bindtap="openStorePicker">
+      <view class="select-main">
+        <view class="select-name">{{storeName || '请选择服务门店'}}</view>
+        <view class="select-sub">价格与服务内容按所选门店展示</view>
+      </view>
+      <text class="select-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 套餐 -->
+  <view class="card">
+    <view class="card-title">2. 选择套餐 <text class="req">*</text></view>
+    <view class="select-row" bindtap="openPkgPicker">
+      <view class="select-main">
+        <view wx:if="{{pkg}}" class="select-name">{{pkg.icon}} {{pkg.name}}</view>
+        <view wx:if="{{pkg}}" class="select-price">{{pkg.price}} {{pkg.priceUnit}}</view>
+        <view wx:if="{{!pkg}}" class="select-name">请选择套餐</view>
+        <view class="select-sub">可在备注中说明升级档或其他需求</view>
+      </view>
+      <text class="select-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 联系人 -->
+  <view class="card">
+    <view class="card-title">3. 联系人信息 <text class="req">*</text></view>
+    <view class="field">
+      <text class="field-label">联系人</text>
+      <input class="field-input" placeholder="请填写姓名" value="{{contactName}}" bindinput="onName" />
+    </view>
+    <view class="field">
+      <text class="field-label">手机号</text>
+      <input class="field-input" type="number" maxlength="11" placeholder="用于门店回访确认" value="{{contactPhone}}" bindinput="onPhone" />
+    </view>
+    <view class="privacy-hint">您填写的手机号仅用于该订单的服务确认，不会展示在平台公共页面，也不会提供给其他门店。</view>
+  </view>
+
+  <!-- 上门时间 -->
+  <view class="card">
+    <view class="card-title">4. 期望联系 / 上门时间 <text class="req">*</text></view>
+    <picker mode="date" start="{{startDate}}" value="{{serviceDate}}" bindchange="onDate">
+      <view class="field">
+        <text class="field-label">日期</text>
+        <view class="field-value">{{serviceDate || '请选择日期'}}</view>
+        <text class="select-arrow">›</text>
+      </view>
+    </picker>
+    <picker mode="time" value="{{serviceTime}}" bindchange="onTime">
+      <view class="field">
+        <text class="field-label">时间</text>
+        <view class="field-value">{{serviceTime || '请选择时间'}}</view>
+        <text class="select-arrow">›</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 备注 -->
+  <view class="card">
+    <view class="card-title">5. 补充说明（选填）</view>
+    <textarea class="remark" placeholder="例如：老人行动不便、需要升级档、希望先做入户评估等" value="{{remark}}" bindinput="onRemark" maxlength="300" />
+  </view>
+
+  <view class="fine">提交即表示您同意平台将本订单信息提供给所选门店用于服务确认；平台不在本页收费，也不在公共频道展示门店联系方式。</view>
+
+  <view class="bottom-placeholder"></view>
+</view>
+
+<view class="bottom-bar">
+  <view class="cta-order {{submitting ? 'disabled' : ''}}" bindtap="submit">{{submitting ? '提交中...' : '确认在线下单'}}</view>
+</view>
+
+<!-- 门店选择 -->
+<view wx:if="{{showStorePicker}}" class="picker-mask" bindtap="closeStorePicker">
+  <view class="picker-panel" catchtap="noop">
+    <view class="picker-head">选择服务门店<text class="picker-close" catchtap="closeStorePicker">✕</text></view>
+    <scroll-view class="picker-list" scroll-y>
+      <view wx:for="{{storeList}}" wx:key="id" class="picker-item" bindtap="pickStore" data-id="{{item.id}}" data-name="{{item.name}}">
+        <view class="picker-item-name">{{item.name}}</view>
+        <view class="picker-item-addr">{{item.address || ''}}</view>
+      </view>
+      <view wx:if="{{!storeList.length}}" class="picker-empty">暂无可选门店，请稍后再试</view>
+    </scroll-view>
+  </view>
+</view>
+
+<!-- 套餐选择 -->
+<view wx:if="{{showPkgPicker}}" class="picker-mask" bindtap="closePkgPicker">
+  <view class="picker-panel" catchtap="noop">
+    <view class="picker-head">选择套餐<text class="picker-close" catchtap="closePkgPicker">✕</text></view>
+    <scroll-view class="picker-list" scroll-y>
+      <view wx:for="{{packageList}}" wx:key="id" class="picker-item {{packageId === item.id ? 'on' : ''}}" bindtap="pickPackage" data-id="{{item.id}}">
+        <view class="picker-item-name">{{item.icon}} {{item.name}}</view>
+        <view class="picker-item-price">{{item.price}} {{item.priceUnit}}</view>
+      </view>
+    </scroll-view>
+  </view>
+</view>

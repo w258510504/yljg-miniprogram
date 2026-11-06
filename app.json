@@ -60,7 +60,9 @@
     "pages/family-bind/family-bind",
     "pages/care-home/care-home",
     "pages/packages/packages",
-    "pages/package-detail/package-detail"
+    "pages/package-detail/package-detail",
+    "pages/package-order/package-order",
+    "pages/package-orders/package-orders"
   ],
   "window": {
     "backgroundTextStyle": "light",

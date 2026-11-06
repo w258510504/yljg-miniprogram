@@ -1,35 +1,39 @@
 // pages/contact-us/contact-us.js
 const api = require('../../utils/api');
 const { SERVICE_PHONE } = require('../../utils/constants');
+const STORE = require('../../utils/package-store');
 
 Page({
   data: {
-    // 可配置项
+    // 平台统一客服号（门店自己的电话不进公共频道）
     phone: SERVICE_PHONE,
     wechatId: 'ylgj_kefu',
-    address: '北京市朝阳区望京SOHO塔2-1808',
-    serviceHours: '周一至周五 09:00-21:00\n周六周日 09:00-18:00',
-    storeName: '银龄管家（望京店）',
-    latitude: 39.989,
-    longitude: 116.480,
+    // SaaS：门店名称/地址/营业时间一律从后端按当前选中门店读取，不再写死
+    address: '',
+    serviceHours: '',
+    storeName: '银龄时光 · 社区养老服务',
+    latitude: null,
+    longitude: null,
   },
 
   onLoad() {
     this.loadStoreInfo();
   },
 
-  // ===== 加载门店信息（从服务器） =====
+  // ===== 加载门店信息（按当前选中门店，从服务器读取） =====
+  // 只取名称/地址/营业时间/坐标；门店电话与微信号一律不进公共页面
   async loadStoreInfo() {
     try {
-      const store = await api.request({ url: '/api/store/detail/1', method: 'GET', noToken: true }).catch(() => null);
+      const storeId = STORE.currentStoreId();
+      if (!storeId) return;
+      const store = await api.request({ url: '/api/store/detail/' + storeId, method: 'GET', noToken: true }).catch(() => null);
       if (store) {
         this.setData({
-          phone: store.phone || this.data.phone,
-          address: store.address || this.data.address,
+          address: store.address || '',
           storeName: store.name || this.data.storeName,
-          latitude: store.latitude || this.data.latitude,
-          longitude: store.longitude || this.data.longitude,
-          serviceHours: store.service_hours || this.data.serviceHours,
+          latitude: store.latitude ? Number(store.latitude) : null,
+          longitude: store.longitude ? Number(store.longitude) : null,
+          serviceHours: store.business_hours || '',
         });
       }
     } catch (err) {
@@ -39,6 +43,11 @@ Page({
 
   goBack() {
     wx.navigateBack({ delta: 1, fail: () => wx.switchTab({ url: '/pages/home/home' }) });
+  },
+
+  // 统一引导到平台在线下单
+  goOrder() {
+    wx.navigateTo({ url: '/pages/package-order/package-order' });
   },
 
   // ===== 拨打电话 =====
@@ -70,6 +79,10 @@ Page({
 
   // ===== 导航到门店 =====
   onNavigateToStore() {
+    if (!this.data.latitude || !this.data.longitude) {
+      wx.showToast({ title: '该门店暂未设置坐标', icon: 'none' });
+      return;
+    }
     wx.openLocation({
       latitude: this.data.latitude,
       longitude: this.data.longitude,

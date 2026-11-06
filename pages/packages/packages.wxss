@@ -142,10 +142,29 @@ page {
 .note-title { font-size: 28rpx; font-weight: 600; color: #a05a12; margin-bottom: 10rpx; }
 .note-text { font-size: 24rpx; color: #7a5a2a; line-height: 1.8; }
 
-.contact-label { font-size: 23rpx; color: #8a97a8; }
-.contact-phone { font-size: 44rpx; font-weight: 700; color: #c0392b; margin: 6rpx 0; }
-.contact-hint { font-size: 23rpx; color: #7a8798; margin-bottom: 16rpx; }
-.contact-line { font-size: 23rpx; color: #7a8798; line-height: 1.8; }
+/* 当前服务门店：只展示门店名/地址/时间，不含任何联系方式 */
+.store-strip {
+  display: flex; align-items: center;
+  background: #fff; border-radius: 20rpx; padding: 24rpx 26rpx; margin-bottom: 22rpx;
+  border: 2rpx solid #e3ecfa;
+}
+.store-strip-main { flex: 1; min-width: 0; }
+.store-strip-title { font-size: 21rpx; color: #9aa6b6; }
+.store-strip-name { font-size: 30rpx; font-weight: 600; color: #2d3748; margin: 4rpx 0 6rpx; }
+.store-strip-line { font-size: 22rpx; color: #7a8798; line-height: 1.6; }
+.store-strip-btn {
+  flex-shrink: 0; margin-left: 16rpx; padding: 12rpx 22rpx;
+  font-size: 23rpx; color: #ff9500; border: 2rpx solid #ff9500; border-radius: 30rpx;
+}
+
+/* 统一下单说明（替代原电话/微信联系卡） */
+.order-note {
+  background: #fff; border-radius: 20rpx; padding: 28rpx 26rpx; margin-bottom: 24rpx;
+  border-left: 8rpx solid #ff9500;
+}
+.order-note-title { font-size: 28rpx; font-weight: 600; color: #a05a12; margin-bottom: 10rpx; }
+.order-note-text { font-size: 24rpx; color: #5a6879; line-height: 1.8; }
+.order-note-line { font-size: 23rpx; color: #8a97a8; margin-top: 10rpx; }
 
 .fine { font-size: 21rpx; color: #98a4b4; line-height: 1.7; margin: 16rpx 6rpx; }
 .more-link { text-align: center; font-size: 25rpx; color: #5a7fb5; padding: 20rpx 0; }
@@ -157,11 +176,32 @@ page {
   padding: 16rpx 24rpx calc(env(safe-area-inset-bottom) + 16rpx);
   background: #fff; border-top: 1rpx solid #eef2f8;
 }
-.cta-copy {
-  width: 200rpx; text-align: center; padding: 22rpx 0;
+.cta-secondary {
+  width: 190rpx; text-align: center; padding: 22rpx 0;
   font-size: 26rpx; color: #ff9500; border: 2rpx solid #ff9500; border-radius: 40rpx;
 }
-.cta-call {
+.cta-order {
   flex: 1; text-align: center; padding: 22rpx 0;
-  font-size: 27rpx; color: #fff; background: #ff9500; border-radius: 40rpx;
+  font-size: 28rpx; font-weight: 600; color: #fff; background: #ff9500; border-radius: 40rpx;
 }
+
+/* 门店选择浮层 */
+.picker-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 90;
+  background: rgba(20,30,50,.45); display: flex; align-items: flex-end;
+}
+.picker-panel {
+  width: 100%; max-height: 72vh; background: #fff;
+  border-radius: 28rpx 28rpx 0 0; padding: 30rpx 28rpx calc(env(safe-area-inset-bottom) + 28rpx);
+  box-sizing: border-box;
+}
+.picker-head { font-size: 32rpx; font-weight: 600; color: #2d3748; display: flex; justify-content: space-between; }
+.picker-close { font-size: 28rpx; color: #9aa6b6; padding: 0 10rpx; }
+.picker-tip { font-size: 22rpx; color: #8a97a8; margin: 10rpx 0 18rpx; line-height: 1.6; }
+.picker-list { max-height: 52vh; }
+.picker-item {
+  padding: 22rpx 20rpx; margin-bottom: 14rpx;
+  background: #f7f9fd; border-radius: 16rpx; border: 2rpx solid #e8eef7;
+}
+.picker-item-name { font-size: 28rpx; font-weight: 600; color: #2d3748; }
+.picker-item-addr { font-size: 22rpx; color: #8a97a8; margin-top: 6rpx; }
