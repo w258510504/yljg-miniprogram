@@ -7,9 +7,13 @@
       "getLocation": "用于紧急求助定位、推荐附近门店和服务",
       "onLocationChange": "用于紧急求助时持续定位",
       "startLocationUpdate": "用于紧急求助时持续定位",
-      "saveImageToPhotosAlbum": "用于保存服务记录截图",
+      "startLocationUpdateBackground": "用于待命接单时，即使离开小程序也能持续接收位置更新并就近响应紧急求助",
+      "saveImageToPhotosAlbum": "用于保存服务记录截图（仅写入本机相册，不读取相册内其他内容）",
       "getCamera": "用于拍摄服务照片、上传头像、问题反馈",
-      "chooseImage": "用于从相册选择照片上传头像、服务记录"
+      "chooseImage": "用于从相册选择照片上传头像、服务记录",
+      "chooseMedia": "用于拍摄或选择服务记录照片、头像与反馈图片",
+      "getWeRunData": "用于读取按天聚合步数，结合位置信号判断长者是否长时间无活动并提醒家属及附近服务人员",
+      "startRecord": "用于语音录入服务记录、备注与反馈内容（仅在用户主动录音期间使用）"
     }
   }
 }

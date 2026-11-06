@@ -65,7 +65,7 @@ Page({
         { id: 'f2', icon: '🥬', name: '蔬菜种植协助', desc: '翻地、播种、栽苗', priceText: '¥80起/天', price: 80, bgColor: '#e3f2fd', showHospital: false, tags: ['按天计费'] },
         { id: 'f3', icon: '🌱', name: '菜地日常打理', desc: '除草、浇水、施肥', priceText: '¥50/次', price: 50, bgColor: '#fff3e0', showHospital: false, tags: ['2-3小时'] },
         { id: 'f4', icon: '🐔', name: '家禽喂养', desc: '喂鸡、喂鸭等，可包月', priceText: '¥10/次', price: 10, bgColor: '#fce4ec', showHospital: false, tags: ['可包月'] },
-        { id: 'f5', icon: '🛒', name: '农产品代销', desc: '帮老人拓宽销售渠道', priceText: '佣金5-10%', price: 0, bgColor: '#e8eaf6', showHospital: false, tags: ['佣金制'] },
+        { id: 'f5', icon: '🛒', name: '农产品代销', desc: '帮老人拓宽销售渠道', priceText: '服务费5-10%', price: 0, bgColor: '#e8eaf6', showHospital: false, tags: ['服务费制'] },
         { id: 'f6', icon: '🚜', name: '农资代购', desc: '代购种子、化肥、农药', priceText: '¥20/次', price: 20, bgColor: '#fff8e1', showHospital: false, tags: ['代购'] },
       ],
       birthday: [

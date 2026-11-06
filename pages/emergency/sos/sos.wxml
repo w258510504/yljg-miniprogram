@@ -20,6 +20,12 @@
     <text class="sos-hero-sub2">系统将自动发送您的位置给紧急联系人和附近门店</text>
   </view>
 
+  <!-- 免责提示条（常驻，点开看完整声明） -->
+  <view class="sos-notice" bindtap="goSosAgreement">
+    <text class="sos-notice-icon">⚠️</text>
+    <text class="sos-notice-text">紧急呼叫不保证一定有人应答，请先绑定家属与紧急联系人。点此查看《紧急呼叫免责声明》</text>
+  </view>
+
   <!-- 紧急联系人 -->
   <view class="contacts-section">
     <view class="section-header">
@@ -103,4 +109,7 @@
     </view>
     <text class="sos-float-hint">长按 3 秒 · 自动通知家人和门店</text>
   </view>
+
+  <!-- 紧急呼叫免责声明弹层（首次呼叫前必须确认） -->
+  <sos-disclaimer id="sosDisclaimer"></sos-disclaimer>
 </view>

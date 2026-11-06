@@ -94,6 +94,21 @@
     </view>
   </view>
 
+  <!-- 服务套餐入口：首页只做引流，完整方案在独立频道页 -->
+  <view class="section">
+    <view class="pkg-entry" bindtap="goToPage" data-page="packages">
+      <view class="pkg-entry-main">
+        <view class="pkg-entry-top">
+          <text class="pkg-entry-title">服务套餐 · 价格公示</text>
+          <text class="pkg-entry-tag">5 种方案</text>
+        </view>
+        <view class="pkg-entry-sub">按月 / 按年，服务内容与价格都摆明面上</view>
+        <view class="pkg-entry-hot">主推 365 会员卡 · 每天只要 1 块钱</view>
+      </view>
+      <text class="pkg-entry-arrow">›</text>
+    </view>
+  </view>
+
   <!-- 更多服务（折叠区） -->
   <view class="section">
     <view class="more-toggle" bindtap="toggleMore">
@@ -144,7 +159,7 @@
         </view>
         <view class="guardian-entry" bindtap="goGuardianRegister">
           <text class="gd-icon">🛡️</text>
-          <text class="gd-text">成为银龄守望者 · 陪伴老人获得收益</text>
+          <text class="gd-text">成为银龄守望者 · 参与社区服务</text>
           <text class="gd-arrow">›</text>
         </view>
       </view>
@@ -167,10 +182,10 @@
 
       <!-- 服务推荐（动态） -->
       <view class="sub-block" wx:if="{{recommendedServices.length}}">
-        <view class="sub-title">🏥 服务推荐</view>
+        <view class="sub-title">🤝 服务推荐</view>
         <scroll-view class="sub-scroll" scroll-x>
           <view class="sub-card" wx:for="{{recommendedServices}}" wx:key="id" bindtap="goServiceDetail" data-id="{{item.id}}">
-            <view class="sub-card-icon">{{item.icon || '👨‍⚕️'}}</view>
+            <view class="sub-card-icon">{{item.icon || '🤝'}}</view>
             <view class="sub-card-name">{{item.name}}</view>
             <view class="sub-card-price">{{item.price ? '¥' + item.price + '/次' : '咨询客服'}}</view>
           </view>

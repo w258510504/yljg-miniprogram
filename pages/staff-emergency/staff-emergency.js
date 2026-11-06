@@ -85,21 +85,30 @@ Page({
         staffToken: true,
       });
 
-      const list = (data.list || []).map(item => ({
-        id: item.id,
-        userName: item.user_name || '长者',
-        phone: item.user_phone || '',
-        address: item.address || '',
-        latitude: item.lat,
-        longitude: item.lng,
-        status: item.status,
-        type: item.type,
-        storeName: item.store_name || '',
-        sosType: item.type === 'fall' ? '跌倒报警' : '一键SOS',
-        timeAgo: this.formatTimeAgo(item.created_at),
-        acceptTime: item.handled_at ? this.formatTimeAgo(item.handled_at) : '',
-        distance: this.calculateDistance(item.lat, item.lng),
-      }));
+      const list = (data.list || []).map(item => {
+        // 紧急联系人（老人打不通时可拨打家属备用）
+        let contacts = item.contacts;
+        if (typeof contacts === 'string') {
+          try { contacts = JSON.parse(contacts); } catch (e) { contacts = []; }
+        }
+        if (!Array.isArray(contacts)) contacts = [];
+        return {
+          id: item.id,
+          userName: item.user_name || '长者',
+          phone: item.user_phone || '',
+          address: item.address || '',
+          latitude: item.lat,
+          longitude: item.lng,
+          status: item.status,
+          type: item.type,
+          storeName: item.store_name || '',
+          contacts,
+          sosType: item.type === 'fall' ? '跌倒报警' : '一键SOS',
+          timeAgo: this.formatTimeAgo(item.created_at),
+          acceptTime: item.handled_at ? this.formatTimeAgo(item.handled_at) : '',
+          distance: this.calculateDistance(item.lat, item.lng),
+        };
+      });
 
       this.setData({
         pendingList: list.filter(i => i.status === 0),
@@ -153,6 +162,10 @@ Page({
   // 拨打电话
   callUser(e) {
     const phone = e.currentTarget.dataset.phone;
+    if (!phone) {
+      wx.showToast({ title: '该用户未留手机号', icon: 'none' });
+      return;
+    }
     wx.makePhoneCall({
       phoneNumber: phone,
       fail: () => {}

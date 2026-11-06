@@ -1,6 +1,6 @@
 // pages/device-manage/device-manage.js
 const api = require('../../utils/api');
-const app = getApp();
+const { SERVICE_PHONE } = require('../../utils/constants');
 
 Page({
   data: {
@@ -41,14 +41,9 @@ Page({
       this.setData({ devices, loading: false });
     } catch (err) {
       console.error('加载设备列表失败:', err);
-      // 使用模拟数据作为降级
-      const fallback = [
-        { id: '1', name: '欧姆龙血压计', model: 'HEM-7121', type: '血压计', icon: '💓', online: true, lastSync: '2分钟前', bindTime: '2026-06-01' },
-        { id: '2', name: '鱼跃血糖仪', model: '580', type: '血糖仪', icon: '🩸', online: true, lastSync: '1小时前', bindTime: '2026-06-10' },
-        { id: '3', name: '华为智能手环', model: 'Band 9', type: '智能手环', icon: '⌚', online: true, lastSync: '5分钟前', bindTime: '2026-05-20' },
-        { id: '4', name: '小米体脂秤', model: 'XMTZC02HM', type: '体脂秤', icon: '⚖️', online: false, lastSync: '3天前', bindTime: '2026-04-15' },
-      ];
-      this.setData({ devices: fallback, loading: false });
+      // 2026-11-05：不用编造的设备数据降级，避免长者看到不存在的设备还能「解绑」
+      this.setData({ devices: [], loading: false });
+      wx.showToast({ title: '设备信息加载失败，请稍后重试', icon: 'none' });
     }
   },
 
@@ -90,15 +85,33 @@ Page({
     wx.navigateBack({ delta: 1, fail: () => wx.switchTab({ url: '/pages/home/home' }) });
   },
 
-  // ===== 添加新设备 =====
+  // ===== 添加新设备：由门店办理，可一键拨客服（不再弹「开发中」）=====
   goAddDevice() {
-    wx.showToast({ title: '添加设备功能开发中', icon: 'none' });
+    wx.showModal({
+      title: '添加设备',
+      content: `设备绑定由门店工作人员办理，可拨打客服电话 ${SERVICE_PHONE} 咨询。`,
+      confirmText: '拨打客服',
+      cancelText: '关闭',
+      success: (res) => {
+        if (res.confirm) wx.makePhoneCall({ phoneNumber: SERVICE_PHONE, fail: () => {} });
+      }
+    });
   },
 
-  // ===== 查看设备详情 =====
+  // ===== 查看设备详情：展示真实的已加载设备数据 =====
   onDeviceDetail(e) {
     const id = e.currentTarget.dataset.id;
-    wx.showToast({ title: '设备详情功能开发中', icon: 'none' });
+    const d = (this.data.devices || []).find(x => String(x.id) === String(id));
+    if (!d) {
+      wx.showToast({ title: '未找到该设备信息', icon: 'none' });
+      return;
+    }
+    wx.showModal({
+      title: d.name || '设备详情',
+      content: `型号：${d.model || '未填写'}\n类型：${d.type || '未填写'}\n状态：${d.online ? '在线' : '离线'}\n最后同步：${d.lastSync || '--'}\n绑定时间：${d.bindTime || '--'}`,
+      showCancel: false,
+      confirmText: '知道了'
+    });
   },
 
   // ===== 解绑设备 =====
@@ -130,10 +143,8 @@ Page({
       this.loadDevices();
     } catch (err) {
       wx.hideLoading();
-      // 即使接口失败也允许本地移除
-      const devices = this.data.devices.filter(d => d.id !== deviceId);
-      this.setData({ devices });
-      wx.showToast({ title: '解绑成功', icon: 'success' });
+      // 2026-11-05：接口失败不能假报成功、也不能本地移除（服务器端其实还绑着）
+      wx.showToast({ title: (err && err.message) || '解绑失败，请稍后重试', icon: 'none' });
     }
   },
 });

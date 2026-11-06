@@ -1,5 +1,6 @@
 // pages/emergency/status/status.js
 const api = require('../../../utils/api');
+const tracking = require('../../../utils/emergency-tracking');
 
 Page({
   data: {
@@ -17,11 +18,26 @@ Page({
     this.setData({ statusBarHeight: systemInfo.statusBarHeight || 20 });
     this.setData({ alertId: options.alertId });
     this.loadAlertDetail(options.alertId);
+    this.startPolling();
+    // 2026-11-05：求助发出后持续上报移动轨迹。
+    // 两条发报入口（sos 页长按、悬浮 SOS 按钮）最终都会跳到本页，故只在此处启动一次。
+    tracking.start(options.alertId);
+  },
 
-    // 定时刷新：只在这里建一个定时器（严禁在 loadAlertDetail 里再建，会指数级套娃刷爆请求）
+  // 定时刷新：只在这里建一个定时器（严禁在 loadAlertDetail 里再建，会指数级套娃刷爆请求）
+  startPolling() {
+    if (this._stopped || this.refreshTimer) return;
     this.refreshTimer = setInterval(() => {
       this.loadAlertDetail(this.data.alertId);
     }, 10000);
+  },
+
+  // 从拨号盘 / 切后台回来恢复轮询；轨迹上报全程不中断
+  onShow() {
+    if (!this._stopped && !this.refreshTimer && this.data.alertId) {
+      this.startPolling();
+      this.loadAlertDetail(this.data.alertId);
+    }
   },
 
   async loadAlertDetail(alertId) {
@@ -38,8 +54,12 @@ Page({
           status: this.getStatusFromCode(alert.status),
           statusText: this.getStatusText(alert.status),
         });
-        // 已处理完成就不再轮询
-        if (alert.status === 2) this.stopPolling();
+        // 已处理完成：停轮询、停轨迹上报
+        if (alert.status === 2) {
+          this._stopped = true;
+          this.stopPolling();
+          tracking.stop();
+        }
       }
 
       // 获取轨迹坐标
@@ -51,6 +71,7 @@ Page({
       this._failCount = (this._failCount || 0) + 1;
       // 连续失败 3 次：停轮询，避免接口异常时刷屏几千条错误
       if (this._failCount >= 3) {
+        this._stopped = true;
         this.stopPolling();
         this.setData({ statusText: '状态获取失败，请稍后重新查看' });
         wx.showToast({ title: '状态获取失败，已停止刷新', icon: 'none' });
@@ -82,12 +103,14 @@ Page({
     return map[code] || '求助发送中...';
   },
 
-  // 停止刷新
+  // 停止刷新 + 停止轨迹上报
   onUnload() {
+    this._stopped = true;
     this.stopPolling();
+    tracking.stop();
   },
 
-  // 页面隐藏（跳走/切后台）也停轮询
+  // 页面隐藏（跳走/切后台）只停轮询，轨迹上报继续
   onHide() {
     this.stopPolling();
   },
@@ -102,6 +125,9 @@ Page({
           api
             .handleEmergency(this.data.alertId, 'resolve', '用户取消')
             .then(() => {
+              this._stopped = true;
+              this.stopPolling();
+              tracking.stop();
               wx.showToast({ title: '已取消', icon: 'success' });
               wx.navigateBack();
             })

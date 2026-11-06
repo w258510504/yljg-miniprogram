@@ -3,6 +3,7 @@
 // - 按住拖动 = 挪位置（位置存 storage，跨页共享）
 // - 轻点 = 进入求助页；长按满 3 秒 = 直接发出紧急求助（带进度倒数 + 震动反馈）
 const api = require('../../utils/api');
+const { EMERGENCY_NUMBERS } = require('../../utils/constants');
 
 Component({
   data: {
@@ -187,6 +188,13 @@ Component({
     // 直接发出紧急求助（长按满 3 秒触发）
     async sendEmergencyAlert() {
       if (this._firing) return; // 防止并发/重复发报
+      // 首次使用：先进入求助页查看并确认《紧急呼叫免责声明》，确认后再呼叫
+      if (!wx.getStorageSync('sosDisclaimerAck')) {
+        this._pressFired = false;
+        this.setData({ pressing: false, progress: 0, remainSec: 3 });
+        wx.navigateTo({ url: '/pages/emergency/sos/sos' });
+        return;
+      }
       this._firing = true;
       try {
         const loc = await this.getLocationWithTimeout();
@@ -208,7 +216,7 @@ Component({
           confirmText: '拨打120',
           cancelText: '关闭',
           success: (r) => {
-            if (r.confirm) wx.makePhoneCall({ phoneNumber: '120' });
+            if (r.confirm) wx.makePhoneCall({ phoneNumber: EMERGENCY_NUMBERS.ambulance });
           }
         });
       } finally {

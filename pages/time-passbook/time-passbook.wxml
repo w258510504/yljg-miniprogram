@@ -43,7 +43,7 @@
         <view class="checkin-text">
           <view class="checkin-title">{{isChecked ? '今日已签到' : '每日签到'}}</view>
           <view class="checkin-desc">
-            {{isChecked ? '明天再来 +10 积分' : '签到 +10 积分，连签7天额外 +20'}}
+            {{isChecked ? '今天已经签到啦，明天再来' : '每日签到 +5 积分（每天仅一次）'}}
           </view>
         </view>
       </view>

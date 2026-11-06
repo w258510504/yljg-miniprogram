@@ -1,10 +1,13 @@
 // pages/agreement/agreement.js
+const { SOS_DISCLAIMER, SOS_DISCLAIMER_TITLE } = require('../../utils/constants');
+
 Page({
   data: {
     statusBarHeight: 20,
     pageTitle: "用户协议",
-    type: 'user', // user=用户协议 privacy=隐私政策
+    type: 'user', // user=用户协议 privacy=隐私政策 sos=紧急呼叫免责声明
     title: '用户协议',
+    sosParagraphs: [],
   },
 
   onLoad(options) {
@@ -13,11 +16,13 @@ Page({
       statusBarHeight: systemInfo.statusBarHeight || 20
     });
     const type = options.type || 'user';
-    this.setData({
-      type,
-      title: type === 'privacy' ? '隐私政策' : '用户协议'
-    });
-    wx.setNavigationBarTitle({ title: this.data.title });
+    let title = '用户协议';
+    if (type === 'privacy') title = '隐私政策';
+    else if (type === 'sos') title = SOS_DISCLAIMER_TITLE;
+    const data = { type, title };
+    if (type === 'sos') data.sosParagraphs = SOS_DISCLAIMER;
+    this.setData(data);
+    wx.setNavigationBarTitle({ title });
   },
 
   goBack() {

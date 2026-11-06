@@ -53,7 +53,7 @@
   <view class="empty-state" wx:if="{{!loading && curServices.length === 0}}">
     <text class="empty-icon">📭</text>
     <text class="empty-text">该分类暂无服务项目</text>
-    <text class="empty-sub">敬请期待更多服务上线</text>
+    <text class="empty-sub">可切换其他分类查看已上线服务</text>
   </view>
 
   <!-- 加载中 -->

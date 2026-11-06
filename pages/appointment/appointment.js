@@ -170,12 +170,12 @@ Page({
     if (this.data.totalPoints > this.data.userPoints) {
       wx.showModal({
         title: '积分不足',
-        content: `您的积分余额为${this.data.userPoints}，本次需要${this.data.totalPoints}积分`,
-        confirmText: '去充值',
+        content: `您的积分余额为${this.data.userPoints}，本次需要${this.data.totalPoints}积分。\n可通过每日签到、参加社区活动获得积分。`,
+        confirmText: '去签到',
         cancelText: '取消',
         success: (res) => {
           if (res.confirm) {
-            wx.showToast({ title: '积分充值功能开发中', icon: 'none' });
+            wx.navigateTo({ url: '/pages/peace-signin/peace-signin' });
           }
         }
       });

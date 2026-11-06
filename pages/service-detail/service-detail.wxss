@@ -383,3 +383,20 @@ page {
 .appoint-btn::after {
   border: none;
 }
+
+/* ===== 相关套餐引导 ===== */
+.rel-pkg-section { margin-top: 24rpx; }
+.rel-pkg-hint { font-size: 24rpx; color: #8a97a8; margin: -8rpx 0 18rpx; }
+.rel-pkg-item {
+  display: flex; align-items: center;
+  background: #f7faff; border: 1rpx solid #e8eef7; border-radius: 16rpx;
+  padding: 20rpx 18rpx; margin-bottom: 14rpx;
+}
+.rel-pkg-icon { font-size: 38rpx; margin-right: 16rpx; }
+.rel-pkg-info { flex: 1; min-width: 0; }
+.rel-pkg-name { font-size: 27rpx; font-weight: 600; color: #2d3748; }
+.rel-pkg-tag { font-size: 22rpx; color: #8a97a8; margin-top: 4rpx; }
+.rel-pkg-right { display: flex; align-items: center; }
+.rel-pkg-price { font-size: 25rpx; color: #c0392b; font-weight: 600; }
+.rel-pkg-arrow { font-size: 30rpx; color: #b7c2d0; margin-left: 8rpx; }
+.rel-pkg-all { text-align: center; font-size: 24rpx; color: #5a7fb5; padding: 12rpx 0 4rpx; }

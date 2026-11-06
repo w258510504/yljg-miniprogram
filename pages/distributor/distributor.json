@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "分销中心",
+  "navigationBarTitleText": "服务合作",
   "usingComponents": {
     "page-nav": "/components/page-nav/page-nav"
   },

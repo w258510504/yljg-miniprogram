@@ -31,8 +31,12 @@
         <view class="elder-info">
           <view class="elder-name">{{item.name}}</view>
           <view class="elder-phone">{{item.phone || '未留手机号'}}</view>
+          <view class="elder-status {{item.monitored ? (item.todayActive ? 'ok' : 'warn') : 'muted'}}">
+            <block wx:if="{{item.monitored}}">{{item.todayActive ? '● 今日有活动' : '○ 今日暂未活动'}}<text class="elder-time" wx:if="{{item.lastActiveAt}}">（最近 {{item.lastActiveAt}}）</text></block>
+            <block wx:else>未纳入安全监测</block>
+          </view>
         </view>
-        <view class="elder-arrow">›</view>
+        <view class="elder-chip {{item.monitored ? (item.todayActive ? 'ok' : 'warn') : 'muted'}}">{{item.monitored ? (item.todayActive ? '正常' : '需关注') : '未监测'}}</view>
       </view>
     </view>
     <view class="elder-empty" wx:else>

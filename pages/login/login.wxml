@@ -272,7 +272,7 @@
       <view class="guardian-intro">
         <view class="guardian-icon">🛡️</view>
         <view class="guardian-title">银龄守望者</view>
-        <view class="guardian-desc">陪伴独居老人外出陪同、聊天、跑腿，传递温暖的同时获得收益。需提交资料审核。</view>
+        <view class="guardian-desc">陪伴独居老人外出陪同、聊天、跑腿，参与社区服务。需提交资料审核。</view>
       </view>
 
       <button class="btn-primary" bindtap="goGuardianRegister" hover-class="btn-primary-hover">

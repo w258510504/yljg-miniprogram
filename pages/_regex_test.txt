@@ -1,3 +1,0 @@
-MATCH!
-Matched text:
-'<!-- 导航栏 -->\n<view class="nav-header" style="padding-top: {{statusBarHeight}}px;">\n  <view class="nav-content">\n    <view class="back-btn" bindtap="goBack">\n      <text class="back-arrow">[返回]</text>\n    </view>\n    <text class="nav-title">{{pageTitle}}</text>\n    <view class="nav-placeholder"></view>\n  </view>\n</view>'

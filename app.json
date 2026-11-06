@@ -37,7 +37,6 @@
     "pages/ledger-stats/ledger-stats",
     "pages/ledger-detail/ledger-detail",
     "pages/ledger-stores/ledger-stores",
-    "pages/payment/payment",
     "pages/store-detail/store-detail",
     "pages/service-detail/service-detail",
     "pages/appointment/appointment",
@@ -59,7 +58,9 @@
     "pages/points-dynamic/points-dynamic",
     "pages/peace-signin/peace-signin",
     "pages/family-bind/family-bind",
-    "pages/care-home/care-home"
+    "pages/care-home/care-home",
+    "pages/packages/packages",
+    "pages/package-detail/package-detail"
   ],
   "window": {
     "backgroundTextStyle": "light",

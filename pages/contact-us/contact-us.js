@@ -1,10 +1,11 @@
 // pages/contact-us/contact-us.js
 const api = require('../../utils/api');
+const { SERVICE_PHONE } = require('../../utils/constants');
 
 Page({
   data: {
     // 可配置项
-    phone: '400-888-6666',
+    phone: SERVICE_PHONE,
     wechatId: 'ylgj_kefu',
     address: '北京市朝阳区望京SOHO塔2-1808',
     serviceHours: '周一至周五 09:00-21:00\n周六周日 09:00-18:00',

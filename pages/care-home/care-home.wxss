@@ -132,7 +132,29 @@ page {
 .elder-phone {
   font-size: 26rpx;
   color: #999;
+  margin-bottom: 6rpx;
 }
+
+.elder-status {
+  font-size: 24rpx;
+  line-height: 1.4;
+}
+.elder-status.ok { color: #07c160; }
+.elder-status.warn { color: #ff9500; }
+.elder-status.muted { color: #bbb; }
+.elder-time { color: #999; font-size: 22rpx; }
+
+.elder-chip {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 24rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+.elder-chip.ok { background: #e8f8ef; color: #07c160; }
+.elder-chip.warn { background: #fff1e0; color: #ff9500; }
+.elder-chip.muted { background: #f2f2f2; color: #bbb; }
 
 .elder-arrow {
   font-size: 40rpx;

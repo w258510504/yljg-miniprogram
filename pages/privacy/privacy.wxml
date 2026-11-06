@@ -1,98 +1,117 @@
 <!-- 页面导航 -->
 <page-nav title="隐私政策"></page-nav>
 
-<!-- pages/privacy/privacy.wxml -->
+<!-- pages/privacy/privacy.wxml —— 与微信公众平台《小程序用户隐私保护指引》保持一致 -->
 <scroll-view class="agreement-page" scroll-y>
   <view class="container">
     <view class="header">
-      <text class="title">颐养到家隐私政策</text>
-      <text class="subtitle">最近更新日期：2026年7月4日</text>
-      <text class="subtitle">生效日期：2026年7月4日</text>
+      <text class="title">银龄时光隐私政策</text>
+      <text class="subtitle">最近更新日期：2026年11月6日</text>
+      <text class="subtitle">生效日期：2026年11月6日</text>
     </view>
 
     <view class="section">
       <text class="section-title">引言</text>
-      <text class="content">颐养到家（以下简称"我们"）深知个人信息对您的重要性，并按照法律法规要求，采取相应安全保护措施，致力于保护您的个人信息安全可控。鉴于此，我们制定本《隐私政策》并提示：在使用我们的服务前，请您务必仔细阅读并透彻理解本政策，在确认充分理解并同意后再开始使用。</text>
+      <text class="content">银龄时光（运营主体：鹿邑县银铃港湾养老运营管理有限公司，以下简称"我们"）深知个人信息对您的重要性，并按照法律法规要求采取相应安全保护措施。在使用我们的服务前，请您仔细阅读并充分理解本政策，确认同意后再开始使用。</text>
     </view>
 
     <view class="section">
       <text class="section-title">一、我们如何收集和使用您的个人信息</text>
-      <text class="content">我们仅会出于本政策所述的以下目的，收集和使用您的个人信息：</text>
-      
+      <text class="content">我们仅在实现下列功能所必需的范围内收集和使用您的个人信息，相关权限均在您主动触发具体功能时申请，不会在后台静默获取：</text>
+
       <view class="subsection">
         <text class="subsection-title">1. 账号注册与登录</text>
-        <text class="content">当您注册或登录颐养到家账号时，我们会通过微信开放平台获取您的 openid 和 unionid 用于身份识别；您也可以选择使用手机号注册，我们会收集您的手机号码用于账号绑定和身份验证。</text>
-        <text class="content">敏感权限：手机号授权</text>
+        <text class="content">当您注册或登录时，我们会通过微信开放平台获取 openid、unionid 用于身份识别；如您选择手机号注册，我们会收集您的手机号码用于账号绑定与身份验证。</text>
+        <text class="content">涉及权限：手机号授权</text>
       </view>
 
       <view class="subsection">
-        <text class="subsection-title">2. 紧急求助与位置服务</text>
-        <text class="content">当您使用紧急求助（SOS）功能、查看附近门店、推荐附近服务时，我们需要获取您的位置信息，用于快速定位您的位置、调度附近的服务人员、向您的紧急联系人发送位置信息。</text>
-        <text class="content">敏感权限：地理位置</text>
+        <text class="subsection-title">2. 位置信息（含后台定位）</text>
+        <text class="content">当您使用紧急求助、查看附近门店与服务、选择服务地址时，我们需要获取您的位置信息，用于定位求助地点、就近调度服务人员、向紧急联系人发送位置。</text>
+        <text class="content">当服务人员主动开启「待命接单」并保持该状态时，为使其离开小程序后仍能就近响应求助，我们会在其明确授权后使用后台定位；您可随时关闭该状态或在系统设置中撤回授权，关闭后即停止后台定位。</text>
+        <text class="content">涉及权限：地理位置（前台定位 / 后台定位）</text>
       </view>
 
       <view class="subsection">
-        <text class="subsection-title">3. 头像与意见反馈</text>
-        <text class="content">当您上传头像、提交问题反馈时，我们可能需要调用您的相机或相册权限。</text>
-        <text class="content">敏感权限：摄像头、相册</text>
+        <text class="subsection-title">3. 微信运动数据</text>
+        <text class="content">经您主动触发并授权后，我们会读取微信运动提供的按天聚合步数，用于结合位置等信号判断长者是否长时间处于无活动状态，并在必要时提醒家属及附近服务人员。该数据仅用于上述安全关怀目的，不用于其他用途，也不作实时行踪追踪。</text>
+        <text class="content">涉及权限：微信运动数据</text>
       </view>
 
       <view class="subsection">
-        <text class="subsection-title">4. 紧急联系人</text>
-        <text class="content">当您使用紧急求助功能时，需要您事先设置紧急联系人的姓名和手机号，用于在紧急情况下通知您的家人。</text>
+        <text class="subsection-title">4. 相机与相册</text>
+        <text class="content">当您设置头像、拍摄或选择服务记录照片、提交问题反馈图片时，我们需要调用相机或从相册选择已有照片。</text>
+        <text class="content">当您点击「保存服务记录截图」时，我们会将该图片写入您的本机相册（仅写入，不读取相册内其他内容）。</text>
+        <text class="content">涉及权限：摄像头、相册（读取选择 / 仅写入保存）</text>
       </view>
 
       <view class="subsection">
-        <text class="subsection-title">5. 订单与支付</text>
-        <text class="content">当您在乐龄商城下单购物、使用积分兑换、申请佣金提现时，我们会收集订单信息、收货地址、支付凭证用于交易完成。</text>
+        <text class="subsection-title">5. 麦克风</text>
+        <text class="content">当您主动使用语音录入填写服务记录、备注或反馈内容时，我们会调用麦克风完成语音转写；录音仅在您按住录音期间产生，不用于其他用途。</text>
+        <text class="content">涉及权限：麦克风</text>
       </view>
 
       <view class="subsection">
-        <text class="subsection-title">6. 客服与售后</text>
-        <text class="content">当您联系我们的客服或申请售后时，我们可能会保存您与我们的沟通记录（含账号信息、订单信息、您提供的图片）以便解决问题。</text>
+        <text class="subsection-title">6. 紧急联系人</text>
+        <text class="content">使用紧急求助功能前，需由您自行设置紧急联系人的姓名与手机号，用于需要时通知您的家人。</text>
+      </view>
+
+      <view class="subsection">
+        <text class="subsection-title">7. 订单与结算</text>
+        <text class="content">当您在乐龄商城下单、使用积分兑换，或作为服务人员申请服务酬劳结算时，我们会收集订单信息、收货地址、支付凭证与收款账户信息，用于完成交易与结算。</text>
+      </view>
+
+      <view class="subsection">
+        <text class="subsection-title">8. 服务人员入驻核验</text>
+        <text class="content">申请成为服务人员时，需提交真实姓名、身份证件信息、联系电话及资质材料，仅用于身份核验、入驻审核与服务派单；审核通过后您可申请删除相关影印件。</text>
+      </view>
+
+      <view class="subsection">
+        <text class="subsection-title">9. 客服与售后</text>
+        <text class="content">当您联系客服或申请售后时，我们会保存必要的沟通记录（含账号信息、订单信息、您主动提供的图片），以便处理问题。</text>
       </view>
     </view>
 
     <view class="section">
       <text class="section-title">二、我们如何存储和保护您的个人信息</text>
       <text class="content">1. 存储地点：您的个人信息存储在位于中国境内的服务器。</text>
-      <text class="content">2. 存储期限：一般而言，我们仅在为实现服务目的所必需的最短时间内保留您的个人信息。您主动上传的图片等数据可在使用后删除；账号注销后，您的个人信息将在 15 个工作日内删除或匿名化处理。</text>
-      <text class="content">3. 安全措施：我们使用符合业界标准的安全防护措施保护您的个人信息，包括但不限于加密传输（HTTPS）、数据加密存储、访问权限控制、安全审计等。</text>
+      <text class="content">2. 存储期限：仅在实现服务目的所必需的最短时间内保留；您主动上传的图片可在使用后删除；账号注销后，您的个人信息将在 15 个工作日内删除或匿名化处理。</text>
+      <text class="content">3. 安全措施：采用加密传输（HTTPS）、数据加密存储、访问权限控制、安全审计等措施保护您的信息。</text>
     </view>
 
     <view class="section">
       <text class="section-title">三、我们如何共享、转让、公开披露您的个人信息</text>
-      <text class="content">1. 共享：我们不会与任何第三方共享您的个人信息，除非获得您的明确同意或法律法规要求。</text>
-      <text class="content">2. 委托处理：为提供智能服务，部分功能可能调用第三方 AI 服务（如腾讯混元大模型或 DeepSeek），但仅传输必要的服务数据，且受严格保密协议约束。</text>
-      <text class="content">3. 转让：仅在合并、收购或破产清算时，如涉及个人信息转让，我们会要求新持有方继续受本政策约束。</text>
-      <text class="content">4. 公开披露：我们不会公开披露您的个人信息，除非获得您的明确同意或法律法规要求。</text>
+      <text class="content">1. 共享：除获得您的明确同意或法律法规要求外，我们不会与任何第三方共享您的个人信息。</text>
+      <text class="content">2. 委托处理：部分功能可能调用第三方 AI 服务以完成文字整理，仅传输必要数据且受保密义务约束。</text>
+      <text class="content">3. 转让：仅在合并、收购或清算时涉及个人信息转让的，我们会要求新持有方继续受本政策约束。</text>
+      <text class="content">4. 公开披露：除获得您的明确同意或法律法规要求外，我们不会公开披露您的个人信息。紧急求助场景下的位置与联系人信息，仅向您指定的联系人及响应求助的服务人员展示。</text>
     </view>
 
     <view class="section">
       <text class="section-title">四、您的权利</text>
-      <text class="content">您依法享有对您个人信息的访问、更正、删除、注销、撤回授权、获取个人信息副本等权利。您可以通过"我的 → 设置 → 隐私设置"行使上述权利，或联系我们的客服。</text>
+      <text class="content">您依法享有对个人信息的访问、更正、删除、注销、撤回授权、获取副本等权利。您可在微信「设置 → 隐私 → 授权管理」中撤回相关权限，或通过本政策第七条的联系方式联系我们协助处理。撤回授权后，对应功能可能无法继续使用，但不影响其他功能。</text>
     </view>
 
     <view class="section">
       <text class="section-title">五、未成年人保护</text>
-      <text class="content">颐养到家主要面向中老年人群。如您是不满 14 周岁的未成年人，请在监护人陪同下阅读本政策并使用我们的服务。我们不会主动收集未成年人的个人信息。</text>
+      <text class="content">银龄时光主要面向中老年人群。如您是不满 14 周岁的未成年人，请在监护人陪同下阅读本政策并使用我们的服务。我们不会主动收集未成年人的个人信息。</text>
     </view>
 
     <view class="section">
       <text class="section-title">六、隐私政策的修订</text>
-      <text class="content">为给您提供更优质的服务，我们可能会适时修订本政策。未经您明确同意，我们不会削减您按照本政策所应享有的权利。对于重大变更，我们会通过弹窗、推送等显著方式告知。</text>
+      <text class="content">我们可能适时修订本政策。未经您明确同意，不会削减您按本政策享有的权利；重大变更将通过弹窗或站内公告等显著方式告知。</text>
     </view>
 
     <view class="section">
       <text class="section-title">七、联系我们</text>
-      <text class="content">如您对本政策或您的个人信息保护有任何疑问、意见或建议，请通过以下方式联系我们：</text>
+      <text class="content">如对本政策或个人信息保护有疑问、意见或建议，请通过以下方式联系我们：</text>
       <text class="content">客服电话：18056723466</text>
       <text class="content">客服邮箱：258510504@qq.com</text>
       <text class="content">联系地址：河南省鹿邑县紫气大道东段老干部活动中心银铃港湾养老运营中心</text>
     </view>
 
     <view class="footer">
-      <text class="footer-text">颐养到家 · 守护您的银龄生活</text>
+      <text class="footer-text">银龄时光 · 守护您的银龄生活</text>
     </view>
   </view>
 </scroll-view>

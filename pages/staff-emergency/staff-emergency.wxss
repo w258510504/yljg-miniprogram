@@ -262,6 +262,62 @@
   font-weight: 600;
 }
 
+/* 紧急联系人区块（老人打不通时拨打） */
+.contacts-box {
+  background: #fff8ef;
+  border: 1px solid #ffe2c2;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.contacts-title {
+  font-size: 12px;
+  color: #b0721c;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.contact-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-top: 1px dashed #f0d4b0;
+}
+
+.contact-row:first-of-type {
+  border-top: none;
+}
+
+.contact-name {
+  font-size: 13px;
+  color: #2d3748;
+  flex: 1;
+}
+
+.contact-phone {
+  font-size: 13px;
+  color: #1a6fc4;
+  font-weight: 600;
+}
+
+.btn-contact-call {
+  background: linear-gradient(135deg, #5b8def 0%, #3a5fb0 100%);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 14px;
+  border-radius: 16px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.btn-contact-call::after {
+  border: none;
+}
+
 /* SOS类型 */
 .sos-type {
   display: flex;

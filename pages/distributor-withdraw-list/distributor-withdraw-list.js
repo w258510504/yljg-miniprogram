@@ -1,10 +1,10 @@
-// 提现记录
+// 结算记录
 const API_BASE = 'https://api.ysjbj.cn';
 
 Page({
   data: {
     statusBarHeight: 20,
-    pageTitle: "提现记录",
+    pageTitle: "结算记录",
     list: []
   },
 

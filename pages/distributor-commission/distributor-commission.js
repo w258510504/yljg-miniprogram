@@ -1,10 +1,10 @@
-// 佣金记录
+// 酬劳记录
 const API_BASE = 'https://api.ysjbj.cn';
 
 Page({
   data: {
     statusBarHeight: 20,
-    pageTitle: "佣金明细",
+    pageTitle: "酬劳明细",
     list: [],
     totalAmount: 0
   },
@@ -27,7 +27,7 @@ Page({
         });
       }
     } catch (err) {
-      console.error('加载佣金记录失败', err);
+      console.error('加载酬劳记录失败', err);
     }
   },
 

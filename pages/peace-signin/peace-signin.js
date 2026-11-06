@@ -1,6 +1,7 @@
 // pages/peace-signin/peace-signin.js
 // 每日平安签到（复刻「在吗在吗」报平安钩子）：一键报平安 → 得积分 → 商城兑换
 const api = require('../../utils/api');
+const dailyCheckin = require('../../utils/daily-checkin');
 
 Page({
   data: {
@@ -10,7 +11,8 @@ Page({
     totalPoints: 0,
     calendar: [],
     loading: true,
-    signing: false
+    signing: false,
+    signedSource: ''
   },
 
   onShow() {
@@ -20,12 +22,15 @@ Page({
   async loadStatus() {
     this.setData({ loading: true });
     try {
-      const [status, cal] = await Promise.all([
+      const [status, cal, today] = await Promise.all([
         api.getPeaceSigninStatus(),
-        api.getPeaceSigninCalendar(7)
+        api.getPeaceSigninCalendar(7),
+        dailyCheckin.getTodayStatus()
       ]);
       this.setData({
-        signedToday: !!status.signedToday,
+        // 2026-11-05 签到收敛：两个入口共用同一个「今日已签到」事实
+        signedToday: today.signed || !!status.signedToday,
+        signedSource: today.source || '',
         continuousDays: status.continuousDays || 0,
         points: status.points || 0,
         totalPoints: status.totalPoints || 0,
@@ -65,12 +70,19 @@ Page({
   // 一键报平安
   async doSignin() {
     if (this.data.signedToday) {
-      wx.showToast({ title: '今天已经报平安啦', icon: 'none' });
+      wx.showToast({ title: dailyCheckin.signedTip(this.data.signedSource), icon: 'none' });
       return;
     }
     if (this.data.signing) return;
     this.setData({ signing: true });
     try {
+      // 2026-11-05 收敛：提交前复查，防止页面停留期间在「时间存折」已签过
+      const today = await dailyCheckin.getTodayStatus();
+      if (today.signed) {
+        this.setData({ signedToday: true, signedSource: today.source });
+        wx.showToast({ title: dailyCheckin.signedTip(today.source), icon: 'none' });
+        return;
+      }
       const res = await api.peaceSignin({});
       wx.showToast({ title: (res && res.message) || '报平安成功', icon: 'success' });
       this.loadStatus();

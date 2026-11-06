@@ -736,3 +736,23 @@ page {
   background: linear-gradient(135deg, #ffb347 0%, #ff9500 100%);
   color: #ffffff;
 }
+
+/* ===== 服务套餐入口卡（首页只做引流） ===== */
+.pkg-entry {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #fff8ec 0%, #ffeed4 100%);
+  border: 2rpx solid #ffd9a3;
+  border-radius: 20rpx;
+  padding: 24rpx 22rpx;
+}
+.pkg-entry-main { flex: 1; min-width: 0; }
+.pkg-entry-top { display: flex; align-items: center; }
+.pkg-entry-title { font-size: 30rpx; font-weight: 700; color: #8a4b12; }
+.pkg-entry-tag {
+  font-size: 20rpx; color: #a05a12; background: #ffe0b3;
+  padding: 4rpx 14rpx; border-radius: 18rpx; margin-left: 14rpx;
+}
+.pkg-entry-sub { font-size: 23rpx; color: #9a7846; margin-top: 8rpx; }
+.pkg-entry-hot { font-size: 24rpx; color: #c0392b; font-weight: 600; margin-top: 10rpx; }
+.pkg-entry-arrow { font-size: 42rpx; color: #d9a05a; margin-left: 12rpx; }

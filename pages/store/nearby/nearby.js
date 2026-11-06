@@ -48,10 +48,14 @@ Page({
       const stores = Array.isArray(res) ? res : ((res && (res.data || res.stores || res.list)) || []);
 
       // 生成地图标记
-      const markers = stores.map((store, index) => ({
+      // 2026-11-05：门店缺真实经纬度时不再随机编造位置，直接不显示该标记
+      const markers = stores
+        .filter(s => s && s.latitude != null && s.longitude != null
+          && !isNaN(Number(s.latitude)) && !isNaN(Number(s.longitude)))
+        .map((store, index) => ({
         id: store.id || index,
-        latitude: store.latitude || lat + Math.random() * 0.02,
-        longitude: store.longitude || lng + Math.random() * 0.02,
+        latitude: Number(store.latitude),
+        longitude: Number(store.longitude),
         title: store.name,
         width: 40,
         height: 40,

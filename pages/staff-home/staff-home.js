@@ -13,6 +13,7 @@ Page({
     pendingCount: 0,
     todayVolunteers: 0,
     onDuty: false,
+    publicPhone: false,
     showVerifyResult: false,
     verifyResult: null,
     showAuditList: false,
@@ -42,7 +43,8 @@ Page({
     this.loadTodayStats();
     // 恢复待命状态（开关持久化，静默恢复不弹授权窗）
     const onDuty = wx.getStorageSync('staff_on_duty') === true;
-    this.setData({ onDuty });
+    const publicPhone = wx.getStorageSync('staff_public_phone') === true;
+    this.setData({ onDuty, publicPhone });
     if (onDuty) locReporter.start('staff', { silent: true });
   },
 
@@ -62,6 +64,19 @@ Page({
       locReporter.stop();
       wx.showToast({ title: '已关闭待命', icon: 'none' });
     }
+  },
+
+  // 公开电话（非紧急互助）：自愿公开本人手机号，供大屏 SOS 详情给附近老人/家属非紧急拨打
+  togglePublicPhone() {
+    if (!this.data.onDuty) {
+      wx.showToast({ title: '请先开启待命接单', icon: 'none' });
+      this.setData({ publicPhone: false });
+      return;
+    }
+    const v = !this.data.publicPhone;
+    this.setData({ publicPhone: v });
+    wx.setStorageSync('staff_public_phone', v);
+    wx.showToast({ title: v ? '已公开电话（非紧急互助）' : '已关闭公开电话', icon: 'none' });
   },
 
   loadTodayStats() {
@@ -242,9 +257,12 @@ Page({
 
   // ===== 志愿服务管理 =====
   goVolunteerManage() {
-    const storeInfo = api.getStaffInfo() || {};
-    const storeName = storeInfo.storeName || '本店';
-    wx.showToast({ title: '志愿服务功能开发中', icon: 'none' });
+    wx.showModal({
+      title: '志愿服务',
+      content: '志愿服务记录与审核请在门店管理后台查看，如需开通请联系总部。',
+      showCancel: false,
+      confirmText: '知道了'
+    });
   },
 
   // ===== 餐饮台账 =====

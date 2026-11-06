@@ -1,13 +1,13 @@
 <!-- 页面导航 -->
-<page-nav title="佣金记录"></page-nav>
+<page-nav title="酬劳记录"></page-nav>
 
 
-<!-- 佣金记录 -->
+<!-- 酬劳记录 -->
 <view class="container">
   <view class="summary-card">
     <view class="summary-item">
       <view class="summary-value" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">{{totalAmount}}</view>
-      <view class="summary-label">累计佣金(元)</view>
+      <view class="summary-label">累计服务酬劳(元)</view>
     </view>
   </view>
 
@@ -25,7 +25,7 @@
 
     <view class="empty" wx:if="{{!list.length}}">
       <view class="empty-icon">💰</view>
-      <view class="empty-text">暂无佣金记录</view>
+      <view class="empty-text">暂无酬劳记录</view>
     </view>
   </view>
 </view>

@@ -1,0 +1,14 @@
+<!-- 紧急呼叫免责声明全屏弹层 -->
+<view wx:if="{{visible}}" class="sos-dlg-mask" catchtap="onCancel">
+  <view class="sos-dlg" catchtap="noop">
+    <view class="sos-dlg-title">{{title}}</view>
+    <scroll-view scroll-y class="sos-dlg-body">
+      <text class="sos-dlg-p" wx:for="{{paragraphs}}" wx:key="index" wx:for-item="p">{{p}}</text>
+    </scroll-view>
+    <view class="sos-dlg-voice" bindtap="playVoice">🔊 听语音说明</view>
+    <view class="sos-dlg-btns">
+      <view class="sos-dlg-btn cancel" bindtap="onCancel">暂不使用</view>
+      <view class="sos-dlg-btn confirm" bindtap="onConfirm">我已阅读并同意，继续</view>
+    </view>
+  </view>
+</view>

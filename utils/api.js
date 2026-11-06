@@ -382,6 +382,11 @@ function bindStaff(code) {
   return request({ url: '/api/wx/bind-staff', method: 'POST', data: { code }, staffToken: true });
 }
 
+// 老人端：上报微信运动加密数据（后端用 session_key 解密，支撑「无活动监测」）
+function reportWeRun(encryptedData, iv) {
+  return request({ url: '/api/elder-monitor/werun', method: 'POST', data: { encryptedData, iv } });
+}
+
 // ===== 关爱端（志愿者/社区工作者/家属）=====
 // 关爱端手机号登录（志愿者/社区/家属，独立 careToken 存储）
 function careLogin(phone, password) {
@@ -461,7 +466,9 @@ function staffGetPendingPoints(page = 1, pageSize = 20) {
 }
 
 function staffAuditPoints(recordId, action, remark = '') {
-  return request({ url: '/api/points/approve', method: 'POST', data: { id: recordId, action, remark }, staffToken: true });
+  // 2026-11-05：后端 /api/points/approve 读的是 { recordId, approved, remark }，
+  // 原先用 { id, action } 导致「存时间」审核永远报「记录不存在」。
+  return request({ url: '/api/points/approve', method: 'POST', data: { recordId, approved: action === 'approve', remark }, staffToken: true });
 }
 
 // 员工端：积分申请列表（用户主动申请的积分）
@@ -859,4 +866,7 @@ module.exports = {
   getPeaceSigninStatus,
   getPeaceSigninCalendar,
   getPeaceSigninStats,
+
+  // 老人无活动监测
+  reportWeRun,
 };

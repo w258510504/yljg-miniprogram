@@ -1,0 +1,82 @@
+/* 紧急呼叫免责声明弹层 */
+.sos-dlg-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sos-dlg {
+  width: 86%;
+  max-height: 82%;
+  background: #ffffff;
+  border-radius: 24rpx;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.3);
+}
+
+.sos-dlg-title {
+  font-size: 38rpx;
+  font-weight: 900;
+  color: #b71c1c;
+  text-align: center;
+  padding: 32rpx 24rpx 16rpx;
+  flex-shrink: 0;
+}
+
+.sos-dlg-body {
+  flex: 1;
+  padding: 8rpx 32rpx;
+  box-sizing: border-box;
+}
+
+.sos-dlg-p {
+  display: block;
+  font-size: 30rpx;
+  line-height: 1.7;
+  color: #333333;
+  margin-bottom: 22rpx;
+  text-align: justify;
+}
+
+.sos-dlg-voice {
+  flex-shrink: 0;
+  margin: 8rpx 32rpx 0;
+  padding: 18rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #1c64d6;
+  background: rgba(28, 100, 214, 0.08);
+  border-radius: 16rpx;
+}
+
+.sos-dlg-btns {
+  flex-shrink: 0;
+  display: flex;
+  gap: 20rpx;
+  padding: 24rpx 32rpx 32rpx;
+}
+
+.sos-dlg-btn {
+  flex: 1;
+  text-align: center;
+  padding: 24rpx 0;
+  border-radius: 16rpx;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.sos-dlg-btn.cancel {
+  color: #666666;
+  background: #f0f0f0;
+}
+
+.sos-dlg-btn.confirm {
+  color: #ffffff;
+  background: #c0392b;
+}

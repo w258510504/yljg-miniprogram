@@ -2,6 +2,7 @@
 const api = require('../../utils/api');
 const app = getApp();
 const permission = require('../../utils/permission');
+const locReporter = require('../../utils/location-report');
 
 Page({
   data: {
@@ -35,7 +36,39 @@ Page({
     this.setData({ currentStore });
     this.waitForLogin().then(() => {
       this.loadData();
+      // 老人端前台轻量活动监测：仅前台定位心跳 + 微信运动上报（不开后台定位，尊重隐私、省电）
+      // 用于「独居/高风险长者无活动异常监测」：只要手机有活动就不打扰，超时未活动才提醒家属
+      this.startActivityGuard();
     });
+  },
+
+  onHide() {
+    // 离开首页（切到其他 tab）时停止前台定位上报，避免无谓耗电
+    locReporter.stop();
+  },
+
+  onUnload() {
+    locReporter.stop();
+  },
+
+  // 启动前台活动监测 + 上报微信运动步数
+  startActivityGuard() {
+    locReporter.start('elder', { foregroundOnly: true, silent: true });
+    this.reportWeRun();
+  },
+
+  // 上报微信运动（后端解密后作为「今日有活动」信号；无需授权弹窗，wx.getWeRunData 走微信运动授权）
+  reportWeRun() {
+    try {
+      wx.getWeRunData({
+        success: (res) => {
+          if (res && res.encryptedData && res.iv) {
+            api.reportWeRun(res.encryptedData, res.iv).catch(() => {});
+          }
+        },
+        fail: () => {},
+      });
+    } catch (e) {}
   },
 
   waitForLogin() {
@@ -242,6 +275,7 @@ Page({
       'nearby-store': '/pages/nearby/nearby',
       'nearby-service': '/pages/service/recommend/recommend',
       'health-device': '/pages/healthdevice/healthdevice',
+      packages: '/pages/packages/packages',
     };
     if (routes[page]) {
       const tabPages = ['tasks', 'market', 'stores', 'profile'];
@@ -338,10 +372,13 @@ Page({
           url: '/api/user/time-records',
           method: 'POST',
           data: {
-            service_type: '每日签到',
+            // 后端强制要 store_id，且只认 category / remark（2026-11-05 修正）
+            store_id: (wx.getStorageSync('userInfo') || {}).storeId
+              || (wx.getStorageSync('userInfo') || {}).store_id || 1,
             latitude: location.latitude,
             longitude: location.longitude,
-            location: '签到位置'
+            category: '每日签到',
+            remark: '签到位置'
           }
         });
         wx.showToast({ title: '签到成功', icon: 'success' });

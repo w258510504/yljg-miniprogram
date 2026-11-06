@@ -1,5 +1,6 @@
 // pages/help-center/help-center.js
 const api = require('../../utils/api');
+const { SERVICE_PHONE } = require('../../utils/constants');
 
 Page({
   data: {
@@ -15,6 +16,7 @@ Page({
     questions: [],
     filteredQuestions: [],
     loading: false,
+    servicePhone: SERVICE_PHONE,
   },
 
   onLoad() {
@@ -37,7 +39,7 @@ Page({
       { id: 'g4', question: '如何查看智能设备数据？', answer: '绑定智能设备后，进入"智能设备"页面可查看设备运行状态和数据记录。系统会自动汇总数据，帮助您了解日常使用情况。', category: 'guide', expanded: false },
       // 常见问题
       { id: 'f1', question: '忘记登录密码怎么办？', answer: '在登录页面点击"忘记密码"，输入注册手机号获取验证码后即可重新设置新密码。建议设置6位以上、包含字母和数字的密码。', category: 'faq', expanded: false },
-      { id: 'f2', question: '积分如何获得和使用？', answer: '每日签到、参与志愿服务、完成健康任务均可获得积分。积分可在"积分商城"中兑换健康商品、服务优惠券等。积分不可转让或提现。', category: 'faq', expanded: false },
+      { id: 'f2', question: '积分如何获得和使用？', answer: '每日签到、参与志愿服务、完成日常任务均可获得积分。积分可在"积分商城"中兑换生活用品、服务抵扣券等。积分不可转让或提现。', category: 'faq', expanded: false },
       { id: 'f3', question: '如何联系紧急求助？', answer: '在"银龄守护"页面点击"紧急求助"按钮，系统将自动联系您预设的紧急联系人及社区服务中心。建议提前在设置中配置紧急联系人信息。', category: 'faq', expanded: false },
       { id: 'f4', question: '订单如何取消？', answer: '在"我的订单"页面，选择待服务的订单，点击"取消订单"按钮并确认即可。已完成的订单无法取消。如有疑问可联系客服处理。', category: 'faq', expanded: false },
       { id: 'f5', question: '服务完成后如何评价？', answer: '服务完成后，在"我的订单"中找到已完成订单，点击"去评价"按钮即可对服务进行评分和留言。您的反馈将帮助我们提升服务质量。', category: 'faq', expanded: false },
@@ -104,6 +106,6 @@ Page({
   },
 
   onCallService() {
-    wx.makePhoneCall({ phoneNumber: '400-888-6666' });
+    wx.makePhoneCall({ phoneNumber: SERVICE_PHONE });
   },
 });

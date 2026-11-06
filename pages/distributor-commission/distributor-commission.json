@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "佣金记录",
+  "navigationBarTitleText": "酬劳记录",
   "usingComponents": {
     "page-nav": "/components/page-nav/page-nav"
   },

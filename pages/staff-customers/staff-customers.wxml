@@ -9,19 +9,11 @@
     <input class="search-input" placeholder="搜索客户姓名或手机号" value="{{keyword}}" bindinput="onSearch" />
   </view>
 
-  <!-- 统计卡片 -->
+  <!-- 统计卡片：只展示真实已加载条数，不再显示编造的统计值 -->
   <view class="stats-card">
     <view class="stat-item">
-      <text class="stat-value">{{stats.total}}</text>
-      <text class="stat-label">客户总数</text>
-    </view>
-    <view class="stat-item">
-      <text class="stat-value">{{stats.active}}</text>
-      <text class="stat-label">活跃客户</text>
-    </view>
-    <view class="stat-item">
-      <text class="stat-value">{{stats.newThisMonth}}</text>
-      <text class="stat-label">本月新增</text>
+      <text class="stat-value">{{loadedCount}}</text>
+      <text class="stat-label">当前已加载客户</text>
     </view>
   </view>
 

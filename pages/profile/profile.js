@@ -1,5 +1,6 @@
 // miniprogram/pages/profile/profile.js
 const api = require('../../utils/api');
+const { SERVICE_PHONE } = require('../../utils/constants');
 const app = getApp();
 
 Page({
@@ -240,7 +241,7 @@ Page({
   goCustomerService() {
     wx.showModal({
       title: '联系客服',
-      content: '客服电话：400-888-8888\n服务时间：周一至周五 9:00-18:00',
+      content: `客服电话：${SERVICE_PHONE}\n服务时间：周一至周五 9:00-18:00`,
       showCancel: false,
       confirmText: '知道了'
     });
@@ -299,7 +300,7 @@ Page({
     wx.navigateTo({ url: '/pages/guardian-my-orders/guardian-my-orders' });
   },
 
-  // 跳转到分销中心
+  // 跳转到服务合作
   goDistributor() {
     if (!this.data.hasLogin) {
       this.goLogin('wx');

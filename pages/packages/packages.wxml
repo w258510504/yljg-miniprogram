@@ -1,0 +1,113 @@
+<!-- 服务套餐频道页：价格公示 + 分层套餐 + 对比 + 咨询 -->
+<page-nav title="服务套餐"></page-nav>
+
+<view class="page">
+  <!-- 品牌与公示说明 -->
+  <view class="hero">
+    <view class="hero-brand">{{notes.brand}}</view>
+    <view class="hero-title">养老服务价格公示</view>
+    <view class="hero-slogan">{{notes.slogan}}</view>
+    <view class="hero-lead">{{notes.lead}}</view>
+  </view>
+
+  <!-- 分层筛选 -->
+  <scroll-view class="tier-bar" scroll-x enable-flex>
+    <view wx:for="{{tiers}}" wx:key="key"
+      class="tier-item {{activeTier === item.key ? 'on' : ''}}"
+      bindtap="onFilter" data-key="{{item.key}}">{{item.label}}</view>
+  </scroll-view>
+
+  <!-- 套餐卡片 -->
+  <view wx:for="{{displayPackages}}" wx:for-item="pkg" wx:key="id"
+    class="pkg-card theme-{{pkg.theme}}" bindtap="goDetail" data-id="{{pkg.id}}">
+    <view wx:if="{{pkg.badge}}" class="pkg-badge">{{pkg.badge}}</view>
+
+    <view class="pkg-head">
+      <text class="pkg-icon">{{pkg.icon}}</text>
+      <view class="pkg-head-txt">
+        <view class="pkg-tier">{{pkg.tier}}</view>
+        <view class="pkg-name">{{pkg.name}}</view>
+        <view class="pkg-tagline">{{pkg.tagline}}</view>
+      </view>
+    </view>
+
+    <view class="pkg-summary">{{pkg.summary}}</view>
+    <view class="pkg-audience">适合：{{pkg.audience}}</view>
+
+    <view class="pkg-pricebar">
+      <text wx:if="{{pkg.originalPrice}}" class="pkg-old">{{pkg.originalPrice}}</text>
+      <view class="pkg-price-row">
+        <text class="pkg-price">{{pkg.price}}</text>
+        <text class="pkg-unit">{{pkg.priceUnit}}</text>
+      </view>
+      <view class="pkg-tags">
+        <text class="pkg-tag">{{pkg.priceTag}}</text>
+        <text wx:if="{{pkg.subsidyText}}" class="pkg-tag green">{{pkg.subsidyText}}</text>
+      </view>
+    </view>
+
+    <view class="pkg-items">
+      <view wx:for="{{pkg.previewItems}}" wx:for-item="it" wx:key="*this" class="pkg-item">
+        <text class="pkg-check">✓</text><text class="pkg-item-txt">{{it}}</text>
+      </view>
+      <block wx:if="{{expandedId === pkg.id}}">
+        <view wx:for="{{pkg.restItems}}" wx:for-item="it" wx:key="*this" class="pkg-item">
+          <text class="pkg-check">✓</text><text class="pkg-item-txt">{{it}}</text>
+        </view>
+      </block>
+    </view>
+
+    <view class="pkg-foot">
+      <view wx:if="{{pkg.hasMore}}" class="pkg-expand" catchtap="toggleItems" data-id="{{pkg.id}}">
+        {{expandedId === pkg.id ? '收起服务明细' : '展开全部 ' + pkg.itemCount + ' 项'}}
+      </view>
+      <view wx:else class="pkg-expand-placeholder"></view>
+      <view class="pkg-detail-link">查看套餐详情 ›</view>
+    </view>
+  </view>
+
+  <!-- 算笔明白账 -->
+  <view class="cmp-card" wx:if="{{compare}}">
+    <view class="cmp-title">{{compare.title}}</view>
+    <view class="cmp-sub">{{compare.subtitle}}</view>
+    <view class="cmp-table">
+      <view class="cmp-tr cmp-th">
+        <text class="cmp-td">{{compare.columns[0]}}</text>
+        <text class="cmp-td">{{compare.columns[1]}}</text>
+        <text class="cmp-td win">{{compare.columns[2]}}</text>
+      </view>
+      <view wx:for="{{compare.rows}}" wx:key="label" class="cmp-tr">
+        <text class="cmp-td">{{item.label}}</text>
+        <text class="cmp-td">{{item.left}}</text>
+        <text class="cmp-td win">{{item.right}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 专项服务补助说明 -->
+  <view class="note-card">
+    <view class="note-title">{{notes.subsidyTitle}}</view>
+    <view class="note-text">{{notes.subsidy}}</view>
+  </view>
+
+  <!-- 联系方式 -->
+  <view class="contact-card">
+    <view class="contact-label">{{contact.label}}</view>
+    <view class="contact-phone">{{contact.phone}}</view>
+    <view class="contact-hint">{{contact.hint}}</view>
+    <view class="contact-line">{{notes.addr}}</view>
+    <view class="contact-line">{{notes.hours}}</view>
+  </view>
+
+  <view class="fine">{{notes.disclaimer}}</view>
+  <view class="fine">{{notes.noOnlinePay}}</view>
+
+  <view class="more-link" bindtap="goServices">按次预约单项服务，去「颐养到家」 ›</view>
+
+  <view class="bottom-placeholder"></view>
+</view>
+
+<view class="bottom-bar">
+  <view class="cta-copy" bindtap="copyWechat">复制微信</view>
+  <view class="cta-call" bindtap="callPhone">电话咨询 · 预约上门评估</view>
+</view>

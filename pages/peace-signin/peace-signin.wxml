@@ -13,7 +13,7 @@
     <view class="circle-inner">
       <text class="circle-icon">{{signedToday ? '✅' : '🕊️'}}</text>
       <text class="circle-text">{{signedToday ? '今日已报平安' : '一键报平安'}}</text>
-      <text class="circle-points" wx:if="{{!signedToday}}">签到 +5 积分</text>
+      <text class="circle-points" wx:if="{{!signedToday}}">每日签到 +5 积分</text>
     </view>
   </view>
 

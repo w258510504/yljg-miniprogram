@@ -1,8 +1,8 @@
 <!-- 页面导航 -->
-<page-nav title="分销中心"></page-nav>
+<page-nav title="服务合作"></page-nav>
 
 
-<!-- 分销中心 v1.0 -->
+<!-- 服务合作 v1.0 -->
 <view class="container">
   <!-- 状态提示 -->
   <view class="status-banner {{distributorStatus}}">
@@ -12,15 +12,15 @@
 
   <!-- 未申请 / 审核中 / 已拒绝 -->
   <view wx:if="{{distributorStatus !== 'approved'}}" class="apply-section">
-    <!-- 邀请码输入 -->
+    <!-- 合作编号输入 -->
     <view class="section-card" wx:if="{{!distributorInfo || distributorStatus === 'rejected'}}">
-      <view class="card-title">邀请码（选填）</view>
+      <view class="card-title">合作编号（选填）</view>
       <view class="invite-input-wrap">
-        <input class="invite-input" placeholder="请输入邀请人的邀请码" value="{{inviteCode}}" bindinput="onInviteInput" maxlength="10" />
+        <input class="invite-input" placeholder="请输入推荐人的合作编号" value="{{inviteCode}}" bindinput="onInviteInput" maxlength="10" />
         <button class="check-btn" bindtap="checkInviteCode" disabled="{{!inviteCode}}">验证</button>
       </view>
       <view class="invite-result {{inviteValid ? 'valid' : 'invalid'}}" wx:if="{{inviteChecked}}">
-        {{inviteValid ? '✓ 邀请码有效，邀请人：' + inviterName : '✗ 邀请码无效'}}
+        {{inviteValid ? '✓ 合作编号有效，推荐人：' + inviterName : '✗ 合作编号无效'}}
       </view>
     </view>
 
@@ -44,7 +44,7 @@
       </view>
 
       <view class="form-divider"></view>
-      <view class="card-subtitle">收款账户（用于佣金提现）</view>
+      <view class="card-subtitle">收款账户（用于服务酬劳结算）</view>
 
       <view class="form-item">
         <text class="form-label required">开户银行</text>
@@ -62,14 +62,14 @@
       </view>
     </view>
 
-    <!-- 分销等级说明 -->
+    <!-- 合作等级说明 -->
     <view class="section-card">
-      <view class="card-title">分销等级与佣金</view>
+      <view class="card-title">合作等级与服务酬劳</view>
       <view class="level-list">
         <view class="level-item" wx:for="{{levels}}" wx:key="id">
           <view class="level-name">{{item.level_name}}</view>
-          <view class="level-rate">佣金 {{item.commission_rate}}%</view>
-          <view class="level-condition">销售额 ≥{{item.min_sales}}元 / 招募 ≥{{item.min_recruit}}人</view>
+          <view class="level-rate">服务酬劳 {{item.commission_rate}}%</view>
+          <view class="level-condition">服务完成额 ≥{{item.min_sales}}元 / 协作人数 ≥{{item.min_recruit}}人</view>
         </view>
       </view>
     </view>
@@ -96,22 +96,22 @@
       </view>
       <view class="stat-item">
         <view class="stat-value">{{distributorInfo.total_commission || 0}}</view>
-        <view class="stat-label">累计佣金(元)</view>
+        <view class="stat-label">累计服务酬劳(元)</view>
       </view>
       <view class="stat-item">
         <view class="stat-value">{{distributorInfo.withdrawable_amount || 0}}</view>
-        <view class="stat-label">可提现(元)</view>
+        <view class="stat-label">可结算(元)</view>
       </view>
     </view>
 
-    <!-- 我的邀请码 -->
+    <!-- 我的合作编号 -->
     <view class="section-card invite-card">
-      <view class="card-title">我的邀请码</view>
+      <view class="card-title">我的合作编号</view>
       <view class="invite-code-display">
         <text class="invite-code">{{distributorInfo.invite_code}}</text>
         <button class="copy-btn" bindtap="copyInviteCode">复制</button>
       </view>
-      <view class="invite-tip">分享邀请码给好友，好友申请成功后成为您的下级分销商</view>
+      <view class="invite-tip">可将合作编号告知同行；对方提交申请并通过审核后，加入社区服务团队</view>
     </view>
 
     <!-- 我的等级 -->
@@ -119,12 +119,12 @@
       <view class="card-title">我的等级</view>
       <view class="level-display">
         <view class="level-badge {{distributorInfo.level_code}}">{{distributorInfo.level_name}}</view>
-        <view class="level-rate">佣金比例：{{distributorInfo.commission_rate}}%</view>
+        <view class="level-rate">服务酬劳比例：{{distributorInfo.commission_rate}}%</view>
       </view>
       <view class="level-progress" wx:if="{{nextLevel}}">
         <view class="progress-title">升级到{{nextLevel.level_name}}还需：</view>
         <view class="progress-item">销售额：还差 ¥{{nextLevel.needSales}}</view>
-        <view class="progress-item">招募人数：还差 {{nextLevel.needRecruit}} 人</view>
+        <view class="progress-item">协作人数：还差 {{nextLevel.needRecruit}} 人</view>
       </view>
     </view>
 
@@ -133,8 +133,8 @@
       <view class="menu-item" bindtap="goCommissionList">
         <view class="menu-icon">💰</view>
         <view class="menu-content">
-          <view class="menu-title">佣金记录</view>
-          <view class="menu-desc">查看佣金明细</view>
+          <view class="menu-title">酬劳记录</view>
+          <view class="menu-desc">查看酬劳明细</view>
         </view>
         <view class="menu-arrow">›</view>
       </view>
@@ -143,7 +143,7 @@
         <view class="menu-icon">👥</view>
         <view class="menu-content">
           <view class="menu-title">我的团队</view>
-          <view class="menu-desc">查看下级分销商</view>
+          <view class="menu-desc">查看协作服务人员</view>
         </view>
         <view class="menu-arrow">›</view>
       </view>
@@ -151,8 +151,8 @@
       <view class="menu-item" bindtap="goWithdraw">
         <view class="menu-icon">💵</view>
         <view class="menu-content">
-          <view class="menu-title">申请提现</view>
-          <view class="menu-desc">可提现 ¥{{distributorInfo.withdrawable_amount}}</view>
+          <view class="menu-title">申请结算</view>
+          <view class="menu-desc">可结算 ¥{{distributorInfo.withdrawable_amount}}</view>
         </view>
         <view class="menu-arrow">›</view>
       </view>
@@ -160,8 +160,8 @@
       <view class="menu-item" bindtap="goWithdrawList">
         <view class="menu-icon">📋</view>
         <view class="menu-content">
-          <view class="menu-title">提现记录</view>
-          <view class="menu-desc">查看提现历史</view>
+          <view class="menu-title">结算记录</view>
+          <view class="menu-desc">查看结算历史</view>
         </view>
         <view class="menu-arrow">›</view>
       </view>

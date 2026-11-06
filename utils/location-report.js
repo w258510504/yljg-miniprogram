@@ -72,10 +72,15 @@ function report(lat, lng) {
   const now = Date.now();
   if (now - lastReportAt < REPORT_THROTTLE) return;
   lastReportAt = now;
-  // 原有：SOS「5 公里内就近通知」救援人员位置
-  api.reportRescuerLocation(lat, lng, currentType).catch(() => {});
-  // 新增（阶段 B）：同步上报到社区大屏实时位置层，服务人员/志愿者"打开定位(待命)"后即在屏幕上显示
-  api.request({ url: '/api/location/heartbeat', method: 'POST', data: { lat, lng } }).catch(() => {});
+  // 员工是否自愿公开电话（非紧急互助），仅本次上报携带，默认关闭
+  const publicPhone = wx.getStorageSync('staff_public_phone') === true;
+  // 救援人员位置（员工/志愿者/社区）：SOS「5 公里内就近通知」+ 大屏实时层
+  // 老人端（type==='elder'）只上报心跳，不写救援表（老人不是救援人员）
+  if (currentType !== 'elder') {
+    api.reportRescuerLocation(lat, lng, currentType).catch(() => {});
+  }
+  // 同步上报到社区大屏实时位置层 / 无活动监测（位置心跳即「最后活跃时间」）
+  api.request({ url: '/api/location/heartbeat', method: 'POST', data: { lat, lng, publicPhone } }).catch(() => {});
 }
 
 function getLocationAndReport() {
@@ -99,6 +104,7 @@ function startForegroundOnly() {
 // ===== 启动 / 停止 =====
 async function start(accountType, options = {}) {
   const silent = !!options.silent; // silent=true 时不弹授权引导（页面 onShow 恢复用）
+  const foregroundOnly = !!options.foregroundOnly; // 老人端：仅前台定位，不弹后台授权、不写救援表（尊重隐私、省电）
   stop();
   running = true;
   currentType = accountType;
@@ -121,7 +127,13 @@ async function start(accountType, options = {}) {
     return;
   }
 
-  // 2. 后台定位：已授权直接用；未授权时非静默才弹窗引导
+  // 2. 老人端前台-only：只做前台定位 + 定时兜底，绝不请求后台定位授权、不写救援表
+  if (foregroundOnly) {
+    startForegroundOnly();
+    return;
+  }
+
+  // 3. 后台定位（救援人员待命用）：已授权直接用；未授权时非静默才弹窗引导
   const hasBg = await checkScope('scope.userLocationBackground');
   if (hasBg) {
     wx.startLocationUpdateBackground({

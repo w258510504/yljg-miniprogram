@@ -45,24 +45,30 @@ Page({
     wx.navigateBack({ delta: 1, fail: () => wx.switchTab({ url: '/pages/home/home' }) });
   },
 
+  // 守护功能入口全部接已有真实页面，不再用「功能开发中」占位（按钮一个没删）
   goEmergency() {
-    wx.showToast({ title: '紧急求助功能开发中', icon: 'none' });
+    wx.navigateTo({ url: '/pages/emergency/sos/sos' });
   },
 
   goHealth() {
-    wx.showToast({ title: '该模块功能开发中', icon: 'none' });
+    wx.navigateTo({ url: '/pages/device-manage/device-manage' });
   },
 
   goMedicine() {
-    wx.showToast({ title: '用药提醒功能开发中', icon: 'none' });
+    wx.showModal({
+      title: '生活提醒',
+      content: '生活提醒服务由所在门店代为设置，如需开通请联系门店工作人员。',
+      showCancel: false,
+      confirmText: '知道了'
+    });
   },
 
   goContact() {
-    wx.showToast({ title: '联系子女功能开发中', icon: 'none' });
+    wx.navigateTo({ url: '/pages/family-bind/family-bind' });
   },
 
   goAddDevice() {
-    wx.showToast({ title: '添加设备功能开发中', icon: 'none' });
+    wx.navigateTo({ url: '/pages/device-manage/device-manage' });
   },
 
   onSOS() {

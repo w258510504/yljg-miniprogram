@@ -28,7 +28,16 @@
   "compileType": "miniprogram",
   "simulatorPluginLibVersion": {},
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      { "type": "folder", "value": "pages/health-diagnosis" },
+      { "type": "folder", "value": "pages/health-test" },
+      { "type": "folder", "value": "pages/payment" },
+      { "type": "folder", "value": "__private" },
+      { "type": "folder", "value": ".task-artifacts" },
+      { "type": "file", "value": "privacy.html" },
+      { "type": "glob", "value": "**/*.md" },
+      { "type": "glob", "value": "**/*.txt" }
+    ],
     "include": []
   },
   "appid": "wxb240f8921bdaa7de",

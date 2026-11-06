@@ -117,6 +117,28 @@
     </view>
   </view>
 
+  <!-- ===== 相关套餐（按次点单 → 长期照护方案的向上引导） ===== -->
+  <view class="section rel-pkg-section" wx:if="{{relatedPackages.length > 0}}">
+    <view class="section-title">
+      <text class="section-icon">🎁</text>
+      <text>更划算的照护套餐</text>
+    </view>
+    <view class="rel-pkg-hint">长期照护按月算，比单次预约更省心</view>
+    <view class="rel-pkg-item" wx:for="{{relatedPackages}}" wx:key="id"
+      bindtap="goPackageDetail" data-id="{{item.id}}">
+      <text class="rel-pkg-icon">{{item.icon}}</text>
+      <view class="rel-pkg-info">
+        <view class="rel-pkg-name">{{item.name}}</view>
+        <view class="rel-pkg-tag">{{item.tagline}}</view>
+      </view>
+      <view class="rel-pkg-right">
+        <view class="rel-pkg-price">{{item.price}} {{item.priceUnit}}</view>
+        <text class="rel-pkg-arrow">›</text>
+      </view>
+    </view>
+    <view class="rel-pkg-all" bindtap="goPackages">查看全部 5 种套餐 ›</view>
+  </view>
+
   <!-- 占位，让底部栏不遮挡内容 -->
   <view class="bottom-placeholder"></view>
 </view>

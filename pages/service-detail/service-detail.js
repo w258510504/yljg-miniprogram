@@ -1,6 +1,7 @@
 // pages/service-detail/service-detail.js
 // 服务详情页 v2.0 2026-07-16 服务详情完整内容版
 const { getServiceDetail } = require('../../utils/api');
+const PKG = require('../../utils/package-data');
 
 // 8个分类ID → 中文名称映射（审核友好显示名）
 const CAT_NAMES = {
@@ -39,6 +40,7 @@ Page({
     statusBarHeight: 20,
     service: {},
     categoryName: '',
+    relatedPackages: [],
   },
 
   onLoad(options) {
@@ -88,6 +90,7 @@ Page({
             notesArray,
           },
           categoryName: catName,
+          relatedPackages: PKG.matchByServiceName(svc.name || ''),
         });
 
         console.log('[service-detail] 加载成功:', svc.name, '| 分类:', catName);
@@ -113,6 +116,15 @@ Page({
     wx.navigateTo({
       url: `/pages/appointment/appointment?serviceId=${svc.id}&from=detail`,
     });
+  },
+
+  // 相关套餐：按次点单 → 长期照护套餐的向上引导
+  goPackageDetail(e) {
+    wx.navigateTo({ url: '/pages/package-detail/package-detail?id=' + e.currentTarget.dataset.id });
+  },
+
+  goPackages() {
+    wx.navigateTo({ url: '/pages/packages/packages' });
   },
 
   goBack() {

@@ -6,7 +6,7 @@
   <view class="header-card">
     <view class="header-icon">🛡️</view>
     <view class="header-title">银龄守望者</view>
-    <view class="header-desc">陪伴独居老人，传递温暖，获得收益。审核通过后即可接单。</view>
+    <view class="header-desc">陪伴独居老人，传递温暖，参与社区服务。审核通过后即可接单。</view>
   </view>
 
   <!-- 登录/注册切换 -->

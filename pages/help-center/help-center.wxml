@@ -77,7 +77,7 @@
     <button class="call-service-btn" bindtap="onCallService">
       <text class="call-icon">📞</text>
       <text class="call-label">联系人工客服</text>
-      <text class="call-phone">400-888-6666</text>
+      <text class="call-phone">{{servicePhone}}</text>
     </button>
   </view>
 </view>

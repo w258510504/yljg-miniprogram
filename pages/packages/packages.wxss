@@ -1,0 +1,167 @@
+/* 服务套餐频道页 —— 沿用首页浅蓝底 + 白卡 + 橙主色 */
+
+page {
+  background: linear-gradient(180deg, #cfdffa 0%, #e9f1fd 40%, #f7f9fd 100%);
+}
+
+.page {
+  padding: 24rpx 24rpx calc(env(safe-area-inset-bottom) + 180rpx);
+  min-height: 100vh;
+}
+
+/* 顶部公示 */
+.hero {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx 28rpx;
+  margin-bottom: 22rpx;
+}
+.hero-brand { font-size: 22rpx; color: #8b7a63; letter-spacing: 1rpx; }
+.hero-title { font-size: 40rpx; font-weight: 600; color: #b3402f; margin: 10rpx 0 4rpx; }
+.hero-slogan { font-size: 24rpx; color: #7a8798; }
+.hero-lead {
+  margin-top: 20rpx;
+  background: #fff4e0;
+  border-left: 6rpx solid #ff9500;
+  border-radius: 10rpx;
+  padding: 18rpx 20rpx;
+  font-size: 25rpx;
+  line-height: 1.7;
+  color: #7a5a2a;
+}
+
+/* 分层筛选 */
+.tier-bar {
+  white-space: nowrap;
+  margin-bottom: 20rpx;
+  width: 100%;
+}
+.tier-item {
+  display: inline-block;
+  padding: 12rpx 30rpx;
+  margin-right: 14rpx;
+  background: rgba(255,255,255,.85);
+  color: #5a6879;
+  font-size: 25rpx;
+  border-radius: 30rpx;
+  border: 1rpx solid rgba(255,149,0,.15);
+}
+.tier-item.on { background: #ff9500; color: #fff; border-color: #ff9500; }
+
+/* 套餐卡片 */
+.pkg-card {
+  position: relative;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx 26rpx 22rpx;
+  margin-bottom: 24rpx;
+  border: 2rpx solid #e8eef7;
+}
+.pkg-card.theme-orange { border-color: #ffcf8a; }
+.pkg-card.theme-red { border-color: #f0b3aa; }
+.pkg-card.theme-green { border-color: #b9dfc9; }
+
+.pkg-badge {
+  position: absolute;
+  top: -16rpx;
+  right: 24rpx;
+  background: #ff9500;
+  color: #fff;
+  font-size: 22rpx;
+  padding: 6rpx 22rpx;
+  border-radius: 24rpx;
+}
+.theme-red .pkg-badge { background: #c0392b; }
+.theme-green .pkg-badge { background: #2f7d5d; }
+
+.pkg-head { display: flex; align-items: center; }
+.pkg-icon {
+  width: 84rpx; height: 84rpx; line-height: 84rpx; text-align: center;
+  background: #f4f8ff; border-radius: 20rpx; font-size: 42rpx; margin-right: 20rpx;
+}
+.theme-orange .pkg-icon { background: #fff5e6; }
+.theme-red .pkg-icon { background: #fdf0ee; }
+.theme-green .pkg-icon { background: #ecf8f1; }
+.pkg-head-txt { flex: 1; min-width: 0; }
+.pkg-tier { font-size: 22rpx; color: #9aa6b6; }
+.pkg-name { font-size: 34rpx; font-weight: 600; color: #2d3748; margin: 2rpx 0; }
+.pkg-tagline { font-size: 24rpx; color: #7a8798; }
+
+.pkg-summary { font-size: 26rpx; color: #4a5568; margin-top: 20rpx; line-height: 1.6; }
+.pkg-audience { font-size: 23rpx; color: #8a97a8; margin-top: 8rpx; line-height: 1.6; }
+
+.pkg-pricebar {
+  background: #fbf7ef;
+  border-radius: 14rpx;
+  padding: 18rpx 20rpx;
+  margin: 20rpx 0;
+}
+.pkg-old { font-size: 22rpx; color: #a99a86; text-decoration: line-through; display: block; }
+.pkg-price-row { display: flex; align-items: baseline; margin-top: 4rpx; }
+.pkg-price { font-size: 56rpx; font-weight: 700; color: #c0392b; line-height: 1.1; }
+.pkg-unit { font-size: 24rpx; color: #7a8798; margin-left: 10rpx; }
+.pkg-tags { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 10rpx; }
+.pkg-tag {
+  font-size: 21rpx; color: #a05a12; background: #ffedd4;
+  padding: 6rpx 16rpx; border-radius: 20rpx;
+}
+.pkg-tag.green { color: #2f7d5d; background: #e6f4ec; }
+
+.pkg-items { padding: 4rpx 0; }
+.pkg-item { display: flex; align-items: flex-start; font-size: 25rpx; color: #3d4a5c; line-height: 1.8; }
+.pkg-check { color: #2f7d5d; font-weight: 700; margin-right: 12rpx; }
+.pkg-item-txt { flex: 1; }
+
+.pkg-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  border-top: 1rpx solid #eef2f8; padding-top: 18rpx; margin-top: 12rpx;
+}
+.pkg-expand { font-size: 24rpx; color: #ff9500; }
+.pkg-expand-placeholder { width: 1rpx; }
+.pkg-detail-link { font-size: 24rpx; color: #5a7fb5; }
+
+/* 对比表 */
+.cmp-card, .note-card, .contact-card {
+  background: #fff; border-radius: 20rpx; padding: 28rpx 26rpx; margin-bottom: 24rpx;
+}
+.cmp-title { font-size: 32rpx; font-weight: 600; color: #2d3748; }
+.cmp-sub { font-size: 23rpx; color: #8a97a8; margin: 6rpx 0 20rpx; }
+.cmp-table { border: 1rpx solid #ecdfc8; border-radius: 12rpx; overflow: hidden; }
+.cmp-tr { display: flex; border-bottom: 1rpx solid #ecdfc8; }
+.cmp-tr:last-child { border-bottom: none; }
+.cmp-th { background: #fbf0dd; }
+.cmp-td {
+  flex: 1; min-width: 0; font-size: 22rpx; color: #5a6879;
+  padding: 16rpx 12rpx; border-right: 1rpx solid #ecdfc8; line-height: 1.5;
+}
+.cmp-td:last-child { border-right: none; }
+.cmp-th .cmp-td { color: #8b5e34; }
+.cmp-td.win { color: #c0392b; font-weight: 600; }
+
+.note-card { background: #fff8ec; border: 2rpx dashed #ff9500; }
+.note-title { font-size: 28rpx; font-weight: 600; color: #a05a12; margin-bottom: 10rpx; }
+.note-text { font-size: 24rpx; color: #7a5a2a; line-height: 1.8; }
+
+.contact-label { font-size: 23rpx; color: #8a97a8; }
+.contact-phone { font-size: 44rpx; font-weight: 700; color: #c0392b; margin: 6rpx 0; }
+.contact-hint { font-size: 23rpx; color: #7a8798; margin-bottom: 16rpx; }
+.contact-line { font-size: 23rpx; color: #7a8798; line-height: 1.8; }
+
+.fine { font-size: 21rpx; color: #98a4b4; line-height: 1.7; margin: 16rpx 6rpx; }
+.more-link { text-align: center; font-size: 25rpx; color: #5a7fb5; padding: 20rpx 0; }
+
+.bottom-placeholder { height: 40rpx; }
+.bottom-bar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; gap: 16rpx;
+  padding: 16rpx 24rpx calc(env(safe-area-inset-bottom) + 16rpx);
+  background: #fff; border-top: 1rpx solid #eef2f8;
+}
+.cta-copy {
+  width: 200rpx; text-align: center; padding: 22rpx 0;
+  font-size: 26rpx; color: #ff9500; border: 2rpx solid #ff9500; border-radius: 40rpx;
+}
+.cta-call {
+  flex: 1; text-align: center; padding: 22rpx 0;
+  font-size: 27rpx; color: #fff; background: #ff9500; border-radius: 40rpx;
+}

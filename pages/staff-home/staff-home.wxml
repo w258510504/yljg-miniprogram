@@ -36,6 +36,16 @@
   </view>
   <view class="duty-status" wx:if="{{onDuty}}">● 待命中，正在上报位置</view>
 
+  <!-- 公开电话（非紧急互助）：自愿公开，供大屏 SOS 详情非紧急拨打 -->
+  <view class="duty-card">
+    <view class="duty-left">
+      <view class="duty-title">📞 公开电话（非紧急互助）</view>
+      <view class="duty-sub">开启后，您登记的手机号会显示在大屏 SOS 详情中，供附近老人/家属在非紧急情况下拨打咨询（日常问路、陪诊、代购等）。紧急情况请直接拨 120 / 110，平台不担责。未开启待命接单时不可公开。</view>
+    </view>
+    <switch checked="{{publicPhone}}" bindchange="togglePublicPhone" color="#22c55e" disabled="{{!onDuty}}" />
+  </view>
+  <view class="duty-status warn" wx:if="{{onDuty && !publicPhone}}">未公开电话：附近人员将无法拨打您</view>
+
   <!-- 待审核提示 -->
   <view class="pending-bar" wx:if="{{pendingCount}}" bindtap="goPointsAudit">
     <text class="pending-icon">🔔</text>

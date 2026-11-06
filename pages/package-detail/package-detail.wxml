@@ -1,0 +1,91 @@
+<!-- 套餐详情页 -->
+<page-nav title="套餐详情"></page-nav>
+
+<view class="page" wx:if="{{pkg}}">
+  <view class="d-hero theme-{{pkg.theme}}">
+    <view wx:if="{{pkg.badge}}" class="d-badge">{{pkg.badge}}</view>
+    <view class="d-head">
+      <text class="d-icon">{{pkg.icon}}</text>
+      <view class="d-head-txt">
+        <view class="d-tier">{{pkg.tier}}</view>
+        <view class="d-name">{{pkg.name}}</view>
+        <view class="d-tagline">{{pkg.tagline}}</view>
+      </view>
+    </view>
+    <view class="d-summary">{{pkg.summary}}</view>
+    <view class="d-pricebar">
+      <text wx:if="{{pkg.originalPrice}}" class="d-old">{{pkg.originalPrice}}</text>
+      <view class="d-price-row">
+        <text class="d-price">{{pkg.price}}</text>
+        <text class="d-unit">{{pkg.priceUnit}}</text>
+      </view>
+      <view class="d-tags">
+        <text class="d-tag">{{pkg.priceTag}}</text>
+        <text wx:if="{{pkg.subsidyText}}" class="d-tag green">{{pkg.subsidyText}}</text>
+      </view>
+    </view>
+    <view class="d-audience">适合：{{pkg.audience}}</view>
+  </view>
+
+  <view class="d-section">
+    <view class="d-title">服务内容<text class="d-count">共 {{pkg.itemCount}} 项</text></view>
+    <view wx:for="{{pkg.items}}" wx:key="*this" class="d-item">
+      <text class="d-check">✓</text><text class="d-item-txt">{{item}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{pkg.upgrade}}" class="d-upgrade">
+    <view class="d-upgrade-head">{{pkg.upgrade.name}}<text class="d-upgrade-price">{{pkg.upgrade.price}} {{pkg.upgrade.priceUnit}}</text></view>
+    <view class="d-upgrade-desc">{{pkg.upgrade.desc}}</view>
+    <view class="d-upgrade-hint">升级档同样欢迎来电咨询，我们按老人实际情况帮您选</view>
+  </view>
+
+  <view wx:if="{{pkg.tip}}" class="d-tip">{{pkg.tip}}</view>
+
+  <view wx:if="{{showCompare}}" class="d-section">
+    <view class="d-title">{{compare.title}}</view>
+    <view class="d-sub">{{compare.subtitle}}</view>
+    <view class="cmp-table">
+      <view class="cmp-tr cmp-th">
+        <text class="cmp-td">{{compare.columns[0]}}</text>
+        <text class="cmp-td">{{compare.columns[1]}}</text>
+        <text class="cmp-td win">{{compare.columns[2]}}</text>
+      </view>
+      <view wx:for="{{compare.rows}}" wx:key="label" class="cmp-tr">
+        <text class="cmp-td">{{item.label}}</text>
+        <text class="cmp-td">{{item.left}}</text>
+        <text class="cmp-td win">{{item.right}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="d-section">
+    <view class="d-title">其他方案<text class="d-more" bindtap="goPackages">查看全部 ›</text></view>
+    <scroll-view class="d-scroll" scroll-x enable-flex>
+      <view wx:for="{{others}}" wx:key="id" class="d-other" bindtap="goOther" data-id="{{item.id}}">
+        <view class="d-other-icon">{{item.icon}}</view>
+        <view class="d-other-name">{{item.name}}</view>
+        <view class="d-other-price">{{item.price}} {{item.priceUnit}}</view>
+        <view class="d-other-tag">{{item.tagline}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="d-contact">
+    <view class="d-contact-label">{{contact.label}}</view>
+    <view class="d-contact-phone">{{contact.phone}}</view>
+    <view class="d-contact-hint">{{contact.hint}}</view>
+    <view class="d-contact-line">{{notes.addr}}</view>
+    <view class="d-contact-line">{{notes.hours}}</view>
+  </view>
+
+  <view class="fine">{{notes.disclaimer}}</view>
+  <view class="fine">{{notes.noOnlinePay}}</view>
+
+  <view class="bottom-placeholder"></view>
+</view>
+
+<view class="bottom-bar">
+  <view class="cta-copy" bindtap="copyWechat">复制微信</view>
+  <view class="cta-call" bindtap="callPhone">电话咨询 · 预约上门评估</view>
+</view>

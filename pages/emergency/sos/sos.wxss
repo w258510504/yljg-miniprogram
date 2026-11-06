@@ -1,6 +1,24 @@
 /* pages/emergency/sos/sos.wxss —— 浅蓝主题（与主页一致）+ 纹理背景 + 底部居中大圆钮 */
 page { background: #e4edfc; }
 
+/* ===== 免责提示条（常驻） ===== */
+.sos-notice {
+  display: flex;
+  align-items: center;
+  margin: 16rpx 24rpx 0;
+  padding: 18rpx 22rpx;
+  background: #fff7e6;
+  border: 1rpx solid #ffd591;
+  border-radius: 16rpx;
+}
+.sos-notice-icon { font-size: 30rpx; margin-right: 10rpx; }
+.sos-notice-text {
+  flex: 1;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: #ad6800;
+}
+
 /* ===== 自定义导航（浅色，与主页蓝底融合） ===== */
 .nav {
   position: fixed;

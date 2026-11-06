@@ -53,6 +53,9 @@ Page({
     }
     if (utype === 'child') {
       this.loadElders();
+      // 家属：引导订阅 SOS + 无活动提醒模板（一次性订阅，攒发送次数），并拉取父母活动状态
+      this.ensureSubscribe();
+      this.loadElderStatus();
     }
   },
 
@@ -62,8 +65,8 @@ Page({
     this.setData({ onDuty });
     wx.setStorageSync('rescue_on_duty', onDuty);
     if (onDuty) {
-      // 开启待命：先引导授权 SOS 订阅（否则 5 公里内也收不到求助推送），再启动位置上报
-      await this.ensureSosSubscribe();
+      // 开启待命：先引导授权订阅（否则 5 公里内也收不到求助推送），再启动位置上报
+      await this.ensureSubscribe();
       locReporter.start(this.data.userType);
       wx.showToast({ title: '已开启待命，就近接单中', icon: 'success' });
     } else {
@@ -72,8 +75,9 @@ Page({
     }
   },
 
-  // 引导授权 SOS 紧急求助订阅（一次性订阅，攒发送次数；关爱端用 careToken 上报）
-  async ensureSosSubscribe() {
+  // 引导授权订阅（一次性订阅，攒发送次数；关爱端用 careToken 上报）
+  // 覆盖：SOS 紧急求助、设备告警、移位、老人无活动提醒。家属/志愿者/社区均适用。
+  async ensureSubscribe() {
     try {
       const res = await api.getWxTemplates();
       const list = (res && res.list) || [];
@@ -83,7 +87,7 @@ Page({
       const accepted = tmplIds.filter((tid) => authRes[tid] === 'accept');
       if (accepted.length) await api.reportSubscribe(accepted, { careToken: true });
     } catch (e) {
-      console.error('志愿者/社区 SOS 订阅授权失败:', e);
+      console.error('订阅授权失败:', e);
     }
   },
 
@@ -92,9 +96,30 @@ Page({
     this.setData({ loadingElders: true });
     api.getMyElders().then(data => {
       this.setData({ elderList: (data && data.list) || [], loadingElders: false });
+      this.loadElderStatus();
     }).catch(() => {
       this.setData({ loadingElders: false });
     });
+  },
+
+  // 拉取父母「今日活动状态」（无活动监测用）：是否纳入监测、今日是否活跃、最后活跃时间
+  loadElderStatus() {
+    api.request({ url: '/api/elder-monitor/elder-status', careToken: true }).then(data => {
+      const list = (data && data.list) || [];
+      const map = {};
+      list.forEach(s => { map[s.elderId] = s; });
+      const elderList = (this.data.elderList || []).map(e => {
+        const st = map[e.id];
+        if (!st) return e;
+        return Object.assign({}, e, {
+          monitored: st.monitored,
+          todayActive: st.todayActive,
+          lastActiveAt: st.lastActiveAt,
+          lastNotifiedAt: st.lastNotifiedAt,
+        });
+      });
+      this.setData({ elderList });
+    }).catch(() => {});
   },
 
   bindElder() {
@@ -125,8 +150,24 @@ Page({
 
   viewElder(e) {
     const id = e.currentTarget.dataset.id;
-    // 家属查看父母详情/状态（后续接 IoT 监测时展示，先简单提示）
-    wx.showToast({ title: '父母详情开发中', icon: 'none' });
+    // 展示已绑定长辈的真实信息，并可一键拨打（不再弹「开发中」）
+    const elder = (this.data.elderList || []).find(x => String(x.id) === String(id));
+    if (!elder) {
+      wx.showToast({ title: '未找到该长辈信息', icon: 'none' });
+      return;
+    }
+    const phone = elder.phone ? String(elder.phone) : '';
+    wx.showModal({
+      title: elder.name || '长辈信息',
+      content: phone ? `联系电话：${phone}` : '尚未留存联系电话，可到门店补充',
+      confirmText: phone ? '拨打电话' : '知道了',
+      cancelText: '关闭',
+      success: (res) => {
+        if (res.confirm && phone) {
+          wx.makePhoneCall({ phoneNumber: phone, fail: () => {} });
+        }
+      }
+    });
   },
 
   // ===== 通用 =====

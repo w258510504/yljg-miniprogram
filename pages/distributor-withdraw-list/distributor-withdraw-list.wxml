@@ -1,8 +1,8 @@
 <!-- 页面导航 -->
-<page-nav title="提现记录"></page-nav>
+<page-nav title="结算记录"></page-nav>
 
 
-<!-- 提现记录 -->
+<!-- 结算记录 -->
 <view class="container">
   <view class="list-section">
     <view class="list-item" wx:for="{{list}}" wx:key="id">
@@ -18,7 +18,7 @@
 
     <view class="empty" wx:if="{{!list.length}}">
       <view class="empty-icon">📋</view>
-      <view class="empty-text">暂无提现记录</view>
+      <view class="empty-text">暂无结算记录</view>
     </view>
   </view>
 </view>

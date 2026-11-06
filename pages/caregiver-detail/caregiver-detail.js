@@ -84,9 +84,8 @@ Page({
   goBook() {
     const e = this.data.employee
     if (!e) return
-    // 跳转到 tasks 页面，并带上员工 ID（tasks 可识别 selectedEmployeeId 参数自动选护工）
-    wx.navigateTo({
-      url: `/pages/tasks/tasks?employeeId=${e.id}&employeeName=${encodeURIComponent(e.name || '')}&role=${encodeURIComponent(e.role || '')}`,
-    })
+    // tasks 是 tabBar 页面，必须用 switchTab（navigateTo 会静默失败、按钮点了没反应）；
+    // switchTab 不支持 query 参数，且 tasks 页原本也未读取这些参数，故直接跳转。
+    wx.switchTab({ url: '/pages/tasks/tasks' })
   },
 })

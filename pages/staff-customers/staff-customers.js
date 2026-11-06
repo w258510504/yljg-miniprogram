@@ -7,7 +7,8 @@ Page({
     pageTitle: "客户管理",
     keyword: '',
     customers: [],
-    stats: { total: 0, active: 0, newThisMonth: 0 },
+    // 2026-11-05：去掉写死的 128/86/12 假统计，只展示真实已加载条数
+    loadedCount: 0,
     page: 1,
     pageSize: 20,
     hasMore: true,
@@ -20,7 +21,6 @@ Page({
       statusBarHeight: systemInfo.statusBarHeight || 20
     });
     this.loadCustomers();
-    this.loadStats();
   },
 
   onShow() {
@@ -45,28 +45,25 @@ Page({
 
       // api.request 已解包：res 是数组，或 { list: [...] } / { data: [...] }
       const rawList = Array.isArray(res) ? res : ((res && (res.list || res.data)) || []);
-      // WXML不支持?.slice()，预计算姓名首字
+      // WXML 不支持 ?.slice()，预计算姓名首字
       const list = rawList.map(c => ({
         ...c,
         avatarText: (c.name || '?')[0] || '?',
       }));
+      const customers = page === 1 ? list : [...this.data.customers, ...list];
       this.setData({
-        customers: page === 1 ? list : [...this.data.customers, ...list],
+        customers,
+        loadedCount: customers.length,
         hasMore: list.length >= pageSize
       });
     } catch (err) {
       console.error('加载客户失败:', err);
-      this.setData({ customers: this.getMockCustomers() });
+      // 2026-11-05：绝不用编造的客户数据降级，避免员工看到不存在的客户
+      this.setData({ customers: [], loadedCount: 0, hasMore: false });
+      wx.showToast({ title: '客户信息加载失败，请稍后重试', icon: 'none' });
     } finally {
       this.setData({ loading: false });
     }
-  },
-
-  // 加载统计
-  async loadStats() {
-    // 从已加载的客户数据中计算统计
-    const mockStats = { total: 128, active: 86, newThisMonth: 12 };
-    this.setData({ stats: mockStats });
   },
 
   // 加载更多
@@ -76,28 +73,23 @@ Page({
     this.loadCustomers();
   },
 
-  // 显示详情
+  // 显示详情（展示真实客户数据，不再弹「功能开发中」）
   showDetail(e) {
     const { id } = e.currentTarget.dataset;
+    const c = (this.data.customers || []).find(x => String(x.id) === String(id));
+    if (!c) {
+      wx.showToast({ title: '未找到该客户信息', icon: 'none' });
+      return;
+    }
     wx.showModal({
-      title: '客户详情',
-      content: `客户ID: ${id}\n功能开发中...`,
-      showCancel: false
+      title: c.name || '客户详情',
+      content: `联系电话：${c.phone || '未留存'}\n累计积分：${c.totalPoints || 0} 积分\n兑换次数：${c.exchangeCount || 0} 次`,
+      showCancel: false,
+      confirmText: '知道了'
     });
-  },
-
-  // Mock数据
-  getMockCustomers() {
-    return [
-      { id: 1, name: '王大爷', phone: '138****1234', totalPoints: 5200, exchangeCount: 12, level: 'vip' },
-      { id: 2, name: '李奶奶', phone: '139****5678', totalPoints: 3200, exchangeCount: 8, level: 'gold' },
-      { id: 3, name: '刘大爷', phone: '137****9012', totalPoints: 1800, exchangeCount: 5, level: 'normal' },
-      { id: 4, name: '陈大爷', phone: '136****3456', totalPoints: 800, exchangeCount: 2, level: 'normal' }
-    ];
   },
 
   goBack() {
     wx.navigateBack();
   }
-
 });

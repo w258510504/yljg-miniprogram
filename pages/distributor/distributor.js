@@ -1,13 +1,13 @@
-// 分销中心 v1.0
+// 服务合作 v1.0
 const API_BASE = 'https://api.ysjbj.cn';
 
 Page({
   data: {
     statusBarHeight: 20,
-    pageTitle: "分销中心",
+    pageTitle: "服务合作",
     distributorStatus: 'none', // none | pending | approved | rejected
     statusIcon: '📝',
-    statusText: '申请成为分销商',
+    statusText: '申请加入服务合作',
     distributorInfo: null,
     levels: [],
     inviteCode: '',
@@ -40,14 +40,14 @@ Page({
     this.checkDistributorStatus();
   },
 
-  // 检查分销商状态
+  // 检查合作状态
   async checkDistributorStatus() {
     const token = wx.getStorageSync('token');
     if (!token) {
       this.setData({
         distributorStatus: 'none',
         statusIcon: '📝',
-        statusText: '登录后申请成为分销商'
+        statusText: '登录后申请加入服务合作'
       });
       return;
     }
@@ -67,7 +67,7 @@ Page({
         } else if (info.status === 1) {
           status = 'approved';
           icon = '✓';
-          text = '分销商：' + (info.level_name || '普通分销商');
+          text = '服务合作：' + (info.level_name || '普通合作人员');
         } else if (info.status === 2) {
           status = 'rejected';
           icon = '✗';
@@ -90,12 +90,12 @@ Page({
       this.setData({
         distributorStatus: 'none',
         statusIcon: '📝',
-        statusText: '申请成为分销商'
+        statusText: '申请加入服务合作'
       });
     }
   },
 
-  // 加载分销等级
+  // 加载合作等级
   async loadLevels() {
     try {
       const res = await this.request('/api/distributor/levels', 'GET');
@@ -124,7 +124,7 @@ Page({
     };
   },
 
-  // 邀请码输入
+  // 合作编号输入
   onInviteInput(e) {
     this.setData({
       inviteCode: e.detail.value.toUpperCase(),
@@ -133,7 +133,7 @@ Page({
     });
   },
 
-  // 验证邀请码
+  // 验证合作编号
   async checkInviteCode() {
     const { inviteCode } = this.data;
     if (!inviteCode) return;
@@ -144,7 +144,7 @@ Page({
         this.setData({
           inviteValid: true,
           inviteChecked: true,
-          inviterName: res.data.inviter || '分销商'
+          inviterName: res.data.inviter || '服务人员'
         });
       } else {
         this.setData({
@@ -221,7 +221,7 @@ Page({
     }
   },
 
-  // 复制邀请码
+  // 复制合作编号
   copyInviteCode() {
     const { distributorInfo } = this.data;
     if (!distributorInfo || !distributorInfo.invite_code) return;
@@ -234,7 +234,7 @@ Page({
     });
   },
 
-  // 跳转佣金记录
+  // 跳转酬劳记录
   goCommissionList() {
     wx.navigateTo({ url: '/pages/distributor-commission/distributor-commission' });
   },
@@ -244,12 +244,12 @@ Page({
     wx.navigateTo({ url: '/pages/distributor-team/distributor-team' });
   },
 
-  // 跳转提现
+  // 跳转结算申请
   goWithdraw() {
     wx.navigateTo({ url: '/pages/distributor-withdraw/distributor-withdraw' });
   },
 
-  // 跳转提现记录
+  // 跳转结算记录
   goWithdrawList() {
     wx.navigateTo({ url: '/pages/distributor-withdraw-list/distributor-withdraw-list' });
   },

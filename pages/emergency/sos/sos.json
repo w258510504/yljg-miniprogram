@@ -2,5 +2,8 @@
   "navigationBarTitleText": "紧急求助",
   "navigationBarBackgroundColor": "#cfdffa",
   "navigationBarTextStyle": "white",
-  "navigationStyle": "custom"
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "sos-disclaimer": "/components/sos-disclaimer/sos-disclaimer"
+  }
 }

@@ -79,9 +79,7 @@ Page({
   // ===== 分类列表（从 API 读取）=====
   async loadServiceCategories() {
     try {
-      console.log('[tasks] 开始加载分类...')
       const data = await api.request({ url: '/api/service/types', noToken: true })
-      console.log('[tasks] 分类API返回:', data)
       // api.request 已经解包 res.data.data，这里直接用
       const raw = Array.isArray(data) ? data : []
       // 转成统一格式：{key, id, name, icon, bgColor, count}（不含"全部"）
@@ -93,7 +91,6 @@ Page({
         bgColor: BG_COLOR_BY_CODE[c.code] || DEFAULT_BG_COLOR,
         count: 0,
       }))
-      console.log('[tasks] 分类处理后:', categories)
       // "全部" 单独存为 allCategoryCount（tab 里显示），不再塞进 categories 数组
       this.setData({ categories, allCategoryCount: 0 })
     } catch (err) {
@@ -122,12 +119,9 @@ Page({
   // ===== 服务列表 =====
   async loadServices() {
     try {
-      console.log('[tasks] 开始加载服务列表...')
       const userInfo = wx.getStorageSync('userInfo') || {}
       const storeId = userInfo.storeId || userInfo.store_id || 1
-      console.log('[tasks] storeId:', storeId)
       const data = await api.request({ url: `/api/service/list?store_id=${storeId}&pageSize=200`, noToken: true })
-      console.log('[tasks] 服务API返回:', data)
       // api.request 已经解包 res.data.data，这里直接用
       const services = Array.isArray(data) ? data : []
       // 过滤无效服务（price=0 且 points=0 的内部服务）
@@ -135,7 +129,6 @@ Page({
       // 挂载分类信息 + 格式化显示
       // 2026-07-16: 用 category_id 关联分类（之前用 category 字符串对不上）
       const categoryList = this.data.categories || []
-      console.log('[tasks] 服务加载时分类列表:', categoryList)
       const findCatById = (id) => categoryList.find(c => parseInt(c.id) === parseInt(id))
       const enriched = validServices.map(s => {
         const cat = findCatById(s.category_id)
@@ -166,11 +159,6 @@ Page({
         ...c,
         count: catCounts[c.id] || 0
       }))
-      console.log('[tasks] 设置数据:', {
-        categoriesCount: categories.length,
-        allServicesCount: enriched.length,
-        featuredCount: featuredServices.length
-      })
       this.setData({
         categories: categories,
         allCategoryCount: enriched.length,
@@ -196,9 +184,7 @@ Page({
   async loadCaregivers() {
     const storeId = (app.globalData.userInfo || {}).storeId || (app.globalData.userInfo || {}).store_id || 1;
     try {
-      console.log('[tasks] 开始加载员工列表, storeId:', storeId)
       const list = await api.getEmployees(storeId)
-      console.log('[tasks] 员工API返回:', list)
       // 修复：photo→avatar + 相对路径补域名
       const mapped = (list || []).map(e => ({
         ...e,
@@ -215,7 +201,6 @@ Page({
         roleGroups[r] = (roleGroups[r] || 0) + 1
       })
       const roleTabs = Object.keys(roleGroups).map(r => ({ name: r, count: roleGroups[r] }))
-      console.log('[tasks] 员工处理后:', { count: mapped.length, roles: roleTabs })
       this.setData({
         caregivers: mapped,
         caregiversLoading: false,
@@ -376,13 +361,18 @@ Page({
         latitude = loc.latitude
         longitude = loc.longitude
       } catch(e) {}
+      // 后端 POST /api/user/time-records 强制要 store_id，缺了直接 400；
+      // 且只接收 category / remark，不接收 service_type（2026-11-05 修正）
+      const storeId = (wx.getStorageSync('userInfo') || {}).storeId
+        || (wx.getStorageSync('userInfo') || {}).store_id || 1
       const result = await api.request({
         url: '/api/user/time-records',
         method: 'POST',
         data: {
-          service_type: cat ? cat.name : (svc ? svc.name : '其他服务'),
+          store_id: storeId,
           latitude,
           longitude,
+          category: cat ? cat.name : (svc ? svc.name : '其他服务'),
           remark: `服务: ${svc ? svc.name : ''}`,
         }
       })
@@ -398,9 +388,8 @@ Page({
       wx.showToast({ title: '签到成功', icon: 'success' })
     } catch (err) {
       wx.hideLoading()
-      const now = this.formatTime(new Date())
-      this.setData({ isSignedIn: true, signInTime: now, signOutTime: '', duration: '' })
-      wx.showToast({ title: '签到成功（离线模式）', icon: 'none' })
+      // 签到失败不再伪造本地成功状态，否则签退会打到一个不存在的记录上
+      wx.showToast({ title: (err && err.message) || '签到失败，请检查网络后重试', icon: 'none' })
     }
   },
 
@@ -423,10 +412,8 @@ Page({
       wx.showToast({ title: '签退成功', icon: 'success' })
     } catch (err) {
       wx.hideLoading()
-      const out = this.formatTime(new Date())
-      const dur = this.calcDuration(this.data.signInTime, out)
-      this.setData({ isSignedIn: false, signOutTime: out, duration: dur })
-      wx.showToast({ title: '签退成功（离线模式）', icon: 'none' })
+      // 签退失败保持在签到状态，允许原地重试，不产生一条没有落库的假记录
+      wx.showToast({ title: (err && err.message) || '签退失败，请重试', icon: 'none' })
     }
   },
 
@@ -445,30 +432,12 @@ Page({
       return
     }
 
-    wx.showLoading({ title: '提交中...' })
-    try {
-      await api.request({
-        url: '/api/user/time-records',
-        method: 'POST',
-        data: {
-          service_id: svc.id,
-          service_name: svc.name,
-          category: svc.category,
-          sign_in_time: this.data.signInTime,
-          sign_out_time: this.data.signOutTime,
-          duration: this.data.duration,
-          points: this.data.points,
-          // v3.1 支付信息
-          pay_points: this.data.payPoints,
-          pay_cash: this.data.payCash,
-        }
-      }).catch(() => {})
-      wx.hideLoading()
-    } catch (err) {
-      wx.hideLoading()
-    }
+    // 2026-11-05：去掉这里重复 POST /api/user/time-records。
+    // signIn 已建记录、signOut 已 checkout；后端该接口也不接收
+    // service_id / sign_in_time / points 这些字段，再 POST 只会多插一条脏记录或直接 400。
+    // 待审核记录由 signIn 落库的 time_records 提供，门店后台可见。
 
-    // 无论后端是否成功，本地记录
+    // 本地记录（用于本页即时展示）
     const record = {
       id: this.data._checkInRecordId || Date.now(),
       categoryIcon: svc.icon || (cat && cat.icon) || '📋',
@@ -498,7 +467,7 @@ Page({
       payCashDisplay: '0.00',
       _checkInRecordId: null,
     })
-    wx.showToast({ title: '已提交，等待门店审核', icon: 'success' })
+    wx.showToast({ title: '记录已生成，请以门店审核结果为准', icon: 'none' })
   },
 
   // ===== 立即预约（2026-07-16）=====
@@ -543,15 +512,6 @@ Page({
   },
 
   stopPropagation() {},
-
-  // ===== 调试测试 =====
-  debugTest() {
-    console.log('✅ debugTest 被触发！bindtap 正常！')
-    console.log('allServices数量:', this.data.allServices.length)
-    console.log('featuredServices数量:', this.data.featuredServices.length)
-    console.log('categories数量:', this.data.categories.length)
-    wx.showToast({ title: '✅ bindtap正常！', icon: 'none', duration: 2000 })
-  },
 
   formatTime(date) {
     const h = String(date.getHours()).padStart(2, '0')

@@ -15,19 +15,19 @@
     <view class="list-item" wx:for="{{list}}" wx:key="id">
       <view class="item-avatar">👤</view>
       <view class="item-info">
-        <view class="item-name">{{item.name || '分销商'}}</view>
-        <view class="item-code">邀请码: {{item.invite_code}}</view>
+        <view class="item-name">{{item.name || '服务人员'}}</view>
+        <view class="item-code">合作编号: {{item.invite_code}}</view>
       </view>
       <view class="item-stats">
         <view class="stat">销售 ¥{{item.total_sales}}</view>
-        <view class="stat">佣金 ¥{{item.total_commission}}</view>
+        <view class="stat">服务酬劳 ¥{{item.total_commission}}</view>
       </view>
     </view>
 
     <view class="empty" wx:if="{{!list.length}}">
       <view class="empty-icon">👥</view>
       <view class="empty-text">暂无团队成员</view>
-      <view class="empty-tip">分享邀请码邀请好友加入</view>
+      <view class="empty-tip">与同行协作开展社区服务</view>
     </view>
   </view>
 </view>

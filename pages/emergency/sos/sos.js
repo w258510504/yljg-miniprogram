@@ -1,5 +1,7 @@
 // pages/emergency/sos/sos.js
 const api = require('../../../utils/api');
+const { EMERGENCY_NUMBERS } = require('../../../utils/constants');
+const tracking = require('../../../utils/emergency-tracking');
 
 Page({
   data: {
@@ -29,6 +31,19 @@ Page({
     this.loadContacts();
     this.getUserLocation();
     this.trySubscribeSOS();
+  },
+
+  // 首次进入求助页：主动弹出免责声明（确认后不再弹）
+  onShow() {
+    if (!wx.getStorageSync('sosDisclaimerAck')) {
+      const dlg = this.selectComponent('#sosDisclaimer');
+      if (dlg) dlg.open(null, null);
+    }
+  },
+
+  // 查看完整免责声明
+  goSosAgreement() {
+    wx.navigateTo({ url: '/pages/agreement/agreement?type=sos' });
   },
 
   // 引导订阅 SOS 紧急求助提醒（一次性订阅，攒发送次数）
@@ -165,49 +180,61 @@ Page({
     }
   },
 
-  // 发送紧急求助
-  async sendEmergencyAlert() {
-    this.setData({ isSending: true });
+  // 发送紧急求助（带免责声明闸口）
+  sendEmergencyAlert() {
+    const doSend = async () => {
+      this.setData({ isSending: true });
 
-    try {
-      // 重新获取位置（带超时）；拿不到位置也不阻断求助发出
-      const loc = await this.getLocationWithTimeout();
+      try {
+        // 重新获取位置（带超时）；拿不到位置也不阻断求助发出
+        const loc = await this.getLocationWithTimeout();
 
-      const res = await api.sendEmergencyAlert({
-        type: 'manual',
-        lat: loc ? loc.lat : null,
-        lng: loc ? loc.lng : null,
-        address: '',
-      });
+        const res = await api.sendEmergencyAlert({
+          type: 'manual',
+          lat: loc ? loc.lat : null,
+          lng: loc ? loc.lng : null,
+          address: '',
+        });
 
-      const alertId = res.alert_id;
-      this.setData({ alertId });
-      wx.showToast({ title: (res.message || '求助已发送'), icon: 'success' });
-      if (alertId) {
-        wx.navigateTo({ url: `/pages/emergency/status/status?alertId=${alertId}` });
-      }
-    } catch (err) {
-      wx.showModal({
-        title: '紧急求助',
-        content: '求助未能发送：' + ((err && err.message) || '请检查网络') + '。请立即拨打120（急救）或110（报警）。',
-        confirmText: '拨打120',
-        cancelText: '关闭',
-        success: (res) => {
-          if (res.confirm) wx.makePhoneCall({ phoneNumber: '120' });
+        const alertId = res.alert_id;
+        this.setData({ alertId });
+        wx.showToast({ title: (res.message || '求助已发送'), icon: 'success' });
+        if (alertId) {
+          wx.navigateTo({ url: `/pages/emergency/status/status?alertId=${alertId}` });
         }
-      });
-    } finally {
-      this.setData({
-        isSending: false,
-        countdown: 0,
-        sosStarted: false,
-        sosActive: false,
-        progress: 0,
-        remainSec: 3,
-        pressColor: '#ff8a9b',
-        pressColorLight: '#ffc2ca',
-      });
+      } catch (err) {
+        wx.showModal({
+          title: '紧急求助',
+          content: '求助未能发送：' + ((err && err.message) || '请检查网络') + '。请立即拨打120（急救）或110（报警）。',
+          confirmText: '拨打120',
+          cancelText: '关闭',
+          success: (res) => {
+            if (res.confirm) wx.makePhoneCall({ phoneNumber: EMERGENCY_NUMBERS.ambulance });
+          }
+        });
+      } finally {
+        this.setData({
+          isSending: false,
+          countdown: 0,
+          sosStarted: false,
+          sosActive: false,
+          progress: 0,
+          remainSec: 3,
+          pressColor: '#ff8a9b',
+          pressColorLight: '#ffc2ca',
+        });
+      }
+    };
+
+    // 未确认免责声明：先弹声明，确认后再发
+    if (!wx.getStorageSync('sosDisclaimerAck')) {
+      const dlg = this.selectComponent('#sosDisclaimer');
+      if (dlg) {
+        dlg.open(() => doSend(), () => { this._sosFired = false; });
+        return;
+      }
     }
+    doSend();
   },
 
   // 带超时获取位置，失败返回 null（不阻断求助）
@@ -226,30 +253,15 @@ Page({
     });
   },
 
-  // 启动实时追踪
+  // 启动实时追踪：统一委托 utils/emergency-tracking，避免两套实现漂移。
+  // 正常链路里由 status 页按 alertId 启动；保留本方法供页面内直接发报的场景复用。
   startTracking(alertId) {
-    wx.startLocationUpdate({
-      success: () => {
-        wx.onLocationChange((res) => {
-          this.reportTrackingLocation(alertId, res);
-        });
-      },
-    });
-    this.alertId = alertId;
+    tracking.start(alertId);
   },
 
-  // 上报追踪位置（POST 位置坐标，10 秒节流）
-  reportTrackingLocation(alertId, res) {
-    const now = Date.now();
-    if (this.lastTrackReport && now - this.lastTrackReport < 10000) return;
-
-    api.reportEmergencyTracking(alertId, {
-      lat: res.latitude,
-      lng: res.longitude,
-      timestamp: now,
-    }).catch(() => { /* 上报失败不阻断 */ });
-
-    this.lastTrackReport = now;
+  // 停止实时追踪
+  stopTracking() {
+    tracking.stop();
   },
 
   // 添加紧急联系人
@@ -296,13 +308,14 @@ Page({
     wx.makePhoneCall({ phoneNumber: phone });
   },
 
-  // 停止追踪 & 清理长按计时器
+  // 清理长按计时器
+  // 2026-11-05：不再在这里调 wx.stopLocationUpdate() / wx.offLocationChange()。
+  // 这两个是全局单例，会连带停掉 status 页正在跑的轨迹监听和待命定位。
+  // 轨迹的启停统一由 status 页按生命周期管理。
   onUnload() {
     if (this._pressTimer) {
       clearInterval(this._pressTimer);
       this._pressTimer = null;
     }
-    wx.stopLocationUpdate();
-    wx.offLocationChange();
   },
 });

@@ -38,6 +38,15 @@
           <text class="distance">{{item.distance}}</text>
         </view>
 
+        <view class="contacts-box" wx:if="{{item.contacts.length > 0}}">
+          <text class="contacts-title">紧急联系人（老人打不通时可拨打）</text>
+          <view class="contact-row" wx:for="{{item.contacts}}" wx:for-item="c" wx:key="phone">
+            <text class="contact-name">{{c.name}}{{c.relationship ? '（' + c.relationship + '）' : ''}}</text>
+            <text class="contact-phone">{{c.phone}}</text>
+            <button class="btn-contact-call" catchtap="callUser" data-phone="{{c.phone}}">拨打</button>
+          </view>
+        </view>
+
         <view class="sos-type">
           <text class="sos-icon">🆘</text>
           <text class="sos-text">{{item.sosType || '一键SOS'}}</text>
@@ -45,7 +54,7 @@
 
         <view class="actions">
           <button class="btn-call" bindtap="callUser" data-phone="{{item.phone}}">
-            📞 联系老人
+            {{item.phone ? '📞 联系老人' : '📞 未留手机号'}}
           </button>
           <button class="btn-navigate" bindtap="navigateToUser" data-item="{{item}}">
             🧭 导航前往
@@ -85,9 +94,18 @@
           <text class="address">{{item.address}}</text>
         </view>
 
+        <view class="contacts-box" wx:if="{{item.contacts.length > 0}}">
+          <text class="contacts-title">紧急联系人</text>
+          <view class="contact-row" wx:for="{{item.contacts}}" wx:for-item="c" wx:key="phone">
+            <text class="contact-name">{{c.name}}{{c.relationship ? '（' + c.relationship + '）' : ''}}</text>
+            <text class="contact-phone">{{c.phone}}</text>
+            <button class="btn-contact-call" catchtap="callUser" data-phone="{{c.phone}}">拨打</button>
+          </view>
+        </view>
+
         <view class="actions">
           <button class="btn-call" bindtap="callUser" data-phone="{{item.phone}}">
-            📞 联系老人
+            {{item.phone ? '📞 联系老人' : '📞 未留手机号'}}
           </button>
           <button class="btn-complete" bindtap="completeEmergency" data-id="{{item.id}}">
             ✅ 完成处理

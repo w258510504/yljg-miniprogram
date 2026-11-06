@@ -1,5 +1,6 @@
 // pages/time-passbook/time-passbook.js
 const api = require('../../utils/api');
+const dailyCheckin = require('../../utils/daily-checkin');
 
 Page({
   data: {
@@ -8,6 +9,7 @@ Page({
     todayPoints: 0,
     consecutiveDays: 0,
     isChecked: false,
+    signedSource: '',
 
     // 列表数据
     records: [],
@@ -58,12 +60,17 @@ Page({
       url: '/api/time-bank/info',
       method: 'GET',
     }).then(res => {
-      this.setData({
-        totalPoints: res.points || 0,
-        todayPoints: res.today_points || 0,
-        consecutiveDays: res.consecutive_days || 0,
-        isChecked: !!res.checked,
-        records: res.recent_records || [],
+      // 2026-11-05 签到收敛：复用已拿到的 info，聚合两个入口的今日签到状态
+      return dailyCheckin.getTodayStatus(res).then(today => {
+        this.setData({
+          totalPoints: Number(res.points) || 0,
+          // 后端 SUM() 曾返回 decimal 字符串，这里强制转数字，避免签到后加法变成字符串拼接
+          todayPoints: Number(res.today_points) || 0,
+          consecutiveDays: Number(res.consecutive_days) || 0,
+          isChecked: today.signed || !!res.checked,
+          signedSource: today.source || '',
+          records: res.recent_records || [],
+        });
       });
     }).catch(() => {
       // 未登录或接口异常，静默处理
@@ -206,25 +213,33 @@ Page({
   },
 
   // 签到
-  onCheckin() {
+  async onCheckin() {
     if (this.data.isChecked) return;
+
+    // 2026-11-05 收敛：提交前复查，防止页面停留期间在「平安签到」已签过
+    const today = await dailyCheckin.getTodayStatus();
+    if (today.signed) {
+      this.setData({ isChecked: true, signedSource: today.source });
+      wx.showToast({ title: dailyCheckin.signedTip(today.source), icon: 'none' });
+      return;
+    }
 
     api.request({
       url: '/api/time-bank/checkin',
       method: 'POST',
     }).then(res => {
-      const { points_awarded = 10, bonus_points = 0, total = 0, consecutive_days = 1 } = res;
+      // 2026-11-05 签到合并：全站每天只发 5 分，不再有 +10 分和连签额外奖励
+      const { points_awarded = 5, bonus_points = 0, total = 0, consecutive_days = 1 } = res;
       this.setData({
         isChecked: true,
+        signedSource: 'timebank',
         totalPoints: total || this.data.totalPoints + points_awarded + bonus_points,
         todayPoints: this.data.todayPoints + points_awarded + bonus_points,
         consecutiveDays: consecutive_days || this.data.consecutiveDays + 1,
       });
       wx.showModal({
         title: '🎉 签到成功！',
-        content: bonus_points > 0
-          ? `基础 +${points_awarded} 积分，连签奖励 +${bonus_points} 积分！`
-          : `获得 +${points_awarded} 积分，明天继续签到哦！`,
+        content: `获得 +${points_awarded} 积分，明天继续签到哦！`,
         showCancel: false,
         confirmText: '知道了',
       });
@@ -273,10 +288,23 @@ Page({
     wx.navigateTo({ url: '/pages/time-passbook/time-passbook' });
   },
 
-  // 跳转全部活动
+  // 查看全部活动（拉真实列表，不再弹「即将上线」）
   goAllActivities() {
-    // 如果有独立活动列表页就跳转，否则当前页显示全部
-    wx.showToast({ title: '全部活动即将上线', icon: 'none' });
+    api.request({
+      url: '/api/time-bank/activities',
+      method: 'GET',
+      data: { page: 1, pageSize: 50 },
+    }).then(res => {
+      const list = (res && (res.list || res.data)) || [];
+      if (!list.length) {
+        wx.showToast({ title: '暂无进行中的活动', icon: 'none' });
+        return;
+      }
+      const text = list.map(a => `${a.title || '社区活动'}  +${a.points || 0}积分`).join('\n');
+      wx.showModal({ title: '全部活动', content: text, showCancel: false, confirmText: '知道了' });
+    }).catch(() => {
+      wx.showToast({ title: '活动加载失败，请稍后重试', icon: 'none' });
+    });
   },
 
   // 跳转积分规则

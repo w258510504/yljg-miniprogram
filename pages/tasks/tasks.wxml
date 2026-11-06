@@ -1,10 +1,5 @@
 <!-- 颐养到家 - 8大服务分类 + 员工展示 + 热门服务列表 -->
 <view class="container">
-  <!-- 调试信息（开发阶段显示） -->
-  <view class="debug-bar" wx:if="{{true}}">
-    分类:{{categories.length}} 服务:{{allServices.length}} 精选:{{featuredServices.length}} 护工:{{caregivers.length}}
-  </view>
-
   <!-- ===== 顶部状态栏占位 + 标题 ===== -->
   <view class="header" style="padding-top: {{statusBarHeight}}px;">
     <view class="header-inner">

@@ -120,8 +120,8 @@
       <view class="menu-item" bindtap="goDistributor">
         <view class="menu-icon">💎</view>
         <view class="menu-content">
-          <view class="menu-title">分销中心</view>
-          <view class="menu-desc">申请成为分销商赚取佣金</view>
+          <view class="menu-title">服务合作</view>
+          <view class="menu-desc">申请加入社区服务合作</view>
         </view>
         <view class="menu-arrow">›</view>
       </view>

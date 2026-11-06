@@ -1,6 +1,7 @@
 // pages/product-detail/product-detail.js
 const api = require('../../utils/api');
 const { wxPay } = require('../../utils/payment');
+const { SERVICE_PHONE } = require('../../utils/constants');
 
 Page({
   data: {
@@ -116,7 +117,7 @@ Page({
       defaultAddr = {
         id: 0,
         consignee: '门店自提',
-        phone: '18056723466',
+        phone: SERVICE_PHONE,
         province: '河南省',
         city: '周口市',
         district: '鹿邑县',
@@ -251,8 +252,11 @@ Page({
     });
   },
 
-  // 联系客服
+  // 联系客服（直接可拨，不再只弹一个号码 toast）
   contactService() {
-    wx.showToast({ title: '客服电话：18056723466', icon: 'none', duration: 3000 });
+    wx.makePhoneCall({
+      phoneNumber: SERVICE_PHONE,
+      fail: () => wx.showToast({ title: `客服电话：${SERVICE_PHONE}`, icon: 'none', duration: 3000 })
+    });
   }
 });

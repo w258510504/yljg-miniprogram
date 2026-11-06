@@ -41,7 +41,7 @@
   width: 116rpx;
 }
 
-/* 分销中心 v1.0 */
+/* 服务合作 v1.0 */
 .container {
   min-height: 100vh;
   background: #f5f5f5;
@@ -104,7 +104,7 @@
   margin: 24rpx 0 16rpx;
 }
 
-/* 邀请码输入 */
+/* 合作编号输入 */
 .invite-input-wrap {
   display: flex;
   gap: 16rpx;
@@ -283,7 +283,7 @@
   margin-top: 8rpx;
 }
 
-/* 邀请码卡片 */
+/* 合作编号卡片 */
 .invite-card {
   background: linear-gradient(135deg, #fff, #f8f5ff);
 }
