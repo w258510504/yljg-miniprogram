@@ -49,3 +49,12 @@ page { background: #fdf8f4; }
 .update-date { display: block; font-size: 24rpx; color: #999; margin-bottom: 16rpx; }
 .subtitle { display: block; font-size: 30rpx; font-weight: bold; color: #5c3a21; margin-bottom: 12rpx; margin-top: 8rpx; }
 .content { display: block; font-size: 28rpx; color: #666; line-height: 1.8; white-space: pre-wrap; }
+
+/* 分节基础排版（沿用页面既有字号与色值，不改视觉体系） */
+.container { width: 100%; }
+.header { margin-bottom: 24rpx; }
+.section-title { display: block; font-size: 32rpx; font-weight: bold; color: #5c3a21; margin-bottom: 16rpx; }
+.subsection { margin: 16rpx 0 24rpx; padding-left: 16rpx; border-left: 6rpx solid #ff9500; }
+.subsection-title { display: block; font-size: 28rpx; font-weight: bold; color: #5c3a21; margin-bottom: 8rpx; }
+.footer { margin-top: 40rpx; padding-top: 24rpx; border-top: 1rpx solid #eee; text-align: center; }
+.footer-text { display: block; font-size: 24rpx; color: #aaa; }
