@@ -1,0 +1,33 @@
+/* 店长管理聚合页（板块规划第二期 2026-11-27）：审批 / 封账 / 合同 / 员工 一页收口 */
+.container { padding: 24rpx; min-height: 100vh; background: #F5F7FA; box-sizing: border-box; }
+
+/* 今日待办 */
+.todo-card { background: #fff; border-radius: 16rpx; padding: 24rpx; margin-bottom: 20rpx; box-shadow: 0 3rpx 12rpx rgba(20,40,70,.06); }
+.todo-title { font-size: 30rpx; font-weight: 700; color: #1B1F27; margin-bottom: 16rpx; }
+.todo-chips { display: flex; gap: 14rpx; }
+.todo-chip { flex: 1; background: #F4F6FA; border-radius: 14rpx; padding: 18rpx 10rpx; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.todo-chip.has { background: #FFF0E2; }
+.todo-num { font-size: 38rpx; font-weight: 800; color: #8A96A3; line-height: 1.2; }
+.todo-chip.has .todo-num { color: #C2410C; }
+.todo-label { font-size: 22rpx; color: #5A6573; margin-top: 6rpx; }
+
+/* 分组 */
+.group-title { font-size: 28rpx; font-weight: 800; color: #1E3A5F; margin: 26rpx 4rpx 14rpx; padding-left: 16rpx; border-left: 6rpx solid #FF7A45; }
+
+/* 功能卡 */
+.hub-card { background: #fff; border-radius: 16rpx; margin-bottom: 16rpx; box-shadow: 0 3rpx 12rpx rgba(20,40,70,.05); overflow: hidden; }
+.hub-row { display: flex; align-items: center; padding: 28rpx 26rpx; border-bottom: 1rpx solid #F0F2F5; }
+.hub-row:last-child { border-bottom: none; }
+.hub-row:active { background: #F7F9FC; }
+.hub-icon { width: 72rpx; height: 72rpx; border-radius: 16rpx; display: flex; align-items: center; justify-content: center; font-size: 36rpx; margin-right: 22rpx; flex: none; }
+.i-orange { background: #FFF0E2; }
+.i-blue { background: #E8F1FF; }
+.i-green { background: #EAF7EF; }
+.i-purple { background: #F1EBFF; }
+.i-gray { background: #F4F6FA; }
+.hub-main { flex: 1; min-width: 0; }
+.hub-title { font-size: 29rpx; font-weight: 700; color: #1B1F27; }
+.hub-sub { font-size: 23rpx; color: #8A96A3; margin-top: 6rpx; line-height: 1.4; }
+.hub-right { display: flex; align-items: center; gap: 12rpx; flex: none; }
+.hub-badge { min-width: 36rpx; height: 36rpx; padding: 0 10rpx; border-radius: 18rpx; background: #FF4D4F; color: #fff; font-size: 22rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+.hub-arrow { color: #B8C2CC; font-size: 32rpx; }

@@ -178,7 +178,7 @@ Page({
             // 2. 调起微信支付
             await wxPay({
               amount: actualCash,
-              body: `银龄管家-${product.name}`,
+              body: `银龄时光增辉-${product.name}`,
               order_no: orderNo
             });
 
@@ -212,16 +212,30 @@ Page({
   // 积分兑换
   redeemWithPoints() {
     const { product, myPoints } = this.data;
+    if (!product) {
+      wx.showToast({ title: '商品信息加载中，请稍候', icon: 'none' });
+      return;
+    }
     const needPoints = product.price_points;
 
     if (needPoints > 0 && myPoints < needPoints) {
+      const hasCashPrice = Number(product.price_cash) > 0;
       wx.showModal({
         title: '积分不足',
-        content: `兑换此商品需要 ${needPoints} 积分，您当前有 ${myPoints} 积分\n\n可联系客服使用现金购买，或前往「我的 → 积分任务」获取更多积分`,
-        confirmText: '联系客服',
+        content: hasCashPrice
+          ? `兑换此商品需要 ${needPoints} 积分，您当前有 ${myPoints} 积分\n\n可直接使用现金购买（¥${product.price_cash}），或前往「我的 → 积分任务」获取更多积分`
+          : `兑换此商品需要 ${needPoints} 积分，您当前有 ${myPoints} 积分\n\n可联系客服购买，或前往「我的 → 积分任务」获取更多积分`,
+        confirmText: hasCashPrice ? '现金购买' : '联系客服',
         cancelText: '取消',
         success: (r) => {
-          if (r.confirm) this.contactService();
+          if (r.confirm) {
+            // 2026-11-19 老吴拍板：积分不够可直接付现金（复用商城现金购买链路）
+            if (hasCashPrice) {
+              this.buyWithCash();
+            } else {
+              this.contactService();
+            }
+          }
         }
       });
       return;

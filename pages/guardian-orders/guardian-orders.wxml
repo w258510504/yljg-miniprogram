@@ -125,7 +125,7 @@
         <block wx:if="{{item.status === 'completed'}}">
           <view class="complete-info">
             <text class="complete-label">完成时间：{{item.completeTime}}</text>
-            <text class="complete-label">服务时长：{{item.totalDuration}}</text>
+            <text class="complete-label">服务时长：{{item.serviceDuration || '—'}}</text>
           </view>
           <button class="btn-action btn-detail" bindtap="openTrack" data-item="{{item}}">
             订单跟踪
@@ -149,7 +149,7 @@
 
   <!-- 完成服务弹窗 -->
   <view class="modal-mask" wx:if="{{showCompleteModal}}" bindtap="closeCompleteModal">
-    <view class="modal-content" catchtap="">
+    <view class="modal-content" catchtap="noop">
       <view class="modal-title">完成服务</view>
 
       <view class="modal-form">
@@ -164,6 +164,14 @@
               <text class="photo-add-icon">+</text>
               <text class="photo-add-text">添加照片</text>
             </view>
+          </view>
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">服务项目（可选，做单项服务可不勾）</text>
+          <view class="service-items-entry" bindtap="onPickServiceItems">
+            <text class="service-items-text">{{selectedItems.length ? selectedItems.join('、') : '点此勾选本次实际完成的服务项目 ›'}}</text>
+            <text class="service-items-clear" wx:if="{{selectedItems.length}}" catchtap="onClearServiceItems">清除</text>
           </view>
         </view>
 
@@ -183,9 +191,12 @@
     </view>
   </view>
 
+  <!-- 服务项目勾选弹层（守望者可选，不做强制校验） -->
+  <service-items-picker show="{{showItemsPanel}}" optional="{{true}}" bind:confirm="onItemsConfirm" bind:cancel="onItemsCancel" />
+
   <!-- 订单跟踪弹窗（服务前/中/后） -->
   <view class="modal-mask" wx:if="{{showTrackModal}}" bindtap="closeTrack">
-    <view class="modal-content track-modal" catchtap="">
+    <view class="modal-content track-modal" catchtap="noop">
       <view class="modal-title">订单跟踪</view>
       <view class="track-order-no">订单号：{{trackOrder.orderNo}}</view>
 

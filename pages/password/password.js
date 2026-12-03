@@ -14,13 +14,20 @@ Page({
     newPassword: '',
     confirmPassword: '',
     errorMsg: '',
+    isStaff: false,   // 2026-11-16：员工端自助改密（from=staff），走门店账号接口
   },
 
-  onLoad() {
+  onLoad(options) {
+    // 员工从「我的门店信息」进来时带 from=staff：门店账号本来就有密码，必须校验原密码
+    this.setData({ isStaff: !!(options && options.from === 'staff'), hasPassword: true });
+    if (options && options.from === 'staff') {
+      this.setData({ loading: false });
+      return; // 员工账号无需查长者密码状态
+    }
     this.loadStatus();
   },
 
-  // 查询密码状态
+  // 查询密码状态（仅长者身份）
   loadStatus() {
     api.getPasswordStatus().then(data => {
       this.setData({
@@ -70,11 +77,16 @@ Page({
 
     this.setData({ submitting: true, errorMsg: '' });
     try {
-      await api.changePassword(newPassword, hasPassword ? oldPassword : undefined);
+      if (this.data.isStaff) {
+        // 员工自助改密：走门店账号接口（后端已允许本人改，无需管理员）
+        await api.staffChangePassword(oldPassword, newPassword);
+      } else {
+        await api.changePassword(newPassword, hasPassword ? oldPassword : undefined);
+      }
       wx.showToast({
-        title: hasPassword ? '密码修改成功' : '密码设置成功',
+        title: this.data.isStaff ? '密码已修改，下次登录请用新密码' : (hasPassword ? '密码修改成功' : '密码设置成功'),
         icon: 'success',
-        duration: 1500,
+        duration: 1800,
       });
       setTimeout(() => {
         wx.navigateBack({ delta: 1 });

@@ -1,15 +1,17 @@
 <!-- 乐龄商城 v2.0 -->
 <view class="container">
-  <!-- 页面顶部 -->
-  <view class="mall-top-header">
-    <view class="header-title">
-      <text class="title-icon">🛍️</text>
-      <text class="title-text">乐龄商城</text>
+  <!-- 页面顶部：真实场景头图 + 渐变遮罩（v4.0 质感升级，图来自包内 store.jpg） -->
+  <view class="mall-hero">
+    <image class="mall-hero-img" src="/images/scenes/store.jpg" mode="aspectFill"/>
+    <view class="mall-hero-veil"></view>
+    <view class="mall-hero-copy">
+      <view class="mall-hero-kicker">家门口的实惠</view>
+      <view class="mall-hero-title">乐龄商城</view>
+      <view class="mall-hero-sub">攒下的积分，能当钱花</view>
     </view>
-    <view class="header-right">
-      <view class="header-points" bindtap="goTimePassbook">
-        <text>💰 {{myPoints}}积分</text>
-      </view>
+    <view class="mall-hero-back" bindtap="goBack" hover-class="tap-hover"><text class="back-arrow">‹</text></view>
+    <view class="mall-hero-points" bindtap="goTimePassbook" hover-class="tap-hover">
+      <text class="mhp-num {{numRising ? 'rising' : ''}}">{{myPoints}}</text><text class="mhp-label">积分</text>
     </view>
   </view>
 
@@ -72,10 +74,11 @@
       </view>
     </view>
 
-    <!-- 空状态 -->
+    <!-- 空态：图标 + 说明 + 引导（品牌统一 v3.0） -->
     <view class="empty-goods" wx:if="{{!loading && displayGoods.length === 0}}">
       <text class="empty-emoji">📦</text>
-      <text class="empty-text">暂无商品</text>
+      <text class="empty-text">暂时还没有上架商品</text>
+      <text class="empty-hint">服务套餐和居家服务仍可正常选购</text>
     </view>
   </view>
 

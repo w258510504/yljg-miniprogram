@@ -1,5 +1,5 @@
 // 服务酬劳结算
-const API_BASE = 'https://api.ysjbj.cn';
+const api = require('../../utils/api');
 
 Page({
   data: {
@@ -7,6 +7,9 @@ Page({
     pageTitle: "服务酬劳结算",
     withdrawable: 0,
     amount: '',
+    method: 'wechat',      // 收款方式：wechat 微信零钱 / bank 银行卡（2026-11-28 审核整改）
+    accountName: '',       // 收款人姓名（后端 account_name）
+    accountNo: '',         // 收款账号：微信号/手机号 或 银行卡号（后端 bank_account）
     submitting: false
   },
 
@@ -33,13 +36,26 @@ Page({
     this.setData({ amount: e.detail.value });
   },
 
+  // 2026-11-28 审核整改：收款信息录入，与后端 withdraw 接口字段对齐
+  onMethodChange(e) {
+    this.setData({ method: e.detail.value });
+  },
+
+  onAccountNameInput(e) {
+    this.setData({ accountName: e.detail.value });
+  },
+
+  onAccountNoInput(e) {
+    this.setData({ accountNo: e.detail.value });
+  },
+
   // 全部结算
   setAllAmount() {
     this.setData({ amount: String(this.data.withdrawable) });
   },
 
   async submitWithdraw() {
-    const { amount, withdrawable, submitting } = this.data;
+    const { amount, withdrawable, method, accountName, accountNo, submitting } = this.data;
 
     if (submitting) return;
 
@@ -53,17 +69,25 @@ Page({
       return;
     }
 
-    if (parseFloat(amount) < 1) {
-      wx.showToast({ title: '单笔最低结算1元', icon: 'none' });
+    // 2026-11-28 审核整改：移除「单笔最低1元」提现门槛，改为收款信息完整性与金额有效性校验
+    if (!accountName || !accountName.trim()) {
+      wx.showToast({ title: '请填写收款人姓名', icon: 'none' });
+      return;
+    }
+    if (!accountNo || !accountNo.trim()) {
+      wx.showToast({ title: method === 'bank' ? '请填写收款银行卡号' : '请填写收款微信号或手机号', icon: 'none' });
       return;
     }
 
     this.setData({ submitting: true });
 
     try {
+      // 字段与后端 POST /api/distributor/my/withdraw 对齐：bank_name=收款方式说明，bank_account=收款账号，account_name=收款人
       const res = await this.request('/api/distributor/my/withdraw', 'POST', {
         amount: parseFloat(amount),
-        method: 'wechat'
+        bank_name: method === 'bank' ? '银行卡' : '微信零钱',
+        bank_account: accountNo.trim(),
+        account_name: accountName.trim()
       });
 
       if (res.code === 0) {
@@ -79,21 +103,11 @@ Page({
     }
   },
 
+  // 复用全局 api（token / 401 自动重登），返回保持 {code, data}（P11）
   request(url, method = 'GET', data = {}) {
-    return new Promise((resolve, reject) => {
-      const token = wx.getStorageSync('token');
-      wx.request({
-        url: API_BASE + url,
-        method,
-        data,
-        header: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        success: (res) => resolve(res.data),
-        fail: reject
-      });
-    });
+    return api.request({ url, method, data })
+      .then(inner => ({ code: 0, data: inner }))
+      .catch(err => { throw err; });
   },
 
   goBack() {

@@ -1,7 +1,7 @@
 <!-- 页面导航 -->
 <page-nav title="月度统计"></page-nav>
 
-<view class="container" style="padding-top:calc({{statusBarHeight}}px + 88rpx);">
+<view class="container" style="padding-top:16rpx;">
 
   <!-- 月份切换 -->
   <view class="month-bar">

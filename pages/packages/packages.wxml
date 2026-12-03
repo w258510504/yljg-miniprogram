@@ -52,13 +52,40 @@
         <text class="pkg-price">{{pkg.price}}</text>
         <text class="pkg-unit">{{pkg.priceUnit}}</text>
       </view>
+      <view wx:if="{{pkg.subsidyTag}}" class="pkg-subsidy-tag">{{pkg.subsidyTag}}</view>
       <view class="pkg-tags">
         <text class="pkg-tag">{{pkg.priceTag}}</text>
         <text wx:if="{{pkg.subsidyText}}" class="pkg-tag green">{{pkg.subsidyText}}</text>
       </view>
     </view>
 
-    <view class="pkg-items">
+    <!-- 服务矩阵：599 全能照护卡用「主动/被动」讲清 40+ 项；其余套餐仍用普通明细 -->
+    <view wx:if="{{pkg.hasGroups}}" class="pkg-matrix">
+      <view class="pkg-matrix-head">
+        <text class="pkg-matrix-title">40+ 项服务全包</text>
+        <text class="pkg-matrix-total">共 {{pkg.itemCount}} 项</text>
+      </view>
+      <view wx:for="{{pkg.serviceGroups}}" wx:key="type" class="pkg-matrix-group">
+        <view class="pkg-matrix-glabel {{item.type}}">
+          <text class="pkg-matrix-gname">{{item.type === 'active' ? '主动服务' : '被动响应'}}</text>
+          <text class="pkg-matrix-gcount">{{item.items.length}} 项</text>
+        </view>
+        <view class="pkg-matrix-tags">
+          <text wx:for="{{item.sampleItems}}" wx:for-item="t" wx:key="*this" class="pkg-matrix-tag">{{t}}</text>
+          <text wx:if="{{expandedId !== pkg.id}}" class="pkg-matrix-more">等 {{item.items.length}} 项 ›</text>
+        </view>
+      </view>
+      <block wx:if="{{expandedId === pkg.id}}">
+        <view wx:for="{{pkg.serviceGroups}}" wx:key="type" class="pkg-matrix-expand">
+          <view class="pkg-matrix-expand-title">{{item.type === 'active' ? '主动服务' : '被动响应'}}（{{item.items.length}} 项）</view>
+          <view wx:for="{{item.items}}" wx:for-item="it" wx:key="*this" class="pkg-item">
+            <text class="pkg-check">✓</text><text class="pkg-item-txt">{{it}}</text>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <view wx:else class="pkg-items">
       <view wx:for="{{pkg.previewItems}}" wx:for-item="it" wx:key="*this" class="pkg-item">
         <text class="pkg-check">✓</text><text class="pkg-item-txt">{{it}}</text>
       </view>

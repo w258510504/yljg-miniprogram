@@ -1,5 +1,7 @@
 // pages/staff-scan/staff-scan.js
 const api = require('../../utils/api');
+const ledgerDB = require('../../utils/ledger-db');
+const cameraPerm = require('../../utils/camera-permission');
 
 Page({
   data: {
@@ -23,16 +25,17 @@ Page({
     this.loadRecentList();
   },
 
-  // 开始扫码
+  // 开始扫码（接入相机权限引导，解决华为机权限拒绝后无提示）
   startScan() {
-    wx.scanCode({
+    cameraPerm.scanCode({
       onlyFromCamera: false,
       success: (res) => {
         const code = res.result;
         this.verifyCode(code);
       },
       fail: (err) => {
-        console.log('扫码取消或失败', err);
+        console.log('扫码失败', err);
+        wx.showToast({ title: '扫码失败，请重试', icon: 'none' });
       }
     });
   },
@@ -87,7 +90,9 @@ Page({
   // 加载今日核销记录
   async loadRecentList() {
     try {
-      const res = await api.staffGetVerifyHistory(1, 20);
+      // 2026-11-15 修复：原写死 date=1 导致"今日核销记录"常年空/错。
+      // staffGetVerifyHistory 只收一个 date 参数，用本地当天日期。
+      const res = await api.staffGetVerifyHistory(ledgerDB.getToday());
       // api.request 已解包：res 是数组，或 { list: [...] }
       const list = Array.isArray(res) ? res : ((res && (res.list || res.data)) || []);
       this.setData({ recentList: list });

@@ -5,7 +5,7 @@
 <!--pages/staff-orders/staff-orders.wxml-->
 <view class="container">
   <view class="header">
-    <text class="title" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">核销记录</text>
+    <text class="title" style="padding-top:16rpx;">核销记录</text>
   </view>
 
   <!-- 日期筛选 -->

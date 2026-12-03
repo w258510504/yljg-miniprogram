@@ -1,0 +1,243 @@
+<!-- pages/earn-points/earn-points -->
+<!-- 获取积分专区（2026-11-29 二次整合）
+     首页「欢享晚年」主卡「获取积分」点进来就是这里。把「参加社区活动赚积分」提到第一屏：
+     可参加的活动 + 对应积分 + 获得条件 + 报名入口，四样一次看清。
+     规则口径来自《两方案融合分阶段执行规划》《积分机制与裂变分享需求说明书》，分值走 points_rules 后台可调。 -->
+<page-nav title="获取积分"></page-nav>
+
+<view class="container">
+
+  <!-- 顶部：我的积分 -->
+  <view class="top-card">
+    <view class="top-main">
+      <view class="top-label">我的积分</view>
+      <view class="top-num {{numRising ? 'rising' : ''}}">{{points}}</view>
+    </view>
+    <view class="top-side">
+      <view class="top-rate">10 积分 = 1 元</view>
+      <view class="top-worth">≈ 能抵 {{worthYuan}} 元</view>
+    </view>
+    <view class="top-badge" wx:if="{{isOrganizer}}">🏅 {{organizerLabel}}</view>
+  </view>
+
+  <!-- 2026-12-03 老吴：邀请入口前置 —— 第一屏最显眼的位置，直接给码 -->
+  <view class="invite-hero" wx:if="{{inviteLogged}}">
+    <view class="ih-head">
+      <view class="ih-title">喊街坊一起来，你我都得积分</view>
+      <view class="ih-sub">转发给街坊，他注册后自动跟您归到同一家门店</view>
+    </view>
+    <view class="ih-code-row">
+      <view class="ih-code-box">
+        <view class="ih-code-label">我的邀请码</view>
+        <view class="ih-code">{{inviteCode || '生成中…'}}</view>
+      </view>
+      <view class="ih-btn-copy" bindtap="copyInvite">复制</view>
+      <button class="ih-btn-share" open-type="share">转发好友</button>
+    </view>
+    <view class="ih-reward">
+      <view class="ih-rw"><text class="ih-rw-n">{{p.referral_register}}</text><text class="ih-rw-t">分</text><view class="ih-rw-d">街坊注册绑定</view></view>
+      <view class="ih-rw"><text class="ih-rw-n">{{p.referral_order}}</text><text class="ih-rw-t">分</text><view class="ih-rw-d">街坊日后签约</view></view>
+      <view class="ih-rw"><text class="ih-rw-n">{{inviteCount}}</text><text class="ih-rw-t">人</text><view class="ih-rw-d">我已邀请</view></view>
+    </view>
+    <view class="ih-tip" wx:if="{{inviteNeedStore}}" bindtap="goStores">还没选门店？点这里选一家，街坊才能自动归到同一家 ›</view>
+    <view class="ih-tip" wx:else>街坊扫码或点链接进来就能加入，不用注册就能先看门店</view>
+  </view>
+
+  <!-- 积分互助养老：机制介绍（攒分→时间银行→帮邻里/换服务） -->
+  <view class="mutual-card">
+    <view class="mutual-kicker">这套积分怎么转</view>
+    <view class="mutual-title">积分互助养老</view>
+    <view class="mutual-lead">您攒下的每一分，都存在自己的时间银行里。能帮邻里，也能换服务。</view>
+    <view class="mutual-steps">
+      <view class="mstep">
+        <view class="mstep-no">1</view>
+        <view class="mstep-t">攒分</view>
+        <view class="mstep-d">签到、参加活动、做义工</view>
+      </view>
+      <view class="mstep-arrow">›</view>
+      <view class="mstep">
+        <view class="mstep-no">2</view>
+        <view class="mstep-t">存起来</view>
+        <view class="mstep-d">进时间银行，记在您名下</view>
+      </view>
+      <view class="mstep-arrow">›</view>
+      <view class="mstep">
+        <view class="mstep-no">3</view>
+        <view class="mstep-t">用出去</view>
+        <view class="mstep-d">帮邻里、换好物、抵照护</view>
+      </view>
+    </view>
+    <view class="mutual-foot">积分不提现、不转让，主要用于互助和服务兑换</view>
+  </view>
+
+  <!-- ① 参加社区活动赚积分：第一屏，四要素齐全 -->
+  <view class="sec">参加社区活动，报名就赚</view>
+  <view class="card">
+    <!-- 活动积分对照表：后台 points_rules 可调 -->
+    <view class="pt-grid">
+      <view class="pt-cell"><view class="pt-name">大型活动</view><view class="pt-val">+{{p.activity_large}}</view></view>
+      <view class="pt-cell"><view class="pt-name">中型活动</view><view class="pt-val">+{{p.activity_medium}}</view></view>
+      <view class="pt-cell"><view class="pt-name">普通活动</view><view class="pt-val">+{{p.activity_normal}}</view></view>
+      <view class="pt-cell"><view class="pt-name">太极拳·八段锦</view><view class="pt-val">+{{p.activity_taiji}}</view></view>
+      <view class="pt-cell"><view class="pt-name">健身操</view><view class="pt-val">+{{p.activity_fitness}}</view></view>
+      <view class="pt-cell"><view class="pt-name">健康讲座</view><view class="pt-val">+{{p.activity_health}}</view></view>
+      <view class="pt-cell"><view class="pt-name">防诈骗宣传</view><view class="pt-val">+{{p.activity_antifraud}}</view></view>
+      <view class="pt-cell"><view class="pt-name">老年自媒体</view><view class="pt-val">+{{p.activity_media}}</view></view>
+    </view>
+
+    <!-- 获得条件：把"怎么算分、谁发分"一次说清 -->
+    <view class="cond-box">
+      <view class="cond-title">积分怎么拿到</view>
+      <view class="cond-line"><text class="cond-no">1</text><text class="cond-txt">点下面「报名」，记下活动时间地点</text></view>
+      <view class="cond-line"><text class="cond-no">2</text><text class="cond-txt">按时到场，用活动码签到核销</text></view>
+      <view class="cond-line"><text class="cond-no">3</text><text class="cond-txt">门店核实后，积分自动进时间银行</text></view>
+      <view class="cond-rule">带活动的组织者，本场按基础分 <text class="cond-x2">双倍</text> 计；累计组织 5 场升「金牌组织者」。组织者身份由门店授予，不能自己领。</view>
+    </view>
+
+    <!-- 可参加的活动 + 参与入口 -->
+    <view class="sub-title">门店正在招人的活动</view>
+    <view class="act-list" wx:if="{{activities.length}}">
+      <view class="act-row" wx:for="{{activities}}" wx:key="id">
+        <image wx:if="{{item.coverUrl}}" class="act-cover" src="{{item.coverUrl}}" mode="aspectFill" />
+        <view class="act-body">
+          <view class="act-title">{{item.title}}</view>
+          <view class="act-meta">{{item.typeLabel}} · {{item.timeText}}</view>
+        </view>
+        <view class="act-side">
+          <view class="act-pt">+{{item.points}}</view>
+          <button class="act-btn" data-id="{{item.id}}" data-full="{{item.full}}" bindtap="onSignup">
+            {{item.full ? '已满' : '报名'}}
+          </button>
+        </view>
+      </view>
+    </view>
+    <view class="empty" wx:elif="{{activitiesLoaded}}">门店还没发布新活动，过两天再来看看</view>
+    <view class="empty" wx:else>正在加载活动...</view>
+  </view>
+
+  <!-- ② 每天签到 -->
+  <view class="sec">每天点一下就赚</view>
+  <view class="card">
+    <view class="row">
+      <view class="row-icon">📅</view>
+      <view class="row-body">
+        <view class="row-name">每天报平安签到</view>
+        <view class="row-desc">点一下就算，不用报名、不花一分钱</view>
+      </view>
+      <view class="row-pt">+{{p.daily_checkin}}</view>
+    </view>
+    <button class="btn {{checked ? 'btn-done' : ''}}" bindtap="onCheckin" disabled="{{checked || checking}}">
+      {{checked ? '今天已签到' : (checking ? '签到中...' : '立即签到')}}
+    </button>
+    <view class="note" wx:if="{{checked}}">
+      今天已赚 {{todayPoints}} 分{{consecutiveDays > 0 ? '，连续签到 ' + consecutiveDays + ' 天' : ''}}
+    </view>
+  </view>
+
+  <!-- ③ 志愿服务（义工） -->
+  <view class="sec">出份力，赚得最多</view>
+  <view class="card">
+    <view class="row">
+      <view class="row-icon">🤝</view>
+      <view class="row-body">
+        <view class="row-name">志愿服务（义工）</view>
+        <view class="row-desc">帮邻里跑腿、陪聊、打扫、代买菜，按小时算</view>
+      </view>
+      <view class="row-pt">{{p.service_hour}}<text class="row-unit">/小时</text></view>
+    </view>
+    <button class="btn" bindtap="openService">记一次服务时长</button>
+    <view class="note">干 2 小时 = {{p.service_hour * 2}} 分，门店核实后到账</view>
+  </view>
+
+  <!-- ④ 邀请街坊 -->
+  <view class="sec">邀请街坊一起赚</view>
+  <view class="card">
+    <view class="row">
+      <view class="row-icon">👥</view>
+      <view class="row-body">
+        <view class="row-name">邀请街坊加入</view>
+        <view class="row-desc">街坊注册绑定成功，您和街坊各得一份</view>
+      </view>
+      <view class="row-pt">+{{p.referral_register}}</view>
+    </view>
+    <view class="row row-sub">
+      <view class="row-icon">🏆</view>
+      <view class="row-body">
+        <view class="row-name">街坊日后签约成交</view>
+        <view class="row-desc">同一个街坊只发一次，签了自动到账</view>
+      </view>
+      <view class="row-pt">+{{p.referral_order}}</view>
+    </view>
+    <button class="btn" bindtap="goInvite">去邀请街坊</button>
+  </view>
+
+  <!-- ⑤ 组织者徽标 -->
+  <view class="sec">组织者徽标</view>
+  <view class="card badge-card">
+    <view class="row">
+      <view class="row-icon">{{isOrganizer ? '🏅' : '🎖️'}}</view>
+      <view class="row-body">
+        <view class="row-name">{{isOrganizer ? organizerLabel : '还不是组织者'}}</view>
+        <view class="row-desc" wx:if="{{isOrganizer}}">已经组织过 {{organizerCount}} 场活动</view>
+        <view class="row-desc" wx:else>累计组织 5 场活动升「金牌组织者」，组织者每场多得基础分 2 倍</view>
+      </view>
+    </view>
+    <view class="note">组织者身份由门店授予，不能自己领</view>
+  </view>
+
+  <!-- ⑥ 积分的用处：邻里互助是出口，不删功能 -->
+  <view class="sec">积分还能这么用</view>
+  <view class="card link-card">
+    <view class="link-row" bindtap="goPassbook">
+      <text class="link-text">✍️ 价值创作 / 比赛获奖 / 视频播放量</text>
+      <text class="link-arrow">去申请 ›</text>
+    </view>
+    <view class="link-row" bindtap="goCharity">
+      <text class="link-text">🤝 邻里互助（把积分帮给有需要的人）</text>
+      <text class="link-arrow">去看看 ›</text>
+    </view>
+  </view>
+
+  <view class="foot-tip">积分能换好物、抵上门照护服务、兑会员套餐</view>
+  <view class="safe-bottom"></view>
+</view>
+
+<!-- ===== 志愿服务记录弹窗 ===== -->
+<view class="mask" wx:if="{{showService}}" bindtap="closeService">
+  <view class="panel" catchtap="noop">
+    <view class="panel-hd">
+      <text class="panel-title">记一次志愿服务</text>
+      <text class="panel-close" bindtap="closeService">×</text>
+    </view>
+
+    <view class="fld">
+      <text class="fld-label">服务了多长时间（小时）</text>
+      <input class="fld-input" type="digit" placeholder="比如 2" value="{{serviceHours}}" bindinput="onHoursInput"/>
+      <text class="fld-hint" wx:if="{{serviceHours}}">按 {{p.service_hour}} 分/小时算，这次约得 {{serviceHours * p.service_hour}} 分（审核通过后到账）</text>
+    </view>
+
+    <view class="fld">
+      <text class="fld-label">做了什么（选填）</text>
+      <textarea class="fld-area" placeholder="比如：帮张阿姨买菜、陪李大爷去医院" maxlength="200" value="{{serviceRemark}}" bindinput="onRemarkInput"/>
+    </view>
+
+    <view class="fld">
+      <text class="fld-label">服务照片（必填）</text>
+      <view class="img-row">
+        <view class="img-box" wx:if="{{serviceImage}}" bindtap="onChooseImage">
+          <image src="{{serviceImage}}" mode="aspectFill" class="img"/>
+          <view class="img-x" catchtap="onRemoveImage">×</view>
+        </view>
+        <view class="img-add" wx:else bindtap="onChooseImage">
+          <text class="img-plus">+</text>
+          <text class="img-hint">拍照/相册</text>
+        </view>
+      </view>
+    </view>
+
+    <button class="panel-btn" bindtap="submitService" disabled="{{submitting}}">
+      {{submitting ? '提交中...' : '提交，等门店审核'}}
+    </button>
+    <view class="panel-tip">提交后由门店核实，通过后积分自动到账</view>
+  </view>
+</view>

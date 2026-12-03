@@ -1,5 +1,6 @@
 // miniprogram/pages/market/market.js
 const api = require('../../utils/api');
+const identity = require('../../utils/identity');
 
 Page({
   data: {
@@ -27,6 +28,7 @@ Page({
   },
 
   onShow() {
+    if (identity && identity.noteBoardVisit) identity.noteBoardVisit('/pages/market/market');
     // 每次显示时刷新积分（静默失败，不阻塞页面）
     this.loadPoints().catch(() => {});
   },
@@ -105,7 +107,11 @@ Page({
   async loadPoints() {
     try {
       const data = await api.getPointsBalance();
-      this.setData({ myPoints: data.balance || 0 });
+      const bal = data.balance || 0;
+      const rising = !this._numRisen && bal > 0;
+      if (rising) this._numRisen = true;
+      this.setData({ myPoints: bal, numRising: rising });
+      if (rising) setTimeout(() => this.setData({ numRising: false }), 700);
     } catch (e) {
       console.error('加载积分失败', e);
       this.setData({ myPoints: 0 });
@@ -178,7 +184,8 @@ Page({
   },
 
   goBack() {
-    wx.switchTab({ url: '/pages/home/home' });
+    // 返回：长者回首页，其他身份回「我的」，避免非长者被丢到长者首页
+    identity.safeBack(1);
   },
 
   // 兼容旧代码：分类 emoji

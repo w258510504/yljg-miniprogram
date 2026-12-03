@@ -1,0 +1,51 @@
+<!-- pages/partner/partner.wxml - 本地合作商家板块 -->
+<page-nav title="本地合作商家"></page-nav>
+<view class="page">
+  <view class="hero" style="padding-top: 20rpx;">
+    <view class="hero-tag">本地商家联合 · 门店自有合作联盟</view>
+    <view class="hero-title">本地 · 同城商家</view>
+    <view class="hero-sub">合作商家专属账号维护 · 商品与价格后台可调</view>
+  </view>
+
+  <scroll-view class="cats" scroll-x>
+    <view class="cat {{activeCat === item.key ? 'on' : ''}}" wx:for="{{categories}}" wx:key="key"
+          bindtap="setCat" data-cat="{{item.key}}">{{item.name}}</view>
+  </scroll-view>
+
+  <view class="loading" wx:if="{{loading}}">商家加载中…</view>
+  <view class="empty" wx:if="{{!loading && errorMsg}}">{{errorMsg}}</view>
+
+  <view class="biz" wx:for="{{businessList}}" wx:key="id">
+    <view class="biz-head">
+      <view class="badge">合</view>
+      <view class="biz-name">{{item.name}}</view>
+      <view class="official">官方合作</view>
+    </view>
+    <view class="biz-cat">{{item.category_name}}</view>
+    <view class="biz-desc" wx:if="{{item.description}}">{{item.description}}</view>
+
+    <view class="goods" wx:if="{{item.products.length}}">
+      <view class="good" wx:for="{{item.products}}" wx:for-item="p" wx:key="id"
+            bindtap="goProduct" data-service="{{p.service_id}}" data-title="{{p.title}}">
+        <view class="good-main">
+          <view class="good-name">{{p.title}}</view>
+          <view class="good-note">{{p.price_note}}</view>
+        </view>
+        <view class="good-side">
+          <view class="price"><text class="yen">¥</text>{{p.price}}</view>
+          <view class="go">去下单 ›</view>
+        </view>
+      </view>
+    </view>
+    <view class="no-goods" wx:else>商品正在上架中</view>
+
+    <view class="store-entry" wx:if="{{item.store_count > 0}}" bindtap="goStores" data-id="{{item.id}}" data-name="{{item.name}}">
+      📍 该商家有 {{item.store_count}} 家门店 · 查看地图 ›
+    </view>
+    <view class="laundry-entry" wx:if="{{item.category === 'laundry'}}" bindtap="goLaundry">
+      进入洗护专区（封签取送流程） ›
+    </view>
+  </view>
+
+  <view class="foot">商品与价格由合作门店后台维护 · 以实际查验为准</view>
+</view>

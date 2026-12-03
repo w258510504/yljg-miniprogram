@@ -1,11 +1,11 @@
 /* 导航栏样式 */
 .nav-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 .nav-content {
   display: flex;
@@ -26,6 +26,15 @@
 /* pages/emergency/status/status.wxss */
 page { background: #fef2f2; }
 .status-page { padding: 32rpx; }
+
+/* 求助者头像 + 位置：触发警报后手机屏首要显示 */
+.self-card { background:#fff; border-radius:20rpx; padding:24rpx; margin-bottom:28rpx; box-shadow:0 4rpx 20rpx rgba(230,67,64,.10); border:1rpx solid #ffd6d6; }
+.self-hero { display:flex; align-items:center; gap:20rpx; }
+.self-avatar { width:96rpx; height:96rpx; border-radius:50%; flex:none; background:#ffecec; border:3rpx solid #e64340; }
+.self-meta { flex:1; min-width:0; }
+.self-name { font-size:34rpx; font-weight:700; color:#333; margin-bottom:8rpx; }
+.self-pos { font-size:26rpx; color:#c0392b; line-height:1.5; word-break:break-all; }
+.self-map { width:100%; height:360rpx; margin-top:20rpx; border-radius:14rpx; }
 
 .status-indicator {
   background: #fff;
@@ -52,7 +61,7 @@ page { background: #fef2f2; }
 }
 
 .status-indicator.resolved .status-icon {
-  background: linear-gradient(135deg, #27ae60 0%, #1e8449 100%);
+  background: linear-gradient(160deg, #2f7d5b 0%, #1f5a41 100%);
 }
 
 .status-text {
@@ -64,7 +73,7 @@ page { background: #fef2f2; }
 
 .status-time {
   font-size: 26rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   margin-top: 10rpx;
   display: block;
 }
@@ -109,7 +118,7 @@ page { background: #fef2f2; }
 }
 
 .progress-item.done .progress-dot {
-  background: #27ae60;
+  background: #2f7d5b;
 }
 
 .progress-text {
@@ -118,7 +127,7 @@ page { background: #fef2f2; }
 }
 
 .progress-item.done .progress-text {
-  color: #27ae60;
+  color: #2f7d5b;
   font-weight: bold;
 }
 
@@ -148,7 +157,7 @@ page { background: #fef2f2; }
 
 .btn-call {
   flex: 1;
-  background: linear-gradient(135deg, #27ae60 0%, #1e8449 100%);
+  background: linear-gradient(160deg, #2f7d5b 0%, #1f5a41 100%);
   color: #fff;
   font-size: 32rpx;
   font-weight: bold;

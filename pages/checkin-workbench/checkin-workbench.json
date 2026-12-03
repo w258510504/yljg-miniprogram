@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "打卡工作台",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav",
+    "service-items-picker": "/components/service-items-picker/service-items-picker"
+  }
+}

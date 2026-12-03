@@ -1,7 +1,7 @@
 <!-- 页面导航 -->
 <page-nav title="账单详情"></page-nav>
 
-<view class="container" style="padding-top:calc({{statusBarHeight}}px + 88rpx);">
+<view class="container" style="padding-top:16rpx;">
 
   <!-- 日期汇总 -->
   <view class="detail-header">

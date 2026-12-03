@@ -1,0 +1,70 @@
+<!-- pages/contracts/caregiver-sign/caregiver-sign.wxml - 居间协议护理员远程签字 -->
+<page-nav title="护理员签字"></page-nav>
+<view class="page">
+
+  <!-- 加载中 -->
+  <block wx:if="{{step === 'loading'}}">
+    <view class="done-box">
+      <view class="done-icon">⏳</view>
+      <view class="done-title">正在加载合同…</view>
+    </view>
+  </block>
+
+  <!-- 签署 -->
+  <block wx:if="{{step === 'sign'}}">
+    <view class="card">
+      <view class="card-title">{{info.title}}</view>
+      <view class="meta-row"><text class="k">合同号</text><text class="v">{{info.contractNo || '—'}}</text></view>
+      <view class="meta-row"><text class="k">服务对象</text><text class="v">{{info.elderName || '—'}}</text></view>
+      <view class="meta-row"><text class="k">您的身份</text><text class="v">{{info.partyLabel}}（需签字）</text></view>
+      <view class="sign-pos-tip" wx:if="{{info.posTip}}">📍 {{info.posTip}}</view>
+    </view>
+
+    <view class="card" wx:if="{{contentText}}">
+      <view class="card-title">合同内容</view>
+      <view class="content-full"><text decode space>{{contentText}}</text></view>
+    </view>
+
+    <view class="agree-row">
+      <checkbox-group bindchange="onAgree">
+        <label class="agree-label"><checkbox value="ok" checked="{{agreed}}" />我已阅读并理解本协议条款</label>
+      </checkbox-group>
+    </view>
+
+    <button class="btn-main" bindtap="startSign">🖊 护理员手写签字</button>
+  </block>
+
+  <!-- 完成 / 错误 -->
+  <block wx:if="{{step === 'done'}}">
+    <view class="done-box">
+      <view class="done-icon">{{errMsg ? '⚠️' : '✅'}}</view>
+      <view class="done-title">{{errMsg ? '无法签署' : '签署完成'}}</view>
+      <view class="done-msg">{{errMsg || doneMsg}}</view>
+      <view class="done-tip" wx:if="{{!errMsg}}">签名已存档，可在后台「合同管理」查看正式件。</view>
+    </view>
+  </block>
+
+  <!-- 全屏横屏手写签名遮罩 -->
+  <view class="sign-mask" wx:if="{{showSignPad}}" catchtouchmove="noop">
+    <view class="sign-mask-head">
+      <text class="sign-mask-back" bindtap="goBack" hover-class="sign-mask-back-hover">‹ 返回</text>
+      <text class="sign-mask-title">请护理员本人手写签名</text>
+      <text class="sign-mask-spacer"></text>
+    </view>
+    <view class="sign-mask-body">
+      <view class="sign-mask-canvas-wrap">
+        <canvas id="signCanvas" type="2d" class="sign-mask-canvas"
+          disable-scroll="true"
+          catchtouchstart="onTouchStart" catchtouchmove="onTouchMove"
+          catchtouchend="onTouchEnd" catchtouchcancel="onTouchEnd"></canvas>
+      </view>
+      <view class="sign-mask-side">
+        <view class="sign-mask-tip">请写真实姓名，笔画清晰，将作为合同存档</view>
+        <view class="sign-mask-btns">
+          <button class="btn-clear2" bindtap="clearSignature">清除重写</button>
+          <button class="btn-submit2" bindtap="submitSign" disabled="{{signing || !hasSignature}}">{{signing ? '提交中...' : '确认签名并提交'}}</button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

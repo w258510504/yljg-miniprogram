@@ -1,8 +1,6 @@
 <!--pages/orders/orders.wxml-->
 <view class="container">
-  <view class="header">
-    <text class="title">我的订单</text>
-  </view>
+  <page-nav title="我的订单"></page-nav>
 
   <!-- 状态筛选 tab -->
   <view class="tab-bar">

@@ -1,5 +1,6 @@
 // pages/time-passbook/time-passbook.js
 const api = require('../../utils/api');
+const identity = require('../../utils/identity');
 const dailyCheckin = require('../../utils/daily-checkin');
 
 Page({
@@ -59,6 +60,7 @@ Page({
     return api.request({
       url: '/api/time-bank/info',
       method: 'GET',
+      ...api.pickToken(),
     }).then(res => {
       // 2026-11-05 签到收敛：复用已拿到的 info，聚合两个入口的今日签到状态
       return dailyCheckin.getTodayStatus(res).then(today => {
@@ -77,20 +79,40 @@ Page({
     });
   },
 
-  // 加载公益活动列表
+  // 加载社区活动列表
   loadActivities() {
     return api.request({
       url: '/api/time-bank/activities',
       method: 'GET',
+      ...api.pickToken(),
     }).then(res => {
       // api.request 自动解包 res.data.data 字段
       // 后端返回 {code:0, data: {list: [...], total, page, pageSize}}
       // 解包后 res = {list: [...], total, page, pageSize}
-      const list = (res.list || res.data || []).slice(0, 3); // 首页只显示前3个
+      const raw = (res.list || res.data || []);
+      // 2026-11-18：活动卡之前直接用 item.description / item.signup_count / status==='open'，
+      // 但后端字段是 content / enrolled / status='published'，导致描述空白、人数恒 0、状态恒「已结束」。
+      // 这里统一映射一次，wxml 只用映射后的字段。
+      const list = raw.slice(0, 3).map(it => Object.assign({}, it, {
+        typeLabel: this.actTypeLabel(it.activity_type),
+        contentText: it.content || '',
+        enrolledNum: Number(it.enrolled || 0),
+        isOpen: it.status === 'published',
+      }));
       this.setData({ activities: list });
     }).catch(() => {
       this.setData({ activities: [] });
     });
+  },
+
+  // 活动类型 → 中文标签（后端 activity_type 是自由文本，认不出来就按志愿活动显示）
+  actTypeLabel(t) {
+    const map = {
+      large: '大型活动', medium: '中型活动', normal: '普通活动', small: '小型活动',
+      health: '健康讲座', antifraud: '防诈骗', media: '老年自媒体',
+      taiji: '太极拳·八段锦', fitness: '健身操', other: '志愿活动',
+    };
+    return map[t] || '志愿活动';
   },
 
   // 加载积分规则
@@ -107,19 +129,49 @@ Page({
       'activity_medium': '🏆',
       'activity_large': '🏅',
       'volunteer': '🤝',
+      'service_hour': '⏱️',
+      'time_deposit': '🏦',
+      'time_deposit_sign': '📆',
+      'peace_signin': '🕊️',
     };
     return api.request({
       url: '/api/time-bank/rules',
       method: 'GET',
+      ...api.pickToken(),
     }).then(res => {
       // 后端返回 {code:0, data:[...]}，取 data
       // 哪些规则支持申请？签到类（系统自动）和部分活动不能申请
-      const notApplyTypes = ['daily_checkin', 'consecutive_checkin', 'first_order', 'order'];
-      const list = (res.data || res.list || res || []).map(r => ({
-        ...r,
-        icon: iconMap[r.type] || '📌',
-        can_apply: !notApplyTypes.includes(r.type) && r.apply_enabled !== 0,
-      }));
+      // 2026-11-18：后端返回的是 rule_code（原来按 r.type 取值恒为 undefined，
+      //  导致所有规则都显示"可申请"，包括签到类）→ 改按 rule_code 判定。
+      // service_hour（志愿服务时长折算）与 referral_register（邀请街坊）是系统自动发放，
+      //  不给"申请"入口，避免用户拿凭证申请白拿分。
+      // 2026-11-19 老吴反馈：平安签到首页直接签就直接领分，这里不能再挂"申请"按钮
+      //  ——签到类统一「去签到」（就地签，同一通道同一账本），自动发放类显示「自动到账」。
+      const notApplyTypes = [
+        'daily_checkin', 'consecutive_checkin', 'first_order', 'order',
+        'service_hour', 'referral_register', 'time_deposit', 'time_deposit_sign',
+      ];
+      const GOTO_TYPES = ['peace_signin', 'daily_checkin', 'consecutive_checkin'];
+      const AUTO_TYPES = ['first_order', 'order', 'service_hour', 'referral_register',
+        'referral_order', 'time_deposit', 'time_deposit_sign'];
+      const DESC_OVERRIDE = {
+        peace_signin: '每天签到自动到账（首页/存折/签到页哪签都一样），无需申请',
+        daily_checkin: '每天签到自动到账，无需申请',
+      };
+      const list = (res.data || res.list || res || []).map(r => {
+        const code = r.rule_code || r.type || '';
+        let action = 'apply';
+        if (GOTO_TYPES.indexOf(code) >= 0) action = 'goto';
+        else if (AUTO_TYPES.indexOf(code) >= 0 || notApplyTypes.indexOf(code) >= 0) action = 'auto';
+        else if (r.apply_enabled === 0) action = 'none';
+        return {
+          ...r,
+          icon: iconMap[code] || iconMap[r.type] || '📌',
+          description: DESC_OVERRIDE[code] || r.description,
+          action,
+          can_apply: action === 'apply',
+        };
+      });
       this.setData({ rules: list });
     }).catch(() => {
       this.setData({ rules: [] });
@@ -142,6 +194,11 @@ Page({
     });
   },
 
+  // 2026-11-19：签到类积分与全站同一通道——就地签（onCheckin 内部已防重复，与首页/平安签到共用同一份当日状态）
+  goPeaceSignin() {
+    this.onCheckin();
+  },
+
   closeApplyModal() {
     this.setData({
       showApplyModal: false,
@@ -155,6 +212,9 @@ Page({
   onApplyRemarkInput(e) {
     this.setData({ applyRemark: e.detail.value });
   },
+
+  // 空函数：弹窗面板阻止点击冒泡到遮罩层（2026-11-28 修复：点弹窗内容误触遮罩导致弹窗直接关闭）
+  noop() {},
 
   onChooseImage() {
     wx.chooseImage({
@@ -170,12 +230,15 @@ Page({
           url: '/api/upload/image',
           filePath: tempFilePath,
           name: 'file',
+          forceImage: true, // 2026-11-28 修复：拍照返回的临时路径可能没有后缀，强制走压缩，避免原图过大上传失败
         }).then(url => {
           wx.hideLoading();
           this.setData({ applyImage: url || tempFilePath });
         }).catch(() => {
+          // 2026-11-28 修复：上传失败不再静默降级用本地临时路径（后端会存无效图），改为明确提示让用户重试
           wx.hideLoading();
-          this.setData({ applyImage: tempFilePath });
+          this.setData({ applyImage: '' });
+          wx.showToast({ title: '照片上传失败，请重试', icon: 'none' });
         });
       },
       fail: () => {
@@ -193,6 +256,10 @@ Page({
     if (applySubmitting) return;
     if (!applyRule || !applyRemark.trim()) {
       wx.showToast({ title: '请填写申请说明', icon: 'none' });
+      return;
+    }
+    if (!applyImage) {
+      wx.showToast({ title: '请上传凭证照片', icon: 'none' });
       return;
     }
     this.setData({ applySubmitting: true });
@@ -227,6 +294,7 @@ Page({
     api.request({
       url: '/api/time-bank/checkin',
       method: 'POST',
+      ...api.pickToken(),
     }).then(res => {
       // 2026-11-05 签到合并：全站每天只发 5 分，不再有 +10 分和连签额外奖励
       const { points_awarded = 5, bonus_points = 0, total = 0, consecutive_days = 1 } = res;
@@ -275,6 +343,7 @@ Page({
     api.request({
       url: `/api/time-bank/activities/${activityId}/signup`,
       method: 'POST',
+      ...api.pickToken(),
     }).then(() => {
       wx.showToast({ title: '报名成功！', icon: 'success' });
       this.loadActivities();
@@ -294,6 +363,7 @@ Page({
       url: '/api/time-bank/activities',
       method: 'GET',
       data: { page: 1, pageSize: 50 },
+      ...api.pickToken(),
     }).then(res => {
       const list = (res && (res.list || res.data)) || [];
       if (!list.length) {
@@ -312,6 +382,7 @@ Page({
     api.request({
       url: '/api/time-bank/rules',
       method: 'GET',
+      ...api.pickToken(),
     }).then(res => {
       const rules = res.list || res || [];
       const text = rules.map(r => `${r.icon} ${r.name}：+${r.points}分`).join('\n');
@@ -328,6 +399,6 @@ Page({
 
   // 返回上一页
   goBack() {
-    wx.navigateBack({ delta: 1, fail: () => wx.switchTab({ url: '/pages/home/home' }) });
+    wx.navigateBack({ delta: 1, fail: () => identity.safeBack(1) });
   },
 });

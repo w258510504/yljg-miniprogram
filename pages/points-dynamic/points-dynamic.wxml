@@ -6,7 +6,7 @@
 <view class="container">
   <!-- 顶部大字门店名 -->
   <view class="store-banner">
-    <view class="store-name" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">{{storeName || '银龄时光'}}</view>
+    <view class="store-name" style="padding-top:16rpx;">{{storeName || '银龄时光'}}</view>
     <view class="store-tag">🏅 积分动态公示栏</view>
   </view>
 

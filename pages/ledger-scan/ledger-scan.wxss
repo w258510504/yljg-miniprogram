@@ -28,7 +28,7 @@
   border-radius: 16rpx;
 }
 .photo-icon { font-size: 64rpx; margin-bottom: 16rpx; }
-.photo-hint { font-size: 26rpx; color: #999; margin-bottom: 28rpx; }
+.photo-hint { font-size: 26rpx; color: var(--color-text-secondary); margin-bottom: 28rpx; }
 .photo-btns { display: flex; gap: 24rpx; }
 .photo-btn {
   padding: 20rpx 40rpx;
@@ -120,7 +120,7 @@
 }
 .name-input { flex: 1; margin-right: 8rpx; }
 .price-input { width: 120rpx; text-align: right; margin-right: 4rpx; }
-.item-unit { font-size: 24rpx; color: #999; margin-right: 8rpx; }
+.item-unit { font-size: 24rpx; color: var(--color-text-secondary); margin-right: 8rpx; }
 .item-del {
   font-size: 32rpx;
   color: #ff3b30;
@@ -145,7 +145,7 @@
   padding: 16rpx 0;
   flex-wrap: wrap;
 }
-.quick-title { font-size: 24rpx; color: #999; margin-right: 12rpx; }
+.quick-title { font-size: 24rpx; color: var(--color-text-secondary); margin-right: 12rpx; }
 .quick-tags { display: flex; gap: 12rpx; flex-wrap: wrap; }
 .quick-tag {
   padding: 8rpx 24rpx;

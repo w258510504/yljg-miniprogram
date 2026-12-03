@@ -52,6 +52,13 @@
       </button>
     </view>
 
+    <!-- 签到积分引导：说清积分用途 + 更多赚分途径 -->
+    <view class="points-guide guide-in-card">
+      <view class="pg-row"><text class="pg-tag earn">超好赚</text><text class="pg-text">每天点一下就 +5 分，不用报名、不花钱，天天都能领</text></view>
+      <view class="pg-row"><text class="pg-tag use">能抵扣</text><text class="pg-text">10 分抵 1 元，换好物、抵上门照护费、兑套餐都能用</text></view>
+      <view class="pg-row"><text class="pg-tag more">赚更多</text><text class="pg-text">参加下方社区活动、按规则申请，审核通过自动到账</text></view>
+    </view>
+
     <!-- 连续签到进度 -->
     <view class="streak-bar" wx:if="{{consecutiveDays > 0}}">
       <view class="streak-label">连续签到</view>
@@ -64,7 +71,7 @@
         <view class="streak-dot {{consecutiveDays >= 6 ? 'active' : ''}}">6</view>
         <view class="streak-dot {{consecutiveDays >= 7 ? 'active bonus' : ''}}">7 ✨</view>
       </view>
-      <view class="streak-hint">{{consecutiveDays >= 7 ? '本周奖励已获得！+20分' : '再签' + (7 - consecutiveDays) + '天拿额外+20'}}</view>
+      <view class="streak-hint">{{consecutiveDays >= 7 ? '已连续签到7天，坚持得真好！' : '已连续签到' + consecutiveDays + '天，每天报平安 +5分'}}</view>
     </view>
   </view>
 
@@ -72,7 +79,6 @@
   <view class="section-gap"></view>
   <view class="section-header-row">
     <view class="section-title">📜 积分记录</view>
-    <view class="section-more" bindtap="goRecords">查看全部 ›</view>
   </view>
 
   <view class="records-list" wx:if="{{records.length}}">
@@ -89,37 +95,38 @@
     <text>暂无积分记录，去参加活动赚积分吧！</text>
   </view>
 
-  <!-- 公益活动 -->
+  <!-- 社区活动 -->
   <view class="section-gap"></view>
   <view class="section-header-row">
-    <view class="section-title">🤝 公益活动</view>
+    <view class="section-title">🤝 社区活动</view>
     <view class="section-more" bindtap="goAllActivities">全部活动 ›</view>
   </view>
 
   <view class="activities-list" wx:if="{{activities.length}}">
     <view class="activity-card" wx:for="{{activities}}" wx:key="id" bindtap="showActivityDetail" data-item="{{item}}">
       <view class="activity-top">
-        <view class="activity-badge activity-badge-{{item.activity_type}}">
-          {{item.activity_type === 'small' ? '小型' : item.activity_type === 'medium' ? '中型' : '大型'}}
-        </view>
+        <view class="activity-badge activity-badge-{{item.activity_type}}">{{item.typeLabel}}</view>
         <view class="activity-points-badge">+{{item.points}}积分</view>
       </view>
       <view class="activity-title">{{item.title}}</view>
-      <view class="activity-desc">{{item.description}}</view>
+      <view class="activity-desc">{{item.contentText}}</view>
       <view class="activity-time-row">
         <text class="time-icon">🕐</text>
         <text class="time-text">{{item.start_time}} ~ {{item.end_time}}</text>
       </view>
       <view class="activity-footer">
-        <text class="signup-text">{{item.signup_count || 0}}人已报名</text>
-        <view class="activity-status-badge {{item.status === 'open' ? 'open' : 'closed'}}">
-          {{item.status === 'open' ? '报名中' : '已结束'}}
+        <text class="signup-text">{{item.enrolledNum}}人已报名</text>
+        <view class="activity-status-badge {{item.isOpen ? 'open' : 'closed'}}">
+          {{item.isOpen ? '报名中' : '已结束'}}
         </view>
       </view>
     </view>
   </view>
   <view class="empty-records" wx:else>
     <text>暂无进行中的活动</text>
+  </view>
+  <view class="points-guide">
+    <text class="guide-tag">🎯 赚更多：</text>报名参加上面的社区活动，签到参与就能攒积分；下方规则里能申请的活动也可提交审核
   </view>
 
   <!-- 积分规则说明 -->
@@ -137,11 +144,16 @@
       </view>
       <view class="rule-right">
         <view class="rule-points">+{{item.points}}分</view>
-        <view class="rule-apply-btn {{item.can_apply ? '' : 'disabled'}}" bindtap="onApplyRule" data-rule="{{item}}">
-          {{item.can_apply ? '申请' : '不可申请'}}
-        </view>
+        <!-- 2026-11-19 老吴反馈：签到类与首页同一通道 →「去签到」就地签；系统自动发放 →「自动到账」；其余才可申请 -->
+        <view wx:if="{{item.action === 'goto'}}" class="rule-apply-btn" bindtap="goPeaceSignin">去签到</view>
+        <view wx:elif="{{item.action === 'auto'}}" class="rule-apply-btn disabled">自动到账</view>
+        <view wx:elif="{{item.action === 'apply'}}" class="rule-apply-btn" bindtap="onApplyRule" data-rule="{{item}}">申请</view>
+        <view wx:else class="rule-apply-btn disabled">不可申请</view>
       </view>
     </view>
+  </view>
+  <view class="points-guide">
+    <text class="guide-tag">🧾 申请说明：</text>只有下面标「申请」的项目才需要填理由传凭证；签到、邀请这些系统自动到账，不用申请。积分审核通过后可换好物、抵上门服务
   </view>
 
   <!-- 底部安全区 -->
@@ -150,7 +162,7 @@
 
 <!-- ===== 申请积分弹窗 ===== -->
 <view class="apply-mask" wx:if="{{showApplyModal}}" bindtap="closeApplyModal">
-  <view class="apply-panel" catchtap="">
+  <view class="apply-panel" catchtap="noop">
     <view class="apply-header">
       <text class="apply-title">申请积分</text>
       <text class="apply-close" bindtap="closeApplyModal">×</text>
@@ -172,7 +184,7 @@
     </view>
 
     <view class="apply-field">
-      <text class="apply-label">凭证图片（选填）</text>
+      <text class="apply-label">凭证图片（必填）</text>
       <view class="apply-image-row">
         <view class="apply-image-preview" wx:if="{{applyImage}}" bindtap="onChooseImage">
           <image src="{{applyImage}}" mode="aspectFill" class="apply-image" />
@@ -186,8 +198,9 @@
     </view>
 
     <view class="apply-tip">⏰ 申请提交后，由门店管理员审核，通过后积分自动到账</view>
+    <view class="apply-tip">💰 积分用途：可在商城换好物、抵扣上门照护服务、兑换会员套餐</view>
 
-    <button class="apply-submit" bindtap="submitApply" loading="{{applySubmitting}}" disabled="{{applySubmitting || !applyRemark}}">
+    <button class="apply-submit" bindtap="submitApply" loading="{{applySubmitting}}" disabled="{{applySubmitting || !applyRemark || !applyImage}}">
       {{applySubmitting ? '提交中...' : '提交申请'}}
     </button>
   </view>

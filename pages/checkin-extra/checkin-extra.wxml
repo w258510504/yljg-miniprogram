@@ -1,0 +1,96 @@
+<!-- 打卡管理：任意人员打卡 / 接送时间 / 巡查上报 / 记录查询 -->
+<page-nav title="打卡管理"></page-nav>
+<view class="page">
+  <view class="tabs">
+    <view class="tab {{tab === 'form' ? 'on' : ''}}" data-tab="form" bindtap="switchTab">随手打卡</view>
+    <view class="tab {{tab === 'list' ? 'on' : ''}}" data-tab="list" bindtap="switchTab">打卡记录</view>
+  </view>
+
+  <!-- 打卡表单 -->
+  <view wx:if="{{tab === 'form'}}" class="form">
+    <view class="tip">给任意人员打卡，名册里没有的人直接手输姓名。接送老人分别记几点接、几点送；日间照料巡查发现问题写在「问题」里，自动留痕上报。</view>
+
+    <view class="field">
+      <view class="label">打卡人员 <text class="req">*</text></view>
+      <picker mode="selector" range="{{personNames}}" value="{{personIndex}}" bindchange="onPerson">
+        <view class="picker">{{personName || '从名册里选（可不选，直接手输）'}}</view>
+      </picker>
+      <input class="input" placeholder="手输姓名（名册里没有时填这里）" value="{{personOther}}" data-k="personOther" bindinput="onInput" />
+    </view>
+
+    <view class="field">
+      <view class="label">老人姓名</view>
+      <input class="input" placeholder="可留空；接送老人时建议填" value="{{elderName}}" data-k="elderName" bindinput="onInput" />
+    </view>
+
+    <view class="field">
+      <view class="label">打卡类型</view>
+      <picker mode="selector" range="{{types}}" value="{{typeIndex}}" bindchange="onType">
+        <view class="picker">{{types[typeIndex]}}</view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <view class="label">打卡时间（补卡时改，留空为现在）</view>
+      <view class="row">
+        <picker mode="date" value="{{checkDate}}" data-k="checkDate" bindchange="onPick"><view class="picker half">{{checkDate}}</view></picker>
+        <picker mode="time" value="{{checkTime}}" data-k="checkTime" bindchange="onPick"><view class="picker half">{{checkTime}}</view></picker>
+      </view>
+    </view>
+
+    <view class="field">
+      <view class="label">几点接（接送老人时填）</view>
+      <view class="row">
+        <picker mode="date" value="{{pickupDate}}" data-k="pickupDate" bindchange="onPick"><view class="picker half">{{pickupDate || '日期'}}</view></picker>
+        <picker mode="time" value="{{pickupTime}}" data-k="pickupTime" bindchange="onPick"><view class="picker half">{{pickupTime || '时间'}}</view></picker>
+      </view>
+    </view>
+
+    <view class="field">
+      <view class="label">几点送（接送老人时填）</view>
+      <view class="row">
+        <picker mode="date" value="{{dropoffDate}}" data-k="dropoffDate" bindchange="onPick"><view class="picker half">{{dropoffDate || '日期'}}</view></picker>
+        <picker mode="time" value="{{dropoffTime}}" data-k="dropoffTime" bindchange="onPick"><view class="picker half">{{dropoffTime || '时间'}}</view></picker>
+      </view>
+    </view>
+
+    <view class="field">
+      <view class="label">巡查问题（填了就算上报）</view>
+      <textarea class="textarea" placeholder="例如：活动室椅子松动、老人血压偏高已通知家属" value="{{problem}}" data-k="problem" bindinput="onInput" />
+    </view>
+
+    <view class="field">
+      <view class="label">备注</view>
+      <input class="input" placeholder="做了什么、特殊情况等" value="{{remark}}" data-k="remark" bindinput="onInput" />
+    </view>
+
+    <button class="submit" loading="{{submitting}}" bindtap="submit">保存打卡</button>
+  </view>
+
+  <!-- 记录查询 -->
+  <view wx:else class="list-wrap">
+    <view class="filters">
+      <input class="input" placeholder="打卡人员姓名" value="{{qPerson}}" data-k="qPerson" bindinput="onInput" />
+      <picker mode="selector" range="{{types}}" value="{{qTypeIndex}}" bindchange="onQType">
+        <view class="picker">{{types[qTypeIndex]}}</view>
+      </picker>
+      <view class="row">
+        <picker mode="date" value="{{qFrom}}" data-k="qFrom" bindchange="onPick"><view class="picker half">{{qFrom || '开始日期'}}</view></picker>
+        <picker mode="date" value="{{qTo}}" data-k="qTo" bindchange="onPick"><view class="picker half">{{qTo || '结束日期'}}</view></picker>
+      </view>
+      <button class="query" bindtap="search">查询记录</button>
+    </view>
+
+    <view class="count">共 {{recordTotal}} 条</view>
+    <view wx:if="{{loading}}" class="empty">加载中…</view>
+    <view wx:elif="{{!records.length}}" class="empty">没有符合条件的打卡记录</view>
+    <view wx:else>
+      <view class="rec" wx:for="{{records}}" wx:key="id">
+        <view class="rec-head"><text class="rec-time">{{item.timeText}}</text><text class="rec-name">{{item.staff_name || '未登记'}}</text></view>
+        <view class="rec-line">老人：{{item.elder_name || '—'}}　类型：{{item.service_type || '—'}}</view>
+        <view class="rec-line">接：{{item.pickupText}}　送：{{item.dropoffText}}</view>
+        <view wx:if="{{item.noteText}}" class="rec-note">{{item.noteText}}</view>
+      </view>
+    </view>
+  </view>
+</view>

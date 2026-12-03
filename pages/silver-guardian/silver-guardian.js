@@ -1,5 +1,6 @@
 // pages/silver-guardian/silver-guardian.js
 const api = require('../../utils/api');
+const identity = require('../../utils/identity');
 
 Page({
   data: {
@@ -42,7 +43,7 @@ Page({
   },
 
   goBack() {
-    wx.navigateBack({ delta: 1, fail: () => wx.switchTab({ url: '/pages/home/home' }) });
+    wx.navigateBack({ delta: 1, fail: () => identity.safeBack(1) });
   },
 
   // 守护功能入口全部接已有真实页面，不再用「功能开发中」占位（按钮一个没删）

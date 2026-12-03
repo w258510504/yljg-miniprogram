@@ -1,5 +1,6 @@
 ﻿// miniprogram/pages/tasks/tasks.js
 const api = require('../../utils/api')
+const identity = require('../../utils/identity')
 const app = getApp()
 
 // 2026-07-16: 分类从后端 API 动态读取（service_categories 表），不再硬编码
@@ -16,6 +17,36 @@ const BG_COLOR_BY_CODE = {
 }
 const DEFAULT_BG_COLOR = '#f5f5f5'
 
+// ===== 服务板块定义（2026-11-18 v6.0 视觉重做）=====
+// 不用 emoji，统一「淡彩色块 + 单字」图标，色块即分类识别色
+const SERVICE_GROUPS = [
+  { key: 'life', name: '生活照料', short: '生', color: '#FFF1E8', ink: '#C2570B', desc: '助餐 · 保姆 · 洗衣 · 维修' },
+  { key: 'housekeeping', name: '家政服务', short: '家', color: '#EAF4EC', ink: '#2F7D46', desc: '开荒保洁 · 家电清洗 · 软装洗护' },
+  { key: 'nursing', name: '护理康养', short: '护', color: '#F3EBF7', ink: '#7A4E9E', desc: '理疗 · 按摩 · 健康监测' },
+  { key: 'medical', name: '陪诊就医', short: '医', color: '#E8F0FB', ink: '#2F5FA8', desc: '陪诊 · 陪护 · 取药代办' },
+  { key: 'adapt', name: '适老改造', short: '改', color: '#E6F4F5', ink: '#1F7A85', desc: '扶手 · 防滑 · 紧急呼叫' },
+]
+
+// 关键词归类（后端分类名与内容有错位，按服务名实际含义归类）
+const GROUP_KEYWORDS = {
+  housekeeping: ['保洁', '开荒', '钟点工', '空调清洗', '油烟机', '冰箱清洗', '洗衣机清洗',
+    '热水器清洗', '微波炉清洗', '沙发清洗', '床垫清洗', '窗帘清洗', '地毯清洗',
+    '管道疏通', '除甲醛', '家具保养', '收纳整理', '玻璃清洗', '家政'],
+  nursing: ['艾灸', '理疗', '按摩', '康复', '关节', '健康管理', '睡眠监测', '护理', '熏蒸'],
+  medical: ['陪诊', '陪同', '陪护', '取药', '取号', '代取', '购药', '体检报告', '检查报告', '手术'],
+  adapt: ['扶手', '地胶', '呼叫按钮', '手环', '适老', '定位'],
+}
+
+function pickGroup(svc) {
+  const cid = parseInt(svc.category_id) || 0
+  const name = String(svc.name || '')
+  if (cid === 1745) return 'housekeeping'
+  for (const key of Object.keys(GROUP_KEYWORDS)) {
+    if (GROUP_KEYWORDS[key].some(k => name.indexOf(k) >= 0)) return key
+  }
+  return 'life' // 其余归生活照料（助餐、保姆、洗衣熨烫、家电维修、餐配送）
+}
+
 // 格式化价格显示
 function formatPrice(price) {
   if (!price && price !== 0) return '0.00'
@@ -31,6 +62,8 @@ Page({
     allCategoryCount: 0,
     allServices: [],
     featuredServices: [],
+    housekeepingServices: [], // 兼容旧字段（v5.0 起由 serviceGroups 取代）
+    serviceGroups: [], // 板块化服务：[{key,name,icon,color,desc,total,preview,services,expanded}]
     filteredServices: [],
     displayServices: [], // 当前展示的服务列表（热门/分类筛选）
     caregivers: [],
@@ -42,6 +75,7 @@ Page({
     selectedCategory: null,
     userPoints: 0,
     userAvatarText: '我',
+    serviceLimit: 10, // 服务列表分页条数（2026-11-18 重排）
     showCaregiverDetail: false,
     selectedCaregiver: null,
     selectedService: null,
@@ -55,6 +89,7 @@ Page({
     records: [],
     categoryFilter: 'all',
     currentCategoryName: '全部服务',
+    needSelectStore: false, // 无门店时提示先选门店（2026-11-14）
   },
 
   onLoad() {
@@ -79,9 +114,17 @@ Page({
   // ===== 分类列表（从 API 读取）=====
   async loadServiceCategories() {
     try {
-      const data = await api.request({ url: '/api/service/types', noToken: true })
-      // api.request 已经解包 res.data.data，这里直接用
-      const raw = Array.isArray(data) ? data : []
+      // 公开页展示逻辑：不限定门店时拉全平台分类；本门店无内容时自动回退全平台，
+      // 避免审核员/未登录访客打开看到空白页（之前默认门店1无服务，导致整页「暂无服务」被拒审）
+      const userInfo = wx.getStorageSync('userInfo') || {}
+      const storeId = userInfo.storeId || userInfo.store_id
+      const typesUrl = storeId ? `/api/service/types?store_id=${storeId}` : `/api/service/types`
+      let data = await api.request({ url: typesUrl, noToken: true })
+      let raw = Array.isArray(data) ? data : []
+      if (raw.length === 0 && storeId) {
+        const allData = await api.request({ url: `/api/service/types`, noToken: true })
+        raw = Array.isArray(allData) ? allData : []
+      }
       // 转成统一格式：{key, id, name, icon, bgColor, count}（不含"全部"）
       const categories = raw.map(c => ({
         key: c.code || ('cat_' + c.id),
@@ -101,6 +144,7 @@ Page({
 
   // onShow：每次进页面刷新用户积分余额
   onShow() {
+    if (identity && identity.noteBoardVisit) identity.noteBoardVisit('/pages/tasks/tasks')
     this.loadUserPoints()
   },
 
@@ -108,7 +152,11 @@ Page({
   async loadUserPoints() {
     try {
       const data = await api.getPointsBalance()
-      this.setData({ userPoints: (data && data.balance) || (data && data.total) || 0 })
+      const bal = (data && data.balance) || (data && data.total) || 0
+      const rising = !this._numRisen && bal > 0
+      if (rising) this._numRisen = true
+      this.setData({ userPoints: bal, numRising: rising })
+      if (rising) setTimeout(() => this.setData({ numRising: false }), 700)
     } catch (err) {
       // 降级：从 userInfo 尝试拿
       const userInfo = wx.getStorageSync('userInfo') || {}
@@ -120,12 +168,28 @@ Page({
   async loadServices() {
     try {
       const userInfo = wx.getStorageSync('userInfo') || {}
-      const storeId = userInfo.storeId || userInfo.store_id || 1
-      const data = await api.request({ url: `/api/service/list?store_id=${storeId}&pageSize=200`, noToken: true })
-      // api.request 已经解包 res.data.data，这里直接用
-      const services = Array.isArray(data) ? data : []
+      const storeId = userInfo.storeId || userInfo.store_id
+      // 公开页展示逻辑：不限定门店时拉全平台服务；本门店无内容时自动回退全平台，
+      // 避免审核员/未登录访客打开看到空白页（之前默认门店1无服务，导致整页「暂无服务」被拒审）
+      const listUrl = storeId ? `/api/service/list?store_id=${storeId}&pageSize=200` : `/api/service/list?pageSize=200`
+      let data = await api.request({ url: listUrl, noToken: true })
+      let services = Array.isArray(data) ? data : []
+      if (services.length === 0 && storeId) {
+        const allData = await api.request({ url: `/api/service/list?pageSize=200`, noToken: true })
+        services = Array.isArray(allData) ? allData : []
+      }
       // 过滤无效服务（price=0 且 points=0 的内部服务）
-      const validServices = services.filter(s => !(parseFloat(s.price) <= 0 && parseInt(s.points) <= 0))
+      // 2026-11-18 v5.0：同时过滤门店测试数据和同名重复项，避免页面出现两条一样的服务
+      const seenNames = {}
+      const validServices = services.filter(s => {
+        if (parseFloat(s.price) <= 0 && parseInt(s.points) <= 0) return false
+        const nm = String(s.name || '').trim()
+        if (!nm) return false
+        if (nm.indexOf('测试') >= 0) return false
+        if (seenNames[nm]) return false
+        seenNames[nm] = true
+        return true
+      })
       // 挂载分类信息 + 格式化显示
       // 2026-07-16: 用 category_id 关联分类（之前用 category 字符串对不上）
       const categoryList = this.data.categories || []
@@ -143,29 +207,45 @@ Page({
           pointsDisplay: (parseInt(s.points) || 0).toString(),
         }
       })
-      // 精选服务：优先取 featured=1；无 featured 时打乱顺序取前6（避免同类扎堆）
-      const featured = enriched.filter(s => s.isFeatured).slice(0, 8)
-      const rest = enriched.filter(s => !s.isFeatured)
-      // 打乱兜底池顺序，确保多分类展示
-      const shuffled = [...rest].sort(() => Math.random() - 0.5)
-      const featuredServices = featured.length >= 4 ? featured : featured.concat(shuffled).slice(0, 6)
-      // 统计每个分类的服务数量（按 category_id 数字匹配）
-      const catCounts = {}
+      // ===== 板块化分组（v5.0）=====
+      // 每个板块：preview 给横滑展示前 6 项，services 是展开后的全部
+      const grouped = {}
       enriched.forEach(s => {
-        if (s.category_id) catCounts[s.category_id] = (catCounts[s.category_id] || 0) + 1
+        const gk = pickGroup(s)
+        if (!grouped[gk]) grouped[gk] = []
+        grouped[gk].push(s)
       })
-      // 更新分类的 count 字段
-      const categories = categoryList.map(c => ({
-        ...c,
-        count: catCounts[c.id] || 0
-      }))
+      // 板块内排序：有价格的在前，同价按名称
+      const serviceGroups = SERVICE_GROUPS
+        .map(g => {
+          const list = (grouped[g.key] || []).sort((a, b) => {
+            const pa = parseFloat(a.price) || 0
+            const pb = parseFloat(b.price) || 0
+            if (pb !== pa) return pb - pa
+            return String(a.name).localeCompare(String(b.name), 'zh')
+          })
+          return {
+            key: g.key,
+            name: g.name,
+            short: g.short,
+            color: g.color,
+            ink: g.ink,
+            desc: g.desc,
+            total: list.length,
+            services: list,
+            displayList: list.slice(0, 4), // 默认两列两行，点「全部」展开
+            expanded: false,
+          }
+        })
+        .filter(g => g.total > 0)
+
       this.setData({
-        categories: categories,
+        categories: categoryList,
         allCategoryCount: enriched.length,
         allServices: enriched,
-        featuredServices: featuredServices,
+        serviceGroups: serviceGroups,
         filteredServices: enriched,
-        displayServices: enriched, // 默认展示全部服务
+        displayServices: enriched,
         servicesLoading: false,
       })
     } catch (err) {
@@ -182,7 +262,14 @@ Page({
 
   // ===== 员工列表（含工种统计） =====
   async loadCaregivers() {
-    const storeId = (app.globalData.userInfo || {}).storeId || (app.globalData.userInfo || {}).store_id || 1;
+    const userInfo = app.globalData.userInfo || {};
+    const storeId = userInfo.storeId || userInfo.store_id;
+    // 无门店：不默认拉门店 1，提示先选门店（2026-11-14 修正）
+    if (!storeId) {
+      this.setData({ caregivers: [], filteredCaregivers: [], employeeRoles: [], needSelectStore: true });
+      return;
+    }
+    this.setData({ needSelectStore: false });
     try {
       const list = await api.getEmployees(storeId)
       // 修复：photo→avatar + 相对路径补域名
@@ -213,43 +300,41 @@ Page({
     }
   },
 
-  // ===== 分类筛选 =====
-  setCategoryFilter(e) {
+  // ===== 板块展开 / 收起（2026-11-18 v5.0 板块化展示）=====
+  toggleGroup(e) {
     const key = e.currentTarget.dataset.key
-    const catId = parseInt(e.currentTarget.dataset.id || 0)
-    // 2026-07-16: 用 category_id 数字匹配（之前用 s.category 字符串对不上）
-    const filtered = (key === 'all' || !catId)
-      ? this.data.allServices
-      : this.data.allServices.filter(s => parseInt(s.category_id) === catId)
-    const cat = this.data.categories.find(c => c.key === key)
-    const catName = cat ? cat.name : '全部服务'
-    this.setData({
-      categoryFilter: key,
-      filteredServices: filtered,
-      displayServices: filtered, // 同步更新展示列表
-      selectedService: null,
-      currentCategoryName: catName,
+    if (!key) return
+    const groups = (this.data.serviceGroups || []).map(g => {
+      if (g.key !== key) return g
+      const expanded = !g.expanded
+      return { ...g, expanded, displayList: expanded ? g.services : g.services.slice(0, 4) }
     })
-    // 视觉反馈
-    if (key === 'all') {
-      wx.showToast({ title: '返回全部分类', icon: 'none', duration: 1000 })
-    } else {
-      wx.showToast({ title: `查看${catName}（${filtered.length}项）`, icon: 'none', duration: 1200 })
-    }
-    // 滚动到服务列表区域
+    this.setData({ serviceGroups: groups })
+    // 展开 / 收起后把该板块头滚到视野内，避免用户丢失位置
     setTimeout(() => {
-      wx.createSelectorQuery().select('#hot-services').boundingClientRect(rect => {
-        if (rect) wx.pageScrollTo({ scrollTop: rect.top + wx.getScrollTop() - 100, duration: 300 })
-      }).exec()
-    }, 100)
+      const q = wx.createSelectorQuery()
+      q.select('#grp-' + key).boundingClientRect()
+      q.selectViewport().scrollTop()
+      q.exec(res => {
+        const rect = res[0]; const viewportTop = res[1] || 0
+        if (rect && (rect.top < 0 || rect.top > 400)) {
+          wx.pageScrollTo({ scrollTop: Math.max(0, rect.top + viewportTop - 50), duration: 240 })
+        }
+      })
+    }, 80)
   },
 
-  // 滚动到热门服务区域
-  scrollToAll() {
-    this.setData({ categoryFilter: 'all', displayServices: this.data.allServices, currentCategoryName: '全部服务' })
-    wx.createSelectorQuery().select('#hot-services').boundingClientRect(rect => {
-      if (rect) wx.pageScrollTo({ scrollTop: rect.top + wx.getScrollTop() - 100, duration: 300 })
-    }).exec()
+  // 滚动到指定板块（保留：别处可能调用）
+  scrollToSection(e) {
+    const id = e.currentTarget.dataset.id
+    if (!id) return
+    const q = wx.createSelectorQuery()
+    q.select('#' + id).boundingClientRect()
+    q.selectViewport().scrollTop()
+    q.exec(res => {
+      const rect = res[0]; const viewportTop = res[1] || 0
+      if (rect) wx.pageScrollTo({ scrollTop: Math.max(0, rect.top + viewportTop - 50), duration: 300 })
+    })
   },
 
   // ===== 选中服务 =====
@@ -351,6 +436,16 @@ Page({
       wx.showToast({ title: '请先选择服务', icon: 'none' })
       return
     }
+    // 门店优先取真实门店；无门店则提示先选店，避免把积分记到门店 1（P12）
+    const u = wx.getStorageSync('userInfo') || {}
+    let storeId = u.storeId || u.store_id || ''
+    if (!storeId) {
+      try { const s = wx.getStorageSync('ledgerCurrentSubStore'); if (s && s.id) storeId = s.id; } catch (e) {}
+    }
+    if (!storeId) {
+      wx.showToast({ title: '请先在「我的店铺」选择门店后再签到', icon: 'none' })
+      return
+    }
     wx.showLoading({ title: '签到中...' })
     try {
       const svc = this.data.selectedService
@@ -363,8 +458,6 @@ Page({
       } catch(e) {}
       // 后端 POST /api/user/time-records 强制要 store_id，缺了直接 400；
       // 且只接收 category / remark，不接收 service_type（2026-11-05 修正）
-      const storeId = (wx.getStorageSync('userInfo') || {}).storeId
-        || (wx.getStorageSync('userInfo') || {}).store_id || 1
       const result = await api.request({
         url: '/api/user/time-records',
         method: 'POST',
@@ -541,6 +634,11 @@ Page({
   goAllCaregivers() {
     // 滚动到护工板块 + 可扩展为全部列表页
     wx.showToast({ title: '点击员工卡片查看详情', icon: 'none' })
+  },
+
+  // 无门店：跳转到门店选择页
+  goSelectStore() {
+    wx.navigateTo({ url: '/pages/select-store/select-store' });
   },
 
   // ===== 工种筛选 =====

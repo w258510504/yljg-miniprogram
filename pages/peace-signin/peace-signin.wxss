@@ -176,6 +176,35 @@ page {
   border: 3rpx solid #48bb78;
 }
 
+/* ===== 积分引导提示（用途 + 更多赚分途径）===== */
+.points-guide {
+  margin: 0 8rpx 24rpx;
+  padding: 20rpx 24rpx;
+  background: #fff8ec;
+  border-left: 6rpx solid #ff9500;
+  border-radius: 16rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #8a6d3b;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+
+.guide-tag {
+  font-weight: 700;
+  color: #d2691e;
+}
+.pg-row { display: flex; align-items: flex-start; gap: 14rpx; padding: 6rpx 0; }
+.pg-row + .pg-row { border-top: 1rpx dashed #f0dcbe; margin-top: 8rpx; padding-top: 14rpx; }
+.pg-tag {
+  font-size: 22rpx; font-weight: 700; color: #ffffff;
+  padding: 4rpx 16rpx; border-radius: 999rpx; line-height: 1.7;
+  flex-shrink: 0; white-space: nowrap;
+}
+.pg-tag.earn { background: #ff8c00; }
+.pg-tag.use { background: #c8873c; }
+.pg-tag.more { background: #48a06a; }
+.pg-text { font-size: 25rpx; color: #7a5a30; line-height: 1.65; flex: 1; }
+
 /* ===== 操作入口 ===== */
 .action-card {
   display: flex;
@@ -244,4 +273,194 @@ page {
 
 .safe-bottom {
   height: calc(env(safe-area-inset-bottom) + 40rpx);
+}
+
+/* ===== 签到成功积分到账弹窗（方案第一阶段：数字动画 + 存折引导） ===== */
+.award-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(27, 31, 39, .55);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 999;
+}
+.award-panel {
+  width: 600rpx; background: #fffaf3; border-radius: 32rpx;
+  padding: 56rpx 40rpx 40rpx; text-align: center;
+  box-shadow: 0 20rpx 60rpx rgba(0,0,0,.2);
+  animation: awardPop .32s ease-out;
+}
+@keyframes awardPop {
+  0% { transform: scale(.7); opacity: 0; }
+  70% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.award-coin {
+  font-size: 96rpx; font-weight: 800; color: #ff7a45;
+  line-height: 1.1; font-variant-numeric: tabular-nums;
+  text-shadow: 0 6rpx 16rpx rgba(255,122,69,.25);
+}
+.award-title { font-size: 40rpx; font-weight: 800; color: #1b1f27; margin-top: 12rpx; }
+.award-sub { font-size: 26rpx; color: #8a7f72; line-height: 1.6; margin-top: 16rpx; }
+.award-balance { font-size: 28rpx; color: #5c5247; margin: 28rpx 0 8rpx; }
+.award-num { font-size: 36rpx; font-weight: 800; color: #ff7a45; }
+.award-btn {
+  margin-top: 28rpx; background: linear-gradient(135deg, #ff8f5a, #ff6b35);
+  color: #fff; font-size: 30rpx; font-weight: 700;
+  padding: 24rpx 0; border-radius: 999rpx;
+}
+.award-close { margin-top: 20rpx; font-size: 26rpx; color: #9a8f82; padding: 12rpx; }
+
+/* ============================================================
+ * 2026-11-25 立体实物感重做（只追加覆盖，不碰 DOM / 事件 / 数据）
+ * 一键报平安 360rpx 大圆钮：球面高光 + 实体厚度 + 双层落影
+ * 已签绿色态同样立体；紧急求助入口改成深海蓝＋金色，与橘红主按钮拉开
+ * ============================================================ */
+.circle-inner {
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.12) 30%, transparent 56%),
+    linear-gradient(158deg, #ffd08a 0%, #ffb347 28%, #ff8c00 60%, #e56a0d 100%);
+  box-shadow:
+    inset 0 10rpx 16rpx rgba(255,255,255,0.5),
+    inset 0 -20rpx 34rpx rgba(150,60,0,0.4),
+    inset 0 0 0 2rpx rgba(255,240,210,0.55),
+    0 14rpx 0 #c25c08,
+    0 24rpx 32rpx rgba(180,90,10,0.3),
+    0 40rpx 60rpx rgba(255,160,50,0.28);
+  transform: translateY(0);
+}
+.signin-circle:active .circle-inner {
+  transform: translateY(9rpx);
+  box-shadow:
+    inset 0 8rpx 14rpx rgba(255,255,255,0.45),
+    inset 0 -14rpx 26rpx rgba(150,60,0,0.38),
+    0 5rpx 0 #c25c08,
+    0 10rpx 16rpx rgba(180,90,10,0.26);
+}
+.circle-inner::after {
+  content: ''; position: absolute; left: 16%; right: 16%; top: 7%; height: 23%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.65), rgba(255,255,255,0));
+  transform: rotate(-10deg); pointer-events: none;
+}
+.circle-text { text-shadow: 0 2rpx 0 rgba(160,70,0,0.55), 0 6rpx 12rpx rgba(120,50,0,0.4); }
+.signin-circle.signed .circle-inner {
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.1) 30%, transparent 56%),
+    linear-gradient(158deg, #7bd0a6 0%, #48bb78 30%, #2f9e5e 62%, #1f7042 100%);
+  box-shadow:
+    inset 0 10rpx 16rpx rgba(255,255,255,0.45),
+    inset 0 -20rpx 34rpx rgba(12,70,42,0.4),
+    inset 0 0 0 2rpx rgba(220,255,236,0.5),
+    0 14rpx 0 #1a6038,
+    0 24rpx 32rpx rgba(30,90,55,0.28),
+    0 40rpx 60rpx rgba(72,187,120,0.24);
+}
+
+/* 紧急求助入口：深海蓝实体卡 + 金色图标/箭头 */
+.card.action-card {
+  background: linear-gradient(155deg, #f7fbff 0%, #eaf2fc 100%);
+  border: 1rpx solid #c9daf0;
+  border-left: 8rpx solid #1b4d92;
+  box-shadow:
+    inset 0 2rpx 0 rgba(255,255,255,0.9),
+    0 10rpx 22rpx rgba(18,54,109,0.14);
+}
+.action-icon {
+  width: 84rpx; height: 84rpx; line-height: 84rpx; text-align: center;
+  font-size: 42rpx; border-radius: 50%;
+  background: radial-gradient(circle at 32% 24%, #fff0c4 0%, #ffd166 55%, #d99f22 100%);
+  box-shadow:
+    inset 0 4rpx 7rpx rgba(255,255,255,0.75),
+    inset 0 -5rpx 9rpx rgba(140,86,8,0.32),
+    0 5rpx 0 #a67a18, 0 8rpx 14rpx rgba(0,0,0,0.18);
+}
+.action-title { color: #12366d; }
+.action-arrow { color: #c9961c; }
+
+/* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
+page { background: #f4f9fe; }
+
+/* ============================================================
+ * 鲜亮活力 v7（2026-11-25）——大圆钮蜜橘 + 求助入口青蓝
+ * ============================================================ */
+.circle-inner {
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255,255,255,0.66) 0%, rgba(255,255,255,0.14) 30%, transparent 56%),
+    linear-gradient(158deg, #ffd07a 0%, #ffa23f 28%, #fa7620 60%, #cf470b 100%);
+  box-shadow:
+    inset 0 10rpx 16rpx rgba(255,255,255,0.55),
+    inset 0 -20rpx 34rpx rgba(130,50,4,0.42),
+    inset 0 0 0 2rpx rgba(255,244,214,0.6),
+    0 14rpx 0 #b13d09,
+    0 24rpx 32rpx rgba(180,90,10,0.32),
+    0 40rpx 60rpx rgba(250,118,32,0.32);
+}
+.signin-circle:active .circle-inner {
+  box-shadow:
+    inset 0 8rpx 14rpx rgba(255,255,255,0.5),
+    inset 0 -14rpx 26rpx rgba(130,50,4,0.4),
+    0 5rpx 0 #b13d09,
+    0 10rpx 16rpx rgba(180,90,10,0.28);
+}
+.signin-circle.signed .circle-inner {
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.12) 30%, transparent 56%),
+    linear-gradient(158deg, #8fddb0 0%, #4dc484 30%, #2aa268 62%, #187347 100%);
+  box-shadow:
+    inset 0 10rpx 16rpx rgba(255,255,255,0.5),
+    inset 0 -20rpx 34rpx rgba(12,70,42,0.4),
+    0 14rpx 0 #14683f,
+    0 24rpx 32rpx rgba(30,90,55,0.28);
+}
+
+/* 紧急求助入口：深海蓝 → 明快青蓝卡 + 金色图标 */
+.card.action-card {
+  background: linear-gradient(155deg, #f2fdff 0%, #e0f6fa 100%);
+  border-color: #a9e2ec;
+  border-left: 8rpx solid #12a3bd;
+  box-shadow:
+    inset 0 2rpx 0 rgba(255,255,255,0.9),
+    0 10rpx 22rpx rgba(10,120,145,0.16);
+}
+.action-icon {
+  background: radial-gradient(circle at 32% 24%, #fff3cd 0%, #ffd964 55%, #e0a41c 100%);
+  box-shadow:
+    inset 0 4rpx 7rpx rgba(255,255,255,0.78),
+    inset 0 -5rpx 9rpx rgba(150,94,6,0.34),
+    0 5rpx 0 #b88414, 0 8rpx 14rpx rgba(0,0,0,0.18);
+}
+.action-title { color: #0a6d84; }
+
+/* ============================================================
+ * 2026-11-25 报平安按钮颜色回退（老吴要求）
+ * 立体样式（高光 / 厚度 / 落影 / 按下缩放）全部保持现状，
+ * 只把色相恢复到做立体时那版（v7 蜜橘改色之前）。
+ * ============================================================ */
+.circle-inner {
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255,255,255,0.66) 0%, rgba(255,255,255,0.14) 30%, transparent 56%),
+    linear-gradient(158deg, #ffd08a 0%, #ffb347 28%, #ff8c00 60%, #e56a0d 100%);
+  box-shadow:
+    inset 0 10rpx 16rpx rgba(255,255,255,0.55),
+    inset 0 -20rpx 34rpx rgba(150,60,0,0.42),
+    inset 0 0 0 2rpx rgba(255,240,210,0.6),
+    0 14rpx 0 #c25c08,
+    0 24rpx 32rpx rgba(180,90,10,0.32),
+    0 40rpx 60rpx rgba(255,160,50,0.3);
+}
+.signin-circle:active .circle-inner {
+  box-shadow:
+    inset 0 8rpx 14rpx rgba(255,255,255,0.5),
+    inset 0 -14rpx 26rpx rgba(150,60,0,0.4),
+    0 5rpx 0 #c25c08,
+    0 10rpx 16rpx rgba(180,90,10,0.28);
+}
+.signin-circle.signed .circle-inner {
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.12) 30%, transparent 56%),
+    linear-gradient(158deg, #7bd0a6 0%, #48bb78 30%, #2f9e5e 62%, #1f7042 100%);
+  box-shadow:
+    inset 0 10rpx 16rpx rgba(255,255,255,0.5),
+    inset 0 -20rpx 34rpx rgba(12,70,42,0.4),
+    0 14rpx 0 #1a6038,
+    0 24rpx 32rpx rgba(30,90,55,0.28);
 }

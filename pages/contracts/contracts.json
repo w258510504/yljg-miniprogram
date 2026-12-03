@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "电子合同",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  },
+  "navigationStyle": "custom"
+}

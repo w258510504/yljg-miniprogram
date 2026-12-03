@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "现场代签",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  },
+  "navigationStyle": "custom",
+  "pageOrientation": "auto"
+}

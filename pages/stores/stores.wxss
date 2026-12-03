@@ -1,11 +1,11 @@
 /* 导航栏样式 */
 .nav-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 
 .nav-content {
@@ -48,9 +48,11 @@
   min-height: 100vh;
 }
 
+/* 品牌统一 v3.0：收敛橙渐变，改主色浅底 + 细描边 */
 .header {
-  padding: 30rpx;
-  background: linear-gradient(135deg, #fff8f0 0%, #ffecd2 100%);
+  padding: 24rpx 30rpx;
+  background: var(--brand-light);
+  border: 1rpx solid #dbe4f0;
   border-radius: 16rpx;
   margin-bottom: 20rpx;
 }
@@ -64,8 +66,7 @@
 
 .subtitle {
   font-size: 26rpx;
-  color: #b09070;
-  margin-top: 10rpx;
+  color: var(--color-text-secondary);
   display: block;
 }
 

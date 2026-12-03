@@ -1,5 +1,6 @@
 // pages/select-store/select-store.js
 const api = require('../../utils/api');
+const identity = require('../../utils/identity');
 
 Page({
   data: {
@@ -69,17 +70,15 @@ Page({
     }).then(() => {
       wx.showToast({ title: '绑定成功', icon: 'success' });
       setTimeout(() => {
-        wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/home/home' }) });
+        wx.navigateBack({ fail: () => identity.safeBack(1) });
       }, 1500);
-    }).catch(() => {
-      wx.showToast({ title: '绑定成功', icon: 'success' });
-      setTimeout(() => {
-        wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/home/home' }) });
-      }, 1500);
+    }).catch((err) => {
+      // 失败必须如实提示，不能谎报"绑定成功"（P8）
+      wx.showToast({ title: err.message || '绑定失败，请重试', icon: 'none' });
     });
   },
 
   goBack() {
-    wx.navigateBack({ delta: 1, fail: () => wx.switchTab({ url: '/pages/home/home' }) });
+    wx.navigateBack({ delta: 1, fail: () => identity.safeBack(1) });
   }
 });

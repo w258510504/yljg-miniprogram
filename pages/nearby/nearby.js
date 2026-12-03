@@ -75,9 +75,11 @@ Page({
         tags: this.getCategoryTag(s.type)
       }));
 
+      // 2026-11-15 修复：原固定 hasMore:false 导致超过一页的门店永远加载不到。
+      // 按本页原始返回条数是否等于 pageSize 判断还有没有下一页。
       this.setData({
         stores: page === 1 ? stores : [...this.data.stores, ...stores],
-        hasMore: false
+        hasMore: rawList.length >= pageSize
       });
     } catch (err) {
       console.error('加载门店失败:', err);

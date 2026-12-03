@@ -4,7 +4,7 @@
 <view class="page">
   <view class="top-tip">
     <view class="top-tip-title">平台统一在线下单</view>
-    <view class="top-tip-text">所有套餐均由平台统一记录订单，再由您选择的门店接单服务；本页不收取费用，具体服务与价格以入户评估、签订服务协议为准。</view>
+    <view class="top-tip-text">所有套餐均由平台统一记录订单，再由您选择的门店接单服务；提交订单时需在线支付套餐费用（下单前会再次确认金额），具体服务内容以入户评估、签订服务协议为准。</view>
   </view>
 
   <!-- 服务门店 -->

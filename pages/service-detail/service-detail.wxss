@@ -81,7 +81,7 @@ page {
 
 .price-label {
   font-size: 24rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   display: block;
   margin-bottom: 8rpx;
 }
@@ -118,7 +118,7 @@ page {
 
 .price-unit.price-tbd-hint {
   font-size: 22rpx;
-  color: #bbb;
+  color: var(--color-text-secondary);
   display: block;
   text-align: center;
   margin-top: 4rpx;
@@ -145,7 +145,7 @@ page {
 
 .price-pts-val.free {
   font-size: 28rpx;
-  color: #bbb;
+  color: var(--color-text-secondary);
   font-weight: 400;
 }
 
@@ -400,3 +400,6 @@ page {
 .rel-pkg-price { font-size: 25rpx; color: #c0392b; font-weight: 600; }
 .rel-pkg-arrow { font-size: 30rpx; color: #b7c2d0; margin-left: 8rpx; }
 .rel-pkg-all { text-align: center; font-size: 24rpx; color: #5a7fb5; padding: 12rpx 0 4rpx; }
+
+/* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
+page { background: #f5f9fd; }

@@ -1,45 +1,36 @@
-/* 悬浮紧急求助按钮 - 圆形 + 半透明红玻璃渐变 + 实体凸起手感 + 可拖动 + 长按3秒直发 */
+/* ================================================================
+ * 悬浮紧急求助按钮 · 品牌统一 v3（2026-11-14 第三轮）
+ * 改动：112rpx → 132rpx（老吴要求「再大一点点」，仍克制不挡正文）
+ * 主色换暖后 SOS 用更正的红 #d93a2b，与丹橘赭红主色拉开距离
+ * 自定义组件样式隔离，颜色写死 hex，不依赖 page 上的 CSS 变量
+ * ================================================================ */
 .floating-sos {
   position: fixed;
-  width: 170rpx;
-  height: 170rpx;
-  /* 正圆 + 玻璃质感 */
+  width: 132rpx;
+  height: 132rpx;
   border-radius: 50%;
-  /* 玻璃高光 + 水滴填充色（--fill 由 JS 控制粉→红渐变） */
-  background:
-    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 42%),
-    var(--fill, rgba(255, 135, 135, 0.78));
-  /* 底部厚度投影 + 顶边高光 + 底边暗影 = 实体按键凸起感（像一颗有体积的玻璃球） */
-  box-shadow:
-    0 12rpx 24rpx rgba(210, 95, 90, 0.34),
-    inset 0 5rpx 0 rgba(255, 255, 255, 0.6),
-    inset 0 -9rpx 0 rgba(195, 75, 70, 0.3);
+  /* 实心紧急红，--fill 仍由 JS 控制长按过程粉→红渐变 */
+  background: var(--fill, #d93a2b);
+  box-shadow: 0 8rpx 24rpx rgba(217, 58, 43, 0.28), 0 2rpx 8rpx rgba(143, 58, 30, 0.08);
   z-index: 9999;
-  opacity: 0.82;
+  opacity: 0.96;
   transition: opacity 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
 }
 
-/* 拖动中：变实、放大、阴影加深，方便看清落点 */
+/* 拖动中：略放大、阴影加深，方便看清落点 */
 .floating-sos.dragging {
   opacity: 1;
-  transform: scale(1.1);
-  box-shadow:
-    0 18rpx 36rpx rgba(210, 95, 90, 0.5),
-    inset 0 5rpx 0 rgba(255, 255, 255, 0.75),
-    inset 0 -9rpx 0 rgba(195, 75, 70, 0.3);
+  transform: scale(1.06);
+  box-shadow: 0 12rpx 32rpx rgba(217, 58, 43, 0.38);
 }
 
-/* 长按中：按下下沉、厚度变薄，像真实按键被压住 */
+/* 长按中：轻微下沉 */
 .floating-sos.pressing {
   opacity: 1;
-  transform: scale(0.93);
-  box-shadow:
-    0 5rpx 12rpx rgba(210, 95, 90, 0.45),
-    inset 0 3rpx 0 rgba(255, 255, 255, 0.45),
-    inset 0 -4rpx 0 rgba(195, 75, 70, 0.32);
+  transform: scale(0.94);
+  box-shadow: 0 4rpx 12rpx rgba(217, 58, 43, 0.4);
 }
 
-/* 内容居中（不再需要回正旋转） */
 .fs-inner {
   position: absolute;
   inset: 0;
@@ -49,41 +40,127 @@
   justify-content: center;
 }
 
+/* 白字，取消描边光晕 */
 .fs-sos {
-  font-size: 64rpx;
-  color: #b71c1c;
-  font-weight: 900;
+  font-size: 38rpx;
+  color: #ffffff;
+  font-weight: 800;
   line-height: 1.05;
   letter-spacing: 1rpx;
-  /* 白色描边光晕：保证深红字在粉红玻璃上清晰醒目 */
-  text-shadow:
-    0 1rpx 0 rgba(255, 255, 255, 0.95),
-    0 -1rpx 0 rgba(255, 255, 255, 0.95),
-    1rpx 0 0 rgba(255, 255, 255, 0.9),
-    -1rpx 0 0 rgba(255, 255, 255, 0.9),
-    0 2rpx 5rpx rgba(255, 255, 255, 0.8);
 }
 
 .fs-text {
-  font-size: 34rpx;
-  color: #c62828;
-  font-weight: 900;
-  margin-top: 4rpx;
-  letter-spacing: 3rpx;
-  /* 白色描边光晕：同上 */
-  text-shadow:
-    0 1rpx 0 rgba(255, 255, 255, 0.95),
-    0 -1rpx 0 rgba(255, 255, 255, 0.95),
-    1rpx 0 0 rgba(255, 255, 255, 0.9),
-    -1rpx 0 0 rgba(255, 255, 255, 0.9),
-    0 2rpx 5rpx rgba(255, 255, 255, 0.8);
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.95);
+  font-weight: 600;
+  margin-top: 2rpx;
+  letter-spacing: 2rpx;
 }
 
 /* 长按倒数秒数 */
 .fs-count {
-  font-size: 72rpx;
+  font-size: 48rpx;
   color: #ffffff;
-  font-weight: 900;
+  font-weight: 800;
   line-height: 1;
-  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
+}
+
+/* 收起按钮：右上角小 ✕ */
+.fs-dismiss {
+  position: absolute;
+  top: -6rpx;
+  right: -6rpx;
+  width: 36rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #ffffff;
+  background: rgba(143, 58, 30, 0.55);
+  border-radius: 50%;
+  z-index: 2;
+}
+
+/* 收起后的重新显示小条：固定在右下角 */
+.floating-sos-reshow {
+  position: fixed;
+  right: 24rpx;
+  bottom: 150rpx;
+  z-index: 9999;
+  padding: 14rpx 24rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #ffffff;
+  background: #d93a2b;
+  border-radius: 999rpx;
+  box-shadow: 0 6rpx 16rpx rgba(217, 58, 43, 0.28);
+}
+
+/* ================================================================
+ * 2026-11-25 立体实物感重做（只追加覆盖，--fill 由 JS 控制的长按变色不动）
+ * 悬浮求助球：球面高光 + 内圈 + 底部实体厚度 → 从"色块"变"实体球"
+ * ================================================================ */
+.floating-sos {
+  border: 2rpx solid rgba(120, 24, 16, 0.55);
+  box-shadow:
+    inset 0 10rpx 18rpx rgba(255, 255, 255, 0.4),
+    inset 0 -16rpx 28rpx rgba(100, 12, 8, 0.42),
+    inset 0 0 0 4rpx rgba(255, 255, 255, 0.16),
+    0 12rpx 0 #8f2318,
+    0 20rpx 32rpx rgba(140, 32, 22, 0.36),
+    0 0 40rpx rgba(217, 58, 43, 0.3);
+}
+.floating-sos::before {
+  content: ''; position: absolute; left: 16%; right: 16%; top: 10%; height: 30%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
+  transform: rotate(-12deg); pointer-events: none;
+}
+.floating-sos.pressing {
+  box-shadow:
+    inset 0 6rpx 12rpx rgba(255, 255, 255, 0.32),
+    inset 0 -10rpx 18rpx rgba(100, 12, 8, 0.42),
+    inset 0 0 0 4rpx rgba(255, 255, 255, 0.14),
+    0 4rpx 0 #8f2318,
+    0 8rpx 16rpx rgba(140, 32, 22, 0.34);
+}
+.fs-sos, .fs-text, .fs-count {
+  text-shadow: 0 2rpx 0 rgba(120, 20, 14, 0.5), 0 4rpx 10rpx rgba(90, 10, 6, 0.35);
+}
+.floating-sos-reshow {
+  background: linear-gradient(155deg, #f0553f 0%, #d93a2b 55%, #a8271b 100%);
+  border: 1rpx solid #8f2318;
+  box-shadow:
+    inset 0 3rpx 6rpx rgba(255,255,255,0.32),
+    inset 0 -5rpx 9rpx rgba(100,12,8,0.3),
+    0 6rpx 0 #8f2318,
+    0 12rpx 20rpx rgba(140,32,22,0.3);
+  text-shadow: 0 2rpx 4rpx rgba(90,10,6,0.4);
+}
+
+/* 鲜亮活力 v7（2026-11-25）——悬浮球提亮红 + 球面立体加强 */
+.floating-sos {
+  border: 2rpx solid rgba(180,40,24,0.6);
+  box-shadow:
+    inset 0 10rpx 18rpx rgba(255,255,255,0.46),
+    inset 0 -16rpx 28rpx rgba(130,16,8,0.4),
+    inset 0 0 0 4rpx rgba(255,255,255,0.2),
+    0 12rpx 0 #b02a18,
+    0 20rpx 32rpx rgba(180,40,24,0.38),
+    0 0 44rpx rgba(240,68,47,0.4);
+}
+.floating-sos.pressing {
+  box-shadow:
+    inset 0 6rpx 12rpx rgba(255,255,255,0.36),
+    inset 0 -10rpx 18rpx rgba(130,16,8,0.4),
+    0 4rpx 0 #b02a18,
+    0 8rpx 16rpx rgba(180,40,24,0.34);
+}
+.floating-sos-reshow {
+  background: linear-gradient(155deg, #ff6b53 0%, #f0442f 55%, #c62c1b 100%);
+  box-shadow:
+    inset 0 3rpx 6rpx rgba(255,255,255,0.38),
+    inset 0 -5rpx 9rpx rgba(130,16,8,0.3),
+    0 6rpx 0 #b02a18,
+    0 12rpx 20rpx rgba(180,40,24,0.34);
 }

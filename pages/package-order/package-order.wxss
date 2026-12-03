@@ -46,7 +46,8 @@ page { background: #f4f7fc; }
 .cta-order.disabled { opacity: .6; }
 
 .picker-mask {
-  position: fixed; inset: 0; z-index: 90; background: rgba(20,30,50,.45);
+  /* 2026-11-15：提到 1000 盖住 page-nav(999)，避免浮层打开时误触导航栏跳走 */
+  position: fixed; inset: 0; z-index: 1000; background: rgba(20,30,50,.45);
   display: flex; align-items: flex-end;
 }
 .picker-panel {
@@ -62,3 +63,6 @@ page { background: #f4f7fc; }
 .picker-item-addr { font-size: 22rpx; color: #8a97a8; margin-top: 6rpx; }
 .picker-item-price { font-size: 25rpx; color: #c0392b; font-weight: 700; margin-top: 6rpx; }
 .picker-empty { text-align: center; padding: 50rpx 0; font-size: 24rpx; color: #9aa6b6; }
+
+/* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
+page { background: #f5f9fd; }

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "日间照料打卡",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

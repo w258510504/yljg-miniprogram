@@ -1,0 +1,49 @@
+<!-- pages/family/invite/invite.wxml -->
+<page-nav title="邀请家属"></page-nav>
+<view class="container">
+  <view class="header-card">
+    <view class="header-icon">🤝</view>
+    <view class="header-title">邀请家属加入</view>
+    <view class="header-desc">把专属二维码或链接发给亲友，对方扫码注册即自动绑定您所在门店，您与对方各延 1 个月免费。</view>
+  </view>
+
+  <view class="card" wx:if="{{code}}">
+    <view class="qrcode-wrap">
+      <image wx:if="{{qrcode}}" class="qrcode" src="{{qrcode}}" mode="aspectFit"></image>
+      <view wx:else class="qrcode-loading">{{qrcodeTip || '二维码生成中...'}}</view>
+    </view>
+    <view class="code-line">我的邀请码：<text class="code-text">{{code}}</text>
+      <text class="copy-btn" bindtap="copyCode">复制</text>
+    </view>
+    <button class="btn-save" bindtap="saveQrcode" loading="{{saving}}">保存到相册</button>
+    <button class="btn-share" open-type="share">转发给微信好友</button>
+  </view>
+
+  <view class="card stats" wx:if="{{code}}">
+    <view class="stat">
+      <view class="stat-num">{{inviteCount}}</view>
+      <view class="stat-label">已成功邀请（人）</view>
+    </view>
+    <view class="stat">
+      <view class="stat-num small">{{freeUntilText}}</view>
+      <view class="stat-label">免费期限</view>
+    </view>
+  </view>
+
+  <view class="card rule" wx:if="{{code}}">
+    <view class="rule-title">规则说明</view>
+    <view class="rule-item">· 对方通过您的二维码/链接注册，无需手动填写邀请码；</view>
+    <view class="rule-item">· 每成功邀请 1 人，您与对方免费期各延长 1 个月；</view>
+    <view class="rule-item">· 邀请人自动与被邀请人归属同一门店。</view>
+  </view>
+
+  <!-- 2026-11-15：未登录时给明确入口，不再空白 + 401 红错 -->
+  <view wx:if="{{needLogin}}" class="login-guide">
+    <view class="lg-badge">邀</view>
+    <view class="lg-title">请先登录家属账号</view>
+    <view class="lg-desc">{{loginTip}}</view>
+    <view class="lg-btn" bindtap="goLogin">去登录 ›</view>
+  </view>
+
+  <view wx:elif="{{!code && !loading}}" class="empty-tip">未获取到邀请码，请重新登录后重试</view>
+</view>

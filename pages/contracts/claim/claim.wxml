@@ -1,0 +1,35 @@
+<page-nav title="打开合同"></page-nav>
+<view class="page">
+  <!-- 打开中（凭证藏在转发链接里，家属无需输入任何码） -->
+  <view class="card center" wx:if="{{!loaded}}">
+    <text class="tip">正在打开机构发来的合同…</text>
+  </view>
+
+  <!-- 链接失效 / 非从卡片进入 -->
+  <view class="card" wx:if="{{errMsg}}">
+    <view class="card-title">暂时无法打开</view>
+    <view class="err">{{errMsg}}</view>
+    <view class="tip">请联系机构工作人员，让 TA 在小程序「合同管理」里重新把合同卡片转发给您。</view>
+    <button class="btn-ghost" bindtap="goContracts">查看我的电子合同</button>
+  </view>
+
+  <!-- 合同摘要 -->
+  <view class="card" wx:if="{{info}}">
+    <view class="card-title">待您签署的合同</view>
+    <view class="info-row"><text class="k">合同标题</text><text class="v">{{info.title}}</text></view>
+    <view class="info-row"><text class="k">合同编号</text><text class="v">{{info.contract_no}}</text></view>
+    <view class="info-row" wx:if="{{info.elder_name}}"><text class="k">服务对象</text><text class="v">{{info.elder_name}}</text></view>
+    <view class="info-row" wx:if="{{info.store_name}}"><text class="k">服务机构</text><text class="v">{{info.store_name}}</text></view>
+
+    <block wx:if="{{hasLogin}}">
+      <button class="btn-primary" loading="{{claiming}}">正在打开签名页…</button>
+      <view class="tip center-tip">合同会自动进入您的账号，接下来手写签名即可生效</view>
+    </block>
+    <block wx:else>
+      <button class="btn-primary" bindtap="goRegister">我是新家属，登记后签署</button>
+      <button class="btn-ghost" bindtap="goLogin">已登记过，去登录</button>
+      <view class="tip center-tip">首次签署需登记手机号和姓名（用于确认签署人身份），登记后自动进入签名页，无需输入任何码。</view>
+    </block>
+    <button class="btn-ghost" bindtap="goContracts">查看我的电子合同</button>
+  </view>
+</view>

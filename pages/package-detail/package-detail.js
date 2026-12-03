@@ -43,7 +43,14 @@ Page({
       this.setData({ pkg: null });
       return;
     }
-    const pkg = Object.assign({}, raw, { itemCount: (raw.items || []).length });
+    const groups = raw.serviceGroups || null;
+    const totalCount = groups
+      ? groups.reduce(function (s, g) { return s + (g.items ? g.items.length : 0); }, 0)
+      : (raw.items || []).length;
+    const pkg = Object.assign({}, raw, {
+      serviceGroups: groups,
+      itemCount: totalCount
+    });
     const id = this._id;
     const others = PKG.getPackages().filter(function (p) { return p.id !== id; }).map(function (p) {
       return {

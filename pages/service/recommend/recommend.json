@@ -3,5 +3,8 @@
   "navigationBarBackgroundColor": "#27ae60",
   "navigationBarTextStyle": "white",
   "enablePullDownRefresh": true,
-  "navigationStyle": "custom"
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
 }

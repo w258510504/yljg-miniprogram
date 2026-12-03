@@ -4,7 +4,7 @@ const { wxPay } = require('../../utils/payment');
 Page({
   data: {
     amount: '',
-    body: '银龄管家-服务支付',
+    body: '银龄时光增辉-服务支付',
     quickAmounts: [10, 50, 100, 200, 500, 1000],
     canPay: false,
     paying: false,
@@ -20,7 +20,7 @@ Page({
   },
 
   onDescInput(e) {
-    this.setData({ body: e.detail.value || '银龄管家-服务支付' });
+    this.setData({ body: e.detail.value || '银龄时光增辉-服务支付' });
   },
 
   selectQuickAmount(e) {

@@ -1,23 +1,51 @@
-<!-- 我的 v2.0 新设计 -->
+<!-- 我的 · 多身份分流版（2026-11-11） -->
+<!-- 首页 / 颐养到家 / 乐龄商城 各身份共用；本页只显示当前身份的功能 -->
 <view class="container">
-  <!-- 用户信息头部 -->
-  <view class="user-header">
+
+  <!-- 身份卡：永远显示「我是谁」，不再冒充长者 -->
+  <view class="user-header role-{{role}}">
     <view class="user-info">
-      <view wx:if="{{hasLogin && userInfo}}" class="user-avatar">{{userInfo.avatar || '👤'}}</view>
+      <image wx:if="{{roleIcon}}" class="user-avatar-img" src="{{roleIcon}}" mode="aspectFit"/>
       <view wx:else class="user-avatar">👤</view>
-      
       <view class="user-details">
-        <view class="user-name">{{hasLogin && userInfo ? (userInfo.name || '用户') : '未登录'}}</view>
-        <view class="user-phone">{{hasLogin && userInfo ? (userInfo.phone || '点击登录') : '点击登录'}}</view>
+        <view class="user-name">
+          {{role === 'guest' ? '未登录' : displayName}}
+          <text class="role-chip">{{roleLabel}}</text>
+        </view>
+        <view class="user-phone">{{roleDesc}}</view>
       </view>
-      
-      <view class="edit-btn" wx:if="{{hasLogin}}" bindtap="startEdit">✏️</view>
-      <view class="edit-btn" wx:else bindtap="goLogin">🔑</view>
+      <!-- 2026-11-15：右上角的 ⇄ 已删除。微信原生胶囊（··· / ⊙）在自定义导航下
+           永远置顶，右侧约 100px×32px 不能放任何可点元素，否则被遮挡。 -->
     </view>
+    <view class="role-switch-tip" wx:if="{{role !== 'guest'}}">切换身份请用下方按钮，右上角是微信菜单</view>
   </view>
 
-  <!-- 数据卡片 -->
-  <view class="stats-card" wx:if="{{hasLogin}}">
+  <!-- 2026-11-27：「进入XX工作台」二次入口已移除——员工登录后直接进入员工工作台主界面，
+       打卡类功能已在工作台与下方「打卡」菜单组中，不再需要这里的二次跳转。 -->
+
+  <!-- 切换身份 / 切换用户（2026-11-15）：从右上角下移到内容区，整条明显大按钮。
+       长者 / 家属 / 员工 / 志愿者 / 社区 / 守望者 六个身份共用这一条，事件仍是 goSwitchRole。 -->
+  <view class="role-switch-bar" wx:if="{{role !== 'guest'}}" bindtap="goSwitchRole" hover-class="role-switch-bar-hover">
+    <view class="rsb-icon">⇄</view>
+    <view class="rsb-body">
+      <view class="rsb-title">切换身份 / 切换用户</view>
+      <view class="rsb-sub">当前：{{roleLabel}} · 点这里换长者、家属、员工等身份</view>
+    </view>
+    <view class="rsb-arrow">›</view>
+  </view>
+
+  <!-- 会员福利公告：家属端 + 志愿者端 + 社工(社区)端展示；长者端绝不提 9.9（用户 2026-11-15 / 11-14 更新） -->
+  <view class="promo-banner" wx:if="{{role === 'family' || role === 'volunteer' || role === 'community'}}" bindtap="goInvite">
+    <view class="promo-badge">限时</view>
+    <view class="promo-body">
+      <view class="promo-title">新用户专享 · 首月免费</view>
+      <view class="promo-sub">次月仅 ¥9.9/月；邀请 1 位用户注册，再免费使用 1 个月</view>
+    </view>
+    <view class="promo-cta">邀好友 ›</view>
+  </view>
+
+  <!-- 长者：积分概览（只有长者身份才请求积分接口） -->
+  <view class="stats-card" wx:if="{{role === 'elder'}}">
     <view class="stat-item" bindtap="goTimePassbook">
       <view class="stat-value">{{points}}</view>
       <view class="stat-label">时间积分</view>
@@ -32,155 +60,67 @@
     </view>
   </view>
 
-  <!-- 未登录时的大卡片 -->
-  <view class="login-card" wx:if="{{!hasLogin}}">
-    <view class="login-icon">🔐</view>
-    <view class="login-title">登录后享受更多服务</view>
-    <view class="login-desc">查看积分、兑换商品、管理服务</view>
-    <button class="login-btn" bindtap="goLogin">立即登录</button>
+  <!-- 邻里互助：从菜单深处提到显眼位置，全员可见 -->
+  <view class="guide-banner" bindtap="goCharity">
+    <image class="guide-icon" src="/images/icons/m_care.png" mode="aspectFit"/>
+    <view class="guide-body">
+      <view class="guide-title">邻里互助 · 把积分帮到邻里</view>
+      <view class="guide-sub">用于助餐、适老化等邻里互助，积分只出不进</view>
+    </view>
+    <view class="guide-arrow">›</view>
   </view>
 
-  <!-- 工作台切换：员工/守望者入口常驻显示，不再要求本机已存对应登录态。
-       没登录时点了也有兜底（goStaffHome→登录页员工Tab，goGuardianHome→注册页），
-       否则新设备/新体验版本里三个端的切换入口根本找不到 -->
-  <view class="menu-section">
-    <view class="section-title-text">工作台</view>
+  <!-- 家属：帮长者下单指引常驻横幅 -->
+  <view class="guide-banner" wx:if="{{role === 'family'}}" bindtap="showOrderGuide">    <image class="guide-icon" src="/images/icons/m_shop.png" mode="aspectFit"/>
+    <view class="guide-body">
+      <view class="guide-title">帮长者下单，三步就够</view>
+      <view class="guide-sub">选服务 → 填长辈住址 → 下单，订单记在您名下</view>
+    </view>
+    <view class="guide-arrow">›</view>
+  </view>
 
-    <view class="menu-card">
-      <view class="menu-item" bindtap="goStaffHome">
-        <view class="menu-icon icon-store">👨‍💼</view>
-        <view class="menu-content">
-          <view class="menu-title">员工工作台</view>
-          <view class="menu-desc">{{hasStaffLogin ? '一键返回员工端，无需重新登录' : '进入员工端（需员工账号登录）'}}</view>
-        </view>
-        <view class="menu-arrow">›</view>
-      </view>
+  <!-- 未登录：紧凑品牌欢迎条（替代原占半屏、纯白无按钮的死块） -->
+  <view class="guest-welcome" wx:if="{{role === 'guest'}}" bindtap="goLogin">
+    <image class="gw-icon" src="/images/icons/m_login.png" mode="aspectFit"/>
+    <view class="gw-body">
+      <view class="gw-title">欢迎使用银龄时光增辉</view>
+      <view class="gw-sub">选择身份登录，解锁专属服务</view>
+    </view>
+    <view class="gw-cta">去登录 ›</view>
+  </view>
 
-      <view class="menu-item" bindtap="goGuardianHome">
-        <view class="menu-icon icon-health">🛡️</view>
-        <view class="menu-content">
-          <view class="menu-title">守望者工作台</view>
-          <view class="menu-desc">{{hasGuardianLogin ? '一键进入守望者端接单' : '进入守望者端（需守望者账号）'}}</view>
+  <!-- 各身份专属功能矩阵（数据来自 utils/identity.js menuGroups） -->
+  <block wx:for="{{groups}}" wx:key="title" wx:for-item="group" wx:for-index="gi">
+    <view class="menu-section">
+      <view class="section-title-text">{{group.title}}</view>
+      <view class="menu-card">
+        <view class="menu-item" wx:for="{{group.items}}" wx:key="id"
+              data-gi="{{gi}}" data-ii="{{index}}" bindtap="onMenuTap">
+          <view class="menu-icon-box"><image class="menu-icon-img" src="{{item.icon}}" mode="aspectFit"/></view>
+          <view class="menu-content">
+            <view class="menu-title">
+              {{item.title}}
+              <text wx:if="{{item.badgeKey === 'contractPendingCount' && contractPendingCount > 0}}" class="menu-badge">待签 {{contractPendingCount}}</text>
+              <text wx:if="{{item.badgeKey === 'familyAlarmCount' && familyAlarmCount > 0}}" class="menu-badge warn">{{familyAlarmCount}} 条</text>
+              <text wx:if="{{item.tag}}" class="menu-tag free">{{item.tag}}</text>
+            </view>
+            <view class="menu-desc">{{item.desc}}</view>
+          </view>
+          <view class="menu-arrow">›</view>
         </view>
-        <view class="menu-arrow">›</view>
       </view>
     </view>
+  </block>
+
+  <!-- 退出：只退当前身份，回落到访客界面 -->
+  <view wx:if="{{role !== 'guest'}}" class="logout-section">
+    <button class="logout-btn" bindtap="logout">退出{{roleLabel}}登录</button>
   </view>
 
-  <!-- 我的服务 -->
-  <view wx:if="{{hasLogin}}" class="menu-section">
-    <view class="section-title-text">我的服务</view>
-    
-    <view class="menu-card">
-      <view class="menu-item" bindtap="goTimePassbook">
-        <view class="menu-icon icon-points">⏰</view>
-        <view class="menu-content">
-          <view class="menu-title">时间存折</view>
-          <view class="menu-desc">积分记录与兑换</view>
-        </view>
-        <view class="menu-arrow">›</view>
-      </view>
-      
-      <view class="menu-item" bindtap="goOrderList">
-        <view class="menu-icon icon-order">📋</view>
-        <view class="menu-content">
-          <view class="menu-title">我的订单</view>
-          <view class="menu-desc">查看服务订单</view>
-        </view>
-        <view class="menu-arrow">›</view>
-      </view>
-
-      <view class="menu-item" bindtap="goGuardianMyOrders">
-        <view class="menu-icon icon-health">🧑‍⚕️</view>
-        <view class="menu-content">
-          <view class="menu-title">我的陪诊订单</view>
-          <view class="menu-desc">陪诊、代办、上门陪伴订单</view>
-        </view>
-        <view class="menu-arrow">›</view>
-      </view>
-      
-      <view class="menu-item" bindtap="goHealthDevice">
-        <view class="menu-icon icon-device">📱</view>
-        <view class="menu-content">
-          <view class="menu-title">设备管理</view>
-          <view class="menu-desc">管理绑定设备</view>
-        </view>
-        <view class="menu-arrow">›</view>
-      </view>
-      
-      <view class="menu-item" bindtap="goStoreList">
-        <view class="menu-icon icon-store">🏪</view>
-        <view class="menu-content">
-          <view class="menu-title">我的店铺</view>
-          <view class="menu-desc">管理绑定的店铺</view>
-        </view>
-        <view class="menu-arrow">›</view>
-      </view>
-
-      <view class="menu-item" bindtap="goDistributor">
-        <view class="menu-icon">💎</view>
-        <view class="menu-content">
-          <view class="menu-title">服务合作</view>
-          <view class="menu-desc">申请加入社区服务合作</view>
-        </view>
-        <view class="menu-arrow">›</view>
-      </view>
-    </view>
-  </view>
-
-  <!-- 其他 -->
-  <view wx:if="{{hasLogin}}" class="menu-section">
-    <view class="section-title-text">其他</view>
-    
-    <view class="menu-card">
-      <view class="menu-item" wx:if="{{!hasGuardianLogin}}" bindtap="goGuardianRegister">
-        <view class="menu-icon icon-health">💚</view>
-        <view class="menu-content">
-          <view class="menu-title">注册守望者</view>
-          <view class="menu-desc">成为专业服务人员</view>
-        </view>
-        <view class="menu-arrow">›</view>
-      </view>
-      
-      <view class="menu-item" bindtap="goPassword">
-        <view class="menu-icon icon-setting">🔒</view>
-        <view class="menu-content">
-          <view class="menu-title">修改密码</view>
-          <view class="menu-desc">设置或修改登录密码</view>
-        </view>
-        <view class="menu-arrow">›</view>
-      </view>
-
-      <view class="menu-item" bindtap="goSetting">
-        <view class="menu-icon icon-setting">⚙️</view>
-        <view class="menu-content">
-          <view class="menu-title">个人资料</view>
-          <view class="menu-desc">修改姓名与手机号</view>
-        </view>
-        <view class="menu-arrow">›</view>
-      </view>
-      
-      <view class="menu-item" bindtap="goHelp">
-        <view class="menu-icon icon-help">❓</view>
-        <view class="menu-content">
-          <view class="menu-title">帮助中心</view>
-          <view class="menu-desc">常见问题与帮助</view>
-        </view>
-        <view class="menu-arrow">›</view>
-      </view>
-    </view>
-  </view>
-
-  <!-- 退出登录 -->
-  <view wx:if="{{hasLogin}}" class="logout-section">
-    <button class="logout-btn" bindtap="logout">退出登录</button>
-  </view>
-
-  <!-- 编辑信息弹窗 -->
+  <!-- 编辑个人信息（仅长者） -->
   <view class="modal-mask" wx:if="{{editMode}}" bindtap="cancelEdit">
     <view class="edit-modal" catchtap="noop">
       <view class="edit-title">编辑个人信息</view>
-      
       <view class="form-group">
         <text class="form-label">姓名</text>
         <input class="form-input" type="nickname" placeholder="点此快速填入微信昵称" value="{{editForm.name}}" bindinput="onInputChange" bind:nickname="onNickname" data-field="name" />
@@ -189,7 +129,6 @@
         <text class="form-label">手机号</text>
         <input class="form-input" placeholder="请输入手机号" value="{{editForm.phone}}" bindinput="onInputChange" data-field="phone" maxlength="11" />
       </view>
-      
       <view class="form-buttons">
         <button class="form-btn cancel" catchtap="cancelEdit">取消</button>
         <button class="form-btn save" catchtap="saveEdit" loading="{{saving}}">保存</button>
@@ -197,6 +136,5 @@
     </view>
   </view>
 
-  <!-- 悬浮紧急求助按钮（可拖动 + 半透明） -->
   <floating-sos></floating-sos>
 </view>

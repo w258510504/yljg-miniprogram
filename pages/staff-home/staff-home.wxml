@@ -5,7 +5,7 @@
 <view class="container">
   <!-- 顶部门店名称大字展示 -->
   <view class="store-name-header">
-    <view class="store-brand" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">🏪 {{staffInfo.storeName || '门店'}}</view>
+    <view class="store-brand" style="padding-top:16rpx;">🏪 {{staffInfo.storeName || '门店'}}</view>
     <view class="store-subtitle">员工管理端</view>
     <view class="store-points-summary" bindtap="goPointsDynamic">
       <text class="sp-label">今日积分</text>
@@ -46,6 +46,126 @@
   </view>
   <view class="duty-status warn" wx:if="{{onDuty && !publicPhone}}">未公开电话：附近人员将无法拨打您</view>
 
+  <!-- 今日待办（板块规划第一期：聚合角标，一眼看到今天还欠什么） -->
+  <view class="todo-card">
+    <view class="todo-title">📌 今日待办</view>
+    <view class="todo-chips">
+      <view class="todo-chip {{pendingTasks ? 'has' : ''}}" bindtap="goStaffTasks">
+        <text class="todo-num">{{pendingTasks || 0}}</text>
+        <text class="todo-label">服务工单待打卡</text>
+      </view>
+      <view class="todo-chip {{pendingCount ? 'has' : ''}}" bindtap="goPointsAudit">
+        <text class="todo-num">{{pendingCount || 0}}</text>
+        <text class="todo-label">积分待审核</text>
+      </view>
+      <view class="todo-chip {{backfillPending ? 'has' : ''}}" wx:if="{{isManager}}" bindtap="goBackfill">
+        <text class="todo-num">{{backfillPending || 0}}</text>
+        <text class="todo-label">补录待审批</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 统一打卡区（2026-11-27：上门服务只含聘用护理员+居家上门；日间照料独立模块） ===== -->
+  <view class="checkin-nav">
+    <view class="cn-item cn-main" bindtap="goStaffTasks">
+      <view class="cn-title">🧾 上门服务打卡</view>
+      <view class="cn-sub">聘用护理员 / 居家上门 · 待打卡 {{workStats.todo || 0}} 单 · 服务中 {{workStats.serving || 0}} 单</view>
+    </view>
+    <view class="cn-row">
+      <view class="cn-item cn-half" bindtap="goDaycare">
+        <view class="cn-title">🌞 日托打卡管理</view>
+        <view class="cn-sub">独立模块 · 五节点 · 封账</view>
+      </view>
+      <view class="cn-item cn-half" bindtap="goCheckinExtra">
+        <view class="cn-title">🕒 打卡管理</view>
+        <view class="cn-sub">随手打卡 · 接送 · 巡查</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 今日工单（只内嵌 3 单直接打卡，避免列表过长；更多点「查看全部」） -->
+  <view class="work-section">
+    <view class="work-head">
+      <text class="work-title">🧾 今日工单</text>
+      <text class="work-more" bindtap="goStaffTasks">全部 · 批量签到 ›</text>
+    </view>
+    <view class="work-tip">到老人家里点「到店打卡」（定位+拍照），干完活点「结束服务·签退」。门店派单后马上出现在这里。</view>
+    <view class="work-loading" wx:if="{{workLoading}}">加载中…</view>
+    <view class="work-empty" wx:elif="{{!workList.length}}">✅ 暂无待办工单，有派单会出现在这里</view>
+    <block wx:else>
+      <view class="work-card" wx:for="{{workShown}}" wx:key="id">
+        <view class="w-top">
+          <text class="w-elder">{{item.elder_name || '未填老人'}}</text>
+          <text class="w-status {{item.canCheckOut ? 'doing' : ''}}">{{item.statusText}}</text>
+        </view>
+        <view class="w-row"><text class="wk">部门</text><text class="wv w-dept">{{item.deptText}}</text></view>
+        <view class="w-row"><text class="wk">项目</text><text class="wv w-strong">{{item.items || item.service_type}}</text></view>
+        <view class="w-row" wx:if="{{item.elder_addr}}" bindtap="openMap" data-addr="{{item.elder_addr}}" data-lat="{{item.elder_lat || item.lat}}" data-lng="{{item.elder_lng || item.lng}}">
+          <text class="wk">地址</text><text class="wv w-addr">{{item.elder_addr}} <text class="w-map">导航 ›</text></text>
+        </view>
+        <view class="w-row" wx:if="{{item.remark}}"><text class="wk">备注</text><text class="wv">{{item.remark}}</text></view>
+        <view class="w-row" wx:if="{{item.checkinText}}"><text class="wk">签到</text><text class="wv">{{item.checkinText}}</text></view>
+        <view class="w-acts">
+          <button class="w-btn ghost" wx:if="{{item.elder_phone}}" bindtap="callElder" data-phone="{{item.elder_phone}}">打电话</button>
+          <button class="w-btn primary" wx:if="{{item.canCheckIn}}" bindtap="onCheckIn" data-id="{{item.id}}">到店打卡（定位+拍照）</button>
+          <button class="w-btn warn" wx:if="{{item.canCheckOut}}" bindtap="onCheckOut" data-id="{{item.id}}">结束服务 · 签退</button>
+        </view>
+      </view>
+      <view class="work-more-bar" bindtap="goStaffTasks">查看全部 {{workList.length}} 单 · 批量签到 / 历史记录 ›</view>
+    </block>
+  </view>
+
+  <!-- 服务项目勾选弹层（签退前必选，与工单列表同组件） -->
+  <service-items-picker show="{{showItemsPanel}}" bind:confirm="onItemsConfirm" bind:cancel="onItemsCancel" />
+
+  <!-- ===== 专项打卡与记录（工单以外的打卡与纠错入口） ===== -->
+  <view class="group-title">📍 专项打卡与记录</view>
+
+  <!-- 领单工作台：公共池谁有空谁领单 -->
+  <view class="task-card" bindtap="goTasks">
+    <view class="task-left">
+      <view class="task-title">📋 领单工作台</view>
+      <view class="task-sub">公共池工单免接单，按提示签到、写服务内容、拍照、签退</view>
+    </view>
+    <view class="task-right"><text class="task-arrow">›</text></view>
+  </view>
+
+  <!-- 部门工作台（P0-A）：选部门 → 看本部门长者 → 逐户五步打卡 -->
+  <view class="task-card light" bindtap="goDeptWork" style="background:#F3F8F4;">
+    <view class="task-left">
+      <view class="task-title">🏢 部门工作台</view>
+      <view class="task-sub">选部门看本部门长者，逐户到岗、巡查、记录、上报</view>
+    </view>
+    <view class="task-right"><text class="task-arrow">›</text></view>
+  </view>
+
+  <!-- 补录申请：漏打卡须申请，店长/总部审批后生效 -->
+  <view class="task-card light" bindtap="goBackfill" style="background:#F6F2FF;">
+    <view class="task-left">
+      <view class="task-title">📝 补录申请</view>
+      <view class="task-sub">漏打卡在这里申请（原因必填），店长/总部审批后生效，本人不能自行补录</view>
+    </view>
+    <view class="task-right">
+      <text class="task-badge" wx:if="{{isManager && backfillPending}}">{{backfillPending}}</text>
+      <text class="task-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- ===== ② 店长管理（仅店长可见；第二期起聚合到 manager-hub 一页收口） ===== -->
+  <block wx:if="{{isManager}}">
+    <view class="group-title">🧑‍💼 店长管理</view>
+    <view class="task-card" bindtap="goManagerHub">
+      <view class="task-left">
+        <view class="task-title">🧑‍💼 店长管理</view>
+        <view class="task-sub">补录审批、封账与回单、积分审核、合同与员工权限，一页收口</view>
+      </view>
+      <view class="task-right">
+        <text class="task-badge" wx:if="{{managerPendingTotal}}">{{managerPendingTotal}}</text>
+        <text class="task-arrow">›</text>
+      </view>
+    </view>
+  </block>
+
   <!-- 待审核提示 -->
   <view class="pending-bar" wx:if="{{pendingCount}}" bindtap="goPointsAudit">
     <text class="pending-icon">🔔</text>
@@ -53,9 +173,9 @@
     <text class="pending-arrow">›</text>
   </view>
 
-  <!-- 功能入口 -->
+  <!-- 功能入口（门店事务；积分审核/合同/权限已归入③店长管理，不再重复放） -->
   <view class="section">
-    <view class="section-title">工作台</view>
+    <view class="section-title">门店事务</view>
     <view class="grid">
       <view class="grid-item" bindtap="goToScan">
         <view class="grid-icon icon-scan">📷</view>
@@ -68,11 +188,6 @@
       <view class="grid-item" bindtap="goToOrders">
         <view class="grid-icon icon-orders">📋</view>
         <text class="grid-text">核销记录</text>
-      </view>
-      <view class="grid-item" bindtap="goPointsAudit">
-        <view class="grid-icon icon-audit">⭐</view>
-        <text class="grid-text">积分审核</text>
-        <view class="badge" wx:if="{{pendingCount}}">{{pendingCount}}</view>
       </view>
       <view class="grid-item" bindtap="goCustomers">
         <view class="grid-icon icon-customer">👥</view>
@@ -116,14 +231,16 @@
     </view>
   </view>
 
-  <!-- 切换到长者端 -->
-  <view class="switch-role">
-    <text bindtap="goElderHome">切换到长者首页</text>
+  <!-- 切换到长者端（2026-11-15：小号下划线文字 → 明显大按钮，全站切换入口统一） -->
+  <view class="switch-role-btn" bindtap="goElderHome" hover-class="switch-role-btn-hover">
+    <text class="srb-icon">⇄</text>
+    <text class="srb-text">切换到长者首页</text>
+    <text class="srb-arrow">›</text>
   </view>
 
   <!-- ===== 核销结果弹窗 ===== -->
   <view class="modal-mask" wx:if="{{showVerifyResult}}" bindtap="closeVerifyResult">
-    <view class="modal-content" catchtap="">
+    <view class="modal-content" catchtap="noop">
       <view class="modal-icon {{verifyResult.success ? 'success' : 'fail'}}">
         {{verifyResult.success ? '✅' : '❌'}}
       </view>
@@ -144,7 +261,7 @@
 
   <!-- ===== 积分审核弹窗 ===== -->
   <view class="modal-mask" wx:if="{{showAuditList}}" bindtap="closeAuditList">
-    <view class="audit-panel" catchtap="">
+    <view class="audit-panel" catchtap="noop">
       <view class="audit-header">
         <text class="audit-title">积分审核</text>
         <text class="audit-close" bindtap="closeAuditList">×</text>

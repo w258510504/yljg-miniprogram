@@ -6,7 +6,7 @@
 <view class="container">
   <view class="summary-card">
     <view class="summary-item">
-      <view class="summary-value" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">{{totalAmount}}</view>
+      <view class="summary-value" style="padding-top:16rpx;">{{totalAmount}}</view>
       <view class="summary-label">累计服务酬劳(元)</view>
     </view>
   </view>

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "签署指引",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  },
+  "navigationStyle": "custom"
+}

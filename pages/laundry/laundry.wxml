@@ -1,0 +1,56 @@
+<!-- pages/laundry/laundry.wxml - 洗护洗涤专区 -->
+<page-nav title="洗护洗涤"></page-nav>
+<view class="page">
+  <!-- 顶部品牌区：本地商家联合 -->
+  <view class="hero" style="padding-top: 20rpx;">
+    <view class="hero-tag">本地商家联合 · 鹿邑</view>
+    <view class="hero-title">洗护洗涤</view>
+    <view class="hero-sub">上门取送 · 当面封签 · 到店查验报价</view>
+  </view>
+
+  <!-- 合作商家 -->
+  <view class="partner">
+    <view class="partner-badge">合</view>
+    <view class="partner-info">
+      <view class="partner-name">{{partnerName}}</view>
+      <view class="partner-desc">专业洗涤 · 材质鉴别 · 破损查验</view>
+    </view>
+    <view class="partner-tag">官方合作</view>
+  </view>
+
+  <!-- 价格说明 -->
+  <view class="price-tip">以下价格为合作门店公示价，最终以到店查验为准；特殊衣物另计</view>
+
+  <!-- 加载 / 空态 -->
+  <view class="loading" wx:if="{{loading}}">商品加载中…</view>
+  <view class="empty" wx:if="{{!loading && errorMsg}}">{{errorMsg}}</view>
+
+  <!-- 商品列表：价格来自后台，改价即时生效 -->
+  <view class="goods" wx:if="{{!loading && products.length}}">
+    <view class="card" wx:for="{{products}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+      <view class="card-main">
+        <view class="card-name">{{item.name}}</view>
+        <view class="card-desc">{{item.desc}}</view>
+      </view>
+      <view class="card-side">
+        <view class="price"><text class="yen">¥</text>{{item.price}}</view>
+        <view class="unit">/ {{item.unit}}</view>
+        <view class="go">去下单 ›</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 取送流程说明 -->
+  <view class="flow">
+    <view class="flow-title">封签取送 · 五步闭环</view>
+    <view class="flow-steps">
+      <view class="step"><text class="sn">1</text><text class="st">小程序下单</text></view>
+      <view class="step"><text class="sn">2</text><text class="st">上门取衣 · 当面分装拍照</text></view>
+      <view class="step"><text class="sn">3</text><text class="st">一次性封签 · 当客户面封死</text></view>
+      <view class="step"><text class="sn">4</text><text class="st">到店监控下验封 · 拆封查验</text></view>
+      <view class="step"><text class="sn">5</text><text class="st">现场报价 · 确认后开洗 · 送回</text></view>
+    </view>
+  </view>
+
+  <view class="foot">价格与商品由后台维护 · 林河春天洗护馆联合提供</view>
+</view>

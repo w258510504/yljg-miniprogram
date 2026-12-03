@@ -23,6 +23,7 @@
         <text class="d-tag">{{pkg.priceTag}}</text>
         <text wx:if="{{pkg.subsidyText}}" class="d-tag green">{{pkg.subsidyText}}</text>
       </view>
+      <view wx:if="{{pkg.subsidyTag}}" class="d-subsidy-tag">{{pkg.subsidyTag}}</view>
     </view>
     <view class="d-audience">适合：{{pkg.audience}}</view>
   </view>
@@ -40,9 +41,33 @@
 
   <view class="d-section">
     <view class="d-title">服务内容<text class="d-count">共 {{pkg.itemCount}} 项</text></view>
-    <view wx:for="{{pkg.items}}" wx:key="*this" class="d-item">
-      <text class="d-check">✓</text><text class="d-item-txt">{{item}}</text>
+
+    <!-- 服务价值主张（主动/被动分组上方） -->
+    <view wx:if="{{pkg.serviceGroups}}" class="d-matrix-banner">
+      <view class="d-matrix-banner-main">日常有人管 · 急时有人应</view>
+      <view class="d-matrix-banner-sub">主动服务按月送到家，被动响应 24 小时随叫随到，{{pkg.itemCount}} 项全包不另收</view>
     </view>
+
+    <!-- 服务矩阵：主动 / 被动 分组 -->
+    <block wx:if="{{pkg.serviceGroups}}">
+      <view wx:for="{{pkg.serviceGroups}}" wx:key="type" class="d-group">
+        <view class="d-group-head {{item.type}}">
+          <text class="d-group-name">{{item.type === 'active' ? '主动服务' : '被动响应'}}</text>
+          <text class="d-group-count">{{item.items.length}} 项</text>
+        </view>
+        <view class="d-group-desc">{{item.desc}}</view>
+        <view wx:for="{{item.items}}" wx:for-item="it" wx:key="*this" class="d-item">
+          <text class="d-check">✓</text><text class="d-item-txt">{{it}}</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 普通明细（无分组的套餐） -->
+    <block wx:else>
+      <view wx:for="{{pkg.items}}" wx:key="*this" class="d-item">
+        <text class="d-check">✓</text><text class="d-item-txt">{{item}}</text>
+      </view>
+    </block>
   </view>
 
   <view wx:if="{{pkg.upgrade}}" class="d-upgrade">

@@ -2,11 +2,20 @@
   "pages": [
     "pages/home/home",
     "pages/tasks/tasks",
+    "pages/laundry/laundry",
+    "pages/partner/partner",
+    "pages/partner/stores",
+    "pages/checkin-workbench/checkin-workbench",
+    "pages/checkin-extra/checkin-extra",
+    "pages/dept-work/dept-work",
+    "pages/dept-service/dept-service",
+    "pages/staff-permissions/staff-permissions",
     "pages/caregiver-detail/caregiver-detail",
     "pages/market/market",
     "pages/profile/profile",
     "pages/login/login",
     "pages/password/password",
+    "pages/staff-profile/staff-profile",
     "pages/time-passbook/time-passbook",
     "pages/silver-guardian/silver-guardian",
     "pages/select-store/select-store",
@@ -27,10 +36,14 @@
     "pages/webview/webview",
     "pages/staff-login/staff-login",
     "pages/staff-home/staff-home",
+    "pages/staff-tasks/staff-tasks",
+    "pages/daycare-checkin/daycare-checkin",
     "pages/staff-scan/staff-scan",
     "pages/staff-orders/staff-orders",
     "pages/staff-customers/staff-customers",
     "pages/staff-emergency/staff-emergency",
+    "pages/staff-contracts/staff-contracts",
+    "pages/staff-contracts/on-site-sign/on-site-sign",
     "pages/ledger/ledger",
     "pages/ledger-scan/ledger-scan",
     "pages/ledger-add/ledger-add",
@@ -41,7 +54,15 @@
     "pages/service-detail/service-detail",
     "pages/appointment/appointment",
     "pages/guardian/guardian/guardian",
+    "pages/contracts/contracts",
+    "pages/contracts/detail/detail",
+    "pages/contracts/claim/claim",
+    "pages/contracts/guide/guide",
+    "pages/contracts/caregiver-sign/caregiver-sign",
+    "pages/fee-doc-sign/fee-doc-sign",
     "pages/guardian/register/register",
+    "pages/family/register/register",
+    "pages/family/invite/invite",
     "pages/guardian-orders/guardian-orders",
     "pages/guardian-my-orders/guardian-my-orders",
     "pages/guardian-order-detail/guardian-order-detail",
@@ -57,24 +78,33 @@
     "pages/distributor-withdraw-list/distributor-withdraw-list",
     "pages/points-dynamic/points-dynamic",
     "pages/peace-signin/peace-signin",
+    "pages/whisper/whisper",
+    "pages/whisper-mood/mood",
+    "pages/referral/neighbor",
+    "pages/viral/center/center",
+    "pages/viral/landing/landing",
+    "pages/charity/charity",
+    "pages/community-feed/community-feed",
+    "pages/earn-points/earn-points",
     "pages/family-bind/family-bind",
     "pages/care-home/care-home",
     "pages/packages/packages",
     "pages/package-detail/package-detail",
     "pages/package-order/package-order",
-    "pages/package-orders/package-orders"
+    "pages/package-orders/package-orders",
+    "pages/manager-hub/manager-hub"
   ],
   "window": {
     "backgroundTextStyle": "light",
     "navigationBarBackgroundColor": "#ffffff",
-    "navigationBarTitleText": "银龄时光",
+    "navigationBarTitleText": "银龄时光增辉",
     "navigationBarTextStyle": "black",
     "navigationStyle": "custom"
   },
   "tabBar": {
-    "color": "#a0aec0",
-    "selectedColor": "#ff9500",
-    "backgroundColor": "#ffffff",
+    "color": "#8b7d70",
+    "selectedColor": "#b7502c",
+    "backgroundColor": "#faf8f4",
     "borderStyle": "white",
     "list": [
       {
@@ -100,19 +130,18 @@
     "scope.userLocation": {
       "desc": "用于获取您的位置信息，提供附近门店服务和定位服务"
     },
-    "scope.userLocationBackground": {
-      "desc": "用于待命接单时，即使离开小程序也能就近接收老人的紧急求助提醒"
+    "scope.record": {
+      "desc": "用于录下您说的话，让「小暖」语音助手听清您的悄悄话（不录音时不会被采集）"
+    },
+    "scope.camera": {
+      "desc": "用于扫描小票、服务券核销码与设备二维码，只在您点拍照或扫码时调用，不保存影像"
     }
   },
   "requiredPrivateInfos": [
     "getLocation",
     "chooseLocation",
     "startLocationUpdate",
-    "onLocationChange",
-    "startLocationUpdateBackground"
-  ],
-  "requiredBackgroundModes": [
-    "location"
+    "onLocationChange"
   ],
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents"

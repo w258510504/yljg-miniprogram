@@ -44,7 +44,9 @@ Page({
   async loadOrders(date) {
     try {
       wx.showLoading({ title: '加载中...' });
-      const res = await api.staffGetVerifyHistory(1, 100);
+      // 2026-11-15 修复：原写死 staffGetVerifyHistory(1,100)，date=1 恒不变，切日期无效。
+      // 该函数只收一个 date 参数，第二个参数本来就被忽略。
+      const res = await api.staffGetVerifyHistory(date);
       // api.request 已解包：res 是数组，或 { list: [...] }
       const orders = Array.isArray(res) ? res : ((res && (res.list || res.data)) || []);
       const totalCount = orders.length;

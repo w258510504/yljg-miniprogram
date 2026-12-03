@@ -1,0 +1,52 @@
+<!-- 员工权限配置：高级员工授权 + 服务类型多选 -->
+<page-nav title="员工权限配置"></page-nav>
+<view class="page">
+  <view class="tip">店长默认拥有全部管理权限；可把员工设为<b>高级员工</b>，高级员工也能授予其他普通员工。服务类型可多选，同一人可同时开通日间照料和居家上门。变更需重新登录生效。</view>
+
+  <view wx:if="{{loading}}" class="empty">加载中…</view>
+  <view wx:elif="{{!list.length}}" class="empty">本店暂无员工账号</view>
+  <view wx:else class="cards">
+    <view class="card" wx:for="{{list}}" wx:key="id">
+      <view class="card-head">
+        <view class="who">
+          <view class="avatar">{{item.name ? item.name[0] : '员'}}</view>
+          <view class="who-info">
+            <view class="name">{{item.name || '员工'}} <text class="self-tag" wx:if="{{item.id === selfId}}">（我）</text></view>
+            <view class="account">{{item.username}}</view>
+          </view>
+        </view>
+        <view class="level {{item.isAdmin ? 'lv-admin' : (item.isSenior ? 'lv-senior' : 'lv-normal')}}">{{item.levelText}}</view>
+      </view>
+
+      <view class="row-line">
+        <view class="row-label">高级员工</view>
+        <view class="row-value" wx:if="{{item.isAdmin}}">—（店长本身）</view>
+        <switch wx:else checked="{{item.isSenior}}" disabled="{{item.id === selfId && !canManage}}" data-id="{{item.id}}" bindchange="toggleSenior" color="#ff7a45" />
+      </view>
+
+      <view class="row-line">
+        <view class="row-label">服务类型</view>
+        <view class="row-value">{{item.typeText}}</view>
+        <view wx:if="{{!item.isAdmin && canManage}}" class="edit-btn" data-id="{{item.id}}" bindtap="editTypes">修改 ›</view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 服务类型多选弹层 -->
+<view wx:if="{{showTypeModal}}" class="mask" bindtap="closeTypeModal">
+  <view class="modal" catchtap="noop">
+    <view class="modal-title">配置 {{typeTargetName}} 的服务类型</view>
+    <view class="modal-sub">可多选，同一人可同时开通多类</view>
+    <view class="type-list">
+      <label class="type-item" wx:for="{{validTypes}}" wx:key="*this" data-type="{{item}}" bindtap="onTypeCheck">
+        <view class="checkbox {{typeChecked[item] ? 'on' : ''}}">{{typeChecked[item] ? '✓' : ''}}</view>
+        <text>{{item}}</text>
+      </label>
+    </view>
+    <view class="modal-btns">
+      <view class="btn cancel" bindtap="closeTypeModal">取消</view>
+      <view class="btn save" bindtap="saveTypes">保存</view>
+    </view>
+  </view>
+</view>

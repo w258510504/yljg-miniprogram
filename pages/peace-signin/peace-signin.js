@@ -4,6 +4,9 @@ const api = require('../../utils/api');
 const dailyCheckin = require('../../utils/daily-checkin');
 
 Page({
+  // 空函数：弹窗面板阻止点击冒泡到遮罩层（2026-11-28 修复弹窗误触关闭）
+  noop() {},
+
   data: {
     signedToday: false,
     continuousDays: 0,
@@ -12,7 +15,10 @@ Page({
     calendar: [],
     loading: true,
     signing: false,
-    signedSource: ''
+    signedSource: '',
+    showAward: false,
+    awardPoints: 0,
+    awardTotal: 0
   },
 
   onShow() {
@@ -84,7 +90,9 @@ Page({
         return;
       }
       const res = await api.peaceSignin({});
-      wx.showToast({ title: (res && res.message) || '报平安成功', icon: 'success' });
+      const got = (res && res.points) || 5;
+      // 方案第一阶段：签到成功弹出积分到账动画（带数字）+ 去时间存折引导
+      this.setData({ showAward: true, awardPoints: got, awardTotal: (res && res.balance) || this.data.totalPoints + got });
       this.loadStatus();
       this.trySubscribe(); // 签到后引导授权（攒订阅次数）
     } catch (err) {
@@ -92,6 +100,17 @@ Page({
     } finally {
       this.setData({ signing: false });
     }
+  },
+
+  // 关闭到账弹窗
+  closeAward() {
+    this.setData({ showAward: false });
+  },
+
+  // 到账弹窗 → 直达时间存折（方案：积分已存入时间银行，攒够可换上门服务）
+  goPassbookFromAward() {
+    this.setData({ showAward: false });
+    wx.navigateTo({ url: '/pages/time-passbook/time-passbook' });
   },
 
   // 引导订阅（签到后弹授权，一次性订阅攒发送次数）

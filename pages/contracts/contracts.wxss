@@ -1,0 +1,157 @@
+.contract-page {
+  padding: 20rpx 24rpx;
+  background: #f6f7fb;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.tabs {
+  display: flex;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 8rpx;
+  margin-bottom: 20rpx;
+}
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 18rpx 0;
+  font-size: 28rpx;
+  color: #666;
+  border-radius: 12rpx;
+}
+.tab.active {
+  background: #ff7a45;
+  color: #fff;
+  font-weight: bold;
+}
+
+.card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+.card-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #222;
+  max-width: 70%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.badge {
+  font-size: 22rpx;
+  padding: 4rpx 16rpx;
+  border-radius: 20rpx;
+  background: #eee;
+  color: var(--color-text-secondary);
+}
+.badge-pending {
+  background: #fff0e6;
+  color: #ff7a45;
+}
+.badge-signed {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+.card-line {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.8;
+}
+.card-cta {
+  margin-top: 12rpx;
+  text-align: right;
+  color: #ff7a45;
+  font-size: 28rpx;
+  font-weight: bold;
+}
+.empty {
+  text-align: center;
+  color: var(--color-text-secondary);
+  padding: 80rpx 0;
+  font-size: 28rpx;
+}
+.loading {
+  text-align: center;
+  color: var(--color-text-secondary);
+  padding: 40rpx 0;
+}
+
+.invite-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #ff9a5a, #ff7a45);
+  border-radius: 16rpx;
+  padding: 24rpx 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 6rpx 18rpx rgba(255, 122, 69, 0.25);
+}
+.invite-entry-left { flex: 1; }
+.invite-entry-title { font-size: 30rpx; font-weight: bold; color: #fff; }
+.invite-entry-sub { font-size: 24rpx; color: rgba(255, 255, 255, 0.9); margin-top: 6rpx; }
+.invite-entry-arrow { color: #fff; font-size: 44rpx; margin-left: 16rpx; }
+
+/* 2026-11-15：未登录 / 登录过期引导卡（沿用本页橙色主调） */
+.login-guide {
+  background: #fff;
+  border: 2rpx solid #ffd2b8;
+  border-radius: 20rpx;
+  padding: 40rpx 32rpx 32rpx;
+  margin-bottom: 24rpx;
+  text-align: center;
+  box-shadow: 0 6rpx 20rpx rgba(255, 122, 69, 0.10);
+}
+.lg-badge {
+  width: 88rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  margin: 0 auto 20rpx;
+  border-radius: 50%;
+  background: #fff0e6;
+  color: #ff7a45;
+  font-size: 40rpx;
+  font-weight: bold;
+}
+.lg-title { font-size: 34rpx; font-weight: bold; color: #2d1a0d; }
+.lg-desc { font-size: 28rpx; color: #6b5b4d; line-height: 1.6; margin: 14rpx 0 28rpx; }
+.lg-btn {
+  background: #ff7a45;
+  color: #fff;
+  font-size: 30rpx;
+  font-weight: bold;
+  border-radius: 14rpx;
+  padding: 24rpx 0;
+}
+.lg-btn:active { opacity: 0.88; }
+.lg-hint { font-size: 24rpx; color: #8b7d70; line-height: 1.6; margin-top: 20rpx; }
+
+/* 2026-11-15：未绑定姓名提示 + 同名待核对合同 */
+.bind-hint { background: #fff6ee; border: 2rpx solid #f6cdb4; border-radius: 12rpx; padding: 20rpx 22rpx; font-size: 26rpx; color: #b7502c; line-height: 1.6; margin-bottom: 20rpx; }
+.candidate-list { margin-bottom: 20rpx; }
+.candidate-head { font-size: 28rpx; font-weight: bold; color: #2d1a0d; margin: 4rpx 0 14rpx; }
+.candidate-item { border: 2rpx solid #f6cdb4; background: #fffaf6; border-radius: 14rpx; padding: 20rpx; margin-bottom: 14rpx; }
+.candidate-top { display: flex; align-items: center; justify-content: space-between; }
+.candidate-name { font-size: 32rpx; font-weight: bold; color: #2d1a0d; }
+.candidate-badge { font-size: 22rpx; color: #b7502c; background: #ffeadb; padding: 4rpx 14rpx; border-radius: 20rpx; }
+.candidate-title { font-size: 27rpx; color: #4a3a2c; margin-top: 10rpx; }
+.candidate-meta { font-size: 23rpx; color: #8b7d70; margin-top: 6rpx; }
+.candidate-cta { margin-top: 14rpx; text-align: right; font-size: 27rpx; font-weight: bold; color: #ff7a45; }
+
+/* 2026-11-15：页内登记长者姓名卡片（身份确认无需二次登录） */
+.ebind-card { background: #fff; border: 1rpx solid #f0e3d3; border-radius: 16rpx; padding: 32rpx; margin-top: 20rpx; }
+.ebind-badge { width: 64rpx; height: 64rpx; border-radius: 16rpx; background: #b7502c; color: #fff; font-size: 30rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 20rpx; }
+.ebind-title { font-size: 32rpx; font-weight: 700; color: #2d2320; line-height: 1.5; }
+.ebind-desc { font-size: 26rpx; color: #8b7d70; line-height: 1.7; margin-top: 12rpx; }
+.ebind-input { margin-top: 24rpx; height: 92rpx; border: 2rpx solid #e4ddd0; border-radius: 12rpx; padding: 0 24rpx; font-size: 30rpx; color: #2d2320; }
+.ebind-btn { margin-top: 24rpx; height: 88rpx; border-radius: 14rpx; background: #b7502c; color: #fff; font-size: 30rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; }

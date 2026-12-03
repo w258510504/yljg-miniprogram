@@ -6,7 +6,7 @@
   background: linear-gradient(135deg, #95de64 0%, #52c41a 100%);
   position: fixed;
   top: 0; left: 0; right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 .nav-content {
   display: flex;
@@ -78,7 +78,7 @@
 .quota-num-row { display: flex; align-items: baseline; }
 .quota-remaining { font-size: 48rpx; font-weight: 700; color: #52c41a; }
 .quota-sep { font-size: 32rpx; color: #ccc; margin: 0 4rpx; }
-.quota-total { font-size: 32rpx; color: #999; }
+.quota-total { font-size: 32rpx; color: var(--color-text-secondary); }
 .quota-right { display: flex; flex-direction: column; align-items: flex-end; }
 .quota-hint { font-size: 24rpx; color: #888; }
 .quota-hint.warn { color: #ff4d4f; }
@@ -229,7 +229,7 @@
   border-radius: 16rpx;
   padding: 4rpx 16rpx;
 }
-.result-time { font-size: 24rpx; color: #bbb; margin-left: auto; }
+.result-time { font-size: 24rpx; color: var(--color-text-secondary); margin-left: auto; }
 
 /* 结果卡片 */
 .result-card {
@@ -289,7 +289,7 @@
 /* 免责 */
 .disclaimer-result {
   font-size: 24rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   line-height: 1.6;
 }
 
@@ -393,7 +393,7 @@
 }
 .observe-desc {
   font-size: 22rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   text-align: center;
   line-height: 1.4;
 }
@@ -541,7 +541,7 @@
 .analysis-name {
   display: block;
   font-size: 22rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   margin-bottom: 4rpx;
 }
 .analysis-value {
@@ -757,7 +757,10 @@
 .privacy-btn::after { border: none; }
 .privacy-cancel {
   font-size: 26rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   margin-top: 20rpx;
   padding: 8rpx;
 }
+
+/* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
+page { background: #f5f9fd; }

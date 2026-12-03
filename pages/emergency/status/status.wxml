@@ -15,6 +15,19 @@
     <text class="status-time" wx:if="{{alert}}">{{alert.created_at}}</text>
   </view>
 
+  <!-- 求助者头像 + 位置：触发警报后手机屏首要显示 -->
+  <view class="self-card" wx:if="{{selfProfile}}">
+    <view class="self-hero">
+      <image class="self-avatar" src="{{selfProfile.avatar || '/images/icons/m_sos.png'}}" mode="aspectFill" />
+      <view class="self-meta">
+        <view class="self-name">{{selfProfile.name}}</view>
+        <view class="self-pos">📍 {{selfProfile.address}}</view>
+      </view>
+    </view>
+    <map wx:if="{{selfProfile.hasGeo}}" class="self-map" latitude="{{selfProfile.lat}}" longitude="{{selfProfile.lng}}"
+      scale="16" markers="{{selfMarkers}}" show-location="{{false}}"></map>
+  </view>
+
   <!-- 求助信息 -->
   <view class="info-card" wx:if="{{alert}}">
     <view class="info-row">

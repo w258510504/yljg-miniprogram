@@ -1,7 +1,7 @@
 <!-- 页面导航 -->
 <page-nav title="门店管理"></page-nav>
 
-<view class="container" style="padding-top:calc({{statusBarHeight}}px + 88rpx);">
+<view class="container" style="padding-top:16rpx;">
 
   <!-- 说明 -->
   <view class="tip-bar">
@@ -40,7 +40,7 @@
 
   <!-- 添加弹窗 -->
   <view class="modal-mask" wx:if="{{showAdd}}" bindtap="hideAddForm">
-    <view class="modal-content" catchtap="">
+    <view class="modal-content" catchtap="noop">
       <text class="modal-title">添加门店</text>
       <view class="modal-form">
         <input class="modal-input" placeholder="门店名称（如：幸福食堂）"

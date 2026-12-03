@@ -20,8 +20,8 @@
     <text class="sos-hero-sub2">系统将自动发送您的位置给紧急联系人和附近门店</text>
   </view>
 
-  <!-- 免责提示条（常驻，点开看完整声明） -->
-  <view class="sos-notice" bindtap="goSosAgreement">
+  <!-- 免责提示条：仅未读过声明时显示，看过即隐藏，不再每次打开都出现 -->
+  <view wx:if="{{!disclaimerRead}}" class="sos-notice" bindtap="goSosAgreement">
     <text class="sos-notice-icon">⚠️</text>
     <text class="sos-notice-text">紧急呼叫不保证一定有人应答，请先绑定家属与紧急联系人。点此查看《紧急呼叫免责声明》</text>
   </view>
@@ -110,6 +110,9 @@
     <text class="sos-float-hint">长按 3 秒 · 自动通知家人和门店</text>
   </view>
 
-  <!-- 紧急呼叫免责声明弹层（首次呼叫前必须确认） -->
-  <sos-disclaimer id="sosDisclaimer"></sos-disclaimer>
+  <!-- 声明全文长期可查：低调文字入口，不弹窗、不打扰 -->
+  <view class="sos-agreement-link" bindtap="goSosAgreement">《紧急呼叫免责声明》</view>
 </view>
+
+<!-- 全局一次性声明弹层（fixed 遮罩放在页面容器外，避免父级样式影响） -->
+<sos-disclaimer id="sosDisclaimer"></sos-disclaimer>

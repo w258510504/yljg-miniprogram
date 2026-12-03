@@ -1,11 +1,11 @@
 /* 导航栏样式 */
 .nav-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 
 .nav-content {
@@ -46,7 +46,7 @@ page { background: #fdf8f4; }
 .agreement-page { padding: 32rpx; padding-bottom: 60rpx; }
 .section { margin-bottom: 32rpx; }
 .title { display: block; font-size: 36rpx; font-weight: bold; color: #333; margin-bottom: 12rpx; }
-.update-date { display: block; font-size: 24rpx; color: #999; margin-bottom: 16rpx; }
+.update-date { display: block; font-size: 24rpx; color: var(--color-text-secondary); margin-bottom: 16rpx; }
 .subtitle { display: block; font-size: 30rpx; font-weight: bold; color: #5c3a21; margin-bottom: 12rpx; margin-top: 8rpx; }
 .content { display: block; font-size: 28rpx; color: #666; line-height: 1.8; white-space: pre-wrap; }
 
@@ -58,3 +58,6 @@ page { background: #fdf8f4; }
 .subsection-title { display: block; font-size: 28rpx; font-weight: bold; color: #5c3a21; margin-bottom: 8rpx; }
 .footer { margin-top: 40rpx; padding-top: 24rpx; border-top: 1rpx solid #eee; text-align: center; }
 .footer-text { display: block; font-size: 24rpx; color: #aaa; }
+
+/* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
+page { background: #f4f9fe; }

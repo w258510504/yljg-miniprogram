@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "赚积分",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

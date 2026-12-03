@@ -7,19 +7,24 @@ const { EMERGENCY_NUMBERS } = require('../../utils/constants');
 
 Component({
   data: {
-    leftPct: 66,   // 相对视口宽度的百分比（右半偏内，右手大拇指区，不贴边不靠左）
-    topPct: 62,    // 相对视口高度的百分比（下半部，不贴底不贴上）
+    leftPct: 78,   // 默认贴右下安全区（真实值由 initPosition 按屏幕尺寸动态计算）
+    topPct: 82,    // 默认在底部 tabBar 之上，绝不压住列表正文
     dragging: false,
+    hidden: false,     // 用户主动收起后置 true；重新显示由 showAgain 控制（持久化在 storage）
     pressing: false,
     progress: 0,
     remainSec: 3,
-    // 水滴填充色（粉起步，长按过程渐变到红）
-    pressColor: 'rgba(255,150,160,0.8)'
+    // 实心填充色：品牌红起步，长按过程渐变到深红
+    pressColor: '#f0442f'
   },
 
   lifetimes: {
     attached() {
       this.initPosition();
+      // 用户可在任意页面点悬浮钮右上角 ✕ 收起；收起状态跨页共享，默认显示
+      if (wx.getStorageSync('floatingSosHidden')) {
+        this.setData({ hidden: true });
+      }
     },
     detached() {
       if (this._holdTimer) { clearTimeout(this._holdTimer); this._holdTimer = null; }
@@ -33,16 +38,27 @@ Component({
       const sys = (wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync());
       this.windowWidth = sys.windowWidth;
       this.windowHeight = sys.windowHeight;
-      this.sizeRpx = 170;
+      // 2026-11-14 第三轮：按老吴要求放大到 132rpx（「稍微再大一点点」）
+      this.sizeRpx = 132;
       this.sizePx = sys.windowWidth / 750 * this.sizeRpx;
+
+      // 位置版本号：v3 因悬浮球放大到 132rpx，旧缓存位置需重算避免贴边裁切
+      const POS_VER = 3;
+      const savedVer = wx.getStorageSync('floatingSosPosVer');
+      if (savedVer !== POS_VER) {
+        wx.removeStorageSync('floatingSosPos');
+        wx.setStorageSync('floatingSosPosVer', POS_VER);
+      }
 
       const saved = wx.getStorageSync('floatingSosPos');
       if (saved && typeof saved.leftPct === 'number' && typeof saved.topPct === 'number') {
         this.setData({ leftPct: saved.leftPct, topPct: saved.topPct });
       } else {
-        // 默认：右手大拇指区（右侧偏内、下半部，不贴边/不上/不靠左）
-        const leftPx = this.windowWidth * 0.66 - this.sizePx / 2;
-        const topPx = this.windowHeight * 0.62;
+        // 默认：右下角安全区，位于底部 tabBar 之上，不遮挡列表首行/免费标签/价格
+        const rightGap = sys.windowWidth / 750 * 24;      // 右边距 24rpx
+        const bottomGap = sys.windowWidth / 750 * 150;   // 底部留 150rpx（tabBar + 间距）
+        const leftPx = this.windowWidth - this.sizePx - rightGap;
+        const topPx = this.windowHeight - this.sizePx - bottomGap;
         this.setData({
           leftPct: this.clampPct(leftPx / this.windowWidth * 100),
           topPct: this.clampPct(topPx / this.windowHeight * 100)
@@ -57,6 +73,21 @@ Component({
     clampPx(v, min, max) {
       return Math.min(max, Math.max(min, v));
     },
+
+    // 收起悬浮按钮（用户主动）：写入 storage，跨页生效
+    dismiss() {
+      wx.setStorageSync('floatingSosHidden', 1);
+      this.setData({ hidden: true });
+    },
+
+    // 重新显示悬浮按钮
+    showAgain() {
+      wx.removeStorageSync('floatingSosHidden');
+      this.setData({ hidden: false });
+    },
+
+    // 阻断子元素 touchstart 冒泡到父级按压/拖拽逻辑（收起按钮与重新显示按钮用）
+    noop() {},
 
     onTouchStart(e) {
       const t = e.touches[0];
@@ -138,12 +169,12 @@ Component({
         pressing: true,
         progress: 0,
         remainSec: 3,
-        pressColor: 'rgba(255,150,160,0.8)'
+        pressColor: '#f0442f'
       });
       this._pressStart = Date.now();
       this._lastRemain = 3;
-      const PINK = [255, 150, 160];  // 起始粉色（浅）
-      const RED = [235, 90, 85];      // 终点红（亮红，不深）
+      const PINK = [217, 58, 43];   // 起始紧急红 #f0442f
+      const RED = [160, 40, 30];     // 长按终点深红
       this._pressTimer = setInterval(() => {
         const elapsed = Date.now() - this._pressStart;
         const p = Math.min(100, Math.floor(elapsed / 30)); // 3000ms → 100%
@@ -153,7 +184,7 @@ Component({
         this.setData({
           progress: p,
           remainSec: remain,
-          pressColor: `rgba(${c[0]},${c[1]},${c[2]},0.9)`
+          pressColor: `rgb(${c[0]},${c[1]},${c[2]})`
         });
         // 每过一秒震动一下，提示还在按
         if (remain !== this._lastRemain) {
@@ -181,21 +212,16 @@ Component({
         pressing: false,
         progress: 0,
         remainSec: 3,
-        pressColor: 'rgba(255,150,160,0.8)'
+        pressColor: '#f0442f'
       });
     },
 
-    // 直接发出紧急求助（长按满 3 秒触发）
-    async sendEmergencyAlert() {
-      if (this._firing) return; // 防止并发/重复发报
-      // 首次使用：先进入求助页查看并确认《紧急呼叫免责声明》，确认后再呼叫
-      if (!wx.getStorageSync('sosDisclaimerAck')) {
-        this._pressFired = false;
-        this.setData({ pressing: false, progress: 0, remainSec: 3 });
-        wx.navigateTo({ url: '/pages/emergency/sos/sos' });
-        return;
-      }
-      this._firing = true;
+  // 直接发出紧急求助（长按满 3 秒触发）
+  // 2026-11-11：声明改为全局只展示一次（首次注册后 / 老用户首次打开求助页），
+  // 且纯文字滚动阅读、无声音；紧急按钮这里不弹任何声明，保证「长按即发、零干扰」。
+  async sendEmergencyAlert() {
+    if (this._firing) return; // 防止并发/重复发报
+    this._firing = true;
       try {
         const loc = await this.getLocationWithTimeout();
         const res = await api.sendEmergencyAlert({
@@ -210,13 +236,15 @@ Component({
           wx.navigateTo({ url: `/pages/emergency/status/status?alertId=${alertId}` });
         }
       } catch (err) {
+        // 2026-11-25 修复：同 sos 页，求助失败先给重试，120 只作最后兜底
         wx.showModal({
-          title: '紧急求助',
-          content: '求助未能发送：' + ((err && err.message) || '请检查网络') + '。请立即拨打120（急救）或110（报警）。',
-          confirmText: '拨打120',
-          cancelText: '关闭',
+          title: '求助没发出去',
+          content: '原因：' + ((err && err.message) || '网络异常') + '\n点「重试发送」再试一次；情况紧急请拨打120。',
+          confirmText: '重试发送',
+          cancelText: '拨打120',
           success: (r) => {
-            if (r.confirm) wx.makePhoneCall({ phoneNumber: EMERGENCY_NUMBERS.ambulance });
+            if (r.confirm) this.sendEmergencyAlert();
+            else wx.makePhoneCall({ phoneNumber: EMERGENCY_NUMBERS.ambulance });
           }
         });
       } finally {

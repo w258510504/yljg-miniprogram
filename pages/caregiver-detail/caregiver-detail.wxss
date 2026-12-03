@@ -58,7 +58,7 @@
 }
 .loading-text {
   font-size: 28rpx;
-  color: #999;
+  color: var(--color-text-secondary);
 }
 .back-btn {
   margin-top: 32rpx;
@@ -227,7 +227,7 @@
 .info-label {
   display: block;
   font-size: 24rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   margin-bottom: 6rpx;
 }
 .info-value {
@@ -288,7 +288,7 @@
   border-radius: 16rpx;
   padding: 40rpx;
   text-align: center;
-  color: #bbb;
+  color: var(--color-text-secondary);
   font-size: 26rpx;
   box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.06);
 }
@@ -320,3 +320,6 @@
   background: linear-gradient(135deg, #66BB6A 0%, #43A047 100%);
   color: #fff;
 }
+
+/* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
+.page { background: #f5f9fd; }

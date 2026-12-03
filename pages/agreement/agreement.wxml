@@ -1,5 +1,5 @@
 <!-- 页面导航 -->
-<page-nav title="用户协议"></page-nav>
+<page-nav title="{{pageTitle}}"></page-nav>
 
 
 <!-- pages/agreement/agreement.wxml -->
@@ -7,12 +7,12 @@
   <!-- 用户协议 -->
   <block wx:if="{{type === 'user'}}">
     <view class="section">
-      <text class="title">银龄时光用户协议</text>
+      <text class="title">银龄时光增辉用户协议</text>
       <text class="update-date">更新日期：2026年5月22日</text>
     </view>
     <view class="section">
       <text class="subtitle">一、服务说明</text>
-      <text class="content">银龄时光是一款养老服务时间银行应用，为长者用户提供志愿服务记录、积分存管与兑换、紧急求助等功能。用户通过参与社区服务积累时间积分，积分可兑换养老服务或商品。</text>
+      <text class="content">银龄时光增辉是一款养老服务时间银行应用，为长者用户提供志愿服务记录、积分存管与兑换、紧急求助等功能。用户通过参与社区服务积累时间积分，积分可兑换养老服务或商品。</text>
     </view>
     <view class="section">
       <text class="subtitle">二、用户注册与账号</text>
@@ -39,7 +39,7 @@
   <!-- 隐私政策 -->
   <block wx:elif="{{type === 'privacy'}}">
     <view class="section">
-      <text class="title">银龄时光隐私政策</text>
+      <text class="title">银龄时光增辉隐私政策</text>
       <text class="update-date">更新日期：2026年11月6日</text>
     </view>
 
@@ -47,7 +47,7 @@
     <view class="section">
       <text class="subtitle">特别说明：隐私接口使用目的</text>
       <text class="content">下列权限均在您主动触发对应功能时申请，我们不会在后台静默获取：</text>
-      <text class="content">1. 位置信息：用于紧急求助定位、附近门店与服务推荐、选择服务地址；服务人员主动开启并保持「待命接单」状态时，可在离开小程序后继续接收位置更新以就近响应求助，可随时关闭。\n2. 微信运动数据：读取按天聚合步数，用于结合位置等信号判断长者是否长时间无活动，必要时提醒家属与附近服务人员，不作实时行踪追踪。\n3. 相机与相册：拍摄或选择服务记录照片、设置头像、提交反馈图片；点击「保存服务记录截图」时仅向本机相册写入该图片，不读取相册内其他内容。\n4. 麦克风：主动使用语音录入填写服务记录、备注时使用，仅在按住录音期间产生。</text>
+      <text class="content">1. 位置信息：用于紧急求助定位、附近门店与服务推荐、选择服务地址；仅在小程序前台使用上述功能期间获取，退出即停止，不使用后台定位。\n2. 微信运动数据：读取按天聚合步数，用于结合位置等信号判断长者是否长时间无活动，必要时提醒家属与附近服务人员，不作实时行踪追踪。\n3. 相机与相册：拍摄或选择服务记录照片、设置头像、提交反馈图片；点击「保存邀请二维码」时仅向本机相册写入该图片，不读取相册内其他内容。\n4. 剪贴板：仅在您主动点击复制合同转发文字、家属邀请码或客服联系方式时写入对应文字，不读取剪贴板中已有内容。\n5. 扫一扫：员工扫码核销服务券、登记设备与门店信息时调用摄像头识别，不保存扫码过程产生的影像。</text>
     </view>
 
     <view class="section">
@@ -89,5 +89,6 @@
     <view class="section">
       <text class="content para" wx:for="{{sosParagraphs}}" wx:key="index" wx:for-item="p">{{p}}</text>
     </view>
+    <view class="sos-back-btn" bindtap="goBack">返回紧急求助</view>
   </block>
 </view>

@@ -45,7 +45,7 @@
   align-items: center;
   margin-bottom: 16rpx;
 }
-.today-label { font-size: 26rpx; color: #999; }
+.today-label { font-size: 26rpx; color: var(--color-text-secondary); }
 .today-sub { font-size: 24rpx; color: #ff9500; font-weight: 600; }
 .today-amount {
   display: flex;
@@ -56,7 +56,7 @@
 .today-yuan { font-size: 36rpx; color: #333; font-weight: 700; margin-right: 4rpx; }
 .today-number { font-size: 64rpx; color: #ff6b35; font-weight: 900; line-height: 1; }
 .today-bottom { text-align: center; }
-.today-count { font-size: 24rpx; color: #999; }
+.today-count { font-size: 24rpx; color: var(--color-text-secondary); }
 
 /* 快捷操作 */
 .action-row {
@@ -95,7 +95,7 @@
 .action-desc {
   display: block;
   font-size: 20rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   margin-top: 4rpx;
 }
 
@@ -127,13 +127,13 @@
   color: #333;
   margin-bottom: 8rpx;
 }
-.empty-desc { font-size: 24rpx; color: #999; }
+.empty-desc { font-size: 24rpx; color: var(--color-text-secondary); }
 
 /* 加载中 */
 .loading-state {
   text-align: center;
   padding: 40rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   font-size: 26rpx;
 }
 
@@ -187,7 +187,7 @@
 .expense-items {
   display: block;
   font-size: 24rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   margin-top: 4rpx;
   overflow: hidden;
   text-overflow: ellipsis;

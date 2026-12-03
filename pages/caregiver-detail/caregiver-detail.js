@@ -1,5 +1,6 @@
 // pages/caregiver-detail/caregiver-detail.js
 const api = require('../../utils/api')
+const identity = require('../../utils/identity')
 
 Page({
   data: {
@@ -77,15 +78,17 @@ Page({
 
   // 返回上一页
   goBack() {
-    wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/home/home' }) })
+    wx.navigateBack({ fail: () => identity.safeBack(1) })
   },
 
-  // 立即预约（跳转 tasks 选服务）
+  // 立即预约：带上护工（及门店）参数跳转到预约页，不再丢弃护工（P7）
   goBook() {
     const e = this.data.employee
     if (!e) return
-    // tasks 是 tabBar 页面，必须用 switchTab（navigateTo 会静默失败、按钮点了没反应）；
-    // switchTab 不支持 query 参数，且 tasks 页原本也未读取这些参数，故直接跳转。
-    wx.switchTab({ url: '/pages/tasks/tasks' })
+    const storeId = e.store_id || e.storeId || ''
+    let url = `/pages/appointment/appointment?caregiverId=${e.id}`
+    if (storeId) url += `&storeId=${storeId}`
+    url += '&from=caregiver'
+    wx.navigateTo({ url })
   },
 })

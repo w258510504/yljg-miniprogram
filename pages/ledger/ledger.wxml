@@ -1,7 +1,7 @@
 <!-- 页面导航 -->
 <page-nav title="餐饮台账"></page-nav>
 
-<view class="container" style="padding-top:calc({{statusBarHeight}}px + 88rpx);">
+<view class="container" style="padding-top:16rpx;">
   <!-- 门店信息 -->
   <view class="ledger-header">
     <view class="ledger-store-info" bindtap="goStores">

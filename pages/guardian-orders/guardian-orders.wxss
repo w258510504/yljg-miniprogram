@@ -1,11 +1,11 @@
 /* 导航栏样式 */
 .nav-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 
 .nav-content {
@@ -44,13 +44,13 @@
 /* 银龄守望者 - 我的工单 */
 .container {
   padding-bottom: calc(env(safe-area-inset-bottom) + 20px);
-  background: #fafbfc;
+  background: var(--color-bg);
   min-height: 100vh;
 }
 
 /* 头部 */
 .page-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   padding: 48px 16px 16px;
 }
 
@@ -102,8 +102,8 @@
   flex: 1;
   text-align: center;
   padding: 8px 0;
-  font-size: 13px;
-  color: #718096;
+  font-size: 14px;
+  color: var(--color-text-secondary);
   font-weight: 500;
   position: relative;
 }
@@ -130,7 +130,7 @@
   margin-left: 4px;
   background: #ff3b30;
   color: white;
-  font-size: 10px;
+  font-size: 14px;
   padding: 1px 6px;
   border-radius: 10px;
   font-weight: 600;
@@ -161,12 +161,12 @@
 }
 
 .order-no {
-  font-size: 11px;
-  color: #a0aec0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
 }
 
 .order-status {
-  font-size: 11px;
+  font-size: 14px;
   padding: 3px 10px;
   border-radius: 10px;
   font-weight: 600;
@@ -188,8 +188,8 @@
 }
 
 .status-completed {
-  background: #f7fafc;
-  color: #718096;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
 }
 
 /* 服务信息 */
@@ -206,9 +206,9 @@
 }
 
 .service-type {
-  font-size: 11px;
-  color: #718096;
-  background: #f7fafc;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  background: var(--color-bg);
   padding: 2px 8px;
   border-radius: 8px;
   display: inline-block;
@@ -216,7 +216,7 @@
 
 /* 客户信息 */
 .customer-info {
-  background: #fafbfc;
+  background: var(--color-bg);
   border-radius: 10px;
   padding: 12px;
   margin-bottom: 12px;
@@ -240,13 +240,13 @@
 }
 
 .info-text {
-  font-size: 12px;
+  font-size: 14px;
   color: #4a5568;
   flex: 1;
 }
 
 .info-text.address {
-  color: #718096;
+  color: var(--color-text-secondary);
 }
 
 /* 金额信息 */
@@ -261,8 +261,8 @@
 }
 
 .price-label {
-  font-size: 12px;
-  color: #718096;
+  font-size: 14px;
+  color: var(--color-text-secondary);
 }
 
 .price-value {
@@ -283,7 +283,7 @@
   min-width: 80px;
   padding: 10px;
   border-radius: 10px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   text-align: center;
   border: none;
@@ -299,7 +299,7 @@
 }
 
 .btn-start {
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: var(--color-gradient-brand);
   color: white;
 }
 
@@ -319,8 +319,8 @@
 }
 
 .btn-detail {
-  background: #f7fafc;
-  color: #718096;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
 }
 
 /* 服务计时 */
@@ -331,7 +331,7 @@
   background: #f6ffed;
   border-radius: 10px;
   margin-bottom: 10px;
-  font-size: 12px;
+  font-size: 14px;
   color: #52c41a;
 }
 
@@ -345,15 +345,15 @@
 .complete-info {
   width: 100%;
   padding: 10px;
-  background: #f7fafc;
+  background: var(--color-bg);
   border-radius: 10px;
   margin-bottom: 10px;
 }
 
 .complete-label {
   display: block;
-  font-size: 11px;
-  color: #718096;
+  font-size: 14px;
+  color: var(--color-text-secondary);
   margin-bottom: 4px;
 }
 
@@ -371,8 +371,8 @@
 }
 
 .empty-text {
-  font-size: 13px;
-  color: #a0aec0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
 }
 
 /* 加载中 */
@@ -436,7 +436,7 @@
 }
 
 .form-label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #4a5568;
   display: block;
@@ -474,7 +474,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .photo-add {
@@ -495,8 +495,8 @@
 }
 
 .photo-add-text {
-  font-size: 10px;
-  color: #a0aec0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
   margin-top: 4px;
 }
 
@@ -504,10 +504,10 @@
   width: 100%;
   height: 80px;
   padding: 12px;
-  background: #f7fafc;
+  background: var(--color-bg);
   border: 1px solid #e2e8f0;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 14px;
   color: #2d3748;
   box-sizing: border-box;
 }
@@ -515,13 +515,14 @@
 .modal-actions {
   display: flex;
   gap: 10px;
+  flex-shrink: 0;
 }
 
 .btn-cancel {
   flex: 1;
   padding: 12px;
-  background: #f7fafc;
-  color: #718096;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
   border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
@@ -548,26 +549,28 @@
 .track-modal {
   width: 88%;
   max-width: 340px;
-  max-height: 80vh;
+  height: 80vh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
 .track-order-no {
-  font-size: 11px;
-  color: #a0aec0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
   text-align: center;
   margin-bottom: 12px;
 }
 
 .track-scroll {
-  flex: 1;
-  max-height: 60vh;
+  flex: 1 1 0;
+  height: 0;
+  min-height: 0;
   overflow-y: auto;
 }
 
 .track-phase {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: #52c41a;
   margin: 14px 0 8px;
@@ -620,20 +623,20 @@
 }
 
 .track-step-title {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #2d3748;
 }
 
 .track-step-time {
-  font-size: 11px;
-  color: #a0aec0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
   margin-top: 2px;
 }
 
 .track-step-desc {
-  font-size: 11px;
-  color: #718096;
+  font-size: 14px;
+  color: var(--color-text-secondary);
   margin-top: 2px;
 }
 
@@ -659,10 +662,18 @@
 }
 
 .track-report {
-  font-size: 12px;
+  font-size: 14px;
   color: #4a5568;
-  background: #f7fafc;
+  background: var(--color-bg);
   border-radius: 10px;
   padding: 12px;
   line-height: 1.6;
 }
+
+/* ===== 服务项目可选勾选（2026-11-27 守望者单项服务） ===== */
+.service-items-entry { display: flex; align-items: center; gap: 12rpx; background: #FFF8F0; border: 2rpx solid #FFE3D3; border-radius: 12rpx; padding: 20rpx; min-height: 72rpx; box-sizing: border-box; }
+.service-items-text { flex: 1; font-size: 26rpx; color: #8A5A2B; line-height: 1.5; word-break: break-all; }
+.service-items-clear { flex: none; font-size: 24rpx; color: #B45309; padding: 6rpx 14rpx; border-radius: 10rpx; background: #FFF0E2; }
+
+/* 终审补强：服务项目文本 flex 子项可收缩 */
+.service-items-text { min-width: 0; }

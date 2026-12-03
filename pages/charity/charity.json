@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "邻里互助",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

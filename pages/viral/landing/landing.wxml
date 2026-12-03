@@ -1,0 +1,42 @@
+<page-nav title="好友邀请"></page-nav>
+
+<view class="page">
+  <view wx:if="{{loading}}" class="state">加载中...</view>
+
+  <block wx:elif="{{valid}}">
+    <view class="hero">
+      <view class="hero-title">{{inviterName}} 邀请你一起报平安</view>
+      <view class="hero-sub" wx:if="{{storeName}}">{{storeName}} · 社区平安服务站</view>
+      <view class="hero-sub" wx:else>社区平安服务站</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">邀请礼包</view>
+      <view class="reward">{{rewardText}}</view>
+      <view class="reward-sub">{{totalText}}</view>
+      <view class="steps">
+        <view class="step"><text class="step-n">1</text><text>扫码注册，双方各得20分</text></view>
+        <view class="step"><text class="step-n">2</text><text>首次签到 + 绑定联系人，双方再各得30分</text></view>
+        <view class="step"><text class="step-n">3</text><text>积分可到店换富氢水、艾灸、泡脚、餐券</text></view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{joined}}">
+      <view class="done-title">已加入</view>
+      <view class="reward-sub">完成签到和绑定联系人后，第二笔30分会自动到账。</view>
+      <button class="primary-btn" bindtap="goCenter">去签到领积分</button>
+      <button class="second-btn" bindtap="goHome">回首页</button>
+    </view>
+
+    <view class="card" wx:else>
+      <button class="primary-btn" bindtap="onJoin" disabled="{{joining}}">{{joining ? '正在加入...' : (needLogin ? '登录后领取礼包' : '领取邀请礼包')}}</button>
+      <view class="tips">基础注册、签到、紧急求助永久免费。积分仅限本平台兑换服务与礼品使用，不可转让。</view>
+    </view>
+  </block>
+
+  <view wx:else class="state-card">
+    <view class="state-title">邀请码不可用</view>
+    <view class="state-sub">{{reason || '请确认扫码进入的是最新邀请码'}}</view>
+    <button class="primary-btn" bindtap="goHome">回首页</button>
+  </view>
+</view>

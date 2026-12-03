@@ -1,0 +1,129 @@
+<!-- pages/charity/charity — 邻里互助·互助赚分（2026-11-29 老吴定死口径）
+     帮邻居做事 -> 平台发积分；自己需要帮助时用自己攒的积分发布需求兑换别人来帮。
+     不做积分点对点转让。该板块已按老吴要求移除。 -->
+<page-nav title="邻里互助"></page-nav>
+
+<view class="container">
+  <!-- 顶部：概念说清楚 -->
+  <view class="header-card">
+    <view class="header-icon">🤝</view>
+    <view class="header-title">帮邻居一把，自己也能攒积分</view>
+    <view class="header-desc">
+      活力老人照顾失能老人、帮邻居办事，门店核实后就能得到积分。<br/>
+      您要用积分兑换别人帮忙，就用自己攒的分来发布需求。积分不转给别人、不提现。
+      <block wx:if="{{freePromotion}}">发布和接单服务费标准价 <text class="strike">¥{{publishListYuan}}</text>，推广期免收、不用支付，总部统一调整，与积分分开结算。</block>
+      <block wx:else>发布和接单各付 {{publishFeeYuan}} 元服务费，由总部统一收取，与积分分开结算。</block>
+    </view>
+  </view>
+
+  <!-- 发布/接单公告：服务端可配，声明弹窗里必须点同意 -->
+  <view class="notice-card" wx:if="{{noticeText}}">
+    <view class="notice-title">发布/接单公告</view>
+    <view class="notice-text">{{noticeText}}</view>
+  </view>
+
+  <view class="need-login-card" wx:if="{{needLogin}}" bindtap="goLogin">
+    <view class="ok-title">登录后就能参与</view>
+    <view class="ok-desc">先登录，看看邻居们需要什么帮忙 ›</view>
+  </view>
+
+  <block wx:else>
+    <view class="rule-title head-row">
+      <text>邻居们需要帮忙</text>
+      <text class="link" bindtap="openPublish">我也要发布需求 ›</text>
+    </view>
+
+    <view class="card help-card" wx:for="{{helpList}}" wx:key="id">
+      <view class="help-head">
+        <view class="help-type">{{item.helpType}}</view>
+        <view class="help-pt">+{{item.points}} 分</view>
+      </view>
+      <view class="help-title">{{item.title}}</view>
+      <view class="help-meta" wx:if="{{item.elderName}}">照护 {{item.elderName}}{{item.careLevel ? ' · ' + item.careLevel : ''}}</view>
+      <view class="help-meta" wx:if="{{item.needTime}}">时间：{{item.needTime}}</view>
+      <view class="help-foot">
+        <text class="help-status">{{item.statusText}} · {{item.publisherName}}</text>
+        <text class="cmt-link" bindtap="openComments" data-id="{{item.id}}">留言</text>
+        <text class="report-link" bindtap="reportTap" data-id="{{item.id}}">举报</text>
+        <button wx:if="{{item.canClaim}}" class="btn-donate" bindtap="claimHelpTap" data-id="{{item.id}}">我来帮（{{freePromotion ? '推广期免费' : '付' + claimFeeYuan + '元'}}）</button>
+        <button wx:if="{{item.canFinish}}" class="btn-donate" bindtap="finishHelpTap" data-id="{{item.id}}">已完成</button>
+      </view>
+    </view>
+    <view class="tip" wx:if="{{!helpList.length}}">暂时没有待帮忙的需求，过两天再来看看</view>
+
+    <view class="rule-title" wx:if="{{helpMineList.length}}">我的互助</view>
+    <view class="card" wx:if="{{helpMineList.length}}">
+      <view class="rec-item" wx:for="{{helpMineList}}" wx:key="id">
+        <view class="rec-left">
+          <view class="rec-name">{{item.title}}</view>
+          <view class="rec-time">{{item.role === 'publisher' ? '我发布的' : '我接的单'}}</view>
+        </view>
+        <view class="rec-points {{item.role === 'helper' ? 'plus' : ''}}">{{item.role === 'helper' ? '+' : '-'}}{{item.points}}</view>
+      </view>
+    </view>
+  </block>
+</view>
+
+<!-- ===== 发布互助需求弹层（键盘友好：限高滚动 + 不顶页面 + 聚焦滚到可见） ===== -->
+<view class="mask" wx:if="{{publishHelp}}" bindtap="closePublish">
+  <scroll-view class="sheet" scroll-y scroll-into-view="{{focusId}}" enhanced show-scrollbar="{{false}}" catchtap="noop">
+    <view class="sheet-title">发布互助需求</view>
+    <view class="field-label">需要什么帮助</view>
+    <view class="quick-row">
+      <view class="quick {{hpType === item ? 'on' : ''}}" wx:for="{{helpTypes}}" wx:key="*this" bindtap="onHpType" data-i="{{index}}">{{item}}</view>
+    </view>
+    <view class="field-label">一句话说明</view>
+    <input id="fldTitle" class="input" placeholder="例如：希望有人陪我去医院取药" value="{{hpTitle}}" bindinput="onHpTitle" bindfocus="onFldFocus" maxlength="60" confirm-type="done" adjust-position="false" />
+    <view class="field-label">详细说明（可不填）</view>
+    <input id="fldDetail" class="input" placeholder="时间、地点、注意事项" value="{{hpDetail}}" bindinput="onHpDetail" bindfocus="onFldFocus" maxlength="200" confirm-type="done" adjust-position="false" />
+    <view class="field-label">被照护老人称呼（可不填）</view>
+    <input id="fldElder" class="input" placeholder="例如：李阿姨" value="{{hpElderName}}" bindinput="onHpElder" bindfocus="onFldFocus" maxlength="20" confirm-type="done" adjust-position="false" />
+    <block wx:if="{{hpElderName}}">
+      <view class="field-label">失能程度</view>
+      <view class="quick-row">
+        <view class="quick {{hpCareLevel === item ? 'on' : ''}}" wx:for="{{careLevels}}" wx:key="*this" bindtap="onHpCare" data-i="{{index}}">{{item}}</view>
+      </view>
+    </block>
+    <view class="field-label">期望时间（可不填）</view>
+    <input id="fldTime" class="input" placeholder="例如：本周三上午" value="{{hpNeedTime}}" bindinput="onHpTime" bindfocus="onFldFocus" maxlength="60" confirm-type="done" adjust-position="false" />
+    <view class="field-label">愿意出多少积分</view>
+    <input id="fldPoints" class="input" type="number" placeholder="例如：20" value="{{hpPoints}}" bindinput="onHpPoints" bindfocus="onFldFocus" confirm-type="done" adjust-position="false" />
+    <view class="sheet-tip">先用您自己的积分兑换这次服务；有人帮您完成、门店核实后，积分发给他。积分不转给个人。发布需实名账号，禁止发布违法违规信息或留联系方式。<block wx:if="{{freePromotion}}">推广期发布免服务费（标准价 <text class="strike">¥{{publishListYuan}}</text>），下一页需先确认公告与声明。</block><block wx:else>发布另付 {{publishFeeYuan}} 元服务费（总部收，不因是否接单退还），下一页需先确认公告与声明。</block></view>
+    <button class="btn-primary" bindtap="submitHelp" loading="{{hpSubmitting}}">下一步：确认声明</button>
+    <view class="sheet-cancel" bindtap="closePublish">再想想</view>
+  </scroll-view>
+</view>
+
+<!-- ===== 发布/接单声明：必须勾选后才能支付 ===== -->
+<view class="mask" wx:if="{{showAgreement}}" bindtap="closeAgreement">
+  <view class="agreement-card" catchtap="noop">
+    <view class="agreement-title">{{agreementType === 'publish' ? '发布公告与声明' : '接单公告与声明'}}</view>
+    <scroll-view class="agreement-body" scroll-y>
+      <view class="agreement-text">{{agreementText}}</view>
+    </scroll-view>
+    <view class="agree-row" bindtap="toggleAgree">
+      <view class="agree-box {{agreeChecked ? 'on' : ''}}">{{agreeChecked ? '✓' : ''}}</view>
+      <text>我已阅读并同意以上公告与声明</text>
+    </view>
+    <button class="btn-primary" bindtap="confirmAgreement">{{agreementBtnText}}</button>
+    <view class="sheet-cancel" bindtap="closeAgreement">返回修改</view>
+  </view>
+</view>
+
+<!-- ===== 任务留言 ===== -->
+<view class="mask" wx:if="{{showComments}}" bindtap="closeComments">
+  <view class="comment-card" catchtap="noop">
+    <view class="agreement-title">任务留言</view>
+    <view class="comment-tip">禁止违法违规信息、手机号、微信或引导线下交易，系统会自动拦截</view>
+    <scroll-view class="comment-list" scroll-y>
+      <view class="comment-item" wx:for="{{comments}}" wx:key="id">
+        <view class="comment-name">{{item.userName}}</view>
+        <view class="comment-text">{{item.content}}</view>
+      </view>
+      <view class="tip" wx:if="{{!comments.length}}">还没有留言</view>
+    </scroll-view>
+    <input class="input" placeholder="写留言（不要留联系方式）" value="{{cmtText}}" bindinput="onCmtInput" maxlength="200" confirm-type="done" adjust-position="false" />
+    <button class="btn-primary" bindtap="submitComment">发送留言</button>
+    <view class="sheet-cancel" bindtap="closeComments">关闭</view>
+  </view>
+</view>

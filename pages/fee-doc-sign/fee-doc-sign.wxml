@@ -1,0 +1,71 @@
+<!-- pages/fee-doc-sign/fee-doc-sign.wxml - 缴费/结算清单独立签字 -->
+<page-nav title="清单签字"></page-nav>
+<view class="page">
+
+  <!-- 加载中 -->
+  <block wx:if="{{step === 'loading'}}">
+    <view class="done-box">
+      <view class="done-icon">⏳</view>
+      <view class="done-title">正在加载清单…</view>
+    </view>
+  </block>
+
+  <!-- 签署 -->
+  <block wx:if="{{step === 'sign'}}">
+    <view class="card">
+      <view class="card-title">{{info.title}}</view>
+      <view class="meta-row"><text class="k">清单编号</text><text class="v">{{info.docNo || '—'}}</text></view>
+      <view class="meta-row"><text class="k">服务对象</text><text class="v">{{info.elderName || '—'}}</text></view>
+      <view class="meta-row"><text class="k">服务月份</text><text class="v">{{info.serviceMonth || '—'}}</text></view>
+      <view class="meta-row" wx:if="{{info.signerName}}"><text class="k">签署人</text><text class="v">{{info.signerName}}</text></view>
+    </view>
+
+    <view class="card tip-card">
+      <view class="tip-title">📄 请先查看原始清单</view>
+      <view class="tip-desc">这是民政系统导出的原始清单，内容版式保持原样。请核对无误后再手写签名确认。</view>
+      <button class="btn-view" bindtap="viewOriginal">👀 查看原始清单{{originalKind === 'image' ? '图片' : 'PDF'}}</button>
+    </view>
+
+    <view class="agree-row">
+      <checkbox-group bindchange="onAgree">
+        <label class="agree-label"><checkbox value="ok" checked="{{agreed}}" />我已阅读并确认以上清单内容</label>
+      </checkbox-group>
+    </view>
+
+    <button class="btn-main" bindtap="startSign">🖊 手写签名确认</button>
+  </block>
+
+  <!-- 完成 / 错误 -->
+  <block wx:if="{{step === 'done'}}">
+    <view class="done-box">
+      <view class="done-icon">{{errMsg ? '⚠️' : '✅'}}</view>
+      <view class="done-title">{{errMsg ? '无法签署' : '签署完成'}}</view>
+      <view class="done-msg">{{errMsg || doneMsg}}</view>
+      <button class="btn-main" wx:if="{{!errMsg}}" bindtap="closePage">关闭</button>
+    </view>
+  </block>
+
+  <!-- 全屏横屏手写签名遮罩 -->
+  <view class="sign-mask" wx:if="{{showSignPad}}" catchtouchmove="noop">
+    <view class="sign-mask-head">
+      <text class="sign-mask-back" bindtap="goBack" hover-class="sign-mask-back-hover">‹ 返回</text>
+      <text class="sign-mask-title">请本人手写签名</text>
+      <text class="sign-mask-spacer"></text>
+    </view>
+    <view class="sign-mask-body">
+      <view class="sign-mask-canvas-wrap">
+        <canvas id="signCanvas" type="2d" class="sign-mask-canvas"
+          disable-scroll="true"
+          catchtouchstart="onTouchStart" catchtouchmove="onTouchMove"
+          catchtouchend="onTouchEnd" catchtouchcancel="onTouchEnd"></canvas>
+      </view>
+      <view class="sign-mask-side">
+        <view class="sign-mask-tip">请写真实姓名，笔画清晰。签名将落在清单签字栏，作为确认依据。</view>
+        <view class="sign-mask-btns">
+          <button class="btn-clear2" bindtap="clearSignature">清除重写</button>
+          <button class="btn-submit2" bindtap="submitSign" disabled="{{signing || !hasSignature}}">{{signing ? '提交中...' : '确认签名并提交'}}</button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

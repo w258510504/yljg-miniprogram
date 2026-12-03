@@ -35,7 +35,7 @@
 .container {
   padding: 60rpx 40rpx;
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
 }
 
 .header {
@@ -107,7 +107,7 @@
 
 .btn-primary {
   background: #fff;
-  color: #764ba2;
+  color: var(--brand);
   border-radius: 50rpx;
   font-size: 32rpx;
   font-weight: bold;
@@ -148,28 +148,40 @@
 .bind-desc {
   display: block;
   font-size: 26rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   margin-bottom: 40rpx;
 }
 
 .bind-actions .btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   color: #fff;
   margin-bottom: 16rpx;
 }
 
 .bind-actions .btn-ghost {
   border-color: #ccc;
-  color: #999;
+  color: var(--color-text-secondary);
 }
 
-.switch-role {
-  text-align: center;
-  margin-top: 40rpx;
+/* 返回长者端（2026-11-15：统一成明显大按钮，深色底上白卡最醒目） */
+.switch-role-btn {
+  display: flex; align-items: center; gap: 12px;
+  margin: 40rpx 24rpx; padding: 12px 16px;
+  min-height: 56px; box-sizing: border-box;
+  background: #ffffff;
+  border: 2px solid #b7502c;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
 }
-
-.switch-role text {
-  color: rgba(255,255,255,0.7);
-  font-size: 28rpx;
-  text-decoration: underline;
+.switch-role-btn-hover { background: #fbeee7; }
+.srb-icon {
+  width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+  background: #b7502c; color: #ffffff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 700;
 }
+.srb-text {
+  flex: 1; min-width: 0;
+  font-size: 18px; font-weight: 700; color: #8f3a1e; line-height: 1.4;
+}
+.srb-arrow { font-size: 26px; color: #b7502c; flex-shrink: 0; }

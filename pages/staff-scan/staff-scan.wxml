@@ -2,7 +2,7 @@
 <page-nav title="扫码核销"></page-nav>
 
 <!--pages/staff-scan/staff-scan.wxml-->
-<view class="container" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">
+<view class="container" style="padding-top: 16rpx;">
   <view class="header">
     <text class="title">核销扫码</text>
   </view>

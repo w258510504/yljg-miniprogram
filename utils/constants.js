@@ -12,7 +12,8 @@ const EMERGENCY_NUMBERS = {
 };
 
 // 紧急呼叫使用须知与免责声明（2026-11-05 新增）
-// 首次发起紧急呼叫前必须阅读并确认；同时在《用户协议》type=sos 中作为正式条款展示。
+// 2026-11-11：全局只展示一次（首次注册后 / 首次打开紧急求助页兜底），关掉后不再弹；
+// 同时在《用户协议》type=sos 中作为正式条款长期可查。
 const SOS_DISCLAIMER_TITLE = '紧急呼叫使用须知与免责声明';
 
 const SOS_DISCLAIMER = [
@@ -26,7 +27,6 @@ const SOS_DISCLAIMER = [
   '八、公开电话（非紧急邻里互助）：附近可调度人员（门店员工、服务人员、守望者）如自愿公开个人电话，该号码仅用于非紧急的邻里互助联系（如日常咨询、陪诊预约、代买代购、问路等），其本人并非专业急救机构，更不能替代 120、110、119 等公共急救电话。紧急情况请直接拨打 120（急救）或 110（报警）。该电话由接单人员个人所有，平台仅提供信息展示，不对接听、响应及任何结果承担任何责任，亦不保证其接听。',
 ];
 
-// 语音说明音频路径（需自行录制后放入此目录；缺文件时点"听语音说明"会提示改用文字）
-const SOS_VOICE_SRC = '/assets/audio/sos-notice.mp3';
-
-module.exports = { SERVICE_PHONE, EMERGENCY_NUMBERS, SOS_DISCLAIMER_TITLE, SOS_DISCLAIMER, SOS_VOICE_SRC };
+// 2026-11-11：语音说明音频已整体删除（老吴反馈「一开始播放关都关不掉，让人反感」），
+// 声明只保留文字，弹层内 scroll-view 上下滚动阅读即可。
+module.exports = { SERVICE_PHONE, EMERGENCY_NUMBERS, SOS_DISCLAIMER_TITLE, SOS_DISCLAIMER };

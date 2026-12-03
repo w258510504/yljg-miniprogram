@@ -7,8 +7,10 @@
   <!-- 只读模式：查看评价 -->
   <block wx:if="{{readonly && review}}">
     <view class="review-display">
+      <!-- 2026-11-15 补充收口：page-nav 已在文档流占位，这里再叠 88rpx 会让整行星级下沉。
+           去掉后由 .review-display 的 30rpx 内边距统一控制，星级与评分数字保持同一基线。 -->
       <view class="stars-row">
-        <text wx:for="{{[1,2,3,4,5]}}" wx:key="*this" class="star {{getStarClass(item, review.rating, 0)}}" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">★</text>
+        <text wx:for="{{[1,2,3,4,5]}}" wx:key="*this" class="star {{displayStars[index]}}">★</text>
         <text class="rating-num">{{review.rating}}.0</text>
       </view>
       <view class="review-content-box">
@@ -33,7 +35,7 @@
         <text class="section-label">服务评分</text>
         <view class="stars-input" bindtouchmove="hoverRating" bindtouchend="leaveRating">
           <text wx:for="{{[1,2,3,4,5]}}" wx:key="*this" 
-                class="star {{getStarClass(item, rating, hoverRating)}}" 
+                class="star {{inputStars[index]}}" 
                 bindtap="setRating" data-star="{{item}}">★</text>
         </view>
         <text class="rating-hint">{{['','很差','较差','一般','满意','非常满意'][hoverRating || rating]}}</text>

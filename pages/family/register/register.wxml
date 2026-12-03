@@ -1,0 +1,122 @@
+<!-- pages/family/register/register.wxml -->
+<page-nav title="家属注册登录"></page-nav>
+<view class="container">
+  <view class="header-card">
+    <image class="header-icon-img" src="/images/icons/family_glyph_white.png" mode="aspectFit"/>
+    <view class="header-title">家属签署端</view>
+    <view class="header-desc">作为长者家属，注册后即可接收并签署养老服务电子合同。</view>
+  </view>
+
+  <view class="mode-tabs">
+    <view class="mode-tab {{mode === 'register' ? 'active' : ''}}" data-mode="register" bindtap="switchMode">注册</view>
+    <view class="mode-tab {{mode === 'login' ? 'active' : ''}}" data-mode="login" bindtap="switchMode">已注册？登录</view>
+  </view>
+
+  <!-- 登录表单 -->
+  <view class="form-card" wx:if="{{mode === 'login'}}">
+    <view class="form-title">家属登录</view>
+    <view class="form-item">
+      <text class="form-label"><text class="required">*</text> 手机号</text>
+      <input class="form-input" type="number" maxlength="11" placeholder="请输入手机号" value="{{loginForm.phone}}" bindinput="onLoginInput" data-field="phone" />
+    </view>
+    <view class="form-item">
+      <text class="form-label"><text class="required">*</text> 密码</text>
+      <input class="form-input" password placeholder="请输入密码" value="{{loginForm.password}}" bindinput="onLoginInput" data-field="password" />
+    </view>
+    <view class="btn-wrap"><button class="btn-submit" bindtap="doLogin" loading="{{loginSubmitting}}">登 录</button></view>
+  </view>
+
+  <!-- 注册表单（轻量：门店+老人信息+姓名+手机+密码+三协议） -->
+  <view class="form-card" wx:if="{{mode === 'register'}}">
+    <view class="form-title">家属注册（仅用于签署合同）</view>
+
+    <view class="inviter-banner" wx:if="{{inviterName}}">
+      🤝 由「{{inviterName}}」邀请加入{{storeName ? '「' + storeName + '」' : '本平台'}}，注册即自动绑定，无需填码
+    </view>
+    <view class="inviter-banner error" wx:if="{{inviteError}}">{{inviteError}}</view>
+
+    <view class="form-item" wx:if="{{!storeLocked}}">
+      <text class="form-label"><text class="required">*</text> 所属门店</text>
+      <picker mode="selector" range="{{stores}}" range-key="name" value="{{storeIndex}}" bindchange="onStoreChange" disabled="{{stores.length === 0}}">
+        <view class="form-input picker-value">{{stores.length ? (storeIndex >= 0 ? stores[storeIndex].name : '请选择门店') : '门店加载中...'}}</view>
+      </picker>
+    </view>
+    <view class="form-item" wx:if="{{storeLocked}}">
+      <text class="form-label"><text class="required">*</text> 所属门店</text>
+      <view class="form-input picker-value locked">{{storeName || (stores[storeIndex] ? stores[storeIndex].name : '')}}</view>
+    </view>
+    <view class="form-item">
+      <text class="form-label"><text class="required">*</text> 您的真实姓名</text>
+      <input class="form-input" placeholder="请输入您的真实姓名（签署方）" value="{{form.name}}" bindinput="onInput" data-field="name" />
+    </view>
+    <!-- 2026-11-11：被照护长辈姓名独立必填（父母/其他长辈/被监护人均可），供合同按姓名匹配推送 -->
+    <view class="form-item">
+      <text class="form-label"><text class="required">*</text> 被照护长辈姓名</text>
+      <input class="form-input" placeholder="请填写长辈真实姓名（父母/长辈/被监护人均可）" value="{{form.elder_name}}" bindinput="onInput" data-field="elder_name" />
+    </view>
+    <view class="form-item" style="padding-top:0">
+      <text style="font-size:24rpx;color:#8a725f;line-height:1.6">请填写长辈的真实姓名。机构给您发合同时会按这个姓名找到您，直接推送给您签署。</text>
+    </view>
+    <!-- 2026-11-11：父母姓名分别采集（可选补充），填了可提高合同匹配精度 -->
+    <view class="form-item">
+      <text class="form-label">父亲姓名</text>
+      <input class="form-input" placeholder="照护的是父亲才填（可留空）" value="{{form.father_name}}" bindinput="onInput" data-field="father_name" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">母亲姓名</text>
+      <input class="form-input" placeholder="照护的是母亲才填（可留空）" value="{{form.mother_name}}" bindinput="onInput" data-field="mother_name" />
+    </view>
+    <view class="form-item" style="padding-top:0">
+      <text style="font-size:24rpx;color:#8a725f;line-height:1.6">照护的是父母时建议填写对应姓名，机构发合同时匹配更准。</text>
+    </view>
+    <view class="form-item">
+      <text class="form-label"><text class="required">*</text> 与老人关系</text>
+      <picker mode="selector" range="{{relationOptions}}" value="{{relationIndex}}" bindchange="onRelationChange">
+        <view class="form-input picker-value">{{relationOptions[relationIndex]}}</view>
+      </picker>
+    </view>
+    <view class="form-item">
+      <text class="form-label"><text class="required">*</text> 手机号</text>
+      <input class="form-input" type="number" maxlength="11" placeholder="请输入手机号" value="{{form.phone}}" bindinput="onInput" data-field="phone" disabled="{{phoneWxAuthorized}}" />
+    </view>
+    <button class="wx-phone-btn" wx:if="{{!phoneWxAuthorized}}" open-type="getPhoneNumber" bindgetphonenumber="onWxGetPhone">📱 微信授权手机号（免填写）</button>
+    <view class="wx-phone-ok" wx:if="{{phoneWxAuthorized}}">✓ 已用微信授权手机号，无需填写</view>
+    <view class="form-item">
+      <text class="form-label"><text class="required">*</text> 登录密码</text>
+      <input class="form-input" password placeholder="请设置6位以上密码" value="{{form.password}}" bindinput="onInput" data-field="password" />
+    </view>
+    <view class="free-tip">首月免费体验；次月起可直推邀请 1 位家属注册，您与对方各延 1 个月免费，对方无需填码。</view>
+
+    <view class="agree-block">
+      <view class="agree-item" bindtap="toggleAgree" data-key="service">
+        <view class="agree-box {{agreements.service ? 'checked' : ''}}">{{agreements.service ? '✓' : ''}}</view>
+        <text class="agree-text" data-type="service" bindtap="openProtocol">《服务协议》</text>
+      </view>
+      <view class="agree-item" bindtap="toggleAgree" data-key="info_auth">
+        <view class="agree-box {{agreements.info_auth ? 'checked' : ''}}">{{agreements.info_auth ? '✓' : ''}}</view>
+        <text class="agree-text" data-type="info_auth" bindtap="openProtocol">《个人信息授权书》</text>
+      </view>
+      <view class="agree-item" bindtap="toggleAgree" data-key="privacy">
+        <view class="agree-box {{agreements.privacy ? 'checked' : ''}}">{{agreements.privacy ? '✓' : ''}}</view>
+        <text class="agree-text" data-type="privacy" bindtap="openProtocol">《隐私政策》</text>
+      </view>
+    </view>
+
+    <view class="btn-wrap"><button class="btn-submit" bindtap="submitApply" loading="{{submitting}}">注 册</button></view>
+    <view class="bottom-tip"><text>已有账号？</text><text class="tip-link" data-mode="login" bindtap="switchMode">去登录</text></view>
+  </view>
+
+  <!-- 协议弹窗 -->
+  <view wx:if="{{protocolModal.show}}" class="modal-mask" bindtap="closeProtocol">
+    <view class="modal-box" catchtap="stopPropagation">
+      <view class="modal-title">{{protocolModal.title}}</view>
+      <scroll-view scroll-y class="modal-scroll">
+        <view wx:for="{{protocolModal.sections}}" wx:key="subtitle" class="modal-sec">
+          <view class="modal-sub">{{item.subtitle}}</view>
+          <view class="modal-content">{{item.content}}</view>
+        </view>
+      </scroll-view>
+      <button class="btn-submit" bindtap="closeProtocol">我已知晓</button>
+    </view>
+  </view>
+</view>

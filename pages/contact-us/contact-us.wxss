@@ -1,11 +1,11 @@
 /* 导航栏样式 */
 .nav-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 
 .nav-content {
@@ -44,7 +44,7 @@
 /* pages/contact-us/contact-us.wxss */
 .container {
   min-height: 100vh;
-  background: linear-gradient(180deg, #fff5e6 0%, #fff8f0 40%, #fafbfc 100%);
+  background: var(--color-bg);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
   padding-bottom: 160px;
 }
@@ -138,7 +138,7 @@
 }
 
 .contact-label {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-text-muted);
   font-weight: 600;
   margin-bottom: 2px;
@@ -166,7 +166,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #f7fafc;
+  background: var(--color-bg);
 }
 
 .contact-arrow:active {
@@ -196,7 +196,7 @@
 }
 
 .tip-text {
-  font-size: 13px;
+  font-size: 14px;
   color: #8B6914;
   font-weight: 500;
   line-height: 1.6;

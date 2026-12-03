@@ -1,59 +1,97 @@
-/* ===== 银龄管家 v2.1 全局样式 - 精致适老化 ===== */
+/* ================================================================
+ * 银龄时光增辉 · 全局设计系统 v5.0（2026-11-14 第三轮：主色换暖 + 首页重排）
+ * 设计语言：暖白底 + 丹橘赭红主色 + 暖金点缀 + 纯白卡 + 极淡同色阴影
+ * 主色依据：老年人晶状体随年龄黄化，对蓝紫短波吸收增加、分辨力下降；
+ *   红/橙/黄长波最易辨认。原冷调藏青主色属蓝紫系，且是「高大上」套路色，
+ *   故整体换为暖色系丹橘赭红 #b7502c，SOS 保留更正的红 #d93a2b 以区分。
+ * 目标：适老化高可读 × 大厂级克制秩序，不暮气、不冷硬
+ * 原则：① 全站字号只四档 14/16/18/22，行高 1.6，字重仅 400/500/700
+ *       ② 8pt 间距网格；圆角 卡16/按钮12/标签8；点击区 ≥48dp
+ *       ③ 一屏一个主任务，彩色只用于状态；图标统一线性并带文字标签
+ * 换主色只需改本文件 --brand 系 4 个值 + --color-gradient-brand，一处生效全站
+ * ================================================================ */
 
-/* 字体系统 - 平衡可读性与美观 */
 page {
   --font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
 
-  /* 字号层级 */
-  --text-xs: 10px;    /* 辅助说明 */
-  --text-sm: 12px;    /* 次要文字 */
-  --text-md: 13px;    /* 正文 */
-  --text-base: 14px;  /* 标准正文 */
-  --text-lg: 15px;    /* 小标题 */
-  --text-xl: 17px;    /* 标题 */
-  --text-2xl: 20px;   /* 大标题 */
+  /* 字号层级：七档变量收敛为四档真实字号（变量名保留，旧引用不会失效）
+     14 辅助下限 / 16 正文下限 / 18 模块标题 / 22 页面主标题 */
+  --text-xs: 14px;    /* 辅助说明（原 12px → 适老化下限） */
+  --text-sm: 14px;    /* 次要文字 */
+  --text-md: 16px;    /* 正文 */
+  --text-base: 16px;  /* 标准正文 */
+  --text-lg: 18px;    /* 小标题 */
+  --text-xl: 18px;    /* 标题 */
+  --text-2xl: 22px;   /* 大标题 */
 
-  /* 颜色系统 */
-  --color-orange: #ff9500;
-  --color-orange-light: #ffb347;
-  --color-orange-bg: #fff5e6;
+  /* 行高与字重（排版统一） */
+  --line-height: 1.6;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
 
-  --color-blue: #42a5f5;
-  --color-blue-dark: #1e88e5;
-  --color-blue-bg: #e3f2fd;
+  /* ===== 品牌主色：丹橘赭红（暖、适老高辨识、有活力不暮气） ===== */
+  --brand: #b7502c;         /* 主色 */
+  --brand-mid: #d9764a;     /* 主色亮调（渐变浅端 / 强调） */
+  --brand-light: #fbeee7;   /* 主色浅底 */
+  --brand-deep: #8f3a1e;    /* 主色深 */
 
-  --color-green: #34c759;
-  --color-red: #ff3b30;
-  --color-purple: #a29bfe;
+  /* ===== 点缀色：暖金（与主色同暖调，过渡自然） ===== */
+  --gold: #c8963e;
+  --gold-light: #f4ecdc;
 
-  /* 文字颜色 */
-  --color-text-primary: #1a1a1a;
-  --color-text-secondary: #8e8e93;
-  --color-text-muted: #c7c7cc;
+  /* ===== 语义色 ===== */
+  --color-orange: #d9764a;      /* 主操作/强调 */
+  --color-orange-light: #e89a72;
+  --color-orange-bg: #fdf1ea;
+  --color-blue: #b7502c;        /* 旧蓝色变量统一收敛到暖主色 */
+  --color-blue-dark: #8f3a1e;
+  --color-blue-bg: #fbeee7;
+  --color-green: #2f7d5b;
+  --color-red: #d93a2b;         /* 紧急 SOS：更正的红，与主色拉开距离 */
+  --color-purple: #b7502c;      /* 旧紫色统一收敛到主色 */
+
+  /* 历史遗留：6 个页面引用了但从未定义的渐变变量，导致按钮背景透明。
+     这里补齐定义，统一收敛到品牌主色 / 暖金。 */
+  --color-gradient-blue: linear-gradient(160deg, #d9764a 0%, #b7502c 55%, #8f3a1e 100%);
+  --color-gradient-orange: linear-gradient(160deg, #c8963e 0%, #a9782c 100%);
+  /* 全站页面头部统一走这一条渐变（改主色只动这里） */
+  --color-gradient-brand: linear-gradient(160deg, #d9764a 0%, #b7502c 55%, #8f3a1e 100%);
+
+  /* ===== 中性色阶（暖调，对比度达标；禁用 #cbd5e0/#a0aec0/#999 等浅灰） ===== */
+  --color-text-primary: #2b2018;   /* 正文深暖墨，暖白底上对比 ≥ 7:1 */
+  --color-text-secondary: #6b5b4d; /* 辅助文字，对比 ≥ 4.5:1 */
+  --color-text-muted: #8b7d70;
   --color-text-white: #ffffff;
+  --color-bg: #faf8f4;             /* 暖白底：老人友好、不刺眼，不显冷硬 */
+  --color-card: #ffffff;           /* 纯白卡在暖白底上更清晰 */
+  --color-line: #e9e2d6;           /* 暖灰描边：让纯白卡在暖白底上有清晰轮廓 */
 
-  /* 间距 */
+  /* 间距（8pt 网格：卡内 16 / 卡间 12 / 组间 24） */
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-md: 12px;
   --spacing-lg: 16px;
-  --spacing-xl: 20px;
+  --spacing-xl: 24px;
 
-  /* 圆角 */
+  /* 圆角（卡 16 / 按钮 12 / 标签 8） */
   --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 16px;
 
-  /* 阴影 */
-  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 2px 10px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.08);
+  /* 点击区：视觉尺寸 ≠ 热区尺寸，热区最小 48dp */
+  --tap-min: 48px;
+
+  /* 阴影（极淡、同色相，禁止彩色厚边凸起） */
+  --shadow-sm: 0 2px 8px rgba(143, 58, 30, 0.05);
+  --shadow-md: 0 6px 20px rgba(143, 58, 30, 0.07);
+  --shadow-lg: 0 10px 32px rgba(143, 58, 30, 0.10);
 
   font-family: var(--font-family);
   font-size: var(--text-base);
   color: var(--color-text-primary);
-  background: #fafbfc;
+  background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -61,8 +99,71 @@ page {
 .container {
   min-height: 100vh;
   padding-bottom: calc(env(safe-area-inset-bottom) + 60px);
-  background: #fafbfc;
+  background: var(--color-bg);
 }
+
+/* ===== 品牌统一通用类（供各页直接复用，减少各写一套） ===== */
+.yl-card {
+  background: var(--color-card);
+  border-radius: var(--radius-lg);
+  border: 1rpx solid var(--color-line);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.yl-title { font-size: var(--text-xl); font-weight: 700; color: var(--color-text-primary); line-height: var(--line-height); }
+.yl-sub { font-size: var(--text-sm); color: var(--color-text-secondary); line-height: var(--line-height); }
+.yl-divider { height: 1rpx; background: var(--color-line); }
+
+/* 分组标题：一屏一个主任务，组间留 24px 节奏 */
+.yl-sec {
+  font-size: var(--text-lg); font-weight: 700;
+  color: var(--color-text-primary);
+  line-height: var(--line-height);
+  margin: var(--spacing-xl) 0 var(--spacing-sm);
+}
+
+/* 主 CTA：丹橘赭红实底、48dp 点击区、视觉克制 */
+.yl-cta {
+  min-height: var(--tap-min);
+  display: flex; align-items: center; gap: var(--spacing-md);
+  background: var(--brand); border-radius: var(--radius-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  box-sizing: border-box; color: var(--color-text-white);
+  font-size: var(--text-base); font-weight: 700;
+  line-height: var(--line-height);
+}
+.yl-cta::after { border: none; }
+
+/* 次要入口：白底细描边，仍保证 48dp 点击区 */
+.yl-secondary {
+  min-height: var(--tap-min);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--color-card); border: 1rpx solid var(--color-line);
+  border-radius: var(--radius-md); padding: var(--spacing-md) var(--spacing-lg);
+  box-sizing: border-box; font-size: var(--text-base); font-weight: 500;
+  color: var(--color-text-primary); line-height: var(--line-height);
+}
+
+/* 统一线性图标容器：全站同一尺寸，图标必须带文字标签 */
+.yl-icon-box {
+  width: 28px; height: 28px; border: 1.5px solid var(--brand);
+  border-radius: var(--radius-sm); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.yl-icon-img { width: 22px; height: 22px; }
+
+/* 通用列表行：48dp 起，箭头统一 */
+.yl-row {
+  min-height: var(--tap-min); display: flex; align-items: center;
+  gap: var(--spacing-md); padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--color-card); box-sizing: border-box;
+  border-bottom: 1rpx solid var(--color-line);
+}
+.yl-row:last-child { border-bottom: none; }
+.yl-row-arrow { font-size: 18px; color: var(--color-text-secondary); }
+
+/* 数字/金额对齐（避免行间跳动） */
+.yl-num { font-variant-numeric: tabular-nums; }
 
 /* ===== 页面导航栏 ===== */
 .page-header {
@@ -109,6 +210,7 @@ page {
 .card {
   background: #ffffff;
   border-radius: var(--radius-lg);
+  border: 1rpx solid var(--color-line);
   box-shadow: var(--shadow-md);
   overflow: hidden;
 }
@@ -136,17 +238,18 @@ page {
   font-weight: 600;
 }
 
-/* ===== 按钮样式 ===== */
+/* ===== 按钮样式（全站统一主色，去掉彩色厚边凸起） ===== */
 .btn-primary {
   width: 100%;
   padding: 14px;
   border: none;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   font-size: var(--text-base);
   font-weight: 700;
-  color: white;
+  color: #fff;
   text-align: center;
-  box-shadow: var(--shadow-md);
+  background: var(--brand);
+  box-shadow: 0 6px 16px rgba(143, 58, 30, 0.16);
 }
 
 .btn-primary::after {
@@ -250,13 +353,13 @@ page {
 
 .empty-btn {
   padding: 10px 32px;
-  background: linear-gradient(135deg, #ffb347, #ff9500);
-  color: white;
+  background: var(--brand);
+  color: #fff;
   font-size: var(--text-base);
   font-weight: 700;
   border: none;
-  border-radius: 22px;
-  box-shadow: 0 3px 12px rgba(255, 149, 0, 0.3);
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(143, 58, 30, 0.16);
 }
 
 .empty-btn::after {
@@ -317,3 +420,124 @@ page {
 .font-medium { font-weight: 500; }
 .font-semibold { font-weight: 600; }
 .font-bold { font-weight: 700; }
+
+
+/* ===== 排版统一：常见文字类统一行高 1.6 ===== */
+.menu-title, .menu-desc, .list-title, .list-desc, .section-title,
+.product-name, .product-desc, .service-name, .card-title, .form-label,
+.row-title, .row-sub, .grid-name, .pkg-name, .pkg-tag, .hello-sub {
+  line-height: var(--line-height);
+}
+
+/* ===== 历史 emoji 图标统一去色：全站一套中性图标观感（零结构改动）
+     只作用于图标类；文字类一律不加，避免降低正文对比度 ===== */
+.empty-icon, .form-label-icon, .grid-icon, .gc-icon, .info-icon, .action-icon,
+.observe-icon, .section-icon, .func-icon, .camera-btn, .contact-icon, .menu-icon,
+.upload-icon, .store-icon, .quick-icon, .sub-card-icon, .role-entry-icon, .gd-icon,
+.hero-icon, .family-btn-icon, .svc-icon, .cat-icon, .modal-rule-emoji, .stat-icon,
+.service-icon, .func-icon-wrap, .gc-emoji, .btn-wx-icon, .title-icon, .hint-icon,
+.pp-icon, .product-emoji, .empty-emoji, .nst-icon, .user-avatar {
+  filter: grayscale(1);
+  opacity: .82;
+}
+
+/* ================================================================
+ * 清爽活力主题 v6（2026-11-25）——只追加覆盖，不删上方任何规则
+ * 诉求：整体不闷、清爽有活力；适老化红线不动（字号 / 对比度 / 点击区）
+ * 手法：底色去灰转清亮、点缀色提饱和、阴影转冷调微彩、图标恢复彩色
+ * 主色仍守 #b7502c 系（提亮会掉白字对比度），活力靠底色与点缀撑
+ * 注：上方 grayscale(1) 组在下方被重新覆盖，见文件末尾
+ * ================================================================ */
+page {
+  /* 底色：由发灰暖白 #faf8f4 → 清亮冷白，一眼清爽 */
+  --color-bg: #f5f9fd;
+  --color-line: #dfe9f3;
+  /* 主色微提亮一档（守白字对比 ≥4.5），亮调端大幅提亮做活力渐变 */
+  --brand: #bd542e;
+  --brand-mid: #ee8a52;
+  --brand-light: #fff3ea;
+  --brand-deep: #97401f;
+  --color-orange: #e8783f;
+  --color-orange-light: #f4a56c;
+  --color-orange-bg: #fff4ec;
+  /* 点缀：暖金提亮、绿更鲜活、新增活力青蓝 */
+  --gold: #d99b2c;
+  --gold-light: #fbf3dc;
+  --color-green: #2a9c72;
+  --color-cyan: #0e9fb0;
+  /* 渐变提亮：头部不再压暗 */
+  --color-gradient-brand: linear-gradient(160deg, #f2a566 0%, #d9692f 52%, #ad4a22 100%);
+  --color-gradient-blue: linear-gradient(160deg, #2aa9bd 0%, #1b7f95 55%, #0f5d70 100%);
+  --color-gradient-orange: linear-gradient(160deg, #f0b152 0%, #d98a22 100%);
+  /* 阴影改冷调微彩，卡片"浮"在清爽底上 */
+  --shadow-sm: 0 2px 8px rgba(31, 92, 130, 0.07);
+  --shadow-md: 0 6px 20px rgba(31, 92, 130, 0.09);
+  --shadow-lg: 0 12px 34px rgba(31, 92, 130, 0.12);
+  background: var(--color-bg);
+}
+
+/* 图标恢复彩色：仅图标类，字号/正文/对比度全部不动 */
+.empty-icon, .form-label-icon, .grid-icon, .gc-icon, .info-icon, .action-icon,
+.observe-icon, .section-icon, .func-icon, .camera-btn, .contact-icon, .menu-icon,
+.upload-icon, .store-icon, .quick-icon, .sub-card-icon, .role-entry-icon, .gd-icon,
+.hero-icon, .family-btn-icon, .svc-icon, .cat-icon, .modal-rule-emoji, .stat-icon,
+.service-icon, .func-icon-wrap, .gc-emoji, .btn-wx-icon, .title-icon, .hint-icon,
+.pp-icon, .product-emoji, .empty-emoji, .nst-icon, .user-avatar {
+  filter: none;
+  opacity: 1;
+}
+
+/* 清爽底上的卡片：纯白 + 冷调微影，层次更清楚 */
+.yl-card, .card {
+  background: #ffffff;
+  box-shadow: var(--shadow-md);
+}
+
+/* ================================================================
+ * 鲜亮活力主题 v7（2026-11-25）——真提亮版
+ * 用户反馈 v6 仍暗淡：主色守暗赭红、SOS 深海蓝发沉。本版全面提亮。
+ * 手法：主色转明亮朱橘（白字靠浮雕阴影保对比）、新增青蓝/湖绿点缀、
+ *       金刚区图标五彩底、分区标题彩条；适老化字号/点击区一律不动。
+ * ================================================================ */
+page {
+  --color-bg: #f6faff;
+  --color-line: #e2ecf5;
+  --brand: #de5f1e;              /* 主色：暗赭红 → 明亮朱橘 */
+  --brand-mid: #ffa04d;          /* 渐变亮端大幅提亮 */
+  --brand-light: #fff2e7;
+  --brand-deep: #b8410d;         /* 渐变深端压住白字对比 */
+  --color-orange: #f2712c;
+  --color-orange-light: #ffb168;
+  --color-orange-bg: #fff5ec;
+  --gold: #e8a521;
+  --gold-light: #fdf5dc;
+  --color-green: #22ab74;
+  --color-cyan: #0eacc0;         /* 活力青：SOS 长条主色 */
+  --color-blue: #2f8fd6;
+  --color-gradient-brand: linear-gradient(158deg, #ffb25e 0%, #ff8534 30%, #e85f1c 64%, #c0430d 100%);
+  --color-gradient-blue: linear-gradient(155deg, #42cddf 0%, #12a3bd 44%, #0a7c98 100%);
+  --color-gradient-orange: linear-gradient(135deg, #ffd07a 0%, #f2961f 100%);
+  --shadow-sm: 0 2px 10px rgba(26, 105, 145, 0.09);
+  --shadow-md: 0 8px 24px rgba(26, 105, 145, 0.11);
+  --shadow-lg: 0 14px 38px rgba(26, 105, 145, 0.14);
+}
+
+/* 分区标题左侧彩色竖条：给页面节奏与活力，不改字号 */
+.yl-sec, .section-title {
+  position: relative;
+  padding-left: 22rpx;
+}
+.yl-sec::before, .section-title::before {
+  content: '';
+  position: absolute; left: 0; top: 50%;
+  width: 8rpx; height: 32rpx; margin-top: -16rpx;
+  border-radius: 6rpx;
+  background: linear-gradient(180deg, #ffb25e, #e85f1c);
+}
+
+/* 金刚区图标盒：五个功能各配一种柔和渐变底，页面一眼就活 */
+.grid-item:nth-child(1) .yl-icon-box { background: linear-gradient(145deg, #fff3e6, #ffd9b3); border-color: #ffc890; }
+.grid-item:nth-child(2) .yl-icon-box { background: linear-gradient(145deg, #e7f8fb, #bfeaf1); border-color: #9fdde8; }
+.grid-item:nth-child(3) .yl-icon-box { background: linear-gradient(145deg, #fff8e1, #ffe9a6); border-color: #f5d878; }
+.grid-item:nth-child(4) .yl-icon-box { background: linear-gradient(145deg, #ecf2ff, #cfe0fb); border-color: #b3cdf5; }
+.grid-item:nth-child(5) .yl-icon-box { background: linear-gradient(145deg, #eaf8f0, #c4edd6); border-color: #a3e0bf; }

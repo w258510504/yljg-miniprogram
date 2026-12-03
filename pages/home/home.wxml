@@ -1,232 +1,193 @@
-<!-- 首页 v3.2 - 蓝底淡雅 + 装饰 + 按下变色 -->
+<!-- 首页 v6.1 · 图片入口为主（2026-11-29 整合）
+     口径：以「欢享晚年」图片+文字卡为主入口；同一功能旧板块与图片卡并存时只留图片卡；
+     移除最早版本遗留旧板块（报平安大圆钮 / 我的积分大卡 / 金刚区 / 套餐横滑 / 身份工作台 / 更多服务折叠区）。
+     2026-11-29 二次整合：「社区活动」卡改为「获取积分」入口（进赚积分页看活动+分值+报名），
+     邻里互助是积分出口、功能保留，从图片卡解绑、移入「其他服务」。 -->
 <view class="page">
-  <!-- 背景装饰：光斑 + 斜线纹理 -->
-  <view class="deco deco-1"></view>
-  <view class="deco deco-2"></view>
-  <view class="deco deco-3"></view>
-  <view class="deco deco-lines"></view>
 
-  <!-- 问候 + 积分 -->
-  <view class="top">
-    <view class="greeting">
-      <view class="greeting-name">{{userInfo.name || '长辈您好'}}</view>
-      <view class="greeting-sub">愿您平安健康每一天</view>
-    </view>
-    <view class="points-pill">
-      <text class="points-num">{{points === '--' ? '--' : points}}</text>
-      <text class="points-label">积分</text>
-    </view>
-  </view>
-
-  <!-- 两个核心按钮（并排，按下变深色） -->
+  <!-- 品牌头 + 问候：真实社区照片头图（2026-11-29 按预览版面，复用包内 community.jpg） -->
   <view class="hero">
-    <view class="hero-btn signin" hover-class="hero-btn-hover-signin" hover-stay-time="80" bindtap="goPeaceSignin">
-      <view class="hero-icon">🕊️</view>
-      <view class="hero-title">平安签到</view>
-      <view class="hero-sub">报平安 +5积分</view>
-    </view>
-    <view class="hero-btn sos" hover-class="hero-btn-hover-sos" hover-stay-time="80" bindtap="goToSOS">
-      <view class="hero-icon hero-sos-icon">SOS</view>
-      <view class="hero-title">紧急求助</view>
-      <view class="hero-sub">长按呼救</view>
+    <image class="hero-img" src="/images/scenes/community-hall.jpg" mode="aspectFill"/>
+    <view class="hero-veil"></view>
+    <view class="hero-inner">
+      <view class="hd-brand"><view class="hd-mark"></view>银龄时光增辉</view>
+      <view class="hd-date">{{todayText}}</view>
+      <view class="hello-title" wx:if="{{isFamily}}">{{familyName}}，替爸妈挑服务</view>
+      <view class="hello-title" wx:elif="{{userInfo.name && userInfo.name !== '未登录' && userInfo.name !== '加载中...'}}">{{userInfo.name}}，早上好</view>
+      <view class="hello-title" wx:else>欢迎来到银龄时光</view>
+      <view class="hello-sub" wx:if="{{isFamily}}">{{familyTip}}</view>
+      <view class="hello-sub" wx:else>每天报一声平安，家人安心，还能攒积分</view>
     </view>
   </view>
 
-  <!-- 亲情守护：添加紧急联系人 / 邀请家人绑定 -->
-  <view class="family-card">
-    <view class="family-head">
-      <view class="family-title">亲情守护</view>
-      <view class="family-desc">求助时第一时间通知家人</view>
+  <!-- 今日平安签：老吴要求保留的首屏一键签到按钮（数据/样式/跳转全在，只补回 WXML） -->
+  <view class="peace-card" wx:if="{{!isFamily}}" hover-class="none">
+    <view class="peace-top">
+      <view class="peace-date">今日平安签 · {{todayText}}</view>
+      <view class="peace-badge" wx:if="{{todayPoints > 0}}">今日已领 {{todayPoints}} 分</view>
+      <view class="peace-badge" wx:else>每天一次</view>
     </view>
-    <view class="family-actions">
-      <view class="family-btn add" hover-class="family-btn-hover" hover-stay-time="80" bindtap="addContact">
-        <text class="family-btn-icon">＋</text>
-        <text>添加联系人</text>
+    <view class="peace-main">
+      <view class="peace-ring {{todayPoints > 0 ? 'done' : ''}}" bindtap="goPeaceSignin" hover-class="peace-ring-hover">
+        <view class="peace-ring-inner">
+          <image class="peace-icon" src="/images/icons/m_peace.png" mode="aspectFit"/>
+          <view class="peace-btn-text">{{todayPoints > 0 ? '已报平安' : '报平安'}}</view>
+        </view>
       </view>
-      <button class="family-btn invite" hover-class="family-btn-hover" hover-stay-time="80" open-type="share">
-        <text class="family-btn-icon">👨‍👩‍👧</text>
-        <text>邀请家人绑定</text>
+      <view class="peace-copy">
+        <view class="peace-title">{{todayPoints > 0 ? '今天已报平安' : '今天还没报平安'}}</view>
+        <view class="peace-sub">点一下，家人就放心了</view>
+        <view class="peace-award">
+          <text class="award-plus">+5</text>
+          <text class="award-unit">积分</text>
+          <text class="award-note">签到即得</text>
+        </view>
+      </view>
+    </view>
+    <view class="peace-foot" bindtap="goTimePassbook">
+      <text>积分可抵服务费，10 分抵 1 元</text>
+      <text class="peace-foot-more">看我的存折 ›</text>
+    </view>
+  </view>
+
+  <!-- 社区动态：邻居在干啥（只显示本店，无动态时整块不出现） -->
+  <view class="feed-block" wx:if="{{communityFeeds.length}}">
+    <view class="feed-head">
+      <view class="feed-title">邻居在干啥</view>
+      <view class="feed-more" bindtap="goCommunityFeed">全部动态 ›</view>
+    </view>
+    <view class="feed-card" wx:for="{{communityFeeds}}" wx:key="id" bindtap="goCommunityFeed">
+      <image wx:if="{{item.images[0]}}" class="feed-img" src="{{item.images[0]}}" mode="aspectFill"/>
+      <view class="feed-body">
+        <view class="feed-author">{{item.author}}</view>
+        <view class="feed-text">{{item.content}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ① 欢享晚年：图片+文字主入口，6 张卡一一对应 6 个功能 -->
+  <view class="yl-sec">欢享晚年</view>
+  <view class="scene-grid">
+    <!-- 主卡：获取积分（参加社区活动赚积分：可参加的活动 + 对应积分 + 获得条件 + 报名入口） -->
+    <view class="scene scene-hero" bindtap="goToPage" data-page="earn-points" hover-class="scene-hover">
+      <image class="scene-img" src="/images/scenes/community.jpg" mode="aspectFill"/>
+      <view class="scene-veil"></view>
+      <view class="scene-copy">
+        <view class="scene-hero-title">获取积分</view>
+        <view class="scene-hero-sub">签到、做任务、参加活动都能攒</view>
+      </view>
+    </view>
+    <!-- 错落区：左竖卡 + 右两张 -->
+    <view class="scene-row">
+      <view class="scene scene-tall" bindtap="goToPage" data-page="timebank" hover-class="scene-hover">
+        <image class="scene-img" src="/images/scenes/timebank.jpg" mode="aspectFill"/>
+        <view class="scene-veil"></view>
+        <view class="scene-copy"><view class="scene-title">时间银行</view><view class="scene-cap">搭把手，攒积分</view></view>
+      </view>
+      <view class="scene-col">
+        <view class="scene scene-short" bindtap="goPeaceSignin" hover-class="scene-hover">
+          <image class="scene-img" src="/images/scenes/peace.jpg" mode="aspectFill"/>
+          <view class="scene-veil"></view>
+          <view class="scene-copy"><view class="scene-title">平安签到</view><view class="scene-cap">报一声，家人放心</view></view>
+        </view>
+        <view class="scene scene-short" bindtap="goToPage" data-page="tasks" hover-class="scene-hover">
+          <image class="scene-img" src="/images/scenes/care-nail.jpg" mode="aspectFill"/>
+          <view class="scene-veil"></view>
+          <view class="scene-copy"><view class="scene-title">颐养到家</view><view class="scene-cap">上门照护，暖心</view></view>
+        </view>
+      </view>
+    </view>
+    <!-- 底部两张 -->
+    <view class="scene-row">
+      <view class="scene scene-half" bindtap="goCharity" hover-class="scene-hover">
+        <image class="scene-img" src="/images/scenes/care-feed.jpg" mode="aspectFill"/>
+        <view class="scene-veil"></view>
+        <view class="scene-copy"><view class="scene-title">邻里互助</view><view class="scene-cap">帮邻居，攒积分</view></view>
+      </view>
+      <view class="scene scene-half" bindtap="goToPage" data-page="nearby" hover-class="scene-hover">
+        <image class="scene-img" src="/images/scenes/store.jpg" mode="aspectFill"/>
+        <view class="scene-veil"></view>
+        <view class="scene-copy"><view class="scene-title">门店展示</view><view class="scene-cap">家门口的服务站</view></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ② 紧急求助：图片卡未覆盖的安全刚需，独立大红条保留 -->
+  <view class="sos-big" bindtap="goToSOS">
+    <view class="sos-big-round">SOS</view>
+    <view class="sos-big-body">
+      <view class="sos-big-title">紧急求助</view>
+      <view class="sos-big-sub">点进去，长按3秒呼叫家人和社区</view>
+    </view>
+    <view class="sos-big-arrow">›</view>
+  </view>
+
+  <!-- ③ 其他服务：只留图片卡没覆盖的入口，文字列表清晰不重复 -->
+  <view class="yl-sec">其他服务</view>
+  <view class="yl-card asset-card">
+    <block wx:if="{{!isFamily}}">
+      <view class="yl-row" bindtap="goInviteNeighbor">
+        <view class="yl-icon-box"><image class="yl-icon-img" src="/images/icons/m_timebank.png" mode="aspectFit"/></view>
+        <view class="row-body"><view class="row-title">邀请街坊赚积分</view><view class="row-sub">街坊加入各得 {{p.referral_register}} 分 · 他签约再得 {{p.referral_order}} 分</view></view>
+        <view class="yl-row-arrow">›</view>
+      </view>
+      <button class="yl-row invite-row" hover-class="func-hover" open-type="share">
+        <view class="yl-icon-box"><image class="yl-icon-img" src="/images/icons/ic_family.png" mode="aspectFit"/></view>
+        <view class="row-body"><view class="row-title">邀请家人绑定</view><view class="row-sub">家人可随时查看您的平安状态</view></view>
+        <view class="yl-row-arrow">›</view>
       </button>
+      <view class="yl-row" bindtap="addContact">
+        <view class="yl-icon-box"><image class="yl-icon-img" src="/images/icons/m_family.png" mode="aspectFit"/></view>
+        <view class="row-body"><view class="row-title">添加紧急联系人</view><view class="row-sub">求助时第一时间通知家人</view></view>
+        <view class="yl-row-arrow">›</view>
+      </view>
+      <view class="yl-row" bindtap="goToPage" data-page="partner">
+        <view class="yl-icon-box"><image class="yl-icon-img" src="/images/icons/m_partner.png" mode="aspectFit"/></view>
+        <view class="row-body"><view class="row-title">本地商家</view><view class="row-sub">家门口的实惠好店</view></view>
+        <view class="yl-row-arrow">›</view>
+      </view>
+      <view class="yl-row" bindtap="goPackages">
+        <view class="yl-icon-box"><image class="yl-icon-img" src="/images/icons/m_pkg.png" mode="aspectFit"/></view>
+        <view class="row-body"><view class="row-title">服务套餐</view><view class="row-sub">月卡权益到店选</view></view>
+        <view class="yl-row-arrow">›</view>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="yl-row" bindtap="goShopForParents">
+        <view class="yl-icon-box"><image class="yl-icon-img" src="/images/icons/ic_shop.png" mode="aspectFit"/></view>
+        <view class="row-body"><view class="row-title">替父母下单</view><view class="row-sub">选服务 · 逛商城 · 订单记在您名下</view></view>
+        <view class="yl-row-arrow">›</view>
+      </view>
+      <view class="yl-row" bindtap="goFamilyContracts">
+        <view class="yl-icon-box"><image class="yl-icon-img" src="/images/icons/m_contract.png" mode="aspectFit"/></view>
+        <view class="row-body"><view class="row-title">我的合同</view><view class="row-sub">查看并签署机构发来的服务合同</view></view>
+        <view class="yl-row-arrow">›</view>
+      </view>
+    </block>
+    <!-- 身份切换：家属 / 志愿者 / 社区（原「身份工作台」，收进这里） -->
+    <view class="yl-row" bindtap="toggleMore">
+      <view class="yl-icon-box"><image class="yl-icon-img" src="/images/icons/ic_volunteer.png" mode="aspectFit"/></view>
+      <view class="row-body"><view class="row-title">身份切换</view><view class="row-sub">家属 · 志愿者 · 社区</view></view>
+      <view class="yl-row-arrow">{{showMore ? '收起' : '展开'}}</view>
     </view>
-  </view>
-
-  <!-- 时间存折（核心卡片，带积分统计） -->
-  <view class="timebank-card" hover-class="card-hover" bindtap="goTimePassbook">
-    <view class="tb-icon">⏰</view>
-    <view class="tb-main">
-      <view class="tb-title">时间存折</view>
-      <view class="tb-desc">存下每一份爱心，兑换暖心好礼</view>
-    </view>
-    <view class="tb-stats">
-      <view class="tb-stat">
-        <text class="tb-num">{{points === '--' ? '0' : points}}</text>
-        <text class="tb-label">积分</text>
-      </view>
-      <view class="tb-divider"></view>
-      <view class="tb-stat">
-        <text class="tb-num">{{todayPoints || 0}}</text>
-        <text class="tb-label">今日</text>
-      </view>
-    </view>
-    <view class="tb-arrow">›</view>
-  </view>
-
-  <!-- 常用功能 -->
-  <view class="section">
-    <view class="section-title">常用功能</view>
-    <view class="func-grid">
-      <view class="func-item" hover-class="func-hover" bindtap="goToPage" data-page="market">
-        <view class="func-icon-wrap shop"><text class="func-icon">🛍️</text></view>
-        <view class="func-name">乐龄商城</view>
-      </view>
-      <view class="func-item" hover-class="func-hover" bindtap="goToPage" data-page="tasks">
-        <view class="func-icon-wrap care"><text class="func-icon">🏥</text></view>
-        <view class="func-name">颐养到家</view>
-      </view>
-      <view class="func-item" hover-class="func-hover" bindtap="goToPage" data-page="orders">
-        <view class="func-icon-wrap order"><text class="func-icon">📋</text></view>
-        <view class="func-name">我的订单</view>
-      </view>
-      <view class="func-item" hover-class="func-hover" bindtap="goToPage" data-page="stores">
-        <view class="func-icon-wrap store"><text class="func-icon">🏪</text></view>
-        <view class="func-name">附近门店</view>
-      </view>
-    </view>
-  </view>
-
-  <!-- 服务套餐入口：首页只做引流，完整方案在独立频道页 -->
-  <view class="section">
-    <view class="pkg-entry" bindtap="goToPage" data-page="packages">
-      <view class="pkg-entry-main">
-        <view class="pkg-entry-top">
-          <text class="pkg-entry-title">服务套餐 · 价格公示</text>
-          <text class="pkg-entry-tag">5 种方案</text>
-        </view>
-        <view class="pkg-entry-sub">按月 / 按年，服务内容与价格都摆明面上</view>
-        <view class="pkg-entry-hot">主推 365 会员卡 · 每天只要 1 块钱</view>
-      </view>
-      <text class="pkg-entry-arrow">›</text>
-    </view>
-  </view>
-
-  <!-- 更多服务（折叠区） -->
-  <view class="section">
-    <view class="more-toggle" bindtap="toggleMore">
-      <text class="more-title">更多服务</text>
-      <text class="more-arrow">{{showMore ? '收起 ▲' : '展开 ▼'}}</text>
-    </view>
-
     <block wx:if="{{showMore}}">
-      <!-- 银龄守护 8 分类 -->
-      <view class="guardian-block">
-        <view class="guardian-head">
-          <text class="guardian-name">❤️ 银龄守护</text>
-          <text class="guardian-badge">上门服务 · 全程陪伴</text>
-        </view>
-        <view class="guardian-grid">
-          <view class="gc-item" bindtap="goGuardianService" data-cat="companion">
-            <text class="gc-icon">🏥</text>
-            <text class="gc-name">上门服务</text>
-          </view>
-          <view class="gc-item" bindtap="goGuardianService" data-cat="visit">
-            <text class="gc-icon">🏠</text>
-            <text class="gc-name">上门探访</text>
-          </view>
-          <view class="gc-item" bindtap="goGuardianService" data-cat="nursing">
-            <text class="gc-icon">🏡</text>
-            <text class="gc-name">养老院咨询</text>
-          </view>
-          <view class="gc-item" bindtap="goGuardianService" data-cat="farm">
-            <text class="gc-icon">🌾</text>
-            <text class="gc-name">农活帮护</text>
-          </view>
-          <view class="gc-item" bindtap="goGuardianService" data-cat="birthday">
-            <text class="gc-icon">🎂</text>
-            <text class="gc-name">生日陪伴</text>
-          </view>
-          <view class="gc-item" bindtap="goGuardianService" data-cat="errand">
-            <text class="gc-icon">🛒</text>
-            <text class="gc-name">跑腿代劳</text>
-          </view>
-          <view class="gc-item" bindtap="goGuardianService" data-cat="renovation">
-            <text class="gc-icon">🔧</text>
-            <text class="gc-name">适老改造</text>
-          </view>
-          <view class="gc-item" bindtap="goGuardianService" data-cat="health">
-            <text class="gc-icon">📱</text>
-            <text class="gc-name">智能设备</text>
-          </view>
-        </view>
-        <view class="guardian-entry" bindtap="goGuardianRegister">
-          <text class="gd-icon">🛡️</text>
-          <text class="gd-text">成为银龄守望者 · 参与社区服务</text>
-          <text class="gd-arrow">›</text>
-        </view>
+      <view class="yl-row sub-row" bindtap="goCareHome" data-tab="5" data-role="child">
+        <view class="row-body"><view class="row-title">家属端</view><view class="row-sub">查看并签署服务合同</view></view>
+        <view class="yl-row-arrow">›</view>
       </view>
-
-      <!-- 其他功能 -->
-      <view class="func-grid">
-        <view class="func-item" hover-class="func-hover" bindtap="goHealthDevice">
-          <view class="func-icon-wrap device"><text class="func-icon">📱</text></view>
-          <view class="func-name">设备管理</view>
-        </view>
-        <view class="func-item" hover-class="func-hover" bindtap="goGuardian">
-          <view class="func-icon-wrap help"><text class="func-icon">❓</text></view>
-          <view class="func-name">帮助中心</view>
-        </view>
-        <view class="func-item" hover-class="func-hover" bindtap="goToSOS">
-          <view class="func-icon-wrap contact"><text class="func-icon">📞</text></view>
-          <view class="func-name">联系我们</view>
-        </view>
+      <view class="yl-row sub-row" bindtap="goCareHome" data-tab="3" data-role="volunteer">
+        <view class="row-body"><view class="row-title">志愿者</view><view class="row-sub">就近接求助，攒服务时长</view></view>
+        <view class="yl-row-arrow">›</view>
       </view>
-
-      <!-- 服务推荐（动态） -->
-      <view class="sub-block" wx:if="{{recommendedServices.length}}">
-        <view class="sub-title">🤝 服务推荐</view>
-        <scroll-view class="sub-scroll" scroll-x>
-          <view class="sub-card" wx:for="{{recommendedServices}}" wx:key="id" bindtap="goServiceDetail" data-id="{{item.id}}">
-            <view class="sub-card-icon">{{item.icon || '🤝'}}</view>
-            <view class="sub-card-name">{{item.name}}</view>
-            <view class="sub-card-price">{{item.price ? '¥' + item.price + '/次' : '咨询客服'}}</view>
-          </view>
-        </scroll-view>
-      </view>
-
-      <!-- 积分活动（动态） -->
-      <view class="sub-block" wx:if="{{pointsRules.length}}">
-        <view class="sub-title">🎯 积分活动</view>
-        <scroll-view class="sub-scroll" scroll-x>
-          <view class="sub-card" wx:for="{{pointsRules}}" wx:key="id" bindtap="showApplyModal" data-rule="{{item}}">
-            <view class="sub-card-icon">{{item.icon}}</view>
-            <view class="sub-card-name">{{item.name}}</view>
-            <view class="sub-card-price">{{item.points}}积分</view>
-          </view>
-        </scroll-view>
+      <view class="yl-row sub-row" bindtap="goCareHome" data-tab="4" data-role="community">
+        <view class="row-body"><view class="row-title">社区</view><view class="row-sub">片区关怀与活动管理</view></view>
+        <view class="yl-row-arrow">›</view>
       </view>
     </block>
   </view>
 
-  <!-- 悬浮紧急求助按钮（可拖动 + 半透明，位置跨页共享） -->
+  <!-- 悬浮组件：AI 陪伴「小暖」 + 悬浮紧急求助（老吴要求恢复，页内SOS大红条同时保留） -->
   <floating-sos></floating-sos>
-
-  <!-- 积分申请弹窗 -->
-  <view class="modal-mask" wx:if="{{showApplyModal}}" bindtap="closeApplyModal">
-    <view class="modal-content" catchtap="stopPropagation">
-      <view class="modal-title">申请积分</view>
-      <view class="modal-rule">
-        <text class="modal-rule-emoji">{{applyRule.icon}}</text>
-        <text class="modal-rule-name">{{applyRule.name}}</text>
-        <text class="modal-rule-points">+{{applyRule.points}}积分</text>
-      </view>
-      <textarea class="modal-textarea" placeholder="请描述您完成的活动内容..." value="{{applyRemark}}" bindinput="onRemarkInput"></textarea>
-      <view class="modal-image" bindtap="chooseImage">
-        <image wx:if="{{applyImage}}" src="{{applyImage}}" mode="aspectFill" class="preview-image"></image>
-        <text wx:else>+ 添加图片（选填）</text>
-      </view>
-      <view class="modal-buttons">
-        <view class="modal-btn cancel" bindtap="closeApplyModal">取消</view>
-        <view class="modal-btn confirm" bindtap="submitApply">提交申请</view>
-      </view>
-    </view>
-  </view>
+  <floating-companion wx:if="{{!isFamily}}"></floating-companion>
+  <sos-disclaimer id="sosDisclaimer"></sos-disclaimer>
 </view>

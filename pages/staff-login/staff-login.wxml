@@ -4,8 +4,8 @@
 
 <view class="container">
   <view class="header">
-    <view class="logo-wrap" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">
-      <image class="logo" src="/images/logo-sm.png" mode="aspectFit" />
+    <view class="logo-wrap" style="padding-top:16rpx;">
+      <image class="logo" src="/images/icons/m_staff.png" mode="aspectFit" />
     </view>
     <text class="app-name">银龄时光</text>
     <text class="app-slogan">员工登录</text>
@@ -40,8 +40,10 @@
     </view>
   </view>
 
-  <!-- 返回长者端 -->
-  <view class="switch-role" wx:if="{{!showBindTip}}">
-    <text bindtap="goBack">返回长者首页</text>
+  <!-- 返回长者端（2026-11-15：统一成明显大按钮） -->
+  <view class="switch-role-btn" wx:if="{{!showBindTip}}" bindtap="goBack" hover-class="switch-role-btn-hover">
+    <text class="srb-icon">⇄</text>
+    <text class="srb-text">返回长者首页</text>
+    <text class="srb-arrow">›</text>
   </view>
 </view>

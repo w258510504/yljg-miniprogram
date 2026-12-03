@@ -17,6 +17,9 @@ const STATUS_MAP = {
 const CANCELABLE = ['pending_pay', 'pending_assign', 'pending_grab', 'service_assigned'];
 
 Page({
+  // 空函数：弹窗面板阻止点击冒泡到遮罩层（2026-11-28 修复弹窗误触关闭）
+  noop() {},
+
   data: {
     id: 0,
     loading: true,

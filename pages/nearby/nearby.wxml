@@ -5,7 +5,7 @@
 <!--pages/nearby/nearby.wxml-->
 <view class="container">
   <!-- 搜索栏 -->
-  <view class="search-bar" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">
+  <view class="search-bar" style="padding-top:16rpx;">
     <input class="search-input" placeholder="搜索门店名称或地址" value="{{keyword}}" bindinput="onSearch" />
     <button class="search-btn" bindtap="onSearch">搜索</button>
   </view>
@@ -47,7 +47,7 @@
         <text class="store-address">{{item.address}}</text>
         <view class="store-meta">
           <text class="store-tags">{{item.tags}}</text>
-          <text class="store-phone" bindtap="callStore" data-phone="{{item.contact_phone}}">📞 联系</text>
+          <text class="store-phone" catchtap="callStore" data-phone="{{item.contact_phone}}">📞 联系</text>
         </view>
       </view>
     </view>
@@ -61,6 +61,10 @@
     <!-- 加载更多 -->
     <view class="load-more" wx:if="{{loading}}">
       <text>加载中...</text>
+    </view>
+    <!-- 2026-11-15：无更多时给提示，避免误以为还能加载 -->
+    <view class="load-more" wx:if="{{!loading && stores.length > 0 && !hasMore}}">
+      <text>没有更多了</text>
     </view>
   </scroll-view>
 </view>

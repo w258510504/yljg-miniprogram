@@ -17,6 +17,13 @@
     </view>
   </view>
 
+  <!-- 签到积分引导：门槛低 + 能抵扣 + 更多途径（醒目） -->
+  <view class="points-guide">
+    <view class="pg-row"><text class="pg-tag earn">超好赚</text><text class="pg-text">每天点一下报平安就 +5 分，不用报名、不花钱，天天都能领</text></view>
+    <view class="pg-row"><text class="pg-tag use">可抵扣</text><text class="pg-text">10 分抵 1 元，换米面油、抵上门照护费、兑服务套餐都能用</text></view>
+    <view class="pg-row"><text class="pg-tag more">赚更多</text><text class="pg-text">去时间存折参加社区活动、做好事申请积分，审核通过自动到账</text></view>
+  </view>
+
   <!-- 统计卡片 -->
   <view class="stats-row">
     <view class="stat-card">
@@ -55,6 +62,9 @@
     </view>
     <text class="action-arrow">›</text>
   </view>
+  <view class="points-guide">
+    <text class="guide-tag">🧾 积分用途：</text>10 积分 = 1 元，可换实物好物、抵扣上门照护服务、兑换会员套餐；想赚更多，去时间存折签到、参加活动、申请积分
+  </view>
 
   <!-- 紧急求助入口 -->
   <view class="card action-card" bindtap="goSOS">
@@ -75,4 +85,16 @@
   </view>
 
   <view class="safe-bottom"></view>
+
+  <!-- 签到成功积分到账弹窗：数字到账 + 去时间存折引导（方案第一阶段） -->
+  <view class="award-mask" wx:if="{{showAward}}" bindtap="closeAward">
+    <view class="award-panel" catchtap="noop">
+      <view class="award-coin">+{{awardPoints}}</view>
+      <view class="award-title">积分到账啦</view>
+      <view class="award-sub">已存入您的时间银行，攒够可换上门服务</view>
+      <view class="award-balance">现在共 <text class="award-num">{{awardTotal}}</text> 积分</view>
+      <view class="award-btn" bindtap="goPassbookFromAward">去时间存折看看 ›</view>
+      <view class="award-close" bindtap="closeAward">知道了</view>
+    </view>
+  </view>
 </view>

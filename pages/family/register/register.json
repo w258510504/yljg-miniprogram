@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "家属注册登录",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

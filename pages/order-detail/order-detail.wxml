@@ -5,7 +5,7 @@
 <!--pages/order-detail/order-detail.wxml-->
 <view class="container">
   <view class="loading" wx:if="{{loading}}">
-    <text style="padding-top: calc({{statusBarHeight}}px + 88rpx);">加载中...</text>
+    <text style="padding-top:16rpx;">加载中...</text>
   </view>
 
   <block wx:elif="{{order}}">
@@ -75,7 +75,7 @@
       <block wx:if="{{review}}">
         <view class="review-card">
           <view class="review-stars">
-            <text wx:for="{{[1,2,3,4,5]}}" wx:key="*this" class="star {{getStarClass(item, review.rating)}}">★</text>
+            <text wx:for="{{[1,2,3,4,5]}}" wx:key="*this" class="star {{reviewStars[index]}}">★</text>
           </view>
           <text class="review-content">{{review.content || '用户未填写评价内容'}}</text>
           <text class="review-time">{{review.created_at}}</text>

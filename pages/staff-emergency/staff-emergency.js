@@ -3,6 +3,9 @@ const api = require('../../utils/api');
 const app = getApp();
 
 Page({
+  // 空函数：弹窗面板阻止点击冒泡到遮罩层（2026-11-28 修复弹窗误触关闭）
+  noop() {},
+
   data: {
     pendingList: [],
     processingList: [],
@@ -14,6 +17,9 @@ Page({
     completeNote: '',
     submitting: false,
     boundOpenid: false,
+    // 2026-11-12：批量处理模式
+    batchMode: false,
+    selectedIds: [],
   },
 
   onLoad() {
@@ -110,9 +116,12 @@ Page({
         };
       });
 
+      // 2026-11-15 修复：WXML 不支持 selectedIds.indexOf() 调用，勾选态恒不显示。
+      // 改为按当前 selectedIds 给每条记录预计算 selected 布尔字段。
+      const sel = this.data.selectedIds || [];
       this.setData({
-        pendingList: list.filter(i => i.status === 0),
-        processingList: list.filter(i => i.status === 1),
+        pendingList: list.filter(i => i.status === 0).map(i => ({ ...i, selected: sel.indexOf(i.id) >= 0 })),
+        processingList: list.filter(i => i.status === 1).map(i => ({ ...i, selected: sel.indexOf(i.id) >= 0 })),
       });
     } catch (err) {
       // 拉取失败清空，绝不用假数据误导员工
@@ -274,6 +283,72 @@ Page({
     } catch (err) {
       wx.hideLoading();
       this.setData({ submitting: false });
+      wx.showToast({ title: (err && err.message) || '操作失败', icon: 'none' });
+    }
+  },
+
+  // ============ 批量处理（2026-11-12） ============
+  toggleBatchMode() {
+    const on = !this.data.batchMode;
+    // 关闭批量模式时清空勾选态，重开时列表项也必须是空心
+    this.setData({
+      batchMode: on,
+      selectedIds: [],
+      pendingList: this.data.pendingList.map(i => ({ ...i, selected: false })),
+      processingList: this.data.processingList.map(i => ({ ...i, selected: false })),
+    });
+  },
+  toggleSelect(e) {
+    const id = Number(e.currentTarget.dataset.id);
+    const sel = this.data.selectedIds.slice();
+    const i = sel.indexOf(id);
+    if (i >= 0) sel.splice(i, 1); else sel.push(id);
+    const isSelected = sel.indexOf(id) >= 0;
+    // 同步更新列表项的 selected，WXML 直接读 item.selected
+    this.setData({
+      selectedIds: sel,
+      pendingList: this.data.pendingList.map(it => it.id === id ? { ...it, selected: isSelected } : it),
+      processingList: this.data.processingList.map(it => it.id === id ? { ...it, selected: isSelected } : it),
+    });
+  },
+  async batchHandle(action, remark) {
+    const ids = this.data.selectedIds;
+    if (!ids.length) { wx.showToast({ title: '请先勾选求助', icon: 'none' }); return; }
+    wx.showLoading({ title: '处理中...' });
+    try {
+      await api.request({ url: '/api/emergency/batch-handle', method: 'POST', data: { ids, action, remark: remark || '' }, staffToken: true });
+      wx.hideLoading();
+      wx.showToast({ title: '已处理 ' + ids.length + ' 条', icon: 'success' });
+      this.setData({
+        selectedIds: [], batchMode: false,
+        pendingList: this.data.pendingList.map(i => ({ ...i, selected: false })),
+        processingList: this.data.processingList.map(i => ({ ...i, selected: false })),
+      });
+      this.loadEmergencyList();
+    } catch (err) {
+      wx.hideLoading();
+      wx.showToast({ title: (err && err.message) || '操作失败', icon: 'none' });
+    }
+  },
+  batchAccept() { this.batchHandle('accept'); },
+  batchResolve() { this.batchHandle('resolve', '批量结案'); },
+  batchFalse() { this.batchHandle('false_alarm', '批量误报'); },
+  async batchCleanup() {
+    const ids = this.data.selectedIds;
+    if (!ids.length) { wx.showToast({ title: '请先勾选已处理项', icon: 'none' }); return; }
+    wx.showLoading({ title: '清理中...' });
+    try {
+      await api.request({ url: '/api/emergency/cleanup', method: 'POST', data: { ids }, staffToken: true });
+      wx.hideLoading();
+      wx.showToast({ title: '已清理', icon: 'success' });
+      this.setData({
+        selectedIds: [], batchMode: false,
+        pendingList: this.data.pendingList.map(i => ({ ...i, selected: false })),
+        processingList: this.data.processingList.map(i => ({ ...i, selected: false })),
+      });
+      this.loadEmergencyList();
+    } catch (err) {
+      wx.hideLoading();
       wx.showToast({ title: (err && err.message) || '操作失败', icon: 'none' });
     }
   },

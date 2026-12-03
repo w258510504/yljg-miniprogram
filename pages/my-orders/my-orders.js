@@ -1,8 +1,13 @@
 // pages/my-orders/my-orders.js
 const api = require('../../utils/api');
+const identity = require('../../utils/identity');
 
 Page({
   data: {
+    // 2026-11-27：两种视图——我的订单（原逻辑）/ 服务进展（家属跟踪所有服务人员订单）
+    viewMode: 'orders',
+    progressList: [],
+    progressLoading: false,
     currentTab: 'all',
     tabs: [
       { key: 'all', label: '全部' },
@@ -23,7 +28,8 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadOrders().then(() => {
+    const done = this.data.viewMode === 'progress' ? this.loadProgress() : this.loadOrders();
+    Promise.resolve(done).then(() => {
       wx.stopPullDownRefresh();
     });
   },
@@ -33,7 +39,20 @@ Page({
     this.setData({ loading: true });
     try {
       const status = this.data.currentTab === 'all' ? '' : this.data.currentTab;
-      const res = await api.request({ url: `/api/order/list?status=${status}`, method: 'GET' });
+      // 2026-11-15 修复：两条家属入口不能串到长者 token。
+      // ① 家属签署端（guardian_token + account_type=family）→ 带 guardianToken
+      // ② 登录 Tab（careToken + user_type=child）→ 带 careToken
+      // ③ 都不匹配才是长者本人，用默认 token
+      const care = api.getCareInfo();
+      const family = api.getFamilyIdentity();
+      const opts = { url: `/api/order/list?status=${status}`, method: 'GET' };
+      const hasGuardianToken = !!wx.getStorageSync('guardian_token');
+      if (family && hasGuardianToken) {
+        opts.guardianToken = true;
+      } else if (api.checkCareLogin() && care && care.user_type === 'child') {
+        opts.careToken = true;
+      }
+      const res = await api.request(opts);
       const list = (res && res.list) || (res && res.orders) || res || [];
       const orders = list.map(o => ({
         id: o.id,
@@ -54,7 +73,11 @@ Page({
       this.setData({ orders: filtered, loading: false });
     } catch (err) {
       console.error('加载订单失败:', err);
-      this.loadFallbackData();
+      // 2026-11-15：接口异常一律显示空态，不再灌演示订单冒充真实订单。
+      // 旧逻辑只有家属身份走空态，其余身份遇到 500 会启用演示订单降级，
+      // 造出「上门助洁 / 家政保洁」等 4 条假订单，审核与对账都有风险。
+      this.setData({ orders: [], loading: false });
+      wx.showToast({ title: '订单暂时加载失败，请稍后重试', icon: 'none' });
     }
   },
 
@@ -104,36 +127,59 @@ Page({
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   },
 
-  // ===== 降级数据 =====
-  loadFallbackData() {
-    const orders = [
-      {
-        id: '1', orderNo: 'DD20260627001', serviceName: '上门助洁服务',
-        serviceDesc: '专业保洁人员上门打扫', serviceIcon: '🧹',
-        amount: '¥68.00', points: 680, status: 'pending', statusText: '待服务',
-        createTime: '2026-06-27 10:30', reviewed: false, canCancel: true,
-      },
-      {
-        id: '3', orderNo: 'DD20260620003', serviceName: '家政保洁服务',
-        serviceDesc: '深度打扫，3小时', serviceIcon: '🧹',
-        amount: '¥128.00', points: 1280, status: 'completed', statusText: '已完成',
-        createTime: '2026-06-20 09:00', reviewed: false, canCancel: false,
-      },
-      {
-        id: '4', orderNo: 'DD20260618004', serviceName: '爱心陪伴服务',
-        serviceDesc: '志愿者上门陪伴聊天', serviceIcon: '💬',
-        amount: '¥0.00', points: 0, status: 'completed', statusText: '已完成',
-        createTime: '2026-06-18 15:00', reviewed: true, canCancel: false,
-      },
-      {
-        id: '5', orderNo: 'DD20260615005', serviceName: '营养配餐服务',
-        serviceDesc: '午餐配送+营养搭配', serviceIcon: '🍱',
-        amount: '¥38.00', points: 380, status: 'cancelled', statusText: '已取消',
-        createTime: '2026-06-15 11:00', reviewed: false, canCancel: false,
-      },
-    ];
-    const filtered = this.filterOrders(orders, this.data.currentTab);
-    this.setData({ orders: filtered, loading: false });
+  // ===== 视图切换：我的订单 / 服务进展 =====
+  onSwitchView(e) {
+    const mode = e.currentTarget.dataset.mode;
+    if (mode === this.data.viewMode) return;
+    this.setData({ viewMode: mode });
+    if (mode === 'progress') this.loadProgress();
+    else this.loadOrders();
+  },
+
+  // ===== 服务进展：聚合门店员工打卡 + 守望者服务订单 =====
+  async loadProgress() {
+    this.setData({ progressLoading: true });
+    try {
+      // 与订单列表同口径按身份选 token：家属 guardian_token / careToken / 长者默认
+      const family = api.getFamilyIdentity();
+      const care = api.getCareInfo();
+      const opts = { url: '/api/guardian/family-progress?limit=50', method: 'GET' };
+      const hasGuardianToken = !!wx.getStorageSync('guardian_token');
+      if (family && hasGuardianToken) opts.guardianToken = true;
+      else if (api.checkCareLogin() && care && (care.user_type === 'child' || care.user_type === 'elder')) opts.careToken = true;
+      const res = await api.request(opts);
+      const list = (res && res.list) || [];
+      const srcLabel = { staff: '门店上门服务', guardian: '守望者服务' };
+      const progressList = list.map((o) => {
+        const checkIn = o.check_in_at ? this.formatTime(o.check_in_at) : '';
+        const checkOut = o.check_out_at ? this.formatTime(o.check_out_at) : '';
+        const planned = o.scheduled_at ? this.formatTime(o.scheduled_at) : '';
+        const steps = [];
+        steps.push({ label: '服务安排', time: planned || this.formatTime(o.created_at), done: !!planned || !!o.created_at });
+        steps.push({ label: '上门签到', time: checkIn, done: !!o.check_in_at });
+        steps.push({ label: '服务签退', time: checkOut, done: !!o.check_out_at });
+        const isDone = ['done', 'completed', 'verified', 'pending_check'].includes(String(o.status || '').toLowerCase());
+        steps.push({ label: isDone ? '服务完成' : '进行中', time: '', done: isDone });
+        const statusText = {
+          pending: '待服务', accepted: '已接单', serving: '服务中', done: '已完成',
+          service_assigned: '已派单', service_start: '服务中', pending_check: '待验收', completed: '已完成', cancelled: '已取消',
+        }[o.status] || (o.status || '进行中');
+        return Object.assign({}, o, {
+          srcLabel: srcLabel[o.source] || '服务订单',
+          statusText,
+          steps,
+          serviceName: o.service_name || '服务订单',
+          orderNo: o.order_no || '',
+          serviceItemsText: Array.isArray(o.service_items) ? o.service_items.join('、') : (o.service_items ? String(o.service_items) : ''),
+          timeText: checkIn || planned || this.formatTime(o.created_at),
+        });
+      });
+      this.setData({ progressList, progressLoading: false });
+    } catch (err) {
+      console.error('加载服务进展失败:', err);
+      this.setData({ progressList: [], progressLoading: false });
+      wx.showToast({ title: '服务进展暂时加载失败', icon: 'none' });
+    }
   },
 
   // ===== 切换Tab =====
@@ -144,7 +190,14 @@ Page({
   },
 
   goBack() {
-    wx.navigateBack({ delta: 1, fail: () => wx.switchTab({ url: '/pages/home/home' }) });
+    wx.navigateBack({ delta: 1, fail: () => identity.safeBack(1) });
+  },
+
+  // ===== 查看守望者服务详情（服务进展卡片） =====
+  goProgressDetail(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) return;
+    wx.navigateTo({ url: '/pages/guardian-order-detail/guardian-order-detail?id=' + id });
   },
 
   // ===== 查看订单详情 =====
@@ -172,10 +225,12 @@ Page({
   async doCancelOrder(orderId) {
     wx.showLoading({ title: '取消中...' });
     try {
-      await api.request({
+      // 2026-11-17 修复 F：列表已按家属/长者身份选 token，取消操作此前写死默认长者 token，
+      // 家属点取消必 401。改为与列表一致，按当前身份选 token。
+      await api.request(Object.assign({
         url: `/api/order/${orderId}/cancel`,
         method: 'POST'
-      });
+      }, api.pickToken()));
       wx.hideLoading();
       wx.showToast({ title: '订单已取消', icon: 'success' });
       this.loadOrders();
@@ -195,7 +250,8 @@ Page({
   onReOrder(e) {
     wx.showToast({ title: '正在跳转...', icon: 'none' });
     setTimeout(() => {
-      wx.switchTab({ url: '/pages/home/home' });
+      // 长者回首页，其他身份回「我的」，避免非长者被丢到长者首页
+      wx.switchTab({ url: identity.homeTabForRole() });
     }, 500);
   },
 });

@@ -1,11 +1,11 @@
 /* 导航栏样式 */
 .nav-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 
 .nav-content {
@@ -44,7 +44,7 @@
 /* pages/device-manage/device-manage.wxss */
 .container {
   min-height: 100vh;
-  background: #fafbfc;
+  background: var(--color-bg);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
 }
 
@@ -100,7 +100,7 @@
 }
 
 .overview-desc {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-secondary);
   font-weight: 500;
 }
@@ -150,7 +150,7 @@
 }
 
 .device-main:active {
-  background: #f7fafc;
+  background: var(--color-bg);
 }
 
 .device-icon {
@@ -178,21 +178,21 @@
 }
 
 .device-model {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-text-muted);
   font-weight: 500;
   margin-bottom: 2px;
 }
 
 .device-type {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-secondary);
   font-weight: 600;
   margin-bottom: 2px;
 }
 
 .device-sync {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-text-muted);
   font-weight: 500;
 }
@@ -220,7 +220,7 @@
 }
 
 .status-text {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--color-text-muted);
 }
@@ -233,7 +233,7 @@
 }
 
 .action-btn {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
   border: none;
   border-radius: 20px;

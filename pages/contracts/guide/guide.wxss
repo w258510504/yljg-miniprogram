@@ -1,0 +1,64 @@
+.guide-page { padding: 24rpx 28rpx 60rpx; background: #f7f3ee; min-height: 100vh; box-sizing: border-box; }
+.lead { font-size: 30rpx; font-weight: 700; color: #3a2a1a; margin: 12rpx 0 24rpx; }
+
+/* 示例合同纸 */
+.paper {
+  position: relative;
+  background: #fff;
+  border: 1rpx solid #e8ddcc;
+  border-radius: 16rpx;
+  padding: 64rpx 32rpx 32rpx;
+  box-shadow: 0 6rpx 18rpx rgba(120, 90, 50, 0.08);
+}
+.paper-badge {
+  position: absolute; top: 16rpx; right: 16rpx;
+  font-size: 20rpx; color: #b8860b; background: #fff3d6;
+  border: 1rpx solid #f0c36d; border-radius: 8rpx; padding: 4rpx 12rpx;
+}
+.paper-title { text-align: center; font-size: 32rpx; font-weight: 800; color: #3a2a1a; margin-bottom: 28rpx; }
+.paper-line { height: 18rpx; background: #efe7da; border-radius: 6rpx; margin: 16rpx 0; }
+.paper-line.short { width: 60%; }
+
+.mark-box.sign {
+  margin-top: 32rpx; padding: 22rpx; border: 2rpx dashed #ff7a45; border-radius: 14rpx; background: #fff8f3;
+}
+.mark-tag {
+  display: inline-block; font-size: 22rpx; font-weight: 700; color: #fff;
+  background: #ff7a45; border-radius: 8rpx; padding: 4rpx 14rpx;
+}
+.mark-tag.dark { background: #b44708; }
+.sign-placeholder {
+  margin: 16rpx 0 10rpx; text-align: center; color: #c98a5e; font-size: 26rpx;
+  border-bottom: 2rpx solid #ff7a45; padding-bottom: 10rpx;
+}
+.mark-tip { font-size: 22rpx; color: #8a725f; line-height: 1.5; }
+
+.seal-zone {
+  margin-top: 28rpx; display: flex; flex-direction: column; align-items: center; gap: 10rpx;
+}
+.seal-circle {
+  width: 150rpx; height: 150rpx; border-radius: 50%;
+  border: 4rpx solid #c0392b; color: #c0392b; font-size: 24rpx; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.3;
+  background: rgba(192, 57, 43, 0.04);
+}
+
+/* 步骤 */
+.steps { margin-top: 32rpx; display: flex; flex-direction: column; gap: 18rpx; }
+.step { display: flex; gap: 18rpx; align-items: flex-start; }
+.num {
+  flex: 0 0 48rpx; width: 48rpx; height: 48rpx; border-radius: 50%;
+  background: #ff7a45; color: #fff; font-size: 28rpx; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.step-body { flex: 1; }
+.step-t { font-size: 28rpx; font-weight: 700; color: #3a2a1a; margin-bottom: 4rpx; }
+.step-d { font-size: 24rpx; color: #6b5a48; line-height: 1.6; }
+
+.note {
+  margin-top: 28rpx; font-size: 23rpx; color: #b44708; background: #fff3e6;
+  border: 1rpx solid #ffd9b3; border-radius: 12rpx; padding: 18rpx 20rpx; line-height: 1.6;
+}
+.btn-back {
+  margin-top: 32rpx; background: #ff7a45; color: #fff; border-radius: 40rpx; font-size: 28rpx;
+}

@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "本地合作商家",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "light",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

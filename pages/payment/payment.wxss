@@ -130,7 +130,7 @@
 
 .result-desc {
   font-size: 28rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   display: block;
   margin-bottom: 40rpx;
 }

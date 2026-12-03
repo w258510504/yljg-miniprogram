@@ -1,4 +1,5 @@
 const ledgerDB = require('../../utils/ledger-db');
+const cameraPerm = require('../../utils/camera-permission');
 
 Page({
   data: {
@@ -24,28 +25,36 @@ Page({
     });
   },
 
-  // 拍照
+  // 拍照（2026-11-25 华为机修复：接入权限引导 + 相机失败可退回相册）
   takePhoto() {
     var that = this;
-    wx.chooseMedia({
+    cameraPerm.chooseMedia({
       count: 1,
       mediaType: ['image'],
-      sourceType: ['camera'],
+      // 不再写死相机：相机被系统关掉时，微信会退回让用户选相册，不至于卡死
+      sourceType: ['camera', 'album'],
       sizeType: ['compressed'],
+      camera: 'back',
       success: function(res) {
         var path = res.tempFiles[0].tempFilePath;
         that.setData({ photoPath: path });
         that.compressImage(path).then(function(compressedPath) {
           that._doOcr(compressedPath);
         });
+      },
+      onCancel: function() {
+        // 用户主动取消，静默
+      },
+      fail: function() {
+        wx.showToast({ title: '打不开相机，可试着从相册选', icon: 'none' });
       }
     });
   },
 
-  // 从相册选择
+  // 从相册选择（接入权限引导）
   choosePhoto() {
     var that = this;
-    wx.chooseMedia({
+    cameraPerm.chooseMedia({
       count: 1,
       mediaType: ['image'],
       sourceType: ['album'],
@@ -56,6 +65,9 @@ Page({
         that.compressImage(path).then(function(compressedPath) {
           that._doOcr(compressedPath);
         });
+      },
+      fail: function() {
+        wx.showToast({ title: '打不开相册，请检查权限', icon: 'none' });
       }
     });
   },

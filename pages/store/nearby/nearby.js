@@ -87,6 +87,8 @@ Page({
         markers,
         loading: false,
       });
+      // 叠加附近待命人员（员工/守望者/志愿者）实时位置图标
+      this.loadDutyPeople(lat, lng, markers);
     } catch (err) {
       console.error('加载附近门店失败:', err);
       // 不再用假门店数据兜底，明确提示用户
@@ -98,6 +100,44 @@ Page({
         loading: false,
       });
       wx.showToast({ title: '附近门店加载失败，请稍后重试', icon: 'none' });
+    }
+  },
+
+  // 叠加附近待命人员实时位置图标（员工/守望者/志愿者）
+  // 数据来自 /api/location/realtime（已按门店隔离），只在 5km 内展示，避免全图干扰
+  async loadDutyPeople(lat, lng, baseMarkers) {
+    try {
+      const list = await api.getRealtimeLocations();
+      const points = Array.isArray(list) ? list : ((list && list.list) || []);
+      const ROLE_LABEL = { staff: '工作人员', worker: '护工', guardian: '银龄守望者', volunteer: '志愿者', community: '社区' };
+      const dutyMarkers = points
+        .filter(p => p && ['staff', 'worker', 'guardian', 'volunteer', 'community'].indexOf(p.role) >= 0
+          && p.lat != null && p.lng != null && !isNaN(Number(p.lat)) && !isNaN(Number(p.lng)))
+        .map((p, i) => {
+          const plat = Number(p.lat), plng = Number(p.lng);
+          // 简易球面距离（米），5km 外不画
+          const dLat = (plat - lat) * 111320;
+          const dLng = (plng - lng) * 111320 * Math.cos(lat * Math.PI / 180);
+          if (Math.sqrt(dLat * dLat + dLng * dLng) > 5000) return null;
+          return {
+            id: 100000 + (Number(p.user_id) || i),
+            latitude: plat,
+            longitude: plng,
+            title: ROLE_LABEL[p.role] || '待命人员',
+            width: 32,
+            height: 32,
+            iconPath: '/images/icons/m_staff.png',
+            callout: {
+              content: (ROLE_LABEL[p.role] || '待命人员') + '\n● 待命中',
+              padding: 8, borderRadius: 6, bgColor: '#2e86de', color: '#fff', fontSize: 12, display: 'ALWAYS',
+            },
+          };
+        })
+        .filter(Boolean);
+      this.setData({ markers: baseMarkers.concat(dutyMarkers), dutyCount: dutyMarkers.length });
+    } catch (e) {
+      // 待命图标是增强项，失败不影响门店地图主功能
+      console.warn('加载待命人员失败', e);
     }
   },
 

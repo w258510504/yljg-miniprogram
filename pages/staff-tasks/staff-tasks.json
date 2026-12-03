@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "服务工单",
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav",
+    "service-items-picker": "/components/service-items-picker/service-items-picker"
+  }
+}

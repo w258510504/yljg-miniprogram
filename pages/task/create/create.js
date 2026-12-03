@@ -8,6 +8,7 @@ Page({
     // 服务信息（从上一个页面传入）
     serviceType: '',
     serviceName: '',
+    serviceId: '',
     lat: '',
     lng: '',
 
@@ -35,10 +36,11 @@ Page({
   onLoad(options) {
     var systemInfo = wx.getSystemInfoSync();
     this.setData({ statusBarHeight: systemInfo.statusBarHeight || 20 });
-    const { serviceType, serviceName, lat, lng } = options;
+    const { serviceType, serviceName, lat, lng, service_id, serviceId } = options;
     this.setData({
       serviceType: serviceType || '',
       serviceName: serviceName || '',
+      serviceId: service_id || serviceId || '',
       lat: lat || '',
       lng: lng || '',
     });
@@ -58,6 +60,9 @@ Page({
           lat: res.latitude,
           lng: res.longitude,
         });
+        // 2026-11-15 修复：定位成功后才拿到坐标，必须在这里重新加载护工列表，
+        // 否则 onLoad 同步那次因 lat/lng 为空直接 return，列表永远空。
+        this.loadCaregivers();
       },
       fail: () => {
         // 定位失败不影响表单
@@ -75,6 +80,8 @@ Page({
           lng: res.longitude,
           userLocation: { lat: res.latitude, lng: res.longitude },
         });
+        // 手选地址后按新坐标刷新附近护工
+        this.loadCaregivers();
       },
     });
   },
@@ -167,11 +174,12 @@ Page({
     if (this.data.submitting) return;
     if (!this.validate()) return;
 
-    const { serviceType, serviceName, address, contactName, contactPhone, lat, lng, appointmentDate, appointmentTime, remark, selectedCaregiver } = this.data;
+    const { serviceType, serviceName, serviceId, address, contactName, contactPhone, lat, lng, appointmentDate, appointmentTime, remark, selectedCaregiver } = this.data;
 
     const appointmentDatetime = `${appointmentDate} ${appointmentTime}:00`;
 
     const taskData = {
+      service_id: serviceId || '',
       service_type: serviceType || 'other',
       service_name: serviceName || '综合服务',
       address,

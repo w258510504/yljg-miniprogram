@@ -156,7 +156,7 @@
 
 <!-- 评价弹窗 -->
 <view class="review-mask" wx:if="{{showReview}}" bindtap="closeReview">
-  <view class="review-panel" catchtap="">
+  <view class="review-panel" catchtap="noop">
     <view class="rv-title">评价这次服务</view>
     <view class="rv-sub">{{order.serviceName}} · {{order.guardianName || '陪诊师'}}</view>
 

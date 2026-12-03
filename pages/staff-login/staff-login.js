@@ -28,24 +28,9 @@ Page({
       this.setData({ loading: false });
       wx.redirectTo({ url: '/pages/staff-home/staff-home' });
     }).catch(err => {
-      // 后端不可用时，使用 mock 登录（本地预览用）
-      const mockUser = {
-        id: 100,
-        name: username === 'admin' ? '管理员' : '员工' + username,
-        phone: username,
-        accountRole: username === 'admin' ? 'admin' : 'staff',
-        storeId: 1,
-        storeName: '银龄管家朝阳店',
-        role: 'store_admin',
-      };
-      wx.setStorageSync(api.STAFF_TOKEN_KEY, 'mock-staff-token-123');
-      wx.setStorageSync(api.STAFF_USER_KEY, mockUser);
-      app.globalData.isStaff = true;
+      // 不再用本地假账号兜底：后端不通时明确报错，避免真机带着无效 token 进员工端看到假门店
       this.setData({ loading: false });
-      wx.showToast({ title: '登录成功（预览模式）', icon: 'none' });
-      setTimeout(() => {
-        wx.redirectTo({ url: '/pages/staff-home/staff-home' });
-      }, 800);
+      wx.showToast({ title: '登录失败，请检查账号密码', icon: 'none' });
     });
   },
 

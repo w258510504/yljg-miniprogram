@@ -1,12 +1,7 @@
-/* ===== 乐龄商城 v2.1 - 精致适老化 ===== */
+/* ===== 乐龄商城 v3.0 - 品牌统一（2026-11-14 第一轮） ===== */
 
 page {
-  background:
-    radial-gradient(circle at 82% 6%, rgba(120,160,240,0.22), rgba(120,160,240,0) 42%),
-    radial-gradient(circle at 8% 28%, rgba(120,160,240,0.15), rgba(120,160,240,0) 40%),
-    radial-gradient(circle at 76% 82%, rgba(160,190,255,0.18), rgba(160,190,255,0) 42%),
-    repeating-linear-gradient(115deg, rgba(255,255,255,0.06) 0 4rpx, transparent 4rpx 36rpx),
-    linear-gradient(180deg, #cfdffa 0%, #e4edfc 45%, #f5f8fd 100%);
+  background: var(--color-bg);
   background-attachment: fixed;
 }
 
@@ -21,7 +16,8 @@ page {
   background: rgba(255,255,255,0.66);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  padding: 48px 16px 12px;
+  /* 2026-11-15：状态栏 + 胶囊避让，右侧积分按钮下移，不再被微信 ··· / ⊙ 遮挡 */
+  padding: calc(env(safe-area-inset-top) + 52px) 16px 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -35,6 +31,22 @@ page {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.header-back {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: #1a1a1a;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 4px 6px;
+}
+
+.back-arrow {
+  font-size: 22px;
+  line-height: 1;
+  margin-top: -2px;
 }
 
 .title-icon {
@@ -52,7 +64,7 @@ page {
   color: white;
   padding: 6px 14px;
   border-radius: 20px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -66,7 +78,7 @@ page {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   color: #b0721c;
   font-weight: 600;
 }
@@ -124,7 +136,7 @@ page {
 }
 
 .pp-name {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #2d3748;
   margin-bottom: 4px;
@@ -150,7 +162,7 @@ page {
   padding: 8px 20px;
   background: white;
   border-radius: 20px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #4a5568;
   border: 1.5px solid #f0f0f0;
@@ -170,8 +182,8 @@ page {
 }
 
 .loading-text {
-  font-size: 12px;
-  color: #a0aec0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
 }
 
 /* ===== 商品网格 ===== */
@@ -213,9 +225,9 @@ page {
 }
 
 .product-name {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
-  color: #2d3748;
+  color: var(--color-text-primary);
   margin-bottom: 4px;
   line-height: 1.4;
   overflow: hidden;
@@ -223,11 +235,12 @@ page {
   white-space: nowrap;
 }
 
+/* 适老化下限：原 10px #718096 已提到 13px 高对比灰 */
 .product-desc {
-  font-size: 10px;
-  color: #718096;
+  font-size: 14px;
+  color: var(--color-text-secondary);
   margin-bottom: 10px;
-  font-weight: 500;
+  font-weight: 400;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -240,33 +253,27 @@ page {
 }
 
 .product-price {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
-  color: #4a6bd6;
+  color: var(--brand);
 }
 
+/* 品牌统一 v3.0：主色实心按钮，去掉彩色厚边凸起 */
 .product-btn {
-  background: linear-gradient(180deg, #ffb347 0%, #ff9500 100%);
-  color: white;
-  padding: 8px 16px;
-  border-radius: 14px;
-  font-size: 12px;
-  font-weight: 800;
-  border: 1rpx solid rgba(255, 255, 255, 0.45);
-  /* 实体凸起：底部厚度阴影 + 顶边高光 */
-  box-shadow:
-    0 4rpx 0 #d97e00,
-    0 8rpx 14rpx rgba(255, 149, 0, 0.32),
-    inset 0 2rpx 0 rgba(255, 255, 255, 0.45);
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  background: var(--brand);
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  border: none;
+  box-shadow: 0 4px 12px rgba(143, 58, 30, 0.16);
+  transition: transform 0.12s ease, opacity 0.12s ease;
 }
 
 .product-btn:active {
-  transform: translateY(4rpx);
-  box-shadow:
-    0 1rpx 0 #d97e00,
-    0 3rpx 7rpx rgba(255, 149, 0, 0.32),
-    inset 0 2rpx 0 rgba(255, 255, 255, 0.45);
+  transform: scale(.96);
+  opacity: .9;
 }
 
 .product-btn::after {
@@ -287,8 +294,17 @@ page {
 }
 
 .empty-text {
-  font-size: 13px;
-  color: #a0aec0;
+  font-size: 15px;
+  color: var(--color-text-primary);
+  font-weight: 600;
+  display: block;
+  margin-top: 8px;
+}
+.empty-hint {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  display: block;
+  margin-top: 6px;
 }
 
 .price-cash {
@@ -298,7 +314,29 @@ page {
   margin-right: 12rpx;
 }
 .price-points-small {
-  color: #4a6bd6;
+  color: var(--brand);
   font-weight: 600;
   font-size: 24rpx;
 }
+
+/* ===== 乐龄商城 v4.0 质感升级（2026-11-29，复用包内 store.jpg，不加图片） ===== */
+.mall-hero { position: relative; height: 300rpx; overflow: hidden; background: #d9c8b8; }
+.mall-hero-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.mall-hero-veil { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: linear-gradient(180deg, rgba(27,31,39,0.30) 0%, rgba(27,31,39,0.12) 40%, rgba(27,31,39,0.68) 100%); }
+.mall-hero-copy { position: absolute; left: 32rpx; bottom: 40rpx; }
+.mall-hero-kicker { font-size: 22rpx; font-weight: 700; color: #ffd9b8; letter-spacing: 2rpx; }
+.mall-hero-title { font-size: 56rpx; font-weight: 800; color: #fff; line-height: 1.2; margin-top: 6rpx; text-shadow: 0 2rpx 8rpx rgba(0,0,0,0.25); }
+.mall-hero-sub { font-size: 26rpx; color: #fff3e6; margin-top: 8rpx; text-shadow: 0 1rpx 4rpx rgba(0,0,0,0.3); }
+.mall-hero-back { position: absolute; left: 20rpx; top: calc(env(safe-area-inset-top) + 16rpx); width: 64rpx; height: 64rpx; border-radius: 50%; background: rgba(27,31,39,0.36); color: #fff; display: flex; align-items: center; justify-content: center; }
+.mall-hero-back .back-arrow { font-size: 40rpx; color: #fff; margin-top: -4rpx; }
+.mall-hero-points { position: absolute; right: 24rpx; top: calc(env(safe-area-inset-top) + 18rpx); background: rgba(255,255,255,0.94); border-radius: 999rpx; padding: 10rpx 22rpx; display: flex; align-items: baseline; box-shadow: 0 4rpx 14rpx rgba(0,0,0,0.12); }
+.mhp-num { font-size: 36rpx; font-weight: 800; color: #b7502c; font-variant-numeric: tabular-nums; }
+.mhp-label { font-size: 22rpx; color: #8a6b4a; margin-left: 6rpx; }
+@keyframes numRise { from { transform: translateY(16rpx); opacity: 0.3; } to { transform: translateY(0); opacity: 1; } }
+.mhp-num.rising { animation: numRise .55s ease-out; }
+/* 按压回弹：全页按钮/卡片统一克制微反馈 */
+.tap-hover { transform: scale(.96); opacity: .9; }
+.product-card, .points-product { transition: transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s; }
+.product-card:active, .points-product:active { transform: scale(.97); box-shadow: 0 10rpx 24rpx rgba(120,80,40,0.14); }
+.category-tab { transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
+.category-tab:active { transform: scale(.94); }

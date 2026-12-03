@@ -1,11 +1,11 @@
 /* 导航栏样式 */
 .nav-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 
 .nav-content {
@@ -77,8 +77,30 @@ page { background: #f5f5f5; }
 }
 .duty-left { flex: 1; margin-right: 20rpx; }
 .duty-title { font-size: 30rpx; font-weight: bold; color: #333; margin-bottom: 8rpx; }
-.duty-sub { font-size: 24rpx; color: #999; line-height: 1.5; }
+.duty-sub { font-size: 24rpx; color: var(--color-text-secondary); line-height: 1.5; }
 .duty-status { margin: 8rpx 24rpx 0; font-size: 24rpx; color: #07c160; font-weight: 600; }
+
+/* 服务工单入口 */
+.task-card {
+  margin: 20rpx 24rpx 0;
+  background: linear-gradient(135deg, #1e3a5f 0%, #2c5b8f 100%);
+  border-radius: 16rpx;
+  padding: 26rpx 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 6rpx 18rpx rgba(30,58,95,0.22);
+}
+.task-left { flex: 1; margin-right: 20rpx; }
+.task-title { font-size: 32rpx; font-weight: bold; color: #fff; margin-bottom: 8rpx; }
+.task-sub { font-size: 24rpx; color: rgba(255,255,255,0.78); line-height: 1.5; }
+.task-right { display: flex; align-items: center; }
+.task-badge {
+  min-width: 40rpx; height: 40rpx; line-height: 40rpx; padding: 0 10rpx;
+  background: #ff5722; color: #fff; font-size: 24rpx; border-radius: 20rpx;
+  text-align: center; margin-right: 10rpx;
+}
+.task-arrow { color: rgba(255,255,255,0.85); font-size: 40rpx; line-height: 1; }
 
 /* 待审核提示 */
 .pending-bar {
@@ -117,13 +139,30 @@ page { background: #f5f5f5; }
   align-items: center; padding: 16rpx 0;
 }
 .stat-value { font-size: 40rpx; font-weight: bold; color: #fa8c16; }
-.stat-label { font-size: 24rpx; color: #999; margin-top: 8rpx; }
+.stat-label { font-size: 24rpx; color: var(--color-text-secondary); margin-top: 8rpx; }
 
-/* 切换角色 */
-.switch-role {
-  margin: 40rpx; text-align: center;
+/* 切换角色（2026-11-15：小号下划线文字 → 明显大按钮，全站统一） */
+.switch-role-btn {
+  display: flex; align-items: center; gap: 12px;
+  margin: 40rpx 24rpx; padding: 12px 16px;
+  min-height: 56px; box-sizing: border-box;
+  background: #ffffff;
+  border: 2px solid var(--brand);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
-.switch-role text { font-size: 26rpx; color: #999; text-decoration: underline; }
+.switch-role-btn-hover { background: var(--brand-light); }
+.srb-icon {
+  width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+  background: var(--brand); color: #ffffff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 700;
+}
+.srb-text {
+  flex: 1; min-width: 0;
+  font-size: 18px; font-weight: 700; color: var(--brand-deep); line-height: 1.4;
+}
+.srb-arrow { font-size: 26px; color: var(--brand); flex-shrink: 0; }
 
 /* ===== 弹窗通用 ===== */
 .modal-mask {
@@ -139,7 +178,7 @@ page { background: #f5f5f5; }
 .modal-title { font-size: 34rpx; font-weight: bold; color: #333; display: block; margin-bottom: 20rpx; }
 .modal-detail { display: flex; flex-direction: column; align-items: center; margin-bottom: 30rpx; }
 .modal-detail text { font-size: 28rpx; color: #666; margin: 6rpx 0; }
-.modal-fail-msg { font-size: 28rpx; color: #999; display: block; margin-bottom: 30rpx; }
+.modal-fail-msg { font-size: 28rpx; color: var(--color-text-secondary); display: block; margin-bottom: 30rpx; }
 .modal-btn { background: #fa8c16; color: #fff; border-radius: 40rpx; font-size: 30rpx; }
 
 /* ===== 积分审核面板 ===== */
@@ -152,7 +191,7 @@ page { background: #f5f5f5; }
   padding: 30rpx 40rpx; border-bottom: 1rpx solid #f0f0f0;
 }
 .audit-title { font-size: 32rpx; font-weight: bold; color: #333; }
-.audit-close { font-size: 36rpx; color: #999; padding: 10rpx; }
+.audit-close { font-size: 36rpx; color: var(--color-text-secondary); padding: 10rpx; }
 .audit-list { max-height: 60vh; }
 .audit-item {
   display: flex; align-items: center; justify-content: space-between;
@@ -160,7 +199,7 @@ page { background: #f5f5f5; }
 }
 .audit-info { flex: 1; display: flex; flex-direction: column; }
 .audit-name { font-size: 28rpx; color: #333; font-weight: bold; }
-.audit-reason { font-size: 24rpx; color: #999; margin-top: 4rpx; }
+.audit-reason { font-size: 24rpx; color: var(--color-text-secondary); margin-top: 4rpx; }
 .audit-points { font-size: 28rpx; color: #fa8c16; font-weight: bold; margin-top: 4rpx; }
 .audit-actions { display: flex; gap: 16rpx; }
 .audit-btn {
@@ -168,9 +207,9 @@ page { background: #f5f5f5; }
 }
 .audit-btn.approve { background: #f6ffed; color: #52c41a; border: 1rpx solid #b7eb8f; }
 .audit-btn.reject { background: #fff2f0; color: #ff4d4f; border: 1rpx solid #ffccc7; }
-.audit-empty { padding: 80rpx; text-align: center; color: #999; font-size: 28rpx; }
+.audit-empty { padding: 80rpx; text-align: center; color: var(--color-text-secondary); font-size: 28rpx; }
 .audit-tabs { display: flex; padding: 0 40rpx; border-bottom: 1rpx solid #f0f0f0; }
-.audit-tab { flex: 1; text-align: center; font-size: 28rpx; color: #999; padding: 20rpx 0; position: relative; }
+.audit-tab { flex: 1; text-align: center; font-size: 28rpx; color: var(--color-text-secondary); padding: 20rpx 0; position: relative; }
 .audit-tab.active { color: #fa8c16; font-weight: 600; }
 .audit-tab.active::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 48rpx; height: 4rpx; background: #fa8c16; border-radius: 2rpx; }
 .audit-tab-badge { display: inline-block; background: #ff4d4f; color: #fff; font-size: 20rpx; border-radius: 10rpx; padding: 0 8rpx; min-width: 32rpx; text-align: center; line-height: 1.6; margin-left: 6rpx; vertical-align: middle; }
@@ -236,3 +275,58 @@ page { background: #f5f5f5; }
 .icon-ledger {
   background: linear-gradient(135deg, #fce4ec, #f8bbd0) !important;
 }
+
+/* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
+page { background: #f5f9fd; }
+
+/* 2026-11-27：浅底卡（部门工作台/日间照料/打卡管理）白字看不清——换深色文字并加粗显眼 */
+.task-card.light .task-title { color: #1B1F27; font-size: 34rpx; }
+.task-card.light .task-sub { color: #3D4855; font-weight: 500; }
+.task-card.light .task-arrow { color: #8A96A3; }
+
+/* ===== 板块规划第一期：今日待办聚合 + 分组标题（2026-11-27） ===== */
+.todo-card { background: #fff; border-radius: 16rpx; padding: 22rpx 24rpx; margin: 20rpx 0; box-shadow: 0 3rpx 12rpx rgba(20,40,70,.06); }
+.todo-title { font-size: 30rpx; font-weight: 700; color: #1B1F27; margin-bottom: 16rpx; }
+.todo-chips { display: flex; gap: 14rpx; }
+.todo-chip { flex: 1; background: #F4F6FA; border-radius: 14rpx; padding: 16rpx 10rpx; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.todo-chip.has { background: #FFF0E2; }
+.todo-num { font-size: 36rpx; font-weight: 800; color: #8A96A3; line-height: 1.2; }
+.todo-chip.has .todo-num { color: #C2410C; }
+.todo-label { font-size: 22rpx; color: #5A6573; margin-top: 6rpx; }
+.group-title { font-size: 28rpx; font-weight: 800; color: #1E3A5F; margin: 26rpx 4rpx 14rpx; padding-left: 16rpx; border-left: 6rpx solid #FF7A45; }
+
+/* ===== 今日工单（2026-11-27 工作台整合：直嵌首屏直接打卡） ===== */
+.work-section { background: #FFFFFF; border-radius: 20rpx; padding: 22rpx 22rpx 12rpx; margin: 16rpx 0 6rpx; box-shadow: 0 4rpx 16rpx rgba(20,40,70,.08); border-top: 6rpx solid #1668B3; }
+.work-head { display: flex; align-items: center; justify-content: space-between; }
+.work-title { font-size: 30rpx; font-weight: 800; color: #1E3A5F; }
+.work-more { font-size: 24rpx; color: #1668B3; font-weight: 600; }
+.work-tip { margin-top: 10rpx; font-size: 23rpx; line-height: 1.6; color: #7B8B9C; }
+.work-loading, .work-empty { text-align: center; color: #8A96A3; font-size: 26rpx; padding: 34rpx 0; }
+.work-card { background: #F7FAFD; border-radius: 16rpx; padding: 22rpx; margin-top: 18rpx; border: 2rpx solid #E3EDF6; }
+.w-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10rpx; }
+.w-elder { font-size: 32rpx; font-weight: 700; color: #1F2D3D; }
+.w-status { font-size: 22rpx; padding: 4rpx 14rpx; border-radius: 20rpx; background: #FFF4E5; color: #B9770E; }
+.w-status.doing { background: #E9F7EF; color: #16855A; }
+.w-row { display: flex; align-items: flex-start; padding: 6rpx 0; font-size: 26rpx; line-height: 1.55; }
+.wk { width: 120rpx; flex: none; color: #8A96A3; }
+.wv { flex: 1; color: #33414F; word-break: break-all; }
+.wv.w-strong { font-weight: 600; color: #1F2D3D; }
+.wv.w-dept { color: #FF7A45; font-weight: 600; }
+.wv.w-addr { color: #1668B3; }
+.w-map { font-size: 22rpx; color: #1668B3; margin-left: 6rpx; }
+.w-acts { display: flex; gap: 16rpx; margin-top: 16rpx; }
+.w-btn { flex: 1; font-size: 27rpx; border-radius: 12rpx; padding: 20rpx 0; line-height: 1.2; margin: 0; }
+.w-btn::after { border: none; }
+.w-btn.primary { background: #1668B3; color: #FFF; font-weight: 600; }
+.w-btn.warn { background: #D9822B; color: #FFF; font-weight: 600; }
+.w-btn.ghost { background: #E8EFF6; color: #2C4A68; }
+.work-more-bar { text-align: center; font-size: 25rpx; color: #1668B3; font-weight: 600; padding: 20rpx 0 10rpx; }
+
+/* ===== 统一打卡区（上门服务 / 日间照料 / 打卡管理） ===== */
+.checkin-nav { background: #FFFFFF; border-radius: 20rpx; padding: 20rpx; margin: 16rpx 0 0; box-shadow: 0 4rpx 16rpx rgba(20,40,70,.08); border-top: 6rpx solid #FF7A45; }
+.cn-item { border-radius: 14rpx; padding: 18rpx 20rpx; background: #FFF7F2; border: 2rpx solid #FFE3D3; }
+.cn-main { background: #F0F7FF; border-color: #CFE3F6; }
+.cn-title { font-size: 28rpx; font-weight: 800; color: #1B1F27; }
+.cn-sub { margin-top: 6rpx; font-size: 22rpx; color: #6B7684; }
+.cn-row { display: flex; gap: 14rpx; margin-top: 14rpx; }
+.cn-half { flex: 1; background: #FFF8F3; border-color: #FFE9D6; }

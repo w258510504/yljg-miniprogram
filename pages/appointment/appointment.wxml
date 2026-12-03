@@ -5,7 +5,7 @@
 <!--pages/appointment/appointment.wxml-->
 <view class="container">
   <!-- 门店信息 -->
-  <view class="store-card" wx:if="{{storeId}}" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">
+  <view class="store-card" wx:if="{{storeId}}" style="padding-top:16rpx;">
     <image class="store-cover" src="{{store.cover || '/images/default-store.jpg'}}" mode="aspectFill" />
     <view class="store-info">
       <text class="store-name">{{store.name}}</text>
@@ -14,7 +14,7 @@
   </view>
 
   <!-- 2026-07-16: 从详情页跳转来的服务说明条 -->
-  <view class="svc-tip-bar" wx:if="{{showServiceTip && selectedService}}" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">
+  <view class="svc-tip-bar" wx:if="{{showServiceTip && selectedService}}" style="padding-top:16rpx;">
     <text class="svc-tip-icon">{{selectedService.icon || '🏥'}}</text>
     <view class="svc-tip-content">
       <text class="svc-tip-name">{{selectedService.name}}</text>

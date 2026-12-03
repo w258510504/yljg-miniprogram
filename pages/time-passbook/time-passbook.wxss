@@ -1,11 +1,11 @@
 /* 导航栏样式 */
 .nav-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 
 .nav-content {
@@ -88,7 +88,7 @@
 .points-badge {
   background: rgba(255, 255, 255, 0.95);
   color: #ff6b35;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   padding: 6px 12px;
   border-radius: 20px;
@@ -137,7 +137,7 @@
 }
 
 .qs-label {
-  font-size: 11px;
+  font-size: 14px;
   color: rgba(255, 255, 255, 0.75);
   margin-top: 2px;
 }
@@ -188,8 +188,8 @@
 }
 
 .checkin-desc {
-  font-size: 12px;
-  color: #8e8e93;
+  font-size: 14px;
+  color: var(--color-text-secondary);
 }
 
 /* 签到按钮 */
@@ -210,7 +210,7 @@
 
 .checkin-btn.checked {
   background: #e8e8ed;
-  color: #8e8e93;
+  color: var(--color-text-secondary);
   box-shadow: none;
 }
 
@@ -222,8 +222,8 @@
 }
 
 .streak-label {
-  font-size: 12px;
-  color: #8e8e93;
+  font-size: 14px;
+  color: var(--color-text-secondary);
   margin-bottom: 8px;
   font-weight: 500;
 }
@@ -239,8 +239,8 @@
   height: 36px;
   border-radius: 50%;
   background: #f0f0f0;
-  color: #c7c7cc;
-  font-size: 12px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -258,11 +258,43 @@
 }
 
 .streak-hint {
-  font-size: 12px;
+  font-size: 14px;
   color: #ff6b35;
   text-align: center;
   font-weight: 600;
 }
+
+/* ===== 积分引导提示（用途 + 更多赚分途径）===== */
+.points-guide {
+  margin: 12px 16px 0;
+  padding: 11px 14px;
+  background: #fff8ec;
+  border-left: 3px solid #ff9500;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #8a6d3b;
+}
+
+.guide-tag {
+  font-weight: 700;
+  color: #d2691e;
+}
+
+.points-guide.guide-in-card {
+  margin: 12px 0 0;
+}
+.pg-row { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; }
+.pg-row + .pg-row { border-top: 1px dashed #f0dcbe; margin-top: 4px; padding-top: 8px; }
+.pg-tag {
+  font-size: 12px; font-weight: 700; color: #ffffff;
+  padding: 2px 9px; border-radius: 999px; line-height: 1.7;
+  flex-shrink: 0; white-space: nowrap;
+}
+.pg-tag.earn { background: #ff9500; }
+.pg-tag.use { background: #c8873c; }
+.pg-tag.more { background: #3f9e68; }
+.pg-text { font-size: 14px; color: #6b4a24; line-height: 1.6; flex: 1; }
 
 /* ===== 通用区块 ===== */
 .section-gap {
@@ -284,7 +316,7 @@
 }
 
 .section-more {
-  font-size: 13px;
+  font-size: 14px;
   color: #ff9500;
   font-weight: 600;
 }
@@ -327,8 +359,8 @@
 }
 
 .record-time {
-  font-size: 11px;
-  color: #c7c7cc;
+  font-size: 14px;
+  color: var(--color-text-secondary);
 }
 
 .record-points {
@@ -345,7 +377,7 @@
   color: #ff6b35;
 }
 
-/* ===== 公益活动列表 ===== */
+/* ===== 社区活动列表 ===== */
 .activities-list {
   padding: 0 16px;
   display: flex;
@@ -368,7 +400,7 @@
 }
 
 .activity-badge {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   padding: 3px 10px;
   border-radius: 12px;
@@ -386,7 +418,7 @@
 }
 
 .activity-points-badge {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: #ff9500;
 }
@@ -399,8 +431,8 @@
 }
 
 .activity-desc {
-  font-size: 12px;
-  color: #8e8e93;
+  font-size: 14px;
+  color: var(--color-text-secondary);
   margin-bottom: 8px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -415,13 +447,13 @@
 }
 
 .time-icon {
-  font-size: 12px;
+  font-size: 14px;
   margin-right: 4px;
 }
 
 .time-text {
-  font-size: 12px;
-  color: #8e8e93;
+  font-size: 14px;
+  color: var(--color-text-secondary);
 }
 
 .activity-footer {
@@ -431,12 +463,12 @@
 }
 
 .signup-text {
-  font-size: 12px;
-  color: #8e8e93;
+  font-size: 14px;
+  color: var(--color-text-secondary);
 }
 
 .activity-status-badge {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   padding: 3px 10px;
   border-radius: 12px;
@@ -449,7 +481,7 @@
 
 .activity-status-badge.closed {
   background: #f5f5f5;
-  color: #8e8e93;
+  color: var(--color-text-secondary);
 }
 
 /* ===== 积分规则 ===== */
@@ -490,8 +522,8 @@
 }
 
 .rule-desc {
-  font-size: 11px;
-  color: #8e8e93;
+  font-size: 14px;
+  color: var(--color-text-secondary);
 }
 
 .rule-points {
@@ -511,7 +543,7 @@
 }
 
 .rule-apply-btn {
-  font-size: 11px;
+  font-size: 14px;
   color: #fff;
   background: linear-gradient(135deg, #ff9500, #ff6b00);
   padding: 4px 12px;
@@ -534,7 +566,7 @@
   border-radius: 14px;
   padding: 24px 16px;
   text-align: center;
-  color: #c7c7cc;
+  color: var(--color-text-secondary);
   font-size: 14px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
 }
@@ -547,7 +579,7 @@
   right: 0;
   bottom: 0;
   background: rgba(0, 0, 0, 0.5);
-  z-index: 2000;
+  z-index: 1100;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -585,7 +617,7 @@
 
 .apply-close {
   font-size: 48rpx;
-  color: #8e8e93;
+  color: var(--color-text-secondary);
   line-height: 1;
   padding: 0 12rpx;
 }
@@ -619,7 +651,7 @@
 
 .apply-rule-desc {
   font-size: 24rpx;
-  color: #8e8e93;
+  color: var(--color-text-secondary);
 }
 
 .apply-rule-points {
@@ -659,7 +691,7 @@
   right: 24rpx;
   bottom: 16rpx;
   font-size: 22rpx;
-  color: #c7c7cc;
+  color: var(--color-text-secondary);
 }
 
 .apply-image-row {
@@ -682,13 +714,13 @@
 
 .apply-image-plus {
   font-size: 60rpx;
-  color: #c7c7cc;
+  color: var(--color-text-secondary);
   line-height: 1;
 }
 
 .apply-image-hint {
   font-size: 22rpx;
-  color: #8e8e93;
+  color: var(--color-text-secondary);
   margin-top: 8rpx;
 }
 
@@ -721,7 +753,7 @@
 
 .apply-tip {
   font-size: 24rpx;
-  color: #8e8e93;
+  color: var(--color-text-secondary);
   padding: 0 8rpx;
   margin-bottom: 16rpx;
 }

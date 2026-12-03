@@ -9,28 +9,36 @@
   top: 0;
   left: 0;
   right: 0;
-  /* 高度 = 状态栏(statusBarHeight) + 导航栏(44px) */
+  /* 高度 = 真实状态栏(navTop，JS 注入) + 导航栏(44px)
+     安卓/鸿蒙 env(safe-area-inset-top) 常为 0，已弃用；内联 style 覆盖此处 */
   height: calc(env(safe-area-inset-top) + 44px);
   padding-top: env(safe-area-inset-top);
   display: flex;
   align-items: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  z-index: 999;
+  /* 品牌统一：丹橘赭红纯色导航，全站二级页一致（原紫色/藏青已废弃）
+     自定义组件样式隔离，这里写死 hex，不依赖 page 上的 CSS 变量 */
+  background: #b7502c;
+  z-index: 1200;
   padding-left: 16rpx;
   padding-right: 16rpx;
   box-sizing: border-box;
 }
 
-/* 仿微信原生返回按钮：竖条 + 箭头 */
+/* 仿微信原生返回按钮：竖条 + 箭头
+   2026-11-25 华为机修复：加大点击区到 96rpx 并整体下移，
+   避开状态栏图标 / 挖孔 / 手势条区域，手指点得到 */
 .nav-back-btn {
   display: flex;
   align-items: center;
-  padding: 16rpx 16rpx 16rpx 8rpx;
-  min-width: 72rpx;
-  min-height: 72rpx;
+  justify-content: flex-start;
+  padding: 16rpx 20rpx 16rpx 16rpx;
+  min-width: 96rpx;
+  min-height: 96rpx;
+  margin-left: 8rpx;
+  margin-top: 6rpx;
   box-sizing: border-box;
   position: relative;
-  z-index: 1;
+  z-index: 1201;
 }
 
 .nav-back-btn-hover {
@@ -75,3 +83,53 @@
   right: 0;
   top: 0;
 }
+
+/* ===== 2026-11-15：胶囊避让工具行 =====
+ * 微信原生胶囊（右上 ··· / ⊙）在自定义导航下永远置顶，
+ * 右侧约 100px × 32px 属不可占用区。原 .nav-right 绝对定位在导航条右侧，
+ * 正好压在胶囊上，用户看不见也点不到。
+ * 现在把整行移到导航条正下方（top = 状态栏 + 44px），占据 .page-nav
+ * 新增的 40px 占位高度，既不遮页面内容，也不再与胶囊重叠。
+ * 组件样式隔离，颜色一律写死 hex，不依赖 page 上的 CSS 变量。 */
+.nav-tools {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 44px);
+  left: 0;
+  right: 0;
+  height: 40px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 1199;
+}
+.nav-tool-grow { flex: 1; }
+.nav-tool-btn {
+  min-height: 32px;
+  padding: 5px 12px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e4ddd0;
+  color: #4a3b2c;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.nav-tool-btn.primary {
+  background: #b7502c;
+  border-color: #b7502c;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 5px 14px;
+}
+.ntb-icon { font-size: 16px; font-weight: 700; }
+.nav-tool-btn-hover { opacity: .82; }
+
+/* 右侧按钮已移出导航条，标题恢复真正居中 */
+.nav-title { padding-left: 72rpx; padding-right: 72rpx; }

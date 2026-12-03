@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "打开合同",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

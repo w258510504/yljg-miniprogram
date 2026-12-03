@@ -2,12 +2,12 @@
 // 救援人员（员工/志愿者/社区工作者）位置上报公共模块
 // 用于 SOS「5 公里内就近通知」——开启待命后持续上报经纬度到 /api/wx/report-location
 //
-// 定位策略（2026-10-26 加入后台定位）：
+// 定位策略（2026-11-07 按微信审核结果调整：后台定位接口未获权限，不再申请/调用）：
 //   1. 先确保 scope.userLocation（前台定位）
-//   2. 引导开启 scope.userLocationBackground（后台定位）
-//   3. 授权成功 → wx.startLocationUpdateBackground（前后台持续定位）
-//   4. 授权失败 → 降级 wx.startLocationUpdate（仅前台）+ 定时兜底
+//   2. 统一 wx.startLocationUpdate（仅前台持续定位）+ 60 秒定时兜底
+//   3. 切到后台时暂停更新（既定设计，SOS/大屏/心跳在前台照常工作）
 //   位置变化经 30 秒节流后上报，避免频繁请求
+//   注：requestBackgroundAuth 函数保留未删，若日后后台定位权限获批可直接恢复分支。
 const api = require('./api');
 
 let running = false;
@@ -133,27 +133,12 @@ async function start(accountType, options = {}) {
     return;
   }
 
-  // 3. 后台定位（救援人员待命用）：已授权直接用；未授权时非静默才弹窗引导
-  const hasBg = await checkScope('scope.userLocationBackground');
-  if (hasBg) {
-    wx.startLocationUpdateBackground({
-      success: () => {},
-      fail: () => startForegroundOnly(),
-    });
-  } else if (!silent) {
-    const granted = await requestBackgroundAuth();
-    if (granted) {
-      wx.startLocationUpdateBackground({
-        success: () => {},
-        fail: () => startForegroundOnly(),
-      });
-    } else {
-      startForegroundOnly();
-    }
-  } else {
-    // 静默恢复：不打扰，降级前台定位
-    startForegroundOnly();
-  }
+  // 3. 后台定位接口 wx.startLocationUpdateBackground 未获微信权限（MP后台显示"审核不通过"），
+  //    已从 app.json requiredPrivateInfos 与 privacy.json 移除声明，不再申请、不再调用。
+  //    统一走前台持续定位 + 60秒定时兜底：SOS 就近通知、大屏实时位置、位置心跳均照常工作，
+  //    只是切到后台时暂停更新（本来就是既定设计，功能无删减）。
+  //    requestBackgroundAuth 保留备用，权限若日后获批可直接恢复此处分支。
+  startForegroundOnly();
 }
 
 function stop() {

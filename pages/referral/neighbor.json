@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "邀请街坊",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

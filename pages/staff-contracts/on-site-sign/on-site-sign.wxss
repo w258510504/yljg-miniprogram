@@ -1,0 +1,58 @@
+/* pages/staff-contracts/on-site-sign/on-site-sign.wxss */
+.page { min-height: 100vh; background: #f6f1ea; padding: 24rpx 24rpx 80rpx; box-sizing: border-box; }
+
+.card { background: #fff; border-radius: 16rpx; padding: 24rpx; margin-bottom: 20rpx; box-shadow: 0 2rpx 10rpx rgba(80,50,20,0.06); }
+.card-title { font-size: 30rpx; font-weight: 700; color: #3d2b1f; margin-bottom: 14rpx; }
+.meta-row { display: flex; justify-content: space-between; font-size: 26rpx; line-height: 2; }
+.k { color: #8a725f; flex-shrink: 0; margin-right: 20rpx; }
+.v { color: #3d2b1f; text-align: right; word-break: break-all; }
+
+.form-tip { font-size: 24rpx; color: #8a5a2b; background: #fff8ef; border-radius: 10rpx; padding: 12rpx 16rpx; line-height: 1.6; margin-bottom: 16rpx; }
+.inp { background: #faf6f0; border: 1rpx solid #e8dccd; border-radius: 12rpx; padding: 18rpx 20rpx; font-size: 28rpx; color: #3d2b1f; margin-bottom: 16rpx; }
+
+.warm-tip { background: #eef6ff; border: 1rpx solid #bcdcff; color: #1f6fd6; font-size: 24rpx; line-height: 1.7; border-radius: 12rpx; padding: 16rpx 20rpx; margin-bottom: 24rpx; }
+
+.btn-main { background: #b44708; color: #fff; border-radius: 44rpx; font-size: 30rpx; font-weight: 600; }
+.btn-main[disabled] { opacity: 0.6; color: #fff; }
+.btn-ghost { background: #fff; color: #b44708; border: 1rpx solid #d8b48c; border-radius: 44rpx; font-size: 28rpx; margin: 8rpx 0 0; }
+
+.contract-img { width: 100%; background: #f2f3f7; border-radius: 12rpx; border: 2rpx solid #eee; }
+.file-tip { font-size: 22rpx; color: #a08c76; margin-top: 12rpx; line-height: 1.6; }
+.file-tip.center { text-align: center; margin-top: 16rpx; }
+
+/* 2026-11-16：合同正文不再限高内滚，整段铺开，手机上一屏屏往下看即可读全 */
+.content-full { font-size: 27rpx; color: #55483c; line-height: 1.8; white-space: pre-wrap; word-break: break-all; }
+
+.agree-row { background: #fff; border-radius: 16rpx; padding: 22rpx 24rpx; margin-bottom: 20rpx; }
+.agree-label { font-size: 27rpx; color: #333; display: flex; align-items: center; }
+.agree-label checkbox { transform: scale(0.85); margin-right: 8rpx; }
+
+/* 完成页 */
+.done-box { background: #fff; border-radius: 16rpx; padding: 60rpx 40rpx; text-align: center; margin-top: 40rpx; }
+.done-icon { font-size: 80rpx; }
+.done-title { font-size: 36rpx; font-weight: 700; color: #2e7d32; margin: 20rpx 0 12rpx; }
+.done-msg { font-size: 28rpx; color: #3d2b1f; line-height: 1.7; }
+.done-tip { font-size: 24rpx; color: #8a725f; margin: 16rpx 0 30rpx; line-height: 1.6; }
+
+/* 全屏横屏手写签名遮罩（与家属端签署页同款） */
+/* 2026-11-15 修签名框太小：遮罩改四边锚定，不再用 100vh——
+   横屏后 vh 不会刷新（微信经典坑），旧写法把遮罩高度算错，签名框被压成一条。 */
+/* 2026-11-15 签名体验修复：四边锚定（横屏后 vh/vw 都不刷新）、压缩上下栏把高度让给签名区 */
+/* 全屏横屏手写签名遮罩（与家属端同款） */
+/* 2026-11-19：签字框 min-height 硬下限曾把「确认」按钮挤出可视区 → 改 flex 自适应；补醒目返回按钮 */
+.sign-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #fff; z-index: 9999; display: flex; flex-direction: column; }
+.sign-mask-head { display: flex; align-items: center; justify-content: space-between; padding: 6rpx 20rpx; background: #2d1a0d; color: #fff; flex-shrink: 0; }
+.sign-mask-back { font-size: 26rpx; font-weight: bold; min-width: 120rpx; padding: 10rpx 16rpx; color: #f0d0a8; }
+.sign-mask-back-hover { color: #fff; opacity: 0.7; }
+.sign-mask-spacer { min-width: 120rpx; }
+.sign-mask-title { font-size: 24rpx; font-weight: bold; text-align: center; }
+/* 2026-11-19 二次调整：横向布局——左侧签字框占满高度，右侧竖排按钮列（不再扁平） */
+.sign-mask-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: row; gap: 16rpx; padding: 10rpx 24rpx calc(14rpx + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.sign-mask-canvas-wrap { flex: 1 1 auto; min-width: 0; min-height: 0; position: relative; border: 4rpx dashed #b44708; border-radius: 16rpx; background: #fafafa; overflow: hidden; }
+.sign-mask-canvas { width: 100%; height: 100%; display: block; }
+.sign-mask-side { width: 260rpx; flex: 0 0 260rpx; display: flex; flex-direction: column; justify-content: center; gap: 24rpx; }
+.sign-mask-tip { text-align: center; font-size: 20rpx; line-height: 1.6; color: #a08c76; padding: 0 6rpx; }
+.sign-mask-btns { display: flex; flex-direction: column; gap: 20rpx; }
+.btn-clear2 { width: 100%; background: #fff; color: #b44708; border: 2rpx solid #b44708; border-radius: 44rpx; font-size: 26rpx; height: 96rpx; line-height: 92rpx; padding: 0; }
+.btn-submit2 { width: 100%; background: #b44708; color: #fff; border-radius: 44rpx; font-size: 24rpx; height: 120rpx; line-height: 1.4; padding: 8rpx 6rpx; }
+.btn-submit2[disabled] { opacity: 0.6; color: #fff; }

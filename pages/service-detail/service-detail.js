@@ -14,6 +14,7 @@ const CAT_NAMES = {
   6: '代办事项',
   7: '助餐服务',
   8: '陪伴服务',
+  1745: '家政服务',
 };
 
 // 解析 notes 为数组（按换行拆分，每行一条）
@@ -113,15 +114,16 @@ Page({
     }
   },
 
-  // 跳转到预约表单（带上服务ID）
+  // 跳转到预约表单（带上服务ID + 所属门店ID，避免预约页提交按钮因缺 storeId 永久禁用）
   goAppointment() {
     const svc = this.data.service;
     if (!svc || !svc.id) {
       wx.showToast({ title: '服务信息有误', icon: 'none' });
       return;
     }
+    const storeId = svc.store_id || svc.storeId || '';
     wx.navigateTo({
-      url: `/pages/appointment/appointment?serviceId=${svc.id}&from=detail`,
+      url: `/pages/appointment/appointment?serviceId=${svc.id}&storeId=${storeId}&from=detail`,
     });
   },
 

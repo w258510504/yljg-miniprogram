@@ -1,14 +1,18 @@
-<!-- 紧急呼叫免责声明全屏弹层 -->
+<!-- 紧急呼叫免责声明弹层：只有文字，可上下滚动阅读；2026-11-11 起不再提供语音说明 -->
+<!-- 固定高度 + scroll-view 内部滚动，标题/关闭/按钮永远可见 -->
 <view wx:if="{{visible}}" class="sos-dlg-mask" catchtap="onCancel">
   <view class="sos-dlg" catchtap="noop">
-    <view class="sos-dlg-title">{{title}}</view>
-    <scroll-view scroll-y class="sos-dlg-body">
+    <view class="sos-dlg-head">
+      <text class="sos-dlg-title">{{title}}</text>
+      <view class="sos-dlg-x" catchtap="onCancel" hover-class="sos-dlg-x-hover">✕</view>
+    </view>
+    <scroll-view scroll-y="true" class="sos-dlg-body" enhanced="{{true}}" show-scrollbar="{{true}}">
       <text class="sos-dlg-p" wx:for="{{paragraphs}}" wx:key="index" wx:for-item="p">{{p}}</text>
+      <view class="sos-dlg-end">— 以上为全部内容 —</view>
     </scroll-view>
-    <view class="sos-dlg-voice" bindtap="playVoice">🔊 听语音说明</view>
     <view class="sos-dlg-btns">
-      <view class="sos-dlg-btn cancel" bindtap="onCancel">暂不使用</view>
-      <view class="sos-dlg-btn confirm" bindtap="onConfirm">我已阅读并同意，继续</view>
+      <view class="sos-dlg-btn cancel" catchtap="onCancel">暂不使用</view>
+      <view class="sos-dlg-btn confirm" catchtap="onConfirm">我已阅读并同意，继续</view>
     </view>
   </view>
 </view>

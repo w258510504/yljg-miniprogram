@@ -1,0 +1,78 @@
+<page-nav title="打卡工作台"></page-nav>
+<view class="page">
+  <view class="hero">
+    <view class="hero-title">打卡工作台</view>
+    <view class="hero-sub">{{staffName}} · 门店派单即显示，按提示直接打卡即可</view>
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{tab === 'todo' ? 'on' : ''}}" data-tab="todo" bindtap="switchTab">待打卡</view>
+    <view class="tab {{tab === 'doing' ? 'on' : ''}}" data-tab="doing" bindtap="switchTab">进行中</view>
+    <view class="tab {{tab === 'done' ? 'on' : ''}}" data-tab="done" bindtap="switchTab">已完成</view>
+  </view>
+
+  <view class="searchbar">
+    <input class="search-input" placeholder="搜工单号 / 老人 / 项目" value="{{filterKeyword}}" bindinput="onKeyword" bindconfirm="search"/>
+    <view class="search-btn" bindtap="search">搜</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="empty">加载中…</view>
+  <view wx:elif="{{list.length === 0}}" class="empty">这里暂时没有工单</view>
+
+  <view class="list">
+    <view class="card" wx:for="{{list}}" wx:key="id">
+      <view class="card-head" bindtap="openDetail" data-id="{{item.id}}">
+        <view class="task-no">{{item.task_no}}</view>
+        <view class="status s{{item.step}}">{{item.statusText}}</view>
+      </view>
+      <view class="row-line"><text class="label">老人</text><text class="val">{{item.elder_name}} <text wx:if="{{item.elder_phone}}" class="link" data-phone="{{item.elder_phone}}" catchtap="callElder">· 打电话</text></text></view>
+      <view class="row-line"><text class="label">项目</text><text class="val">{{item.items}}</text></view>
+      <view class="row-line"><text class="label">时间</text><text class="val">{{item.planText}}</text></view>
+      <view class="pool-tag">{{item.poolText}}</view>
+
+      <view class="steps">
+        <view class="step {{item.step >= 2 ? 'done' : ''}}"><view class="dot">1</view><text>签到</text></view>
+        <view class="step {{item.step >= 3 ? 'done' : ''}}"><view class="dot">2</view><text>填写+拍照</text></view>
+        <view class="step {{item.step >= 4 ? 'done' : ''}}"><view class="dot">3</view><text>签退</text></view>
+      </view>
+
+      <view class="actions" wx:if="{{!detail || detail.id !== item.id}}">
+        <view wx:if="{{item.canCheckIn}}" class="btn primary" data-id="{{item.id}}" catchtap="onCheckIn">到店打卡</view>
+        <view wx:elif="{{item.canCheckOut}}" class="btn primary" data-id="{{item.id}}" catchtap="openDetail">去打卡</view>
+        <view wx:else class="btn ghost" data-id="{{item.id}}" catchtap="openDetail">查看记录</view>
+      </view>
+
+      <!-- 打卡填写区：点「去打卡」展开 -->
+      <view class="work-area" wx:if="{{detail && detail.id === item.id && item.canCheckOut}}">
+        <view class="tip-box">按提示做完这几件事，后台才能导出合规表：</view>
+        <view class="tip-line">① 已签到（定位{{item.checkinText ? '· ' + item.checkinText : '未记录'}}）</view>
+        <view class="tip-line">② 写清楚这次做了什么，或点语音说</view>
+        <view class="tip-line">③ 拍服务过程照（选填，最多 9 张）</view>
+        <view class="tip-line">④ 签退并拍完成照</view>
+
+        <textarea class="content-input" placeholder="例如：给老人擦洗翻身、测血压 130/80、陪聊半小时，老人精神好"
+                  value="{{contentText}}" bindinput="onContentInput" maxlength="2000"/>
+        <view class="voice-row">
+          <view class="voice-btn {{recording ? 'recording' : ''}}" bindtap="onVoice">{{recording ? '正在听…' : '说话输入'}}</view>
+          <text class="voice-hint">说不清楚可以直接打字</text>
+        </view>
+
+        <view class="photo-grid">
+          <view class="photo" wx:for="{{contentPhotos}}" wx:for-item="p" wx:key="*this">
+            <image src="{{p}}" mode="aspectFill" data-index="{{index}}" bindtap="onRemovePhoto"/>
+            <view class="photo-del">×</view>
+          </view>
+          <view class="photo-add" bindtap="onAddPhoto">＋拍照</view>
+        </view>
+
+        <view class="actions">
+          <view class="btn ghost" bindtap="closeDetail">收起</view>
+          <view class="btn primary" data-id="{{item.id}}" catchtap="onCheckOut">签退完成</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 服务项目勾选弹层（签退前必选，2026-11-27 国标合规） -->
+  <service-items-picker show="{{showItemsPanel}}" bind:confirm="onItemsConfirm" bind:cancel="onItemsCancel" />
+</view>

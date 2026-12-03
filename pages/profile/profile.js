@@ -1,167 +1,206 @@
-// miniprogram/pages/profile/profile.js
+// pages/profile/profile.js
+// 「我的」页：2026-11-11 重构为多身份分流。
+// 首页 / 颐养到家 / 乐龄商城 三个 tabBar 页各身份共用；本页按当前登录身份
+// 渲染专属板块，任何身份都不会再回落到长者界面。身份单一源 = utils/identity.js。
 const api = require('../../utils/api');
+const identity = require('../../utils/identity');
 const { SERVICE_PHONE } = require('../../utils/constants');
 const app = getApp();
 
 Page({
   data: {
+    // 当前身份
+    role: 'guest',
+    roleLabel: '未登录',
+    roleIcon: '',
+    displayName: '',
+    roleDesc: '',
+    workbench: '',
+    workbenchName: '',
+    isStaffAdmin: false,
+    groups: [],
+
+    // 长者端原有数据（仅长者身份才请求）
     hasLogin: false,
-    hasStaffLogin: false,
-    hasGuardianLogin: false,
     userInfo: null,
     points: 0,
-    monthEarn: 0,
-    monthSpend: 0,
     records: [],
+    myStore: null,
+
+    // 家属红点
+    contractPendingCount: 0,
+    familyAlarmCount: 0,
+
     loading: true,
     editMode: false,
     saving: false,
     editForm: { name: '', phone: '', password: '' },
-    myStore: null,
   },
 
-  onLoad() {
-    this.loadUserInfo();
-  },
-
-  onShow() {
-    this.loadUserInfo();
-  },
+  onLoad() { this.refresh(); },
+  onShow() { this.refresh(); },
 
   onPullDownRefresh() {
-    this.loadUserInfo().then(() => {
-      wx.stopPullDownRefresh();
-    });
+    this.refresh().then(() => wx.stopPullDownRefresh());
   },
 
-  async loadUserInfo() {
-    const userInfo = app.globalData.userInfo;
-    const hasLogin = app.globalData.hasLogin && !!userInfo;
-    // 员工/守望者登录态独立存储，与长者端互不干扰
-    const hasStaffLogin = api.checkStaffLogin();
-    const hasGuardianLogin = !!wx.getStorageSync('guardian_token');
+  async refresh() {
+    const id = identity.resolve();
+    const staffInfo = (function () { try { return wx.getStorageSync('staffInfo') || {}; } catch (e) { return {}; } })();
+    const roleDesc = this.buildRoleDesc(id.role, staffInfo);
 
-    this.setData({ hasLogin, hasStaffLogin, hasGuardianLogin, userInfo, loading: false });
+    this.setData({
+      role: id.role,
+      roleLabel: id.label,
+      roleIcon: id.icon,
+      displayName: id.displayName,
+      roleDesc,
+      workbench: id.workbench,
+      workbenchName: id.workbenchName,
+      isStaffAdmin: id.role === 'staff' && identity.isStaffAdmin(),
+      groups: identity.menuGroups(id.role, {}),
+      hasLogin: id.role === 'elder',
+      userInfo: (function () { try { return wx.getStorageSync('userInfo') || app.globalData.userInfo || null; } catch (e) { return null; } })(),
+      loading: false,
+    });
 
-    if (hasLogin) {
-      this.loadData();
+    // 只有长者才请求积分/记录/绑定店铺，避免员工或家属拿着自己的 token 打长者接口
+    if (id.role === 'elder') this.loadElderData();
+    else this.setData({ points: 0, records: [], myStore: null });
+
+    if (id.role === 'family') {
+      this.loadContractPendingCount();
+      this.loadFamilyAlarmCount();
+    } else {
+      this.setData({ contractPendingCount: 0, familyAlarmCount: 0 });
     }
   },
 
-  async loadData() {
+  buildRoleDesc(role, staffInfo) {
+    switch (role) {
+      case 'elder':     return app.globalData.hasLogin ? '欢迎回来，今天也一切平安' : '点击登录查看您的服务';
+      case 'family':    return (function () {
+        try {
+          const g = wx.getStorageSync('guardian_info') || {};
+          const n = [g.father_name, g.mother_name, g.elder_name].filter(Boolean).join('、');
+          return n ? '关联长辈：' + n : '已登录家属签署端';
+        } catch (e) { return '已登录家属签署端'; }
+      })();
+      case 'staff':     return (staffInfo.storeName || '当前门店') + (identity.isStaffAdmin() ? ' · 店长' : ' · 员工');
+      case 'guardian':  return '银龄守望者 · 就近响应长者求助';
+      case 'volunteer': return '志愿服务 · 服务赚积分';
+      case 'community': return '社区工作者 · 片区关怀任务';
+      default:          return '请选择您的身份登录';
+    }
+  },
+
+  // ===== 通用菜单点击 =====
+  onMenuTap(e) {
+    const { gi, ii } = e.currentTarget.dataset;
+    const group = (this.data.groups || [])[Number(gi)];
+    const item = group && group.items[Number(ii)];
+    if (!item) return;
+    if (item.type === 'tab') {
+      wx.switchTab({ url: item.url, fail: () => wx.showToast({ title: '页面暂不可用', icon: 'none' }) });
+    } else if (item.type === 'page') {
+      wx.navigateTo({ url: item.url, fail: () => wx.showToast({ title: '页面暂不可用', icon: 'none' }) });
+    } else if (item.type === 'action' && typeof this[item.action] === 'function') {
+      this[item.action]();
+    }
+  },
+
+  // 2026-11-27：「进入工作台」入口已随 UI 移除；goWorkbench 保留为空实现以防外部残留调用
+  goWorkbench() {
+    const url = this.data.workbench;
+    if (url) wx.navigateTo({ url, fail: () => wx.showToast({ title: '工作台暂不可用', icon: 'none' }) });
+  },
+
+  // 会员福利公告 → 去邀请页（邀请 1 位用户注册再免费用 1 个月）
+  goInvite() {
+    wx.navigateTo({ url: '/pages/family/invite/invite', fail: () => wx.showToast({ title: '功能暂不可用', icon: 'none' }) });
+  },
+
+  // 切换身份：去登录页对应 Tab，登录后 activeRole 会改写；不强制回长者界面
+  goSwitchRole() {
+    const id = identity.resolve();
+    wx.navigateTo({ url: '/pages/login/login?from=profile&tab=' + (id.loginTab || 0) });
+  },
+
+  // ===== 长者数据 =====
+  async loadElderData() {
     try {
       const balanceData = await api.getPointsBalance().catch(() => ({ balance: 0, total: 0 }));
       const recordsData = await api.getPointsRecords(1, 20).catch(() => ({ list: [] }));
-
-      // 过滤掉管理员手动调整记录（type=admin，手动添加积分），只显示真实业务记录
       const realRecords = (recordsData.list || []).filter(r => r.type !== 'admin');
       const records = realRecords.slice(0, 5).map(r => ({
         id: r.id,
         type: r.type === 'earn' ? '存入' : '兑换',
         service: r.remark || r.source,
         points: r.type === 'earn' ? r.amount : -r.amount,
-        time: this.formatTime(r.created_at)
+        time: this.formatTime(r.created_at),
       }));
-
-      // 计算本月存入/兑换
-      const now = new Date();
-      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-      let monthEarn = 0, monthSpend = 0;
-      realRecords.forEach(r => {
-        const d = new Date(r.created_at);
-        if (d >= monthStart) {
-          if (r.type === 'earn') monthEarn += r.amount;
-          else monthSpend += r.amount;
-        }
-      });
-
-      this.setData({
-        points: balanceData.balance || 0,
-        monthEarn,
-        monthSpend,
-        records,
-      });
-
-      // 加载绑定的店铺信息
+      this.setData({ points: balanceData.balance || 0, records });
       this.loadMyStore();
     } catch (err) {
-      console.error('加载数据失败:', err);
+      console.error('加载长者数据失败:', err);
     }
   },
 
   formatTime(dateStr) {
     if (!dateStr) return '--';
     const date = new Date(dateStr);
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const hour = String(date.getHours()).padStart(2, '0');
-    const min = String(date.getMinutes()).padStart(2, '0');
-    return `${month}-${day} ${hour}:${min}`;
+    const p = n => String(n).padStart(2, '0');
+    return `${p(date.getMonth() + 1)}-${p(date.getDate())} ${p(date.getHours())}:${p(date.getMinutes())}`;
   },
 
-  // ===== 跳转登录页 =====
-  goLogin(e) {
-    // 兼容直接调用（无参数）和事件触发（有参数）两种方式
-    const type = (e && e.currentTarget && e.currentTarget.dataset) ? e.currentTarget.dataset.type : (e && e.type) || 'wx';
-    const tab = type === 'pwd' ? 0 : 0; // 统一默认长者登录
-    wx.navigateTo({
-      url: `/pages/login/login?from=profile&tab=${tab}`
-    });
-  },
+  // ===== 登录入口（各身份独立，不再统一跳长者 Tab）=====
+  goLogin() { wx.navigateTo({ url: '/pages/login/login?from=profile&tab=0' }); },
+  goFamilyLogin() { wx.navigateTo({ url: '/pages/login/login?from=profile&tab=5' }); },
+  goStaffLogin() { wx.navigateTo({ url: '/pages/login/login?from=profile&tab=1' }); },
+  goGuardianLogin() { wx.navigateTo({ url: '/pages/login/login?from=profile&tab=2' }); },
+  goVolunteerLogin() { wx.navigateTo({ url: '/pages/login/login?from=profile&tab=3' }); },
+  goCommunityLogin() { wx.navigateTo({ url: '/pages/login/login?from=profile&tab=4' }); },
 
-  // ===== 编辑个人信息 =====
-  startEdit() {
-    const u = this.data.userInfo || {};
-    this.setData({
-      editMode: true,
-      editForm: {
-        name: u.name || '',
-        phone: u.phone || '',
-        password: '',
+  // ===== 帮长者下单指引（家属专属，不新建页面避免再走审核）=====
+  showOrderGuide() {
+    wx.showModal({
+      title: '怎么帮长辈下单',
+      content: '① 点「去乐龄商城下单」，选上门服务或适老套餐\n② 填写服务地址时填长辈住址，联系人填长辈姓名和手机号\n③ 确认后支付，订单会记在您的账号下，可在「我的订单」随时查看进度\n\n如需先签服务合同，请到「我的合同」手写签名；订单与合同都由门店后台同步。',
+      confirmText: '去下单',
+      cancelText: '知道了',
+      success: (res) => {
+        if (res.confirm) wx.switchTab({ url: '/pages/market/market' });
       }
     });
   },
 
-  cancelEdit() {
-    this.setData({ editMode: false });
+  // 员工：进入自助资料页（2026-11-16 起可自己改姓名手机号、查门店岗位）
+  // 保留此 action 供旧入口兼容；员工菜单已改为直接 page 跳转。
+  showStaffInfo() {
+    wx.navigateTo({
+      url: '/pages/staff-profile/staff-profile',
+      fail: () => wx.showToast({ title: '页面暂不可用', icon: 'none' })
+    });
   },
 
-  onInputChange(e) {
-    const field = e.currentTarget.dataset.field;
-    this.setData({ [`editForm.${field}`]: e.detail.value });
+  // ===== 长者原有功能（action 后备）=====
+  startEdit() {
+    if (this.data.role !== 'elder') { this.showStaffInfo(); return; }
+    const u = this.data.userInfo || {};
+    this.setData({ editMode: true, editForm: { name: u.name || '', phone: u.phone || '', password: '' } });
   },
-
-  // 微信昵称快速填入（input type=nickname 的 bind:nickname 事件）
-  onNickname(e) {
-    const nick = e.detail && e.detail.nickname;
-    if (nick) {
-      this.setData({ 'editForm.name': nick });
-    }
-  },
+  cancelEdit() { this.setData({ editMode: false }); },
+  onInputChange(e) { this.setData({ [`editForm.${e.currentTarget.dataset.field}`]: e.detail.value }); },
+  onNickname(e) { if (e.detail && e.detail.nickname) this.setData({ 'editForm.name': e.detail.nickname }); },
 
   async saveEdit() {
     const { name, phone } = this.data.editForm;
-    if (!name.trim()) {
-      wx.showToast({ title: '请输入姓名', icon: 'none' });
-      return;
-    }
-    if (phone && !/^1[3-9]\d{9}$/.test(phone)) {
-      wx.showToast({ title: '手机号格式不正确', icon: 'none' });
-      return;
-    }
-
+    if (!name.trim()) { wx.showToast({ title: '请输入姓名', icon: 'none' }); return; }
+    if (phone && !/^1[3-9]\d{9}$/.test(phone)) { wx.showToast({ title: '手机号格式不正确', icon: 'none' }); return; }
     this.setData({ saving: true });
     try {
-      // 密码已独立到「修改密码」页处理，这里只更新资料，避免出现"看起来改了其实没改"的假成功
-      const data = { name, phone: phone || undefined };
-      await api.request({
-        url: '/api/user/profile',
-        method: 'PUT',
-        data,
-      });
-
-      // 更新本地缓存
-      const userInfo = { ...this.data.userInfo, name, phone };
+      await api.request({ url: '/api/user/profile', method: 'PUT', data: { name, phone: phone || undefined } });
+      const userInfo = Object.assign({}, this.data.userInfo, { name, phone });
       this.setData({ userInfo, editMode: false, saving: false });
       wx.setStorageSync(api.USER_KEY, userInfo);
       app.globalData.userInfo = userInfo;
@@ -172,143 +211,118 @@ Page({
     }
   },
 
-  // ===== 退出登录 =====
-  logout() {
-    wx.showModal({
-      title: '确认退出',
-      content: '确定要退出登录吗？',
-      success: (res) => {
-        if (res.confirm) {
-          app.logout();
-          this.setData({ hasLogin: false, userInfo: null, points: 0, records: [] });
-          wx.showToast({ title: '已退出', icon: 'success', duration: 1000 });
-        }
-      }
-    });
-  },
-
-  // 查看协议
-  goAgreement(e) {
-    const type = e.currentTarget.dataset.type || 'user';
-    wx.navigateTo({ url: `/pages/agreement/agreement?type=${type}` });
-  },
-
-
+  goAgreement() { wx.navigateTo({ url: '/pages/agreement/agreement?type=user' }); },
 
   goCodes() {
-    if (!this.data.hasLogin) {
-      this.goLogin({ currentTarget: { dataset: { type: 'wx' } } });
-      return;
+    if (this.data.role !== 'elder' && !wx.getStorageSync(api.TOKEN_KEY)) {
+      this.goLogin(); return;
     }
     wx.navigateTo({ url: '/pages/codes/codes' });
   },
 
   goHealthDevice() {
-    const token = wx.getStorageSync('token') || '';
-    // 不把 token 拼在 URL 里，改用 postMessage 传递或 cookie 方式
     const url = encodeURIComponent('https://web.yiyangiot.com/device/#/');
-    wx.navigateTo({ url: `/pages/webview/webview?url=${url}&token=${encodeURIComponent(token)}` });
+    wx.navigateTo({ url: `/pages/webview/webview?url=${url}` });
   },
 
-  // ===== 店铺绑定 =====
   async loadMyStore() {
     try {
       const user = this.data.userInfo || {};
       const storeId = user.storeId || user.store_id;
-      if (!storeId) {
-        this.setData({ myStore: null });
-        return;
-      }
+      if (!storeId) { this.setData({ myStore: null }); return; }
       const stores = await api.request({ url: '/api/auth/stores', method: 'GET' }).catch(() => []);
-      const myStore = (stores || []).find(s => s.id === storeId);
-      this.setData({ myStore: myStore || null });
-    } catch (err) {
-      console.error('加载店铺信息失败:', err);
-    }
+      this.setData({ myStore: (stores || []).find(s => s.id === storeId) || null });
+    } catch (err) { console.error('加载店铺信息失败:', err); }
   },
 
-  goStoreList() {
-    // 跳转到门店选择页面
-    wx.navigateTo({ url: '/pages/stores/stores' });
-  },
-
-  // 跳转守望者注册申请
-  goGuardianRegister() {
-    wx.navigateTo({ url: '/pages/guardian/register/register' });
-  },
-
-  // 联系客服
-  goCustomerService() {
-    wx.showModal({
-      title: '联系客服',
-      content: `客服电话：${SERVICE_PHONE}\n服务时间：周一至周五 9:00-18:00`,
-      showCancel: false,
-      confirmText: '知道了'
-    });
-  },
-
-  // 帮助中心
-  goHelp() {
-    wx.navigateTo({ url: '/pages/help-center/help-center' });
-  },
-
-  // 切换到员工端：员工登录态还在 → 直接回工作台；已退出 → 去登录页的员工登录 Tab
-  goStaffHome() {
-    if (api.checkStaffLogin()) {
-      // reLaunch 清掉 tab 栈，避免按返回键又飘回长者端
-      wx.reLaunch({ url: '/pages/staff-home/staff-home' });
-    } else {
-      wx.navigateTo({ url: '/pages/login/login?tab=1' });
-    }
-  },
-
-  // 切换到守望者端：有守望者登录态 → 直达接单工作台；没有 → 去登录页守望者 Tab（可登录可注册）
-  goGuardianHome() {
-    if (wx.getStorageSync('guardian_token')) {
-      wx.navigateTo({ url: '/pages/guardian-orders/guardian-orders' });
-    } else {
-      wx.navigateTo({ url: '/pages/login/login?tab=2' });
-    }
-  },
-
-  // 设置
-  goSetting() {
-    this.startEdit();
-  },
-
-  // 修改密码
-  goPassword() {
-    if (!this.data.hasLogin) {
-      this.goLogin({ currentTarget: { dataset: { type: 'wx' } } });
-      return;
-    }
-    wx.navigateTo({ url: '/pages/password/password' });
-  },
-
-  // 跳转到时间存折
-  goTimePassbook() {
-    wx.navigateTo({ url: '/pages/time-passbook/time-passbook' });
-  },
-
-  // 跳转到订单列表
-  goOrderList() {
-    wx.navigateTo({ url: '/pages/my-orders/my-orders' });
-  },
-
-  // 我的陪诊订单
-  goGuardianMyOrders() {
-    wx.navigateTo({ url: '/pages/guardian-my-orders/guardian-my-orders' });
-  },
-
-  // 跳转到服务合作
   goDistributor() {
-    if (!this.data.hasLogin) {
-      this.goLogin('wx');
-      return;
-    }
+    if (!this.data.hasLogin) { this.goLogin(); return; }
     wx.navigateTo({ url: '/pages/distributor/distributor' });
   },
 
-  // 弹窗内部点击不关闭
+  goPassword() {
+    // 员工也可自助改密（2026-11-16）：从员工菜单进来带 from=staff
+    if (this.data.role === 'staff') {
+      wx.navigateTo({ url: '/pages/password/password?from=staff' });
+      return;
+    }
+    if (this.data.role !== 'elder') { this.showStaffInfo(); return; }
+    if (!this.data.hasLogin) { this.goLogin(); return; }
+    wx.navigateTo({ url: '/pages/password/password' });
+  },
+
+  goStoreList() { wx.navigateTo({ url: '/pages/stores/stores' }); },
+  goCharity() { wx.navigateTo({ url: '/pages/charity/charity' }); },
+  goTimePassbook() { wx.navigateTo({ url: '/pages/time-passbook/time-passbook' }); },
+  goOrderList() { wx.navigateTo({ url: '/pages/my-orders/my-orders' }); },
+  goGuardianMyOrders() { wx.navigateTo({ url: '/pages/guardian-my-orders/guardian-my-orders' }); },
+  goMyContracts() { wx.navigateTo({ url: '/pages/contracts/contracts' }); },
+  goMyOrders() { wx.navigateTo({ url: '/pages/my-orders/my-orders' }); },
+  goShopForParents() { wx.switchTab({ url: '/pages/market/market' }); },
+  goFamilyCenter() { wx.navigateTo({ url: '/pages/care-home/care-home' }); },
+  goHelp() { wx.navigateTo({ url: '/pages/help-center/help-center' }); },
+  goCustomerService() {
+    wx.showModal({ title: '联系客服', content: `客服电话：${SERVICE_PHONE}\n服务时间：周一至周五 9:00-18:00`, showCancel: false });
+  },
+
+  // ===== 家属红点 =====
+  async loadContractPendingCount() {
+    try {
+      const res = await api.getMyContracts();
+      const pending = (res && Array.isArray(res.pending)) ? res.pending : [];
+      this.setData({ contractPendingCount: pending.length });
+    } catch (e) { /* 未登记签署家属时静默 */ }
+  },
+
+  async loadFamilyAlarmCount() {
+    try {
+      const data = await api.getFamilyAlarms();
+      const list = (data && data.list) || [];
+      this.setData({ familyAlarmCount: list.filter(a => a.status === 'open').length });
+    } catch (e) { /* 静默 */ }
+  },
+
+  // ===== 退出：只清当前身份，回落到访客界面，不跳长者界面 =====
+  logout() {
+    const role = this.data.role;
+    const label = this.data.roleLabel;
+    wx.showModal({
+      title: '确认退出',
+      content: `确定要退出「${label}」登录吗？其他身份的登录不受影响。`,
+      success: (res) => {
+        if (!res.confirm) return;
+        switch (role) {
+          case 'elder':
+            app.logout();
+            break;
+          case 'staff':
+            wx.removeStorageSync(api.STAFF_TOKEN_KEY);
+            wx.removeStorageSync(api.STAFF_USER_KEY);
+            app.globalData.isStaff = false;
+            app.globalData.staffInfo = null;
+            break;
+          case 'family':
+            api.clearFamilyLogin();
+            api.careLogout();
+            break;
+          case 'guardian':
+            wx.removeStorageSync('guardian_token');
+            wx.removeStorageSync('guardian_info');
+            break;
+          case 'volunteer':
+          case 'community':
+            api.careLogout();
+            wx.removeStorageSync('rescue_on_duty');
+            break;
+          default: break;
+        }
+        identity.setActive('guest');
+        wx.showToast({ title: '已退出', icon: 'success', duration: 900 });
+        // 留在「我的」页刷新成访客界面，绝不 reLaunch 到长者首页
+        setTimeout(() => this.refresh(), 300);
+      }
+    });
+  },
+
   noop() {},
 });

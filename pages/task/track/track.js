@@ -10,6 +10,8 @@ Page({
     polyline: [],
     markers: [],
     loading: true,
+    loadFailed: false, // 2026-11-15：轨迹失败时渲染空态，不回退北京默认坐标
+    hasMapCenter: false, // 2026-11-15 补充收口：接口成功但无有效坐标时也不能显示默认北京地图
   },
 
   onLoad(options) {
@@ -20,7 +22,7 @@ Page({
   },
 
   async loadTrackData(taskId) {
-    this.setData({ loading: true });
+    this.setData({ loading: true, loadFailed: false });
 
     try {
       const data = await api.getTaskTrack(taskId);
@@ -70,8 +72,15 @@ Page({
         }
       }
 
+      // 2026-11-15 补充收口：接口返回成功但缺定位坐标时同样走空态。
+      // 只判断接口有没有抛异常是不够的——原来 map 上仍挂着 || 39.9042 兜底，
+      // 无坐标时会把地图中心落在北京，看似有轨迹实则误导。
+      const center = data.arrival || {};
+      const hasMapCenter = !!(Number(center.lat) && Number(center.lng));
+
       this.setData({
         trackData: { ...data, track: formattedTrack },
+        hasMapCenter,
         polyline:
           points.length > 1
             ? [
@@ -88,9 +97,13 @@ Page({
       });
     } catch (err) {
       console.error('获取轨迹失败:', err);
-      wx.showToast({ title: '获取轨迹失败', icon: 'none' });
-      this.setData({ loading: false });
+      // 2026-11-15：失败时标记 loadFailed，WXML 走空态，不再展示中心点为北京的默认地图误导人。
+      this.setData({ loading: false, loadFailed: true });
     }
+  },
+
+  retryLoad() {
+    this.loadTrackData(this.data.taskId);
   },
 
   // 格式化时间

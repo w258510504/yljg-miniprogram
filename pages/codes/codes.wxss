@@ -1,11 +1,11 @@
 /* 导航栏样式 */
 .nav-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 
 .nav-content {
@@ -130,13 +130,25 @@ page { background: #fdf8f4; }
 }
 .code-footer {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
+  gap: 16rpx;
 }
 .time {
+  flex: 1;
   font-size: 26rpx;
   color: #b09070;
 }
+.confirm-btn {
+  font-size: 26rpx;
+  padding: 10rpx 22rpx;
+  background: #c9462b;
+  color: #fff;
+  border: none;
+  border-radius: 30rpx;
+  min-height: 44px;
+}
+.confirm-btn.confirmed { background: #e5e7eb; color: #6b7280; }
 .copy-btn {
   font-size: 26rpx;
   padding: 10rpx 22rpx;
@@ -152,3 +164,6 @@ page { background: #fdf8f4; }
   color: #b09070;
   font-size: 30rpx;
 }
+
+/* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
+page { background: #f4f9fe; }

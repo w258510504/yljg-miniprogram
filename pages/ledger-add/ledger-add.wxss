@@ -77,7 +77,7 @@
   padding: 12rpx 0 20rpx;
   flex-wrap: wrap;
 }
-.quick-title { font-size: 24rpx; color: #999; margin-right: 12rpx; }
+.quick-title { font-size: 24rpx; color: var(--color-text-secondary); margin-right: 12rpx; }
 .quick-tags { display: flex; gap: 12rpx; flex-wrap: wrap; }
 .quick-tag {
   padding: 8rpx 24rpx;
@@ -103,7 +103,7 @@
   justify-content: center;
 }
 .upload-icon { font-size: 36rpx; }
-.upload-text { font-size: 20rpx; color: #999; margin-top: 4rpx; }
+.upload-text { font-size: 20rpx; color: var(--color-text-secondary); margin-top: 4rpx; }
 
 .photo-preview-wrap {
   position: relative;

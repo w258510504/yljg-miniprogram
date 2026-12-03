@@ -27,7 +27,13 @@ Page({
     this.setData({ loading: true });
     try {
       const codesData = await api.getMyCodes();
-      const codes = (codesData && codesData.list) || codesData || [];
+      const rawCodes = (codesData && codesData.list) || codesData || [];
+      // 后端 status 是数字：0待核销 1已核销 2已过期；页面原有字符串判断会全部显示待使用
+      const codes = rawCodes.map(c => Object.assign({}, c, {
+        points: c.points || c.points_cost || 0,
+        status: Number(c.status) === 1 ? 'verified' : (Number(c.status) === 2 ? 'cancelled' : 'pending'),
+        userConfirmed: Number(c.user_confirmed) === 1,
+      }));
       this.setData({
         codes,
         loading: false
@@ -73,6 +79,19 @@ Page({
       content: `码：${code.code}\n商品：${code.product_name}\n积分：${code.points}`,
       showCancel: false
     });
+  },
+
+  // 说明书：店员扫码后必须用户端确认，禁止单方面补录核销
+  async confirmRedeem(e) {
+    const code = e.currentTarget.dataset.code;
+    if (!code || !code.code) return;
+    try {
+      await api.viralRedeemConfirm(code.code);
+      wx.showToast({ title: '已确认核销', icon: 'success' });
+      this.loadCodes();
+    } catch (err) {
+      wx.showToast({ title: (err && err.message) || '确认失败', icon: 'none' });
+    }
   },
 
   // 复制兑换码

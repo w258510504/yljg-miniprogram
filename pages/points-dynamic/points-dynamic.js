@@ -1,5 +1,6 @@
 // pages/points-dynamic/points-dynamic.js
 const api = require('../../utils/api');
+const identity = require('../../utils/identity');
 
 Page({
   data: {
@@ -40,18 +41,23 @@ Page({
 
   loadData() {
     // 加载积分记录
-    return api.request({
+    // 2026-11-17 修复 E：本页被店长/志愿者/社区共用，写死长者 token 会让非长者账号 401。
+    return api.request(Object.assign({
       url: '/api/time-bank/records?page=1&pageSize=50',
-      method: 'GET',
-    }).then(res => {
+      method: 'GET'
+    }, api.pickToken())).then(res => {
       const records = res.list || res || [];
-      // 计算今日积分
-      const today = new Date().toISOString().split('T')[0];
+      // 2026-11-15 修复：原用纯 UTC 日期 new Date().toISOString()，凌晨 0-8 点
+      // UTC 仍是前一天，导致大屏公示"今日积分"错。改用北京时间(+8h)。
+      const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
       const todayRecords = records.filter(r => {
         const d = (r.created_at || '').split(' ')[0];
         return d === today;
       });
       const todayPoints = todayRecords.reduce((sum, r) => sum + (parseInt(r.points) || 0), 0);
+      // 2026-11-15：进行中活动原恒为 0（只初始化未赋值）。用今日活动类记录数作为
+      // 有意义的真实指标（避免展示写死的 0 误导公示）。
+      const todayActivities = todayRecords.filter(r => r.type === 'activity' || r.title === '参加活动').length;
 
       // 填充展示字段
       const displayRecords = records.slice(0, 20).map(r => ({
@@ -64,12 +70,13 @@ Page({
       this.setData({
         todayRecords,
         todayPoints,
+        todayActivities,
         displayRecords,
         marqueeDuration: Math.max(15, records.length * 2),
       });
     }).catch(() => {
       // 无数据时显示空状态
-      this.setData({ todayRecords: [], displayRecords: [], todayPoints: 0 });
+      this.setData({ todayRecords: [], displayRecords: [], todayPoints: 0, todayActivities: 0 });
     });
   },
 
@@ -104,6 +111,7 @@ Page({
   },
 
   goBack() {
-    wx.switchTab({ url: '/pages/home/home' });
+    // 返回：长者回首页，其他身份回「我的」，避免非长者被丢到长者首页
+    identity.safeBack(1);
   },
 });

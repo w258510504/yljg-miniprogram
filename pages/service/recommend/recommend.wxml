@@ -2,11 +2,7 @@
 <!-- 颐养到家 - 服务分类列表页 v3.0 (2026-07-22 恢复版) -->
 <view class="page">
   <!-- 页面导航 -->
-  <view class="nav-bar" style="padding-top: {{statusBarHeight}}px;">
-    <view class="nav-content">
-      <text class="nav-title">颐养到家</text>
-    </view>
-  </view>
+  <page-nav title="颐养到家"></page-nav>
 
   <!-- 加载中 -->
   <view class="loading-box" wx:if="{{loading}}">
@@ -71,7 +67,7 @@
             </view>
           </view>
           <view class="service-action">
-            <button class="btn-book" bindtap="goAppointment" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="goAppointment">
+            <button class="btn-book" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="goAppointment">
               立即预约
             </button>
           </view>

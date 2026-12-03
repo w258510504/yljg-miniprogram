@@ -1,0 +1,116 @@
+<page-nav title="合同签署"></page-nav>
+
+<view class="detail-page" wx:if="{{!loading}}">
+  <view class="head">
+    <text class="title">{{contract.title}}</text>
+    <text class="type">{{contract.typeName}}</text>
+  </view>
+
+  <view class="meta">
+    <view class="meta-line">合同编号：{{contract.contract_no}}</view>
+    <view class="meta-line">服务对象：{{contract.elder_name}}</view>
+    <view class="meta-line">合同状态：{{contract.statusText}}</view>
+    <view class="meta-line" wx:if="{{contract.signed_at}}">签署时间：{{contract.signed_at}}</view>
+  </view>
+
+  <view class="content-box">
+    <text class="content-label">合同内容</text>
+    <!-- 后台上传的图片合同 -->
+    <image wx:if="{{contract.fileUrl && contract.file_type === 'image'}}" class="contract-img" src="{{contract.fileUrl}}" mode="widthFix" bindtap="previewContractImage"></image>
+    <!-- 后台上传的 PDF 合同 -->
+    <button wx:elif="{{contract.fileUrl && contract.file_type === 'pdf'}}" class="btn-view-file" bindtap="viewContractFile">📄 查看 PDF 合同文件</button>
+    <!-- 纯文字合同（无上传文件时） -->
+    <text wx:else class="content-text" user-select="true">{{contract.content_snapshot}}</text>
+    <view wx:if="{{contract.fileUrl}}" class="file-tip">点击上方合同可放大 / 打开查看（由机构上传，自签存证）</view>
+  </view>
+
+  <!-- 待签署：阅读确认 → 点开手写签字 -->
+  <block wx:if="{{contract.status === 'pending'}}">
+    <view class="guide-entry" bindtap="goGuide" style="margin:18rpx 0;padding:20rpx 24rpx;background:#fff8f3;border:1rpx solid #ffd9b3;border-radius:12rpx;color:#b44708;font-size:26rpx;">📖 还不会签？点这里看签署示例指引</view>
+    <checkbox-group bindchange="onAgree" class="agree-group">
+      <label class="agree-row">
+        <checkbox value="agree" checked="{{agreed}}" color="#ff7a45" />
+        <text class="agree-text">我已阅读并理解上述合同全部内容</text>
+      </label>
+    </checkbox-group>
+
+    <view wx:if="{{!showSignPad}}" class="start-sign-bar">
+      <button class="btn-start-sign" bindtap="startSign">🖊 开始手写签字</button>
+      <view class="start-sign-tip">点此进入全屏横屏手写签名，横过来更易书写</view>
+    </view>
+
+    <view wx:if="{{signPositionsText}}" class="sign-pos-tip">📍 {{signPositionsText}}</view>
+  </block>
+
+  <!-- 已签署：引导查看「章已盖在合同上」的正式件（不再单独下方显示章） -->
+  <block wx:if="{{contract.status === 'signed'}}">
+    <view class="signed-title">✅ 合同已签署生效</view>
+
+    <view class="archive-card" wx:if="{{contract.archiveUrl}}" bindtap="viewArchive">
+      <view class="archive-icon">📄</view>
+      <view class="archive-info">
+        <view class="archive-name">已盖章正式合同</view>
+        <view class="archive-sub">机构公章与您的签名已落位合同，点击查看 / 下载</view>
+      </view>
+      <view class="archive-go">查看 ›</view>
+    </view>
+    <view class="archive-card" wx:else>
+      <view class="archive-icon">⏳</view>
+      <view class="archive-info">
+        <view class="archive-name">合同已签署生效</view>
+        <view class="archive-sub">机构正在生成带章正式件，稍后下拉刷新即可查看</view>
+      </view>
+    </view>
+
+    <view class="cert">
+      <view class="cert-row"><text class="cert-k">存证编号</text><text class="cert-v cert-hash">{{contract.cert_hash}}</text></view>
+      <view class="cert-row"><text class="cert-k">签署设备</text><text class="cert-v">{{contract.sign_device}}</text></view>
+      <view class="cert-row"><text class="cert-k">签署IP</text><text class="cert-v">{{contract.sign_ip}}</text></view>
+    </view>
+  </block>
+
+  <view class="expired-tip" wx:if="{{contract.status === 'expired'}}">合同已过期，请联系机构重新发起。</view>
+  <view class="expired-tip" wx:if="{{contract.status === 'canceled'}}">本合同已作废。</view>
+</view>
+
+<!-- 全屏横屏手写签名遮罩（点开签名时整屏横过来，屏幕不乱动） -->
+<!-- 2026-11-19 老吴反馈修复：①签字框保持大尺寸但按钮区吸底常显；②补醒目的「返回」按钮；③返回不清空已签笔迹 -->
+<!-- 2026-11-19 二次调整：按钮竖排到签字框右侧，签字框占满左侧高度（不再扁平） -->
+<view class="sign-mask" wx:if="{{showSignPad}}" catchtouchmove="noop">
+  <view class="sign-mask-head">
+    <text class="sign-mask-back" bindtap="goBack" hover-class="sign-mask-back-hover">‹ 返回</text>
+    <text class="sign-mask-title">请在框内横屏手写签名</text>
+    <text class="sign-mask-spacer"></text>
+  </view>
+  <view class="sign-mask-body">
+    <view class="sign-mask-canvas-wrap">
+      <!-- 2026-11-15：disable-scroll + catch 事件，防止手指书写时被页面滚动抢走 touchmove 导致断笔 -->
+      <canvas type="2d" id="signCanvas" class="sign-mask-canvas"
+        disable-scroll="true"
+        catchtouchstart="onTouchStart" catchtouchmove="onTouchMove"
+        catchtouchend="onTouchEnd" catchtouchcancel="onTouchEnd"></canvas>
+    </view>
+    <view class="sign-mask-side">
+      <view class="sign-mask-tip">在左侧框内书写您的姓名</view>
+      <view class="sign-mask-btns">
+        <button class="btn-clear2" bindtap="clearSignature">清除重签</button>
+        <button class="btn-submit2" bindtap="submitSign" loading="{{signing}}" disabled="{{signing}}">确认签署</button>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 2026-12-01：家属签完后转交护理员的签字小程序码 -->
+<view class="cgqr-mask" wx:if="{{showCaregiverQr}}" catchtouchmove="noop">
+  <view class="cgqr-card">
+    <view class="cgqr-title">转交{{caregiverParty}}签字</view>
+    <view class="cgqr-tip">{{caregiverQr ? '请把下方二维码给' + caregiverParty + '，用微信扫码即可手写签字，签完合同才生效。' : '签字码待小程序新版本发布后可用，当前请复制下面的签字链接，转发给' + caregiverParty + '用浏览器打开签字。'}}</view>
+    <image class="cgqr-img" wx:if="{{caregiverQr}}" src="{{caregiverQr}}" mode="widthFix" show-menu-by-longpress></image>
+    <view class="cgqr-link" wx:if="{{caregiverFallback}}" user-select>{{caregiverFallback}}</view>
+    <view class="cgqr-hint">{{caregiverQr ? '长按二维码可保存图片 / 转发给' + caregiverParty : '长按链接可全选复制'}}</view>
+    <button class="cgqr-copy" wx:if="{{caregiverFallback}}" bindtap="copyCaregiverLink">复制签字链接</button>
+    <button class="cgqr-close" bindtap="closeCaregiverQr">关闭</button>
+  </view>
+</view>
+
+<view class="loading" wx:if="{{loading}}">加载中...</view>

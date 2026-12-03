@@ -5,7 +5,7 @@
 <!-- 服务酬劳结算 -->
 <view class="container">
   <view class="balance-card">
-    <view class="balance-label" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">可结算金额(元)</view>
+    <view class="balance-label" style="padding-top:16rpx;">可结算金额(元)</view>
     <view class="balance-value">¥{{withdrawable}}</view>
     <view class="balance-all" bindtap="setAllAmount">全部结算</view>
   </view>
@@ -24,14 +24,30 @@
       <text class="form-label">结算金额</text>
       <input class="form-input" type="digit" placeholder="请输入结算金额" value="{{amount}}" bindinput="onAmountInput" />
     </view>
+    <!-- 2026-11-28 审核整改：补充收款信息，与后端 withdraw 接口字段对齐（bank_name/bank_account/account_name） -->
+    <view class="form-item">
+      <text class="form-label">收款方式</text>
+      <radio-group class="form-radio-group" bindchange="onMethodChange">
+        <label class="radio-label"><radio value="wechat" checked="{{method === 'wechat'}}" color="#FF7A45" />微信零钱</label>
+        <label class="radio-label"><radio value="bank" checked="{{method === 'bank'}}" color="#FF7A45" />银行卡</label>
+      </radio-group>
+    </view>
+    <view class="form-item">
+      <text class="form-label">收款人姓名</text>
+      <input class="form-input" placeholder="请输入收款人真实姓名" value="{{accountName}}" bindinput="onAccountNameInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">{{method === 'bank' ? '银行卡号' : '微信号 / 绑定手机号'}}</text>
+      <input class="form-input" placeholder="{{method === 'bank' ? '请输入收款银行卡号' : '请输入收款微信号或手机号'}}" value="{{accountNo}}" bindinput="onAccountNoInput" />
+    </view>
   </view>
 
   <button class="submit-btn" bindtap="submitWithdraw" loading="{{submitting}}">确认申请结算</button>
 
   <view class="tips">
     <view class="tip-title">结算说明</view>
-    <view class="tip-item">1. 结算申请提交后由平台审核处理，审核通过后按约定方式发放</view>
-    <view class="tip-item">2. 单笔最低 1 元，单日上限 5000 元</view>
-    <view class="tip-item">3. 如遇问题请联系客服 18056723466</view>
+    <view class="tip-item">1. 结算申请提交后由平台人工审核，3 个工作日内处理完毕</view>
+    <view class="tip-item">2. 审核通过后，平台将按您预留的收款方式（微信转账或对公转账）发放酬劳</view>
+    <view class="tip-item">3. 发放前平台会与您核对服务酬劳明细，如有疑问请联系客服 18056723466</view>
   </view>
 </view>

@@ -1,0 +1,416 @@
+<page-nav title="日间照料打卡"></page-nav>
+<view class="page">
+  <view class="header">
+    <view class="date-row">📅 {{serviceDate}} <text class="count">共{{roster.length || list.length}}位老人</text></view>
+    <view class="sub">五节点日链：名单 → 签到 → 三段巡查 → 签退 → 封账，四表同源</view>
+  </view>
+
+  <!-- 五节点进度条（DAYCARE_FLOW_V2）：常驻显示，不依赖名单加载完成 -->
+  <view class="flow-bar">
+    <view class="flow-node {{flowStats.total > 0 ? 'done' : ''}}">
+      <text class="flow-dot">{{flowStats.total > 0 ? '✓' : '0'}}</text>
+      <text class="flow-label">建名单</text>
+      <text class="flow-num">{{flowStats.total}}人</text>
+    </view>
+    <view class="flow-arrow">›</view>
+    <view class="flow-node {{flowStats.arrived > 0 ? 'done' : ''}}">
+      <text class="flow-dot">{{flowStats.arrived > 0 ? '✓' : '1'}}</text>
+      <text class="flow-label">入站签到</text>
+      <text class="flow-num">{{flowStats.arrived}}/{{flowStats.total}}</text>
+    </view>
+    <view class="flow-arrow">›</view>
+    <view class="flow-node {{flowStats.patrolMorning && flowStats.patrolNoon && flowStats.patrolAfternoon ? 'done' : ''}}">
+      <text class="flow-dot">{{flowStats.patrolMorning && flowStats.patrolNoon && flowStats.patrolAfternoon ? '✓' : '2-4'}}</text>
+      <text class="flow-label">三段巡查</text>
+      <text class="flow-num">{{flowStats.patrolMorning}}{{flowStats.patrolNoon}}{{flowStats.patrolAfternoon}}</text>
+    </view>
+    <view class="flow-arrow">›</view>
+    <view class="flow-node {{flowStats.left > 0 ? 'done' : ''}}">
+      <text class="flow-dot">{{flowStats.left > 0 ? '✓' : '5'}}</text>
+      <text class="flow-label">离站签退</text>
+      <text class="flow-num">{{flowStats.left}}/{{flowStats.total}}</text>
+    </view>
+    <view class="flow-arrow">›</view>
+    <view class="flow-node {{flowStats.finalized === flowStats.total && flowStats.total > 0 ? 'done' : ''}}">
+      <text class="flow-dot">{{flowStats.finalized === flowStats.total && flowStats.total > 0 ? '✓' : '6'}}</text>
+      <text class="flow-label">封账</text>
+      <text class="flow-num">{{flowStats.finalized}}/{{flowStats.total}}</text>
+    </view>
+  </view>
+
+  <!-- 五节点常驻操作条（默认主视图即可见，不用切到「国标模板」tab） -->
+  <view class="flow-actions">
+    <view class="flow-actions-info">
+      <text class="flow-actions-title">今日五节点进度</text>
+      <text class="flow-actions-sub">已封账 {{flowStats.finalized || 0}}/{{flowStats.total || 0}} 人 · 三段巡查 {{flowStats.patrolMorning + flowStats.patrolNoon + flowStats.patrolAfternoon}}/3 · 签字 {{flowStats.signed || 0}} 人</text>
+    </view>
+    <view class="flow-actions-btns">
+      <view class="fa-btn {{finalizeSaving ? 'disabled' : ''}}" bindtap="finalizeCheck">{{finalizeSaving ? '校验中…' : '封账校验'}}</view>
+      <view class="fa-btn" bindtap="goStandardView">四表模板</view>
+      <view class="fa-btn" bindtap="openSignoffs">签单回单</view>
+      <view class="fa-btn" bindtap="openBackfills">补录申请</view>
+    </view>
+  </view>
+
+  <!-- 一级视图 -->
+  <view class="view-tabs">
+    <view class="view-tab {{view === 'batch' ? 'on' : ''}}" data-view="batch" bindtap="switchView">批次作业</view>
+    <view class="view-tab {{view === 'detail' ? 'on' : ''}}" data-view="detail" bindtap="switchView">逐人明细</view>
+    <view class="view-tab {{view === 'standard' ? 'on' : ''}}" data-view="standard" bindtap="switchView">国标模板</view>
+  </view>
+
+  <!-- ============ 视图1：批次作业 ============ -->
+  <view wx:if="{{view === 'batch'}}">
+    <view class="seg-tabs">
+      <view class="seg-tab {{seg === 'pickup' ? 'on' : ''}}" data-seg="pickup" bindtap="switchSeg">① 接送批次</view>
+      <view class="seg-tab {{seg === 'checkin' ? 'on' : ''}}" data-seg="checkin" bindtap="switchSeg">② 批次签到</view>
+      <view class="seg-tab {{seg === 'patrol' ? 'on' : ''}}" data-seg="patrol" bindtap="switchSeg">③ 批次巡查</view>
+    </view>
+
+    <!-- ① 接送批次 -->
+    <view wx:if="{{seg === 'pickup'}}">
+      <view class="seg-head">
+        <text class="seg-tip">按批次录入时间段、人数与老人名单</text>
+        <view class="mini-btn primary" bindtap="newPickup">+ 新建批次</view>
+      </view>
+
+      <!-- 批次编辑 -->
+      <view class="editor-card" wx:if="{{editingPickup}}">
+        <view class="editor-card-title">{{editBatch.no <= pickupBatches.length ? '编辑第' + editBatch.no + '批' : '新建接送批次'}}</view>
+        <view class="form-row"><text class="form-label">批次</text><input class="form-input" value="{{editBatch.label}}" data-field="label" bindinput="onEditField" placeholder="如 第一批" /></view>
+        <view class="form-row">
+          <text class="form-label">时间段</text>
+          <view class="time-row">
+            <!-- 2026-11-27：数字键盘没有冒号键，手输 HH:MM 必报"请填写有效时段"；换时间滚轮选择器 -->
+            <picker mode="time" value="{{editBatch.time_from || '08:00'}}" data-field="time_from" bindchange="onEditField"><view class="form-input time {{editBatch.time_from ? '' : 'ph'}}">{{editBatch.time_from || '08:00'}}</view></picker>
+            <text class="time-sep">至</text>
+            <picker mode="time" value="{{editBatch.time_to || '08:30'}}" data-field="time_to" bindchange="onEditField"><view class="form-input time {{editBatch.time_to ? '' : 'ph'}}">{{editBatch.time_to || '08:30'}}</view></picker>
+          </view>
+        </view>
+        <view class="form-row"><text class="form-label">计划人数</text><input class="form-input" type="number" value="{{editBatch.planned_count}}" data-field="planned_count" bindinput="onEditField" placeholder="自动按勾选人数" /></view>
+        <view class="roster-head">
+          <text class="roster-title">选择本批老人（{{roster.length}}人可选）</text>
+          <text class="roster-all" bindtap="selectAllRoster">全选/取消</text>
+        </view>
+        <view class="roster-grid">
+          <view class="roster-chip {{editSelected[item.id] ? 'on' : ''}}" wx:for="{{roster}}" wx:key="id" data-id="{{item.id}}" bindtap="toggleRoster">
+            {{item.elder_name}}
+          </view>
+        </view>
+        <view class="empty-inline" wx:if="{{!roster.length}}">今日暂无名册，去「逐人明细」页生成</view>
+        <view class="editor-actions">
+          <view class="editor-btn" bindtap="cancelPickup">取消</view>
+          <view class="editor-btn primary" bindtap="savePickup">保存批次</view>
+        </view>
+      </view>
+
+      <!-- 批次列表 -->
+      <view class="batch-card" wx:for="{{pickupBatches}}" wx:key="id">
+        <view class="batch-card-head">
+          <view class="batch-name">{{item.batch_label}} <text class="batch-time">{{item.time_from}}–{{item.time_to}}</text></view>
+          <view class="batch-num">计划{{item.planned_count}} / 名单{{item.elder_ids.length}}人</view>
+        </view>
+        <view class="member-chips">
+          <text class="mchip" wx:for="{{item.members}}" wx:for-item="m" wx:key="id">{{m.elder_name}}</text>
+        </view>
+        <view class="batch-ops">
+          <text class="link" data-id="{{item.id}}" bindtap="editPickup">编辑</text>
+          <text class="link warn" data-id="{{item.id}}" bindtap="removeBatch">删除</text>
+          <text class="link strong" data-seg="checkin" bindtap="switchSeg">去签到 →</text>
+        </view>
+      </view>
+      <view class="empty" wx:if="{{!editingPickup && !pickupBatches.length}}">
+        <view>还没有接送批次</view>
+        <view class="empty-tip">点「新建批次」，录入时间段并勾选老人</view>
+      </view>
+    </view>
+
+    <!-- ② 批次签到 -->
+    <view wx:if="{{seg === 'checkin'}}">
+      <view class="seg-head">
+        <text class="seg-tip">选批次后一次勾选到场老人，并批量记三餐/活动</text>
+      </view>
+      <view class="batch-card" wx:for="{{checkinBatches}}" wx:key="id">
+        <view class="batch-card-head">
+          <view class="batch-name">{{item.batch_label}} <text class="batch-time">{{item.time_from}}–{{item.time_to}}</text></view>
+          <view class="batch-num">已签到 {{item.actual_count}} 人</view>
+        </view>
+        <view class="batch-ops">
+          <text class="link strong" data-id="{{item.id}}" bindtap="openCheckin">批量签到/修改 →</text>
+        </view>
+      </view>
+      <view class="empty" wx:if="{{!checkinBatches.length}}">
+        <view>还没有签到批次</view>
+        <view class="empty-tip">先在「接送批次」建好名单，建批次时同步生成签到批次</view>
+      </view>
+
+      <!-- 签到编辑弹层 -->
+      <view class="modal-mask" wx:if="{{checkinBatchId}}">
+        <view class="modal-box">
+          <view class="modal-title">批次批量签到</view>
+          <view class="form-row"><text class="form-label">签到时间</text><input class="form-input" value="{{checkinTime}}" bindinput="onCheckinTime" placeholder="HH:MM" /></view>
+          <view class="checkin-toolbar">
+            <text class="link" data-on="1" bindtap="checkinAll">全部到场</text>
+            <text class="link" data-on="0" bindtap="checkinAll">全部取消</text>
+          </view>
+          <scroll-view class="checkin-list" scroll-y>
+            <view class="checkin-row" wx:for="{{checkinMembers}}" wx:key="record_id">
+              <view class="check-top">
+                <view class="check-box {{item.attended ? 'on' : ''}}" data-idx="{{index}}" bindtap="toggleCheckinMember">{{item.attended ? '✓' : ''}}</view>
+                <text class="check-name">{{item.elder_name}}</text>
+              </view>
+              <view class="check-fields" wx:if="{{item.attended}}">
+                <picker data-idx="{{index}}" data-field="breakfast" value="{{mealIdx[item.breakfast] || 0}}" range="{{mealOptions}}" bindchange="onCheckinField">
+                  <view class="field-pill">早 {{item.breakfast === 'eaten' ? '已用餐' : item.breakfast === 'self' ? '自带' : item.breakfast === 'delivered' ? '送餐' : '未用餐'}} ▾</view>
+                </picker>
+                <picker data-idx="{{index}}" data-field="lunch" value="{{mealIdx[item.lunch] || 0}}" range="{{mealOptions}}" bindchange="onCheckinField">
+                  <view class="field-pill">午 {{item.lunch === 'eaten' ? '已用餐' : item.lunch === 'self' ? '自带' : item.lunch === 'delivered' ? '送餐' : '未用餐'}} ▾</view>
+                </picker>
+                <picker data-idx="{{index}}" data-field="dinner" value="{{mealIdx[item.dinner] || 0}}" range="{{mealOptions}}" bindchange="onCheckinField">
+                  <view class="field-pill">晚 {{item.dinner === 'eaten' ? '已用餐' : item.dinner === 'self' ? '自带' : item.dinner === 'delivered' ? '送餐' : '未用餐'}} ▾</view>
+                </picker>
+                <picker data-idx="{{index}}" data-field="activity" value="{{actIdx[item.activity] || 0}}" range="{{activityLabels}}" bindchange="onCheckinField">
+                  <view class="field-pill">活动 {{item.activity === 'joined' ? '已参加' : item.activity === 'rest' ? '午休' : item.activity === 'other' ? '其他' : '未参加'}} ▾</view>
+                </picker>
+              </view>
+            </view>
+          </scroll-view>
+          <view class="editor-actions">
+            <view class="editor-btn" bindtap="closeCheckin">取消</view>
+            <view class="editor-btn primary" bindtap="submitCheckin" loading="{{checkinSaving}}">提交签到</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- ③ 批次巡查 -->
+    <view wx:if="{{seg === 'patrol'}}">
+      <view class="slot-tabs">
+        <view class="slot-tab {{patrolSlot === item.code ? 'on' : ''}}" wx:for="{{patrolSlots}}" wx:key="code" data-slot="{{item.code}}" bindtap="switchSlot">{{item.name}}</view>
+      </view>
+
+      <!-- 巡查项目（国标模板，同一表单填写） -->
+      <view class="patrol-section">
+        <view class="section-title">巡查项目（依据 {{templates.standard || '国标'}}）</view>
+        <view class="pitem" wx:for="{{patrolItemsTpl}}" wx:for-item="it" wx:key="code">
+          <view class="pitem-head">
+            <text class="pitem-name">{{index + 1}}. {{it.name}}</text>
+            <text class="pitem-code">{{it.national || ''}}</text>
+          </view>
+          <view class="pitem-ops">
+            <text class="pitem-btn {{patrolItemResults[it.code].result === 'normal' ? 'on' : ''}}" data-code="{{it.code}}" data-v="normal" bindtap="onPatrolItemResult">正常</text>
+            <text class="pitem-btn abn {{patrolItemResults[it.code].result === 'abnormal' ? 'on' : ''}}" data-code="{{it.code}}" data-v="abnormal" bindtap="onPatrolItemResult">异常</text>
+            <text class="pitem-btn na {{patrolItemResults[it.code].result === 'na' ? 'on' : ''}}" data-code="{{it.code}}" data-v="na" bindtap="onPatrolItemResult">不适用</text>
+          </view>
+          <input class="pitem-note" placeholder="巡查备注（可选）" value="{{patrolItemResults[it.code].remark}}" data-code="{{it.code}}" data-field="remark" bindinput="onPatrolItem" />
+        </view>
+      </view>
+
+      <!-- 到场/未到场勾选（同一表单，不逐人点开） -->
+      <view class="patrol-section">
+        <view class="section-title">到场与巡查结果（一次勾选）</view>
+        <view class="checkin-toolbar">
+          <text class="link" data-status="normal" bindtap="patrolAll">全部正常</text>
+        </view>
+        <view class="pmember" wx:for="{{patrolMembers}}" wx:key="record_id">
+          <view class="pmember-head">
+            <text class="check-name">{{item.elder_name}}</text>
+            <view class="pstatus-btns">
+              <text class="pstat {{item.status === 'normal' ? 'on' : ''}}" data-idx="{{index}}" data-status="normal" bindtap="setPatrolStatus">正常</text>
+              <text class="pstat abn {{item.status === 'abnormal' ? 'on' : ''}}" data-idx="{{index}}" data-status="abnormal" bindtap="setPatrolStatus">异常</text>
+              <text class="pstat abs {{item.status === 'absent' ? 'on' : ''}}" data-idx="{{index}}" data-status="absent" bindtap="setPatrolStatus">未到场</text>
+              <text class="pstat vital {{item.vitals && (item.vitals.bp || item.vitals.temp || item.vitals.bs) ? 'on' : ''}}" data-idx="{{index}}" bindtap="openVitals">体征</text>
+            </view>
+          </view>
+          <picker wx:if="{{item.status === 'absent'}}" range="{{absentReasonLabels}}" data-id="{{item.record_id}}" bindchange="onPatrolReason">
+            <view class="field-pill wide">原因：{{absentReasonLabels[patrolReasonIdx[item.record_id] || 0]}} ▾</view>
+          </picker>
+          <view class="pmember-note" wx:if="{{item.status === 'abnormal' || item.status === 'absent'}}">{{item.note || '待填写说明'}}</view>
+        </view>
+        <view class="empty-inline" wx:if="{{!patrolMembers.length}}">今日暂无名册</view>
+      </view>
+
+      <view class="submit-float">
+        <text class="submit-text">本批 {{patrolMembers.length}} 人 · 项目 {{patrolItemsTpl.length}} 项</text>
+        <button class="submit-btn" bindtap="submitPatrol" loading="{{patrolSaving}}" disabled="{{patrolSaving}}">提交批次巡查</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 视图2：逐人明细（保留补充功能） ============ -->
+  <view wx:if="{{view === 'detail'}}">
+    <view class="batch-bar">
+      <view class="batch-head"><text class="batch-title">逐人明细（补充）</text><text class="batch-count">共{{list.length}}人</text></view>
+      <view class="batch-tip">批量作业请回「批次作业」页；这里处理个别老人的临时外出、送回家等特殊操作</view>
+    </view>
+    <view class="empty" wx:if="{{!loading && list.length === 0}}">
+      <view>今日暂无日间照料名单</view>
+      <button class="gen-btn" bindtap="genRoster" loading="{{genning}}">生成今日名册</button>
+    </view>
+    <view class="card" wx:for="{{list}}" wx:key="id">
+      <view class="card-head" bindtap="toggleExpand" data-idx="{{index}}">
+        <view class="elder">
+          <text class="name">{{item.elder_name}}</text>
+          <text class="tag {{item.pickup_mode === 'picked_up' ? 'tag-pick' : 'tag-self'}}">{{item.pickup_mode === 'picked_up' ? '负责接送' : '自行到达'}}</text>
+          <text class="status status-{{item.status}}">{{statusText[item.status]}}</text>
+        </view>
+        <view class="arrow">{{expanded === index ? '▾' : '▸'}}</view>
+      </view>
+      <view class="card-body" wx:if="{{expanded === index}}">
+        <view class="section-title">入离店登记（国标附录C）</view>
+        <view class="op-row">
+          <button class="op-btn {{item.arrive_at ? 'done' : ''}}" bindtap="arrive" data-id="{{item.id}}">{{item.arrive_at ? '✓ 已到店' : '📍 登记到店'}}</button>
+          <button class="op-btn {{item.leave_at ? 'done' : ''}}" bindtap="leave" data-id="{{item.id}}">{{item.leave_at ? '✓ 已离店' : '📍 登记离店'}}</button>
+        </view>
+        <view class="section-title">服务项打卡</view>
+        <view class="quick-grid">
+          <view class="quick-item {{checkedMap[item.id] && checkedMap[item.id][code.code] ? 'checked' : ''}}" wx:for="{{quickItems}}" wx:for-item="code" wx:key="code" bindtap="quickCheck" data-id="{{item.id}}" data-code="{{code.code}}" data-name="{{code.name}}">
+            <text class="q-icon">{{code.icon}}</text><text class="q-name">{{code.name}}</text>
+          </view>
+        </view>
+        <view class="section-title">三餐与状况（国标附录D）</view>
+        <view class="meal-row">
+          <picker bindchange="onMeal" data-id="{{item.id}}" data-meal="meal_breakfast" value="{{mealIdx[item.meal_breakfast] || 0}}" range="{{mealOptions}}"><view class="meal-pill">早：{{item.meal_breakfast === 'eaten' ? '已用餐' : item.meal_breakfast === 'self' ? '自带' : item.meal_breakfast === 'delivered' ? '送餐' : '未用餐'}}</view></picker>
+          <picker bindchange="onMeal" data-id="{{item.id}}" data-meal="meal_lunch" value="{{mealIdx[item.meal_lunch] || 0}}" range="{{mealOptions}}"><view class="meal-pill">午：{{item.meal_lunch === 'eaten' ? '已用餐' : item.meal_lunch === 'self' ? '自带' : item.meal_lunch === 'delivered' ? '送餐' : '未用餐'}}</view></picker>
+          <picker bindchange="onMeal" data-id="{{item.id}}" data-meal="meal_dinner" value="{{mealIdx[item.meal_dinner] || 0}}" range="{{mealOptions}}"><view class="meal-pill">晚：{{item.meal_dinner === 'eaten' ? '已用餐' : item.meal_dinner === 'self' ? '自带' : item.meal_dinner === 'delivered' ? '送餐' : '未用餐'}}</view></picker>
+        </view>
+        <input class="note-input" placeholder="身体状况（可选）" value="{{item.condition_note}}" bindblur="onNote" data-id="{{item.id}}" data-field="condition_note" />
+        <input class="note-input" placeholder="服药情况（可选）" value="{{item.medicine_note}}" bindblur="onNote" data-id="{{item.id}}" data-field="medicine_note" />
+        <view class="section-title">临时外出 / 送回家（须拍照）</view>
+        <view class="op-row">
+          <button class="op-btn warn" bindtap="tempOut" data-id="{{item.id}}" data-kind="out">🚪 记外出</button>
+          <button class="op-btn warn" bindtap="tempOut" data-id="{{item.id}}" data-kind="back">↩ 记返回</button>
+        </view>
+        <button class="op-btn primary" bindtap="sendHome" data-id="{{item.id}}">{{item.send_home_at ? '✓ 已送回家' : '🏠 登记送回家'}}</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 视图3：国标模板 ============ -->
+  <view wx:if="{{view === 'standard'}}">
+    <view class="standard-card">
+      <view class="std-title">日间照料巡查与服务记录模板</view>
+      <view class="std-sub">依据：{{templates.standard || 'GB/T 33168-2016 附录C/D'}}</view>
+      <view class="section-title">巡查次数（每日常规）</view>
+      <view class="std-slot" wx:for="{{patrolSlots}}" wx:key="code">{{item.name}} · {{item.time}}</view>
+      <view class="section-title">巡查项目（{{patrolItemsTpl.length}}项）</view>
+      <view class="std-item" wx:for="{{patrolItemsTpl}}" wx:key="code">
+        <text class="std-idx">{{index + 1}}</text>
+        <text class="std-name">{{item.name}}</text>
+        <text class="std-code">{{item.national || ''}}</text>
+      </view>
+      <view class="section-title">服务记录项（批次签到批量填写）</view>
+      <view class="std-item" wx:for="{{templates.service_fields}}" wx:key="code">
+        <text class="std-name">{{item.name}}</text>
+        <text class="std-code">{{item.code}}</text>
+      </view>
+      <view class="section-title">一次完整打卡 → 四张合规表</view>
+      <view class="std-table-map">
+        <view class="std-map-row"><text class="std-map-no">①</text><text>出入登记表（附录C）</text><text class="std-map-src">签到 + 签退 + 接送签字</text></view>
+        <view class="std-map-row"><text class="std-map-no">②</text><text>当日状况表（附录D）</text><text class="std-map-src">三段巡查 + 三餐活动</text></view>
+        <view class="std-map-row"><text class="std-map-no">③</text><text>能力评估表</text><text class="std-map-src">带出等级，异常触发复评</text></view>
+        <view class="std-map-row"><text class="std-map-no">④</text><text>健康档案</text><text class="std-map-src">体温/体征巡查回写</text></view>
+      </view>
+      <view class="finalize-btn {{finalizeSaving ? 'disabled' : ''}}" bindtap="finalizeCheck">
+        {{finalizeSaving ? '校验中…' : '封账校验 · 生成四表'}}
+      </view>
+      <view class="std-foot">四表全部从同一条主记录派生导出，不各自补录；校验通过才封账</view>
+    </view>
+  </view>
+
+  <!-- 巡查异常/未到场编辑弹层 -->
+  <view class="patrol-mask" wx:if="{{patrolEditor}}">
+    <view class="patrol-editor">
+      <view class="editor-title">{{patrolEditor.elderName}} · {{patrolEditor.status === 'abnormal' ? '异常说明' : '未到场登记'}}</view>
+      <picker wx:if="{{patrolEditor.status === 'absent'}}" mode="selector" range="{{absentReasonLabels}}" value="{{patrolEditor.reasonIndex}}" bindchange="onReasonChange">
+        <view class="editor-picker">未到场原因：{{absentReasonLabels[patrolEditor.reasonIndex]}} ▾</view>
+      </picker>
+      <textarea class="editor-note" placeholder="{{patrolEditor.status === 'abnormal' ? '请填写异常说明（必填）' : '请填写未到场补充说明（必填）'}}" value="{{patrolEditor.note}}" bindinput="onEditorNote" />
+      <view class="editor-actions">
+        <view class="editor-btn" bindtap="closePatrolEditor">取消</view>
+        <view class="editor-btn primary" bindtap="confirmPatrolEditor">确认</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 封账校验结果弹窗（DAYCARE_FLOW_V2） -->
+  <view class="modal-mask" wx:if="{{finalizeResult}}" bindtap="closeFinalize">
+    <view class="finalize-card" catchtap="noop">
+      <view class="finalize-x" bindtap="closeFinalize">✕</view>
+      <view class="finalize-title">{{finalizeResult.finalized ? '✓ 封账完成' : '封账校验结果'}}</view>
+      <view class="finalize-summary">应到 {{finalizeResult.total}} 人 · 通过 {{finalizeResult.passed}} 人 · 待补 {{finalizeResult.blocked}} 人</view>
+      <scroll-view class="finalize-list" scroll-y>
+        <view class="finalize-row" wx:for="{{finalizeResult.problems}}" wx:key="id">
+          <text class="finalize-name">{{item.elder_name}}</text>
+          <text class="finalize-problems">{{item.problems}}</text>
+        </view>
+        <view class="finalize-ok" wx:if="{{finalizeResult.finalized}}">全部通过，四张合规表已可导出（附录C/D + 能力评估 + 健康档案）</view>
+      </scroll-view>
+      <view class="finalize-close" wx:if="{{finalizeResult.finalized}}" bindtap="closeFinalize">知道了</view>
+      <view class="finalize-close" wx:else bindtap="goFinalizeBackfill">知道了，去补录</view>
+    </view>
+  </view>
+
+  <!-- 体征录入弹层（场景5：巡查测量值回写健康档案） -->
+  <view class="modal-mask" wx:if="{{vitalsEditor}}" bindtap="closeVitals">
+    <view class="finalize-card" catchtap="noop">
+      <view class="finalize-title">体征录入 · {{vitalsEditor.elder_name}}</view>
+      <view class="finalize-summary">测量值随巡查提交，回写健康档案并留测量时间、测量人</view>
+      <view class="vital-row"><text class="vital-label">血压 mmHg</text><input class="vital-input" placeholder="如 130/85" value="{{vitalsEditor.bp}}" data-field="bp" bindinput="onVitalInput" /></view>
+      <view class="vital-row"><text class="vital-label">体温 ℃</text><input class="vital-input" type="digit" placeholder="如 36.5" value="{{vitalsEditor.temp}}" data-field="temp" bindinput="onVitalInput" /></view>
+      <view class="vital-row"><text class="vital-label">血糖 mmol/L</text><input class="vital-input" type="digit" placeholder="如 6.1" value="{{vitalsEditor.bs}}" data-field="bs" bindinput="onVitalInput" /></view>
+      <view class="finalize-close" bindtap="saveVitals">保存体征</view>
+    </view>
+  </view>
+
+  <!-- 签单回单第⑤类面板（场景11：封账后逐人生成） -->
+  <view class="modal-mask" wx:if="{{signoffPanel}}" bindtap="closeSignoffs">
+    <view class="finalize-card" catchtap="noop">
+      <view class="finalize-title">签单回单（第⑤类）</view>
+      <view class="finalize-summary">{{serviceDate}} · 封账后逐人生成，与四表同源 · 未签齐不标「已签」</view>
+      <scroll-view class="finalize-list" scroll-y>
+        <view class="signoff-row" wx:for="{{signoffs}}" wx:key="id">
+          <view class="signoff-head"><text class="signoff-name">{{item.elder_name}}</text><text class="signoff-tag {{item.confirm_status === 'signed' ? 'ok' : ''}}">{{item.confirm_text}}</text></view>
+          <view class="signoff-line">入站 {{item.arrive_text || '—'}} · 离站 {{item.leave_text || '—'}} · 照料 {{item.service_minutes || 0}} 分钟</view>
+          <view class="signoff-line">交接人：{{item.handover_person || '—'}} · 工作人员签 {{item.staff_sign_url ? '已签' : '未签'}} · 老人/家属签 {{item.elder_sign_url ? '已签' : '未签'}}</view>
+        </view>
+        <view class="finalize-ok" wx:if="{{!signoffLoading && !signoffs.length}}">当日暂无回单。完成五节点并封账校验通过后自动生成。</view>
+      </scroll-view>
+      <view class="finalize-close" bindtap="closeSignoffs">关闭</view>
+    </view>
+  </view>
+
+  <!-- 补录申请与审批面板（场景10） -->
+  <view class="modal-mask" wx:if="{{backfillPanel}}" bindtap="closeBackfills">
+    <view class="finalize-card" catchtap="noop">
+      <view class="finalize-title">漏打卡补录 · 店长审批</view>
+      <view class="finalize-summary">补录须填原因并留痕，审批通过后导出标注「补录」</view>
+      <scroll-view class="finalize-list" scroll-y>
+        <view class="bf-form">
+          <picker range="{{backfillNodes}}" range-key="name" value="{{backfillNodeIdx}}" bindchange="onBackfillNode">
+            <view class="field-pill wide">补录节点：{{backfillNodes[backfillNodeIdx].name}} ▾</view>
+          </picker>
+          <picker range="{{backfillRecordLabels}}" value="0" bindchange="onBackfillRecord">
+            <view class="field-pill wide">选择老人 ▾</view>
+          </picker>
+          <input class="bf-input" placeholder="补录原因（必填）" value="{{backfillForm.reason}}" bindinput="onBackfillReason" />
+          <input class="bf-input" placeholder="补录内容/实际时间（选填）" value="{{backfillForm.proposed_value}}" bindinput="onBackfillValue" />
+          <view class="fa-btn primary" bindtap="submitBackfill">提交申请</view>
+        </view>
+        <view class="section-title">申请记录</view>
+        <view class="bf-row" wx:for="{{backfills}}" wx:key="id">
+          <view class="bf-head"><text class="signoff-name">{{item.elder_name}} · {{item.node_name}}</text><text class="signoff-tag {{item.status === 'approved' ? 'ok' : ''}}">{{item.status_text}}</text></view>
+          <view class="signoff-line">原因：{{item.reason}} · 申请人 {{item.applicant_name || '—'}}</view>
+          <view class="bf-ops" wx:if="{{item.status === 'pending'}}">
+            <text class="bf-op ok" data-id="{{item.id}}" data-decision="approved" bindtap="approveBackfill">批准</text>
+            <text class="bf-op" data-id="{{item.id}}" data-decision="rejected" bindtap="approveBackfill">驳回</text>
+          </view>
+        </view>
+        <view class="finalize-ok" wx:if="{{!backfillLoading && !backfills.length}}">当日暂无补录申请。</view>
+      </scroll-view>
+      <view class="finalize-close" bindtap="closeBackfills">关闭</view>
+    </view>
+  </view>
+
+  <view class="footer-tip">所有操作自动记录操作人、服务端时间与批次，导出即国标检查表</view>
+</view>

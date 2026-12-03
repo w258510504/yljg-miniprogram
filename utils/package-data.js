@@ -1,6 +1,6 @@
 /**
  * 养老服务套餐数据（SaaS 平台默认模板）
- * 来源：鹿邑县银铃港湾养老运营管理有限公司《养老服务价格公示（对外报价单）》
+ * 来源：鹿邑县银龄港湾养老运营管理有限公司《养老服务价格公示（对外报价单）》
  *
  * 设计说明（2026-11-06 SaaS 改造）：
  * 1. 这里只保留「平台默认套餐模板」，不含任何门店名称、地址、电话、微信号、二维码；
@@ -9,6 +9,9 @@
  * 3. 接口不可用（旧后端 / 断网）时自动回落到平台默认模板，页面仍可正常浏览；
  * 4. 公共频道不展示门店联系方式，统一引导到平台在线下单页；
  * 5. 本页不做在线支付，订单由 /api/saas/orders 统一落库，供平台后续分账结算。
+ * 6. 这 5 个套餐均为「门店专属」：每个套餐带 scopeStoreId（东关日间照料中心=2），
+ *    getPackages()/getPackageById()/matchByServiceName() 经 visibleByScope() 按当前门店过滤，
+ *    只在该门店展示，不向其他门店同步（其他门店如需套餐，由各自后端 config 下发）。
  */
 
 // 5 个主套餐，按「照护强度」从轻到重分层；每个套餐可带 1 个升级档
@@ -18,6 +21,8 @@ const PACKAGES = [
     tier: '入门会员',
     tierShort: '入门',
     level: 1,
+    // 门店专属：仅东关日间照料中心（store_id=2）展示，不向其他门店同步
+    scopeStoreId: 2,
     icon: '🌱',
     theme: 'green',
     name: '365 会员卡',
@@ -49,18 +54,20 @@ const PACKAGES = [
     tier: '日常照护',
     tierShort: '日常',
     level: 2,
+    // 门店专属：仅东关日间照料中心（store_id=2）展示，不向其他门店同步
+    scopeStoreId: 2,
     icon: '🏠',
     theme: 'orange',
     name: '599 全能照护卡',
-    tagline: '六助全包，日常有人管',
-    badge: '主推款',
+    tagline: '六助全包 · 40+ 项服务全管',
+    badge: '人气款',
     price: 599,
     priceUnit: '元/月',
     originalPrice: '',
     priceTag: '平均每天不到 20 元',
     subsidyText: '',
     audience: '独居、子女不在身边、日常需要搭把手的老人',
-    summary: '助餐、助洁、助浴、陪同、助行、助急，六项日常一次配齐。',
+    summary: '主动服务 27 项 + 被动响应 15 项，日常有人管、急时有人应。',
     items: [
       '助餐：每月 4 次改善伙食 / 送餐',
       '助洁：每月 2 次上门保洁',
@@ -72,6 +79,65 @@ const PACKAGES = [
       '每周 1 次电话 + 每月上门探访',
       '生日会 + 礼品',
       '小家电维修每年 2 次（免上门费）'
+    ],
+    // 服务矩阵：把"六助全包"讲清楚——主动送到的 + 随叫随到的，共 42 项
+    serviceGroups: [
+      {
+        type: 'active',
+        label: '主动服务',
+        desc: '按月主动排期、上门送达的服务',
+        items: [
+          '助餐：每月 4 次营养改善餐 / 送餐上门',
+          '助洁：每月 2 次居室保洁',
+          '助浴：每月 1 次上门助浴',
+          '洗衣：每月 2 次衣物 / 床品清洗',
+          '居室整理：每月 2 次收纳整理',
+          '陪同就医：每月 1 次陪诊、取药',
+          '外出陪同：每月 1 次办事 / 散步',
+          '助行陪护：出行陪同、代购代取',
+          '电话问候：每周 1 次主动问安',
+          '上门探访：每月 1 次入户探访',
+          '生日关怀：生日会 + 暖心礼品',
+          '节气问候：端午 / 中秋等节日关怀',
+          '用药提醒：按时服药提醒',
+          '复诊提醒：预约与到点提醒',
+          '体检协助：预约与陪同',
+          '适老化评估：免费居家安全评估',
+          '服务档案：建立并动态更新',
+          '小家电维修：每年 2 次免上门费',
+          '代缴费：水电燃气 / 话费代缴',
+          '理发修甲：每月 1 次上门理发 / 指甲护理',
+          '康复陪伴：每月 1 次简单康复指导',
+          '社区活动：每月 1 次活动邀约',
+          '营养咨询：季度饮食建议',
+          '心理慰藉：定期陪伴聊天',
+          '血压 / 血糖监测：每月 2 次',
+          '防诈科普：定期安全提醒',
+          '便民代办：证件 / 材料代送'
+        ]
+      },
+      {
+        type: 'passive',
+        label: '被动响应',
+        desc: '您一呼叫，我们 24 小时即时响应',
+        items: [
+          '一键呼叫：24 小时随身呼叫器',
+          '紧急响应：呼叫后快速响应',
+          '紧急救援：联动家属 / 120',
+          '跌倒预警：异常自动告警',
+          '走失防护：定位异常提醒',
+          '夜间值守：夜间异常响应',
+          '突发疾病协助：第一时间到场协助',
+          '燃气泄漏应急：快速处置',
+          '水管爆裂应急：快速处置',
+          '停电 / 断水协助',
+          '临时代购：应急物品代买',
+          '临时陪护：突发需人陪伴',
+          '紧急联络家属：一键转接',
+          '异常未活动提醒：久无动静告警',
+          '临时送药上门'
+        ]
+      }
     ],
     upgrade: {
       name: '699 升级版',
@@ -87,6 +153,8 @@ const PACKAGES = [
     tier: '上门照护',
     tierShort: '上门',
     level: 3,
+    // 门店专属：仅东关日间照料中心（store_id=2）展示，不向其他门店同步
+    scopeStoreId: 2,
     icon: '🍲',
     theme: 'blue',
     name: '1399 上门两餐套餐',
@@ -96,7 +164,8 @@ const PACKAGES = [
     priceUnit: '元/月',
     originalPrice: '原价 1499 元/月',
     priceTag: '一天两顿热乎饭送上门',
-    subsidyText: '专项补助后约 700 元/月',
+    subsidyTag: '国补最高 50% 抵扣',
+    subsidyText: '最高可抵扣 800 元',
     audience: '行动不便、做饭困难，需要人送饭照看的半失能老人',
     summary: '每天两餐送上门，顺带保洁、探访、生活提醒。',
     items: [
@@ -120,6 +189,8 @@ const PACKAGES = [
     tier: '日间托养',
     tierShort: '日托',
     level: 4,
+    // 门店专属：仅东关日间照料中心（store_id=2）展示，不向其他门店同步
+    scopeStoreId: 2,
     icon: '☀️',
     theme: 'blue',
     name: '1999 日托套餐',
@@ -129,7 +200,8 @@ const PACKAGES = [
     priceUnit: '元/月',
     originalPrice: '原价 1800 元/月（仅三餐）',
     priceTag: '白天托管，晚上接回家',
-    subsidyText: '专项补助后 1199 元/月',
+    subsidyTag: '国补最高 50% 抵扣',
+    subsidyText: '最高可抵扣 800 元',
     audience: '中度失能，白天家里没人照看，晚上接回家的老人',
     summary: '三餐 + 白天托管 + 活动午休，家里白天不用留人。',
     items: [
@@ -149,6 +221,8 @@ const PACKAGES = [
     tier: '全失能照护',
     tierShort: '特护',
     level: 5,
+    // 门店专属：仅东关日间照料中心（store_id=2）展示，不向其他门店同步
+    scopeStoreId: 2,
     icon: '🛡️',
     theme: 'red',
     name: '4680 全失能照护包',
@@ -158,7 +232,8 @@ const PACKAGES = [
     priceUnit: '元/月',
     originalPrice: '',
     priceTag: '比请护工每月省 1600–2100 元',
-    subsidyText: '专项补助后 3880 元/月',
+    subsidyTag: '国补最高 50% 抵扣',
+    subsidyText: '最高可抵扣 800 元',
     audience: '完全卧床、无法自理、需要长期照护的老人',
     summary: '护理床 + 专业服务 + 全天照看，家属手机随时看状态。',
     items: [
@@ -264,8 +339,51 @@ function resetStoreConfig() {
   NOTES.storeId = 0;
 }
 
-function getPackages() { return ACTIVE_PACKAGES; }
-function getPackageById(id) { return ACTIVE_PACKAGES.find(function (p) { return p.id === id; }) || null; }
+/**
+ * 当前门店 id：与 utils/package-store.js 的 currentStoreId() 同源（长者绑定门店 / 台账子门店选择），
+ * 此处直接读本地缓存，避免循环依赖。用于「门店专属套餐」过滤。
+ */
+function localStoreId() {
+  try {
+    const u = wx.getStorageSync('userInfo') || {};
+    if (u.storeId) return Number(u.storeId) || 0;
+    if (u.store_id) return Number(u.store_id) || 0;
+    const s = wx.getStorageSync('ledgerCurrentSubStore') || {};
+    if (s && s.id) return Number(s.id) || 0;
+  } catch (e) {}
+  return 0;
+}
+
+// 门店专属套餐：带 scopeStoreId 的套餐只在该门店展示，不向其他门店同步
+function visibleByScope(p) {
+  if (!p.scopeStoreId) return true;
+  return localStoreId() === p.scopeStoreId;
+}
+
+function getPackages() { return ACTIVE_PACKAGES.filter(visibleByScope); }
+
+/**
+ * 家属门户黄金位展示用：返回全部平台套餐（忽略门店 scope 过滤），
+ * 仅取卡片展示所需字段。家属在门户里看的是「套餐目录」，真正下单时再选门店。
+ */
+function getShowcasePackages() {
+  return PACKAGES.map(function (p) {
+    return {
+      id: p.id,
+      name: p.name,
+      tagline: p.tagline || '',
+      badge: p.badge || '',
+      icon: p.icon || '🎁',
+      theme: p.theme || 'orange',
+      price: p.price,
+      priceUnit: p.priceUnit
+    };
+  });
+}
+function getPackageById(id) {
+  const p = ACTIVE_PACKAGES.find(function (x) { return x.id === id; });
+  return (p && visibleByScope(p)) ? p : null;
+}
 function getTiers() { return TIERS; }
 function getCompare() { return COMPARE; }
 function getStoreInfo() { return STORE_INFO; }
@@ -275,13 +393,14 @@ function hasStore() { return !!(STORE_INFO && STORE_INFO.id); }
 // 供单项服务详情页做「相关套餐」匹配：按关键词命中，返回前 2 个套餐的精简卡片
 function matchByServiceName(name) {
   var text = String(name || '');
-  var scored = ACTIVE_PACKAGES.map(function (p) {
+  var visible = ACTIVE_PACKAGES.filter(visibleByScope);
+  var scored = visible.map(function (p) {
     var hit = (p.keywords || []).filter(function (k) { return text.indexOf(k) >= 0; }).length;
     return { pkg: p, hit: hit };
   }).filter(function (x) { return x.hit > 0; });
-  // 服务名没命中关键词时，兜底给入门 + 主推两个方案，保证详情页始终有向上引导
+  // 服务名没命中关键词时，兜底给前两个可见方案，保证详情页始终有向上引导
   if (!scored.length) {
-    scored = ACTIVE_PACKAGES.slice(0, 2).map(function (p) { return { pkg: p, hit: 0 }; });
+    scored = visible.slice(0, 2).map(function (p) { return { pkg: p, hit: 0 }; });
   }
   scored.sort(function (a, b) { return b.hit - a.hit || a.pkg.level - b.pkg.level; });
   return scored.slice(0, 2).map(function (x) {
@@ -291,6 +410,7 @@ function matchByServiceName(name) {
 
 module.exports = {
   getPackages: getPackages,
+  getShowcasePackages: getShowcasePackages,
   getPackageById: getPackageById,
   getTiers: getTiers,
   getCompare: getCompare,

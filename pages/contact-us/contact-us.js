@@ -1,5 +1,6 @@
 // pages/contact-us/contact-us.js
 const api = require('../../utils/api');
+const identity = require('../../utils/identity');
 const { SERVICE_PHONE } = require('../../utils/constants');
 const STORE = require('../../utils/package-store');
 
@@ -42,7 +43,7 @@ Page({
   },
 
   goBack() {
-    wx.navigateBack({ delta: 1, fail: () => wx.switchTab({ url: '/pages/home/home' }) });
+    wx.navigateBack({ delta: 1, fail: () => identity.safeBack(1) });
   },
 
   // 统一引导到平台在线下单

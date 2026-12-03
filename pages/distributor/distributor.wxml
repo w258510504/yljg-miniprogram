@@ -6,7 +6,7 @@
 <view class="container">
   <!-- 状态提示 -->
   <view class="status-banner {{distributorStatus}}">
-    <view class="status-icon" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">{{statusIcon}}</view>
+    <view class="status-icon" style="padding-top:16rpx;">{{statusIcon}}</view>
     <view class="status-text">{{statusText}}</view>
   </view>
 

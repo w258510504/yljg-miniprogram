@@ -1,0 +1,34 @@
+/* 服务对象详情 · 五步闭环 · 沿用全局暖色 token */
+.container { padding: 24rpx; }
+
+.elder-card { display: flex; align-items: center; background: linear-gradient(135deg, var(--brand, #b7502c), var(--brand-mid, #d9764a)); border-radius: 16rpx; padding: 28rpx; margin-bottom: 20rpx; }
+.elder-avatar { width: 96rpx; height: 96rpx; border-radius: 50%; background: rgba(255,255,255,.22); color: #fff; font-size: 40rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.elder-info { margin-left: 20rpx; }
+.elder-name { font-size: 38rpx; font-weight: 700; color: #fff; }
+.elder-sub { font-size: 26rpx; color: rgba(255,255,255,.88); margin-top: 8rpx; }
+
+.step-bar { white-space: nowrap; background: #fff; border-radius: 16rpx; padding: 16rpx; margin-bottom: 20rpx; }
+.step-tab { display: inline-flex; flex-direction: column; align-items: center; width: 132rpx; padding: 12rpx 8rpx; border-radius: 12rpx; margin-right: 8rpx; }
+.step-tab.active { background: var(--brand-light, #fbeee7); }
+.step-icon { font-size: 36rpx; }
+.step-label { font-size: 24rpx; color: #6b625b; margin-top: 6rpx; }
+.step-tab.active .step-label { color: var(--brand, #b7502c); font-weight: 700; }
+
+.form-card { background: #fff; border-radius: 16rpx; padding: 24rpx; margin-bottom: 20rpx; box-shadow: 0 2rpx 12rpx rgba(183,80,44,.06); }
+.form-title { font-size: 32rpx; font-weight: 700; color: #3a332e; }
+.step-hint { font-size: 26rpx; color: #8a8178; margin-top: 8rpx; margin-bottom: 20rpx; line-height: 1.6; }
+.field { margin-bottom: 20rpx; }
+.field-label { display: block; font-size: 28rpx; color: #5c534c; margin-bottom: 10rpx; }
+.field-input { width: 100%; box-sizing: border-box; background: #faf7f5; border-radius: 10rpx; padding: 18rpx 20rpx; font-size: 30rpx; color: #3a332e; }
+.field-textarea { width: 100%; box-sizing: border-box; background: #faf7f5; border-radius: 10rpx; padding: 18rpx 20rpx; font-size: 30rpx; color: #3a332e; min-height: 140rpx; }
+.submit-btn { background: var(--brand, #b7502c); color: #fff; font-size: 32rpx; font-weight: 700; border-radius: 12rpx; padding: 20rpx 0; margin-top: 8rpx; }
+
+.record-card { background: #fff; border-radius: 16rpx; padding: 24rpx; }
+.record-title { font-size: 30rpx; font-weight: 700; color: #3a332e; margin-bottom: 16rpx; }
+.record-item { padding: 16rpx 0; border-bottom: 1rpx solid #f0ece8; }
+.r-head { display: flex; justify-content: space-between; align-items: center; }
+.r-type { font-size: 28rpx; font-weight: 700; color: var(--brand, #b7502c); }
+.r-time { font-size: 24rpx; color: #a09890; }
+.r-body { font-size: 26rpx; color: #6b625b; margin-top: 8rpx; line-height: 1.6; }
+.r-body.warn { color: #c0392b; }
+.record-empty { text-align: center; color: #a09890; font-size: 26rpx; padding: 40rpx 0; }

@@ -440,8 +440,8 @@ Page({
   // ===== 分享 =====
   onShareAppMessage() {
     return {
-      title: '银龄时光 - 传统养生参考，关爱父母健康',
-      path: '/pages/health-test/health-test',
+      title: '银龄时光增辉 - 健康关怀，关爱父母',
+      path: '/pages/home/home',
     };
   },
 

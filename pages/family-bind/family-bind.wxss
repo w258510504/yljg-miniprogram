@@ -92,3 +92,6 @@ page {
   font-size: 24rpx;
   color: #c9b8a6;
 }
+
+/* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
+page { background: #f4f9fe; }

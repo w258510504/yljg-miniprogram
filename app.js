@@ -48,7 +48,7 @@ App({
       wx.onNeedPrivacyAuthorization(resolve => {
         wx.showModal({
           title: '隐私保护提示',
-          content: '在使用相关功能前，我们可能需要获取您的位置（含待命状态下的后台定位）、微信运动步数、相机与相册、麦克风等信息，分别用于紧急求助定位、长者活动状态关怀、服务拍照记录、保存服务记录截图与语音录入。详细内容请查看《用户协议》和《隐私政策》',
+          content: '在使用相关功能前，我们可能需要获取您的位置（仅小程序前台，退出即停止）、微信运动步数、相机与相册、剪贴板等信息，分别用于紧急求助定位、长者活动状态关怀、服务拍照记录、保存邀请二维码图片、复制转发文字与扫码核销。详细内容请查看《用户协议》和《隐私政策》',
           confirmText: '同意',
           cancelText: '拒绝',
           success: (res) => {
@@ -89,6 +89,24 @@ App({
     } else {
       await this._safeLogin();
     }
+  },
+
+  // 2026-11-18 邀请街坊：登录/注册完成后回到前台时，把待绑定的邀请关系补上。
+  // 只在本地存有待绑定邀请码时才发请求，正常使用零打扰。
+  onShow() {
+    this._tryBindNeighborInvite();
+  },
+
+  _tryBindNeighborInvite() {
+    let code = '';
+    try { code = wx.getStorageSync('neighborPendingCode') || ''; } catch (e) { return; }
+    if (!code) return;
+    if (!wx.getStorageSync(api.TOKEN_KEY)) return;   // 还没登录，等登录成功后再来
+    api.referralNeighborBind(code).then(() => {
+      try { wx.removeStorageSync('neighborPendingCode'); } catch (e) {}
+    }).catch(() => {
+      // 绑定失败保留邀请码，下次进来再试（幂等，后端不会重复发分）
+    });
   },
 
   // 自动静默登录（微信授权），失败时标记未登录，由页面层处理引导

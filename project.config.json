@@ -1,6 +1,6 @@
 {
   "miniprogramRoot": "./",
-  "projectname": "银龄管家长者时间银行",
+  "projectname": "银龄时光增辉",
   "setting": {
     "es6": true,
     "postcss": true,
@@ -29,14 +29,58 @@
   "simulatorPluginLibVersion": {},
   "packOptions": {
     "ignore": [
-      { "type": "folder", "value": "pages/health-diagnosis" },
-      { "type": "folder", "value": "pages/health-test" },
-      { "type": "folder", "value": "pages/payment" },
-      { "type": "folder", "value": "__private" },
-      { "type": "folder", "value": ".task-artifacts" },
-      { "type": "file", "value": "privacy.html" },
-      { "type": "glob", "value": "**/*.md" },
-      { "type": "glob", "value": "**/*.txt" }
+      {
+        "value": "pages/health-diagnosis",
+        "type": "folder"
+      },
+      {
+        "value": "pages/health-test",
+        "type": "folder"
+      },
+      {
+        "value": "pages/payment",
+        "type": "folder"
+      },
+      {
+        "value": "__private",
+        "type": "folder"
+      },
+      {
+        "value": ".task-artifacts",
+        "type": "folder"
+      },
+      {
+        "value": "privacy.html",
+        "type": "file"
+      },
+      {
+        "value": "**/*.md",
+        "type": "glob"
+      },
+      {
+        "value": "**/*.txt",
+        "type": "glob"
+      },
+      {
+        "value": "**/*.bak_*",
+        "type": "glob"
+      },
+      {
+        "value": "**/*._swap",
+        "type": "glob"
+      },
+      {
+        "value": "**/*.b64",
+        "type": "glob"
+      },
+      {
+        "value": "**/*.ps1",
+        "type": "glob"
+      },
+      {
+        "value": "**/*.svg",
+        "type": "glob"
+      }
     ],
     "include": []
   },

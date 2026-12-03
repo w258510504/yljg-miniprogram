@@ -1,11 +1,11 @@
 /* 导航栏样式 */
 .nav-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 .nav-content {
   display: flex;
@@ -66,7 +66,7 @@ page { height: 100vh; }
 }
 
 .list-title { font-size: 34rpx; font-weight: bold; color: #5a4030; }
-.list-count { font-size: 26rpx; color: #999; }
+.list-count { font-size: 26rpx; color: var(--color-text-secondary); }
 
 .loading, .empty {
   text-align: center;
@@ -74,7 +74,7 @@ page { height: 100vh; }
 }
 
 .empty-icon { font-size: 80rpx; display: block; }
-.empty-text { font-size: 30rpx; color: #999; display: block; margin-top: 20rpx; }
+.empty-text { font-size: 30rpx; color: var(--color-text-secondary); display: block; margin-top: 20rpx; }
 
 .store-item {
   background: #fff;
@@ -97,7 +97,7 @@ page { height: 100vh; }
   margin-top: 12rpx;
 }
 
-.distance, .hours { font-size: 24rpx; color: #999; }
+.distance, .hours { font-size: 24rpx; color: var(--color-text-secondary); }
 
 .store-actions {
   display: flex;

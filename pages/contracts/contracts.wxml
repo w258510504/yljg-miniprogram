@@ -1,0 +1,115 @@
+<page-nav title="电子合同"></page-nav>
+
+<view class="contract-page">
+  <!-- 2026-11-15：未登录 / 登录过期 → 明确引导，按钮按落点分流，不再来回跳登录页 -->
+  <view class="login-guide" wx:if="{{needLogin}}">
+    <view class="lg-badge">签</view>
+    <view class="lg-title">请先到家属中心</view>
+    <view class="lg-desc">{{loginTip}}</view>
+    <view class="lg-btn" bindtap="goLogin">{{loginBtnText}}</view>
+    <view class="lg-hint">微信一键登录 → 绑定长者姓名 → 合同自动出现，全程不用再登记账号。</view>
+  </view>
+
+  <!-- 2026-11-15：绑定长者姓名后按姓名刷出的待核对合同，确认后才认领 -->
+  <view class="candidate-list" wx:if="{{candidates.length > 0}}">
+    <view class="candidate-head">待您核对的长者合同（{{candidates.length}}）</view>
+    <view class="candidate-item" wx:for="{{candidates}}" wx:key="id" data-id="{{item.id}}" bindtap="confirmCandidate">
+      <view class="candidate-top">
+        <text class="candidate-name">{{item.elder_name}}</text>
+        <text class="candidate-badge">待核对</text>
+      </view>
+      <view class="candidate-title">{{item.title || '服务合同'}}</view>
+      <view class="candidate-meta">编号 {{item.contract_no}} · {{item.createdText}}</view>
+      <view class="candidate-cta">确认是我家老人并签署 ›</view>
+    </view>
+  </view>
+
+  <view class="invite-entry" bindtap="goInvite">
+    <view class="invite-entry-left">
+      <view class="invite-entry-title">🤝 邀请家属注册</view>
+      <view class="invite-entry-sub">转发专属二维码，对方注册即绑店，您免费期延长</view>
+    </view>
+    <view class="invite-entry-arrow">›</view>
+  </view>
+
+  <!-- 2026-11-13：取消「输入认领码」手动领取入口（老吴定稿）。
+       家属合同可见性改为双路径：① 后台/员工把合同直接分配（绑定）给家属 → 自动出现在「待签署」；
+       ② 未登记家属由员工微信转发合同卡片 / 扫签署二维码，点开直达签署。
+       签署链接中转页 pages/contracts/claim/claim 保留，供卡片/二维码自动打开。 -->
+
+  <view class="invite-entry" bindtap="goGuide">
+    <view class="invite-entry-left">
+      <view class="invite-entry-title">📖 签署指引</view>
+      <view class="invite-entry-sub">看示例：在哪签字、章盖在哪、签完会怎样</view>
+    </view>
+    <view class="invite-entry-arrow">›</view>
+  </view>
+
+  <!-- 2026-11-15：身份确认只需填写长者姓名——页内登记、无需二次登录、无需跳转。
+       403（未确认身份）或「已登录但既无绑定也无任何合同」时出现。 -->
+  <view class="ebind-card" wx:if="{{needBind}}">
+    <view class="ebind-badge">核</view>
+    <view class="ebind-title">确认老人身份，同名合同自动领取</view>
+    <view class="ebind-desc">填写长者姓名完成登记，与该姓名匹配的待签合同会自动出现在下方；签署前还会再核对一次，防止同名同姓签错。</view>
+    <input class="ebind-input" placeholder="请输入长者姓名（2-20 字）" value="{{bindName}}" bindinput="onBindInput" />
+    <view class="ebind-btn" bindtap="doBind">登记姓名并刷新合同</view>
+  </view>
+
+  <!-- 没绑定姓名但已有机构直接分配的合同：轻提示，不打扰签署 -->
+  <view class="bind-hint" wx:if="{{!needLogin && !needBind && !loading && !boundElderName}}" bindtap="goHome">
+    还没登记长者姓名？在上方填写即可自动匹配同名合同 ›
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{activeTab==='pending'?'active':''}}" data-tab="pending" bindtap="switchTab">
+      待签署<text wx:if="{{pending.length}}">({{pending.length}})</text>
+    </view>
+    <view class="tab {{activeTab==='signed'?'active':''}}" data-tab="signed" bindtap="switchTab">
+      已签署<text wx:if="{{signed.length}}">({{signed.length}})</text>
+    </view>
+    <view class="tab {{activeTab==='others'?'active':''}}" data-tab="others" bindtap="switchTab">其他</view>
+  </view>
+
+  <block wx:if="{{activeTab==='pending'}}">
+    <view class="card" wx:for="{{pending}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
+      <view class="card-head">
+        <text class="card-title">{{item.title}}</text>
+        <text class="badge badge-pending">待签署</text>
+      </view>
+      <view class="card-line">合同编号：{{item.contract_no}}</view>
+      <view class="card-line">合同类型：{{item.typeName}}</view>
+      <view class="card-line">服务对象：{{item.elder_name}}</view>
+      <view class="card-line">发起时间：{{item.created_at}}</view>
+      <view class="card-cta">去签署 ›</view>
+    </view>
+    <view class="empty" wx:if="{{!loading && !needLogin && pending.length===0}}">暂无待签署合同</view>
+  </block>
+
+  <block wx:if="{{activeTab==='signed'}}">
+    <view class="card" wx:for="{{signed}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
+      <view class="card-head">
+        <text class="card-title">{{item.title}}</text>
+        <text class="badge badge-signed">已签署</text>
+      </view>
+      <view class="card-line">合同编号：{{item.contract_no}}</view>
+      <view class="card-line">合同类型：{{item.typeName}}</view>
+      <view class="card-line">服务对象：{{item.elder_name}}</view>
+      <view class="card-line">签署时间：{{item.signed_at}}</view>
+    </view>
+    <view class="empty" wx:if="{{!loading && !needLogin && signed.length===0}}">暂无已签署合同</view>
+  </block>
+
+  <block wx:if="{{activeTab==='others'}}">
+    <view class="card" wx:for="{{others}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
+      <view class="card-head">
+        <text class="card-title">{{item.title}}</text>
+        <text class="badge">{{item.statusName}}</text>
+      </view>
+      <view class="card-line">合同编号：{{item.contract_no}}</view>
+      <view class="card-line">合同类型：{{item.typeName}}</view>
+    </view>
+    <view class="empty" wx:if="{{!loading && !needLogin && others.length===0}}">暂无其他合同</view>
+  </block>
+
+  <view class="loading" wx:if="{{loading}}">加载中...</view>
+</view>

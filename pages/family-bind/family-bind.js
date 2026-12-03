@@ -1,6 +1,7 @@
 // pages/family-bind/family-bind.js
 // 家属绑定长者：子女微信登录绑定父母，绑定后授权订阅，接收长者 SOS/设备/失联提醒
 const api = require('../../utils/api');
+const identity = require('../../utils/identity');
 
 Page({
   data: {
@@ -56,6 +57,6 @@ Page({
   },
 
   goBack() {
-    wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/home/home' }) });
+    wx.navigateBack({ fail: () => identity.safeBack(1) });
   }
 });

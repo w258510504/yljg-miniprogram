@@ -1,4 +1,23 @@
 <view class="care-page">
+  <!-- 常驻返回条：任何入口进来都能回首页 / 回「我的」（2026-11-11） -->
+  <view class="top-bar">
+    <view class="top-bar-btn" bindtap="goBack">‹ 返回</view>
+    <view class="top-bar-grow"></view>
+    <view class="top-bar-btn" bindtap="goElderHome">首页</view>
+    <view class="top-bar-btn" bindtap="goProfile">我的</view>
+  </view>
+
+  <!-- 切换身份 / 切换用户（2026-11-15）：下移到胶囊避让区下方，整条明显可点。
+       家属 / 志愿者 / 社区工作者三个身份共用这一条。 -->
+  <view class="rs-bar" bindtap="goSwitchRole" hover-class="rs-bar-hover">
+    <view class="rs-bar-icon">⇄</view>
+    <view class="rs-bar-body">
+      <view class="rs-bar-title">切换身份 / 切换用户</view>
+      <view class="rs-bar-sub">点这里换长者、家属、员工等身份</view>
+    </view>
+    <view class="rs-bar-arrow">›</view>
+  </view>
+
   <!-- 顶部角色卡 -->
   <view class="role-card">
     <view class="role-icon">{{roleIcon}}</view>
@@ -22,9 +41,40 @@
     </view>
   </view>
 
-  <!-- 家属：我的父母 -->
+  <!-- 家属：专属功能宫格（替父母下单 / 我的订单 / 电子合同 / 父母预警） -->
   <view class="card" wx:if="{{userType === 'child'}}">
-    <view class="card-title">我的父母</view>
+    <view class="card-title">家属服务</view>
+    <view class="fam-grid">
+      <view class="fam-item" bindtap="goShopForParents">
+        <image class="fam-icon-img" src="/images/icons/ic_shop.png" mode="aspectFit"/>
+        <view class="fam-text">替父母下单</view>
+      </view>
+      <view class="fam-item" bindtap="goMyOrders">
+        <image class="fam-icon-img" src="/images/icons/ic_orders.png" mode="aspectFit"/>
+        <view class="fam-text">我的订单</view>
+      </view>
+      <view class="fam-item" bindtap="goContracts">
+        <image class="fam-icon-img" src="/images/icons/ic_contract.png" mode="aspectFit"/>
+        <view class="fam-text">电子合同</view>
+        <view class="fam-badge" wx:if="{{contractPendingCount > 0}}">{{contractPendingCount}}</view>
+      </view>
+      <view class="fam-item" bindtap="scrollToAlarms">
+        <image class="fam-icon-img" src="/images/icons/ic_alarm.png" mode="aspectFit"/>
+        <view class="fam-text">父母预警</view>
+        <view class="fam-badge warn" wx:if="{{familyAlarms.length > 0}}">{{familyAlarms.length}}</view>
+      </view>
+    </view>
+    <!-- 帮长者下单指引：告诉家属怎么替父母选服务、填地址、支付 -->
+    <view class="order-guide" bindtap="showOrderGuide">
+      <view class="order-guide-title">怎么帮长辈下单？点这里看三步指引</view>
+      <view class="order-guide-arrow">›</view>
+    </view>
+  </view>
+
+  <!-- 家属：我的长者（2026-11-15 只填姓名，绑定后自动刷出同姓名合同） -->
+  <view class="card" wx:if="{{userType === 'child'}}">
+    <view class="card-title">我的父母 · 报平安</view>
+    <view class="bound-name" wx:if="{{boundElderName}}">已绑定长者：<text class="bound-name-v">{{boundElderName}}</text></view>
     <view class="elder-list" wx:if="{{elderList.length > 0}}">
       <view class="elder-item" wx:for="{{elderList}}" wx:key="id" bindtap="viewElder" data-id="{{item.id}}">
         <view class="elder-avatar">{{item.name ? item.name[0] : '长'}}</view>
@@ -32,18 +82,66 @@
           <view class="elder-name">{{item.name}}</view>
           <view class="elder-phone">{{item.phone || '未留手机号'}}</view>
           <view class="elder-status {{item.monitored ? (item.todayActive ? 'ok' : 'warn') : 'muted'}}">
-            <block wx:if="{{item.monitored}}">{{item.todayActive ? '● 今日有活动' : '○ 今日暂未活动'}}<text class="elder-time" wx:if="{{item.lastActiveAt}}">（最近 {{item.lastActiveAt}}）</text></block>
+            <block wx:if="{{item.monitored}}">{{item.todayActive ? '● 今日有活动，一切平安' : '○ 今日暂未活动，请多关注'}}<text class="elder-time" wx:if="{{item.lastActiveAt}}">（最近 {{item.lastActiveAt}}）</text></block>
             <block wx:else>未纳入安全监测</block>
           </view>
         </view>
-        <view class="elder-chip {{item.monitored ? (item.todayActive ? 'ok' : 'warn') : 'muted'}}">{{item.monitored ? (item.todayActive ? '正常' : '需关注') : '未监测'}}</view>
+        <view class="elder-chip {{item.monitored ? (item.todayActive ? 'ok' : 'warn') : 'muted'}}">{{item.monitored ? (item.todayActive ? '平安' : '需关注') : '未监测'}}</view>
       </view>
     </view>
     <view class="elder-empty" wx:else>
-      <text>{{loadingElders ? '加载中...' : '尚未绑定父母'}}</text>
+      <text>{{loadingElders ? '加载中...' : '尚未绑定长者'}}</text>
     </view>
-    <button class="btn-bind" bindtap="bindElder">+ 绑定父母</button>
-    <view class="bind-tip">绑定后，父母发出紧急求助（SOS）会第一时间推送到您的微信</view>
+    <button class="btn-bind" bindtap="bindElder">{{boundElderName ? '✎ 修改长者姓名' : '+ 绑定长者姓名'}}</button>
+    <view class="bind-tip">绑定后自动显示该长者的待签合同；签署前会再核对一次，避免同名同姓签错</view>
+  </view>
+
+  <!-- 家属：父母预警记录 -->
+  <view class="card" wx:if="{{userType === 'child'}}" id="alarm-card">
+    <view class="card-title">父母预警记录</view>
+    <view class="alarm-list" wx:if="{{familyAlarms.length > 0}}">
+      <view class="alarm-item" wx:for="{{familyAlarms}}" wx:key="id">
+        <view class="alarm-dot {{item.level === 'danger' ? 'danger' : 'warn'}}"></view>
+        <view class="alarm-body">
+          <view class="alarm-title">{{item.title}}</view>
+          <view class="alarm-sub">{{item.content || '请及时关注父母情况'}}</view>
+          <view class="alarm-time">{{item.time}}</view>
+        </view>
+        <view class="alarm-chip {{item.status === 'open' ? 'open' : 'done'}}">{{item.status === 'open' ? '处理中' : '已处理'}}</view>
+      </view>
+    </view>
+    <view class="elder-empty" wx:else>
+      <text>暂无预警，父母一切平安 ✅</text>
+    </view>
+    <view class="bind-tip">开启微信订阅通知后，父母 SOS / 长时间无活动会自动推送到您微信</view>
+  </view>
+
+  <!-- 家属：电子合同（机构发来的服务合同，在此手写签名） -->
+  <view class="card" wx:if="{{userType === 'child'}}">
+    <view class="card-title">我的电子合同</view>
+    <view class="contract-row" bindtap="goContracts">
+      <image class="entry-icon-img" src="/images/icons/ic_contract.png" mode="aspectFit"/>
+      <view class="contract-info">
+        <view class="contract-main">服务合同签署</view>
+        <view class="contract-sub">{{contractPendingCount > 0 ? '有 ' + contractPendingCount + ' 份合同待您手写签名' : '查看机构发给您的服务合同'}}</view>
+      </view>
+      <view class="contract-badge" wx:if="{{contractPendingCount > 0}}">{{contractPendingCount}}</view>
+      <view class="contract-arrow">›</view>
+    </view>
+    <!-- 2026-11-15：绑定长者姓名后直接刷出的待核对合同，一屏内点开即可签 -->
+    <view class="candidate-list" wx:if="{{candidateContracts.length > 0}}">
+      <view class="candidate-item" wx:for="{{candidateContracts}}" wx:key="id" data-id="{{item.id}}" bindtap="confirmCandidate">
+        <view class="candidate-top">
+          <text class="candidate-name">{{item.elder_name}}</text>
+          <text class="candidate-badge">待核对</text>
+        </view>
+        <view class="candidate-title">{{item.title || '服务合同'}}</view>
+        <view class="candidate-meta">编号 {{item.contract_no}} · {{item.createdText}}</view>
+        <view class="candidate-cta">确认是我家老人并签署 ›</view>
+      </view>
+    </view>
+    <button class="btn-bind" bindtap="goContracts">查看并签署合同</button>
+    <view class="bind-tip">签署后可查看本人手写签名、机构公章与存证编号</view>
   </view>
 
   <!-- 快捷入口 -->
@@ -51,11 +149,100 @@
     <view class="card-title">快捷入口</view>
     <view class="entry-grid">
       <view class="entry-item" bindtap="goElderHome">
-        <view class="entry-icon">🏠</view>
-        <view class="entry-text">长者端首页</view>
+        <image class="entry-icon-img" src="/images/icons/ic_home.png" mode="aspectFit"/>
+        <view class="entry-text">返回首页</view>
+      </view>
+      <view class="entry-item" bindtap="goProfile">
+        <image class="entry-icon-img" src="/images/icons/m_profile.png" mode="aspectFit"/>
+        <view class="entry-text">我的</view>
+      </view>
+      <view class="entry-item" wx:if="{{userType === 'child'}}" bindtap="goShopForParents">
+        <image class="entry-icon-img" src="/images/icons/ic_shop.png" mode="aspectFit"/>
+        <view class="entry-text">乐龄商城</view>
+      </view>
+      <view class="entry-item" wx:if="{{userType === 'child'}}" bindtap="goMyOrders">
+        <image class="entry-icon-img" src="/images/icons/ic_orders.png" mode="aspectFit"/>
+        <view class="entry-text">订单记录</view>
       </view>
     </view>
   </view>
+
+  <!-- 家属门户：黄金位内容（套餐 / 门店 / 服务 / 好物 / 活动 滚动展示） -->
+  <block wx:if="{{userType === 'child'}}">
+
+    <!-- 养老服务套餐 -->
+    <view class="card">
+      <view class="card-title">养老服务套餐</view>
+      <scroll-view class="hscroll" scroll-x="true" enable-flex="true">
+        <view class="pkg-card" wx:for="{{pkgList}}" wx:key="id" bindtap="goPackage" data-id="{{item.id}}">
+          <view class="pkg-icon">{{item.icon}}</view>
+          <view class="pkg-name">{{item.name}}</view>
+          <view class="pkg-tagline">{{item.tagline}}</view>
+          <view class="pkg-price"><text class="pkg-price-num">¥{{item.price}}</text><text class="pkg-price-unit">{{item.priceUnit}}</text></view>
+          <view class="pkg-badge" wx:if="{{item.badge}}">{{item.badge}}</view>
+        </view>
+      </scroll-view>
+      <view class="card-more" bindtap="goAllPackages">查看全部套餐 ›</view>
+    </view>
+
+    <!-- 附近门店 -->
+    <view class="card">
+      <view class="card-title">附近门店</view>
+      <scroll-view class="hscroll" scroll-x="true" enable-flex="true">
+        <view class="store-card" wx:for="{{storeList}}" wx:key="id" bindtap="goStore" data-id="{{item.id}}">
+          <view class="store-name">{{item.name}}</view>
+          <view class="store-addr">{{item.address || '地址待补充'}}</view>
+          <view class="store-hours" wx:if="{{item.businessHours}}">营业：{{item.businessHours}}</view>
+        </view>
+      </scroll-view>
+      <view class="card-more" bindtap="goAllStores">查看全部门店 ›</view>
+    </view>
+
+    <!-- 优选服务 -->
+    <view class="card">
+      <view class="card-title">优选服务</view>
+      <scroll-view class="hscroll" scroll-x="true" enable-flex="true">
+        <view class="svc-card" wx:for="{{svcList}}" wx:key="id" bindtap="goService" data-id="{{item.id}}">
+          <image wx:if="{{item.cover_image}}" class="svc-img" src="{{item.cover_image}}" mode="aspectFill"/>
+          <view wx:else class="svc-img svc-img-ph">服务</view>
+          <view class="svc-name">{{item.name}}</view>
+          <view class="svc-price" wx:if="{{item.price > 0}}">¥{{item.price}}</view>
+        </view>
+      </scroll-view>
+      <view class="card-more" bindtap="goAllServices">查看全部服务 ›</view>
+    </view>
+
+    <!-- 适老好物 -->
+    <view class="card">
+      <view class="card-title">适老好物</view>
+      <scroll-view class="hscroll" scroll-x="true" enable-flex="true">
+        <view class="prod-card" wx:for="{{prodList}}" wx:key="id" bindtap="goProduct" data-id="{{item.id}}">
+          <image wx:if="{{item.cover_image}}" class="prod-img" src="{{item.cover_image}}" mode="aspectFill"/>
+          <view wx:else class="prod-img prod-img-ph">好物</view>
+          <view class="prod-name">{{item.name}}</view>
+          <view class="prod-price" wx:if="{{item.price > 0}}">¥{{item.price}}</view>
+        </view>
+      </scroll-view>
+      <view class="card-more" bindtap="goMarket">去乐龄商城 ›</view>
+    </view>
+
+    <!-- 社区活动 -->
+    <view class="card">
+      <view class="card-title">社区活动</view>
+      <view class="act-list" wx:if="{{actList.length > 0}}">
+        <view class="act-item" wx:for="{{actList}}" wx:key="id" bindtap="onActivityTap" data-id="{{item.id}}">
+          <view class="act-dot"></view>
+          <view class="act-body">
+            <view class="act-title">{{item.title}}</view>
+            <view class="act-sub">{{item.start_time_text || item.location || '欢迎参加社区活动'}}</view>
+          </view>
+          <view class="act-arrow">›</view>
+        </view>
+      </view>
+      <view class="elder-empty" wx:else><text>暂无活动</text></view>
+    </view>
+
+  </block>
 
   <!-- 退出登录 -->
   <button class="btn-logout" bindtap="onLogout">退出登录</button>

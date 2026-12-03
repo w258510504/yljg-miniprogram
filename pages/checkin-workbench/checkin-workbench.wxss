@@ -1,0 +1,59 @@
+.page { min-height: 100vh; background: #f4f6fa; padding-bottom: 40rpx; }
+.hero { background: #0f2d52; color: #fff; padding: 36rpx 32rpx 30rpx; }
+.hero-title { font-size: 40rpx; font-weight: 600; }
+.hero-sub { font-size: 26rpx; color: #b9cfe4; margin-top: 10rpx; }
+
+.tabs { display: flex; background: #fff; border-bottom: 1rpx solid #e6ebf2; }
+.tab { flex: 1; text-align: center; padding: 24rpx 0; font-size: 30rpx; color: #64748b; position: relative; }
+.tab.on { color: #0e7490; font-weight: 600; }
+.tab.on::after { content: ''; position: absolute; left: 25%; right: 25%; bottom: 0; height: 6rpx; background: #0e7490; border-radius: 3rpx; }
+
+.searchbar { display: flex; gap: 16rpx; padding: 24rpx 28rpx 8rpx; }
+.search-input { flex: 1; background: #fff; border: 1rpx solid #dbe3ee; border-radius: 14rpx; padding: 18rpx 22rpx; font-size: 28rpx; }
+.search-btn { background: #0e7490; color: #fff; font-size: 28rpx; padding: 0 36rpx; border-radius: 14rpx; display: flex; align-items: center; }
+
+.empty { text-align: center; color: #94a3b8; font-size: 28rpx; padding: 80rpx 0; }
+.list { padding: 16rpx 24rpx; }
+.card { background: #fff; border-radius: 18rpx; padding: 28rpx; margin-bottom: 22rpx; box-shadow: 0 4rpx 18rpx rgba(15,45,82,.06); border-left: 8rpx solid #0e7490; }
+.card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16rpx; }
+.task-no { font-size: 30rpx; font-weight: 600; color: #0f2d52; }
+.status { font-size: 24rpx; padding: 6rpx 18rpx; border-radius: 20rpx; background: #eef2f7; color: #64748b; }
+.status.s1 { background: #fff4e5; color: #a05a00; }
+.status.s2 { background: #e6f1fb; color: #185fa5; }
+.status.s3 { background: #e8f5ee; color: #16794a; }
+.status.s4 { background: #eef2f7; color: #64748b; }
+
+.row-line { display: flex; font-size: 28rpx; margin-bottom: 8rpx; }
+.label { color: #94a3b8; width: 90rpx; flex-shrink: 0; }
+.val { color: #253247; flex: 1; }
+.link { color: #0e7490; }
+.pool-tag { display: inline-block; font-size: 24rpx; color: #0e7490; background: #e8f5f7; border-radius: 10rpx; padding: 4rpx 14rpx; margin-top: 8rpx; }
+
+.steps { display: flex; justify-content: space-between; margin: 24rpx 0 8rpx; }
+.step { display: flex; flex-direction: column; align-items: center; font-size: 24rpx; color: #94a3b8; flex: 1; }
+.step .dot { width: 40rpx; height: 40rpx; border-radius: 50%; background: #e6ebf2; color: #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 24rpx; margin-bottom: 6rpx; }
+.step.done { color: #0e7490; }
+.step.done .dot { background: #0e7490; color: #fff; }
+
+.actions { display: flex; gap: 16rpx; margin-top: 20rpx; }
+.btn { flex: 1; text-align: center; font-size: 30rpx; padding: 20rpx 0; border-radius: 14rpx; }
+.btn.primary { background: #0e7490; color: #fff; }
+.btn.ghost { background: #eef2f7; color: #0f2d52; }
+
+.work-area { margin-top: 24rpx; border-top: 1rpx dashed #dbe3ee; padding-top: 24rpx; }
+.tip-box { font-size: 26rpx; color: #0f2d52; font-weight: 600; background: #f0f7f9; border-radius: 12rpx; padding: 16rpx 20rpx; margin-bottom: 12rpx; }
+.tip-line { font-size: 26rpx; color: #475569; line-height: 1.8; }
+.content-input { width: 100%; box-sizing: border-box; min-height: 180rpx; background: #f8fafc; border: 1rpx solid #dbe3ee; border-radius: 14rpx; padding: 20rpx; font-size: 28rpx; margin-top: 16rpx; }
+.voice-row { display: flex; align-items: center; gap: 16rpx; margin-top: 16rpx; }
+.voice-btn { background: #0f2d52; color: #fff; font-size: 26rpx; padding: 14rpx 28rpx; border-radius: 30rpx; }
+.voice-btn.recording { background: #f97316; }
+.voice-hint { font-size: 24rpx; color: #94a3b8; }
+
+.photo-grid { display: flex; flex-wrap: wrap; gap: 14rpx; margin-top: 20rpx; }
+.photo { width: 150rpx; height: 150rpx; position: relative; }
+.photo image { width: 100%; height: 100%; border-radius: 12rpx; }
+.photo-del { position: absolute; right: -8rpx; top: -8rpx; width: 36rpx; height: 36rpx; border-radius: 50%; background: #ef4444; color: #fff; font-size: 26rpx; display: flex; align-items: center; justify-content: center; }
+.photo-add { width: 150rpx; height: 150rpx; border: 2rpx dashed #cbd5e1; border-radius: 12rpx; color: #94a3b8; font-size: 26rpx; display: flex; align-items: center; justify-content: center; }
+
+/* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
+.page { background: #f5f9fd; }

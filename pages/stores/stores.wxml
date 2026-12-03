@@ -4,8 +4,9 @@
 
 <!--pages/stores/stores.wxml-->
 <view class="container">
+  <!-- 品牌统一 v3.0：page-nav 已自带顶部占位，去掉重复的手写 padding-top；
+       内页标题不再与导航「附近门店」重复，改为一句说明 -->
   <view class="header">
-    <text class="title" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">选择门店</text>
     <text class="subtitle">选择门店，享受该店专属服务</text>
   </view>
 
@@ -31,8 +32,10 @@
       </view>
     </view>
 
-    <view class="empty" wx:if="{{stores.length === 0}}">
-      <text>暂无门店信息</text>
+    <view class="empty-state" wx:if="{{stores.length === 0}}">
+      <view class="empty-icon">📍</view>
+      <view class="empty-title">附近暂无门店</view>
+      <view class="empty-desc">可先浏览全平台服务，或稍后再来查看</view>
     </view>
   </view>
 </view>

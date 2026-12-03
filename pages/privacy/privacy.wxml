@@ -5,14 +5,14 @@
 <scroll-view class="agreement-page" scroll-y>
   <view class="container">
     <view class="header">
-      <text class="title">银龄时光隐私政策</text>
+      <text class="title">银龄时光增辉隐私政策</text>
       <text class="subtitle">最近更新日期：2026年11月6日</text>
       <text class="subtitle">生效日期：2026年11月6日</text>
     </view>
 
     <view class="section">
       <text class="section-title">引言</text>
-      <text class="content">银龄时光（运营主体：鹿邑县银铃港湾养老运营管理有限公司，以下简称"我们"）深知个人信息对您的重要性，并按照法律法规要求采取相应安全保护措施。在使用我们的服务前，请您仔细阅读并充分理解本政策，确认同意后再开始使用。</text>
+      <text class="content">银龄时光增辉（运营主体：鹿邑县银龄港湾养老运营管理有限公司，以下简称"我们"）深知个人信息对您的重要性，并按照法律法规要求采取相应安全保护措施。在使用我们的服务前，请您仔细阅读并充分理解本政策，确认同意后再开始使用。</text>
     </view>
 
     <view class="section">
@@ -26,10 +26,10 @@
       </view>
 
       <view class="subsection">
-        <text class="subsection-title">2. 位置信息（含后台定位）</text>
+        <text class="subsection-title">2. 位置信息（仅小程序前台）</text>
         <text class="content">当您使用紧急求助、查看附近门店与服务、选择服务地址时，我们需要获取您的位置信息，用于定位求助地点、就近调度服务人员、向紧急联系人发送位置。</text>
-        <text class="content">当服务人员主动开启「待命接单」并保持该状态时，为使其离开小程序后仍能就近响应求助，我们会在其明确授权后使用后台定位；您可随时关闭该状态或在系统设置中撤回授权，关闭后即停止后台定位。</text>
-        <text class="content">涉及权限：地理位置（前台定位 / 后台定位）</text>
+        <text class="content">上述定位仅在小程序前台使用相关功能期间进行，退出小程序或关闭相关功能后即停止，不使用后台定位。</text>
+        <text class="content">涉及权限：地理位置（前台定位 / 前台持续定位）</text>
       </view>
 
       <view class="subsection">
@@ -41,33 +41,39 @@
       <view class="subsection">
         <text class="subsection-title">4. 相机与相册</text>
         <text class="content">当您设置头像、拍摄或选择服务记录照片、提交问题反馈图片时，我们需要调用相机或从相册选择已有照片。</text>
-        <text class="content">当您点击「保存服务记录截图」时，我们会将该图片写入您的本机相册（仅写入，不读取相册内其他内容）。</text>
+        <text class="content">当您点击「保存邀请二维码」时，我们会将该图片写入您的本机相册（仅写入，不读取相册内其他内容）。</text>
         <text class="content">涉及权限：摄像头、相册（读取选择 / 仅写入保存）</text>
       </view>
 
       <view class="subsection">
-        <text class="subsection-title">5. 麦克风</text>
-        <text class="content">当您主动使用语音录入填写服务记录、备注或反馈内容时，我们会调用麦克风完成语音转写；录音仅在您按住录音期间产生，不用于其他用途。</text>
-        <text class="content">涉及权限：麦克风</text>
+        <text class="subsection-title">5. 剪贴板（仅写入）</text>
+        <text class="content">当您主动点击「复制转发文字」「复制邀请码」或复制客服联系方式时，我们会将对应文字写入系统剪贴板，便于您粘贴使用；不会读取剪贴板中已有的内容。</text>
+        <text class="content">涉及权限：剪贴板（写入）</text>
       </view>
 
       <view class="subsection">
-        <text class="subsection-title">6. 紧急联系人</text>
+        <text class="subsection-title">6. 扫一扫</text>
+        <text class="content">当员工使用扫码核销服务券、扫码登记设备或门店信息时，我们会调用摄像头完成扫码识别；不保存扫码过程产生的影像。</text>
+        <text class="content">涉及权限：摄像头（扫码）</text>
+      </view>
+
+      <view class="subsection">
+        <text class="subsection-title">7. 紧急联系人</text>
         <text class="content">使用紧急求助功能前，需由您自行设置紧急联系人的姓名与手机号，用于需要时通知您的家人。</text>
       </view>
 
       <view class="subsection">
-        <text class="subsection-title">7. 订单与结算</text>
+        <text class="subsection-title">8. 订单与结算</text>
         <text class="content">当您在乐龄商城下单、使用积分兑换，或作为服务人员申请服务酬劳结算时，我们会收集订单信息、收货地址、支付凭证与收款账户信息，用于完成交易与结算。</text>
       </view>
 
       <view class="subsection">
-        <text class="subsection-title">8. 服务人员入驻核验</text>
+        <text class="subsection-title">9. 服务人员入驻核验</text>
         <text class="content">申请成为服务人员时，需提交真实姓名、身份证件信息、联系电话及资质材料，仅用于身份核验、入驻审核与服务派单；审核通过后您可申请删除相关影印件。</text>
       </view>
 
       <view class="subsection">
-        <text class="subsection-title">9. 客服与售后</text>
+        <text class="subsection-title">10. 客服与售后</text>
         <text class="content">当您联系客服或申请售后时，我们会保存必要的沟通记录（含账号信息、订单信息、您主动提供的图片），以便处理问题。</text>
       </view>
     </view>
@@ -94,7 +100,7 @@
 
     <view class="section">
       <text class="section-title">五、未成年人保护</text>
-      <text class="content">银龄时光主要面向中老年人群。如您是不满 14 周岁的未成年人，请在监护人陪同下阅读本政策并使用我们的服务。我们不会主动收集未成年人的个人信息。</text>
+      <text class="content">银龄时光增辉主要面向中老年人群。如您是不满 14 周岁的未成年人，请在监护人陪同下阅读本政策并使用我们的服务。我们不会主动收集未成年人的个人信息。</text>
     </view>
 
     <view class="section">
@@ -107,11 +113,11 @@
       <text class="content">如对本政策或个人信息保护有疑问、意见或建议，请通过以下方式联系我们：</text>
       <text class="content">客服电话：18056723466</text>
       <text class="content">客服邮箱：258510504@qq.com</text>
-      <text class="content">联系地址：河南省鹿邑县紫气大道东段老干部活动中心银铃港湾养老运营中心</text>
+      <text class="content">联系地址：河南省鹿邑县紫气大道东段老干部活动中心银龄港湾养老运营中心</text>
     </view>
 
     <view class="footer">
-      <text class="footer-text">银龄时光 · 守护您的银龄生活</text>
+      <text class="footer-text">银龄时光增辉 · 守护您的银龄生活</text>
     </view>
   </view>
 </scroll-view>

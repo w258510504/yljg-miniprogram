@@ -1,11 +1,11 @@
 /* 导航栏样式 */
 .nav-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 .nav-content {
   display: flex;
@@ -30,7 +30,7 @@ page { background: #fdf8f4; height: 100vh; }
 .loading-box {
   text-align: center;
   padding: 100rpx 0;
-  color: #999;
+  color: var(--color-text-secondary);
   font-size: 30rpx;
 }
 
@@ -68,7 +68,7 @@ page { background: #fdf8f4; height: 100vh; }
   padding: 20rpx;
   box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04);
 }
-.info-label { font-size: 24rpx; color: #999; display: block; }
+.info-label { font-size: 24rpx; color: var(--color-text-secondary); display: block; }
 .info-value { font-size: 28rpx; color: #333; font-weight: bold; margin-top: 8rpx; display: block; }
 
 .track-list {
@@ -86,4 +86,14 @@ page { background: #fdf8f4; height: 100vh; }
 }
 .track-item:last-child { border-bottom: none; }
 .track-time { font-size: 26rpx; color: #666; }
-.track-loc { font-size: 24rpx; color: #999; }
+.track-loc { font-size: 24rpx; color: var(--color-text-secondary); }
+
+/* 2026-11-15：轨迹加载失败空态 */
+.track-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 120rpx 40rpx; }
+.track-empty-icon { font-size: 96rpx; margin-bottom: 24rpx; }
+.track-empty-title { font-size: 32rpx; font-weight: 600; color: #333; }
+.track-empty-desc { font-size: 26rpx; color: #999; margin-top: 12rpx; text-align: center; }
+.track-retry { margin-top: 40rpx; padding: 16rpx 48rpx; background: #b7502c; color: #fff; border-radius: 44rpx; font-size: 28rpx; }
+
+/* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
+page { background: #f4f9fe; }

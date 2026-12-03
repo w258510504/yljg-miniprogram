@@ -1,0 +1,37 @@
+/* pages/laundry/laundry.wxss - 洗护洗涤专区 */
+.page { min-height: 100vh; background: #F4F7FB; padding-bottom: 40rpx; }
+
+.hero { background: linear-gradient(142deg, #0E5A94, #1A7FC1 55%, #0B3760); padding: 0 32rpx 40rpx; color: #fff; }
+.hero-tag { display: inline-block; font-size: 22rpx; padding: 6rpx 18rpx; border: 1rpx solid rgba(255,255,255,.5); border-radius: 999rpx; margin-bottom: 18rpx; }
+.hero-title { font-size: 52rpx; font-weight: 800; letter-spacing: 2rpx; }
+.hero-sub { font-size: 26rpx; opacity: .88; margin-top: 10rpx; }
+
+.partner { display: flex; align-items: center; background: #fff; margin: 24rpx 24rpx 0; padding: 24rpx; border-radius: 18rpx; box-shadow: 0 6rpx 20rpx rgba(14,90,148,.08); }
+.partner-badge { width: 72rpx; height: 72rpx; border-radius: 16rpx; background: #FF7A45; color: #fff; font-size: 34rpx; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-right: 20rpx; }
+.partner-info { flex: 1; }
+.partner-name { font-size: 32rpx; font-weight: 700; color: #1F2733; }
+.partner-desc { font-size: 24rpx; color: #7A8798; margin-top: 6rpx; }
+.partner-tag { font-size: 22rpx; color: #0E5A94; background: #EAF3FB; padding: 8rpx 14rpx; border-radius: 8rpx; }
+
+.price-tip { font-size: 24rpx; color: #8A6B2F; background: #FFF8E8; margin: 20rpx 24rpx 0; padding: 18rpx 20rpx; border-radius: 12rpx; line-height: 1.5; }
+.loading, .empty { text-align: center; font-size: 28rpx; color: #7A8798; padding: 60rpx 0; }
+
+.goods { margin: 24rpx; }
+.card { display: flex; justify-content: space-between; align-items: stretch; background: #fff; border-radius: 18rpx; padding: 28rpx; margin-bottom: 20rpx; box-shadow: 0 6rpx 20rpx rgba(14,90,148,.08); border: 1rpx solid #E6EEF6; }
+.card-main { flex: 1; padding-right: 20rpx; }
+.card-name { font-size: 34rpx; font-weight: 700; color: #1F2733; }
+.card-desc { font-size: 24rpx; color: #7A8798; line-height: 1.55; margin-top: 12rpx; }
+.card-side { min-width: 150rpx; text-align: right; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
+.price { font-size: 48rpx; font-weight: 800; color: #E6481F; line-height: 1.1; }
+.yen { font-size: 26rpx; margin-right: 2rpx; }
+.unit { font-size: 22rpx; color: #9AA6B4; margin-top: 4rpx; }
+.go { font-size: 24rpx; color: #fff; background: linear-gradient(90deg,#1468BC,#1BA9C9); padding: 10rpx 20rpx; border-radius: 999rpx; margin-top: 20rpx; }
+
+.flow { background: #fff; margin: 24rpx; padding: 28rpx; border-radius: 18rpx; }
+.flow-title { font-size: 30rpx; font-weight: 700; color: #0E5A94; margin-bottom: 20rpx; }
+.flow-steps { display: flex; flex-direction: column; }
+.step { display: flex; align-items: center; padding: 12rpx 0; border-bottom: 1rpx dashed #E6EEF6; }
+.step:last-child { border-bottom: none; }
+.sn { width: 40rpx; height: 40rpx; border-radius: 50%; background: #EAF3FB; color: #0E5A94; font-size: 24rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; }
+.st { font-size: 26rpx; color: #43515F; }
+.foot { text-align: center; font-size: 22rpx; color: #A6B0BC; padding: 20rpx 0; }

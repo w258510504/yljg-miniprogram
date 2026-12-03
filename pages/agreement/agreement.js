@@ -1,5 +1,6 @@
 // pages/agreement/agreement.js
 const { SOS_DISCLAIMER, SOS_DISCLAIMER_TITLE } = require('../../utils/constants');
+const identity = require('../../utils/identity');
 
 Page({
   data: {
@@ -19,14 +20,15 @@ Page({
     let title = '用户协议';
     if (type === 'privacy') title = '隐私政策';
     else if (type === 'sos') title = SOS_DISCLAIMER_TITLE;
-    const data = { type, title };
+    const data = { type, title, pageTitle: title };
     if (type === 'sos') data.sosParagraphs = SOS_DISCLAIMER;
     this.setData(data);
     wx.setNavigationBarTitle({ title });
   },
 
   goBack() {
-    wx.navigateBack();
+    // 返回：长者回首页，其他身份回「我的」，避免非长者被丢到长者首页
+    identity.safeBack(1);
   }
 
 });

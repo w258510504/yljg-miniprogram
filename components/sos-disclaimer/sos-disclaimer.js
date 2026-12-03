@@ -1,8 +1,7 @@
-// 紧急呼叫免责声明全屏弹层组件
-// - 首次发起紧急呼叫前必须阅读并确认（ack 写入 storage，只弹一次）
-// - 提供"听语音说明"按钮（播放本地预录 MP3，缺文件时提示读文字）
-// - 老年人大字、可滚动，避免误触关闭
-const { SOS_DISCLAIMER, SOS_DISCLAIMER_TITLE, SOS_VOICE_SRC } = require('../../utils/constants');
+// 紧急呼叫免责声明弹层组件（2026-11-11：只保留可滚动文字，语音说明已删除）
+// shown = 弹过一次（全局只弹一次，之后任何页面都不再自动弹）
+// ack   = 用户明确同意（保留给业务侧判断是否已阅读）
+const { SOS_DISCLAIMER, SOS_DISCLAIMER_TITLE } = require('../../utils/constants');
 
 Component({
   data: {
@@ -12,10 +11,13 @@ Component({
   },
 
   methods: {
-    // onConfirm：确认后的回调（如直接发呼叫）；onCancel：取消回调（如复位长按状态）
+    // onConfirm：确认后的回调（如直接发呼叫）；onCancel：取消/关闭回调（如复位长按状态）
     open(onConfirm, onCancel) {
       this._onConfirm = (typeof onConfirm === 'function') ? onConfirm : null;
       this._onCancel = (typeof onCancel === 'function') ? onCancel : null;
+      wx.setStorageSync('sosDisclaimerShown', 1);
+      // 注册后待展示标记：弹出即消费，避免下次进首页又弹一次
+      wx.removeStorageSync('sosDisclaimerPendingRegister');
       this.setData({ visible: true });
     },
 
@@ -25,31 +27,24 @@ Component({
 
     onConfirm() {
       wx.setStorageSync('sosDisclaimerAck', 1);
+      wx.setStorageSync('sosDisclaimerShown', 1);
       this.setData({ visible: false });
-      if (this._onConfirm) this._onConfirm();
+      const cb = this._onConfirm;
+      this._onConfirm = null;
+      this._onCancel = null;
+      if (cb) cb();
     },
 
     onCancel() {
+      wx.setStorageSync('sosDisclaimerShown', 1);
       this.setData({ visible: false });
-      if (this._onCancel) this._onCancel();
+      const cb = this._onCancel;
+      this._onConfirm = null;
+      this._onCancel = null;
+      if (cb) cb();
     },
 
     // 点击内容区不关闭弹层
     noop() {},
-
-    playVoice() {
-      try {
-        if (!this._audio) {
-          this._audio = wx.createInnerAudioContext();
-          this._audio.src = SOS_VOICE_SRC;
-          this._audio.onError(() => {
-            wx.showToast({ title: '语音说明未配置，请阅读文字', icon: 'none' });
-          });
-        }
-        this._audio.play();
-      } catch (e) {
-        wx.showToast({ title: '语音说明未配置，请阅读文字', icon: 'none' });
-      }
-    },
   }
 });

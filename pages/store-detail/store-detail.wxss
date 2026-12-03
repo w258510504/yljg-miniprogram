@@ -1,11 +1,11 @@
 /* 导航栏样式 */
 .nav-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 
 .nav-content {
@@ -230,11 +230,12 @@
   bottom: 0;
   left: 0;
   right: 0;
-  height: 120rpx;
+  height: calc(120rpx + env(safe-area-inset-bottom));
   background: #fff;
   display: flex;
   align-items: center;
-  padding: 0 30rpx;
+  padding: 0 30rpx env(safe-area-inset-bottom);
+  box-sizing: border-box;
   gap: 20rpx;
   box-shadow: 0 -2rpx 12rpx rgba(0,0,0,0.05);
 }

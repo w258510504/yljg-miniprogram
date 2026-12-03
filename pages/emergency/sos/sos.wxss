@@ -52,10 +52,10 @@ page { background: #e4edfc; }
   border-radius: 2px;
   margin-right: 6rpx;
 }
-.back-arrow { color: #1c2e55; font-size: 48rpx; font-weight: 500; line-height: 1; margin-top: -2rpx; }
+.back-arrow { color: var(--color-text-primary); font-size: 48rpx; font-weight: 500; line-height: 1; margin-top: -2rpx; }
 .nav-title {
   flex: 1;
-  color: #1c2e55;
+  color: var(--color-text-primary);
   font-size: 36rpx;
   font-weight: 800;
   text-align: center;
@@ -99,7 +99,7 @@ page { background: #e4edfc; }
 }
 .sos-hero-title {
   display: block;
-  color: #1c2e55;
+  color: var(--color-text-primary);
   font-size: 52rpx;
   font-weight: 800;
   letter-spacing: 2rpx;
@@ -140,7 +140,7 @@ page { background: #e4edfc; }
 .section-title {
   font-size: 36rpx;
   font-weight: 800;
-  color: #1c2e55;
+  color: var(--color-text-primary);
   letter-spacing: 1rpx;
 }
 
@@ -204,7 +204,7 @@ page { background: #e4edfc; }
   flex-shrink: 0;
 }
 .contact-info { flex: 1; display: flex; flex-direction: column; }
-.contact-name { font-size: 34rpx; font-weight: 800; color: #1c2e55; }
+.contact-name { font-size: 34rpx; font-weight: 800; color: var(--color-text-primary); }
 .contact-rel { font-size: 25rpx; color: #8a94aa; margin-top: 6rpx; }
 
 .btn-call {
@@ -304,3 +304,131 @@ page { background: #e4edfc; }
   font-size: 26rpx;
   font-weight: 600;
 }
+
+/* 2026-11-11：声明全文低调入口，长期可查、不打扰 */
+.sos-agreement-link {
+  display: block;
+  text-align: center;
+  font-size: 24rpx;
+  color: #8fa0b8;
+  padding: 24rpx 0 210rpx;
+  text-decoration: underline;
+}
+
+/* ================================================================
+ * 2026-11-25 立体实物感重做（只追加覆盖，进度圈 conic-gradient 由 JS 控制，不动）
+ * 长按大钮：进度圈加实体厚度与落影，内钮球面高光 + 文字浮雕，按下去"沉"一层
+ * ================================================================ */
+.sos-ring {
+  border: 2rpx solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 8rpx 16rpx rgba(255, 255, 255, 0.42),
+    inset 0 -10rpx 20rpx rgba(120, 20, 20, 0.32),
+    0 16rpx 0 #8f2418,
+    0 24rpx 44rpx rgba(120, 40, 36, 0.42),
+    0 0 0 12rpx rgba(255, 255, 255, 0.82),
+    0 0 46rpx rgba(200, 70, 60, 0.24);
+}
+.sos-ring.idle { animation: ringPulse 2.4s ease-in-out infinite; }
+@keyframes ringPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      inset 0 8rpx 16rpx rgba(255,255,255,0.42),
+      inset 0 -10rpx 20rpx rgba(120,20,20,0.3),
+      0 16rpx 0 #8f2418,
+      0 24rpx 44rpx rgba(120,40,36,0.34),
+      0 0 0 12rpx rgba(255,255,255,0.82),
+      0 0 46rpx rgba(200,70,60,0.22);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow:
+      inset 0 10rpx 18rpx rgba(255,255,255,0.5),
+      inset 0 -12rpx 22rpx rgba(120,20,20,0.36),
+      0 20rpx 0 #8f2418,
+      0 30rpx 58rpx rgba(192,57,43,0.44),
+      0 0 0 14rpx rgba(255,255,255,0.9),
+      0 0 56rpx rgba(200,70,60,0.32);
+  }
+}
+.sos-button {
+  position: relative;
+  border: 2rpx solid rgba(255, 255, 255, 0.4);
+  box-shadow:
+    inset 0 14rpx 26rpx rgba(255, 255, 255, 0.42),
+    inset 0 -20rpx 36rpx rgba(90, 8, 4, 0.42),
+    inset 0 0 0 4rpx rgba(255, 255, 255, 0.2);
+}
+.sos-button::after {
+  content: ''; position: absolute; left: 14%; right: 14%; top: 8%; height: 26%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.62), rgba(255,255,255,0));
+  transform: rotate(-10deg); pointer-events: none;
+}
+.sos-main {
+  text-shadow: 0 3rpx 0 rgba(120, 10, 6, 0.55), 0 8rpx 18rpx rgba(80, 6, 4, 0.42);
+}
+.sos-sub { text-shadow: 0 2rpx 6rpx rgba(100, 10, 6, 0.38); }
+
+/* 添加/邀请/呼叫 三个次级按钮也补上实体厚度 */
+.action-btn {
+  box-shadow:
+    inset 0 3rpx 6rpx rgba(255,255,255,0.75),
+    inset 0 -5rpx 10rpx rgba(60,30,10,0.12),
+    0 6rpx 0 rgba(120,60,40,0.18),
+    0 10rpx 18rpx rgba(60,90,150,0.1);
+}
+.btn-call {
+  box-shadow:
+    inset 0 3rpx 6rpx rgba(255,255,255,0.35),
+    inset 0 -5rpx 10rpx rgba(90,10,6,0.28),
+    0 6rpx 0 #8f2418,
+    0 12rpx 20rpx rgba(200,50,40,0.26);
+}
+
+/* ============================================================
+ * 鲜亮活力 v7（2026-11-25）——长按救援钮质感加强
+ * 进度圈 conic-gradient 与粉→红渐变由 JS 控制，一律不动
+ * 仅加强实体厚度/高光/辉光，让大钮更立体醒目
+ * ============================================================ */
+.sos-ring {
+  border: 2rpx solid rgba(255,255,255,0.92);
+  box-shadow:
+    inset 0 8rpx 16rpx rgba(255,255,255,0.5),
+    inset 0 -10rpx 20rpx rgba(120,20,20,0.3),
+    0 16rpx 0 #a32a1c,
+    0 24rpx 44rpx rgba(160,45,36,0.4),
+    0 0 0 12rpx rgba(255,255,255,0.9),
+    0 0 52rpx rgba(240,90,72,0.34);
+}
+.sos-ring.idle { animation: ringPulse 2.4s ease-in-out infinite; }
+@keyframes ringPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      inset 0 8rpx 16rpx rgba(255,255,255,0.5),
+      inset 0 -10rpx 20rpx rgba(120,20,20,0.3),
+      0 16rpx 0 #a32a1c,
+      0 24rpx 44rpx rgba(160,45,36,0.34),
+      0 0 0 12rpx rgba(255,255,255,0.9),
+      0 0 52rpx rgba(240,90,72,0.3);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow:
+      inset 0 10rpx 18rpx rgba(255,255,255,0.58),
+      inset 0 -12rpx 22rpx rgba(120,20,20,0.34),
+      0 20rpx 0 #a32a1c,
+      0 30rpx 58rpx rgba(220,60,44,0.44),
+      0 0 0 14rpx rgba(255,255,255,0.96),
+      0 0 66rpx rgba(240,90,72,0.42);
+  }
+}
+.sos-button {
+  box-shadow:
+    inset 0 14rpx 26rpx rgba(255,255,255,0.52),
+    inset 0 -20rpx 36rpx rgba(90,8,4,0.38),
+    inset 0 0 0 5rpx rgba(255,255,255,0.28);
+}
+.sos-main { text-shadow: 0 3rpx 0 rgba(130,10,6,0.6), 0 8rpx 18rpx rgba(80,6,4,0.44); }

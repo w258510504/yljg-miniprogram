@@ -57,7 +57,7 @@ async function getOpenIdAsync() {
  * 调用微信支付（JSAPI）
  * @param {Object} options
  * @param {number|string} options.amount - 支付金额（元，会自动转分）
- * @param {string} options.body - 商品描述，默认"银龄管家-服务费用"
+ * @param {string} options.body - 商品描述，默认"银龄时光增辉-服务费用"
  * @param {string} [options.orderNo] - 商户订单号（可选，后端自动生成）
  * @param {string} [options.openid] - 微信openid（可选，不传则自动获取）
  */
@@ -93,8 +93,9 @@ async function wxPay(options) {
       openid,
       out_trade_no: options.order_no || String(Date.now()),
       total_fee,
-      body: options.body || '银龄管家-服务费用',
+      body: options.body || '银龄时光增辉-服务费用',
       trade_type: 'JSAPI',
+      source: options.source || ''  // saas 订单回查标记，供后端按订单取金额与单号
     },
   });
   // result 已是 res.data.data（request 内部做了 code===0 判断）

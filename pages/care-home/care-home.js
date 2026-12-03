@@ -1,8 +1,11 @@
 // pages/care-home/care-home.js
 // 关爱端首页：志愿者 / 社区工作者 / 家属 三合一（按 user_type 区分）
+const identity = require('../../utils/identity');
 const app = getApp();
 const api = require('../../utils/api');
 const locReporter = require('../../utils/location-report');
+const packageData = require('../../utils/package-data');
+const claimUtil = require('../../utils/contract-claim');
 
 const ROLE_CFG = {
   volunteer: { title: '志愿者中心', icon: '🤝', type: 'volunteer', desc: '就近响应老人求助，服务赚积分' },
@@ -19,6 +22,17 @@ Page({
     isRescuer: false,    // 是否为救援人员（志愿者/社区）
     elderList: [],       // 家属绑定的父母
     loadingElders: false,
+    contractPendingCount: 0,  // 家属待签合同数
+    familyAlarms: [],    // 父母预警记录（SOS/无活动等）
+    // 2026-11-15：家属最短路径——只绑定长者姓名，自动刷出同姓名的待核对合同
+    boundElderName: '',
+    candidateContracts: [],
+    // 家属门户黄金位展示数据
+    pkgList: [],         // 养老服务套餐
+    storeList: [],       // 附近门店
+    svcList: [],         // 优选服务
+    prodList: [],        // 适老好物
+    actList: [],         // 社区活动
   },
 
   onLoad() {
@@ -35,7 +49,13 @@ Page({
 
   initRole() {
     const info = api.getCareInfo() || {};
-    const utype = info.user_type || 'volunteer';
+    // 2026-11-11 修正：以最后一次登录的身份为准。旧写法 info.user_type || 家属兜底，
+    // 会让残留的志愿者 careToken 盖过刚登录的家属，专属宫格全被 wx:if 隐藏、只剩退出按钮。
+    const role = identity.resolve().role;
+    const utype = role === 'family' ? 'child'
+      : role === 'community' ? 'community'
+      : role === 'volunteer' ? 'volunteer'
+      : (info.user_type || (api.getFamilyIdentity() ? 'child' : 'volunteer'));
     const cfg = ROLE_CFG[utype] || ROLE_CFG.volunteer;
     const isRescuer = utype === 'volunteer' || utype === 'community';
     // 待命开关持久化，onShow 时恢复
@@ -56,7 +76,175 @@ Page({
       // 家属：引导订阅 SOS + 无活动提醒模板（一次性订阅，攒发送次数），并拉取父母活动状态
       this.ensureSubscribe();
       this.loadElderStatus();
+      this.loadContractPendingCount();
+      this.loadFamilyAlarms();
+      // 家属门户黄金位：套餐 / 门店 / 服务 / 好物 / 活动
+      this.loadShowcase();
+    } else {
+      this.setData({ contractPendingCount: 0, familyAlarms: [] });
     }
+  },
+
+  // 家属待签合同数 + 按绑定长者姓名刷出的「待核对」合同（api 已解包）
+  // 2026-11-15：微信一键登录可能没有手机号，后端不再因此 403；绑定姓名后合同直接出现在这里。
+  async loadContractPendingCount() {
+    try {
+      const res = await api.getMyContracts();
+      const pending = (res && Array.isArray(res.pending)) ? res.pending : [];
+      const candidates = (res && Array.isArray(res.candidates)) ? res.candidates : [];
+      this.setData({
+        contractPendingCount: pending.length + candidates.length,
+        candidateContracts: claimUtil.decorateCandidates(candidates),
+        boundElderName: (res && res.boundElderName) || '',
+      });
+    } catch (e) {
+      // 未登录/未登记时静默，不打扰关爱端主页
+      this.setData({ contractPendingCount: 0, candidateContracts: [] });
+    }
+  },
+
+  goContracts() {
+    wx.navigateTo({ url: '/pages/contracts/contracts' });
+  },
+
+  // 家属：替父母下单 → 商城
+  goShopForParents() {
+    wx.switchTab({ url: '/pages/market/market' });
+  },
+
+  // 家属：帮长者下单三步指引（不新建页面，避免再走一次审核）
+  showOrderGuide() {
+    wx.showModal({
+      title: '怎么帮长辈下单',
+      content: '① 点「替父母下单」进乐龄商城，选上门服务或适老套餐\n② 服务地址填长辈住址，联系人填长辈姓名和手机号\n③ 确认后支付，订单记在您的账号下，可在「我的订单」随时查看进度\n\n如需先签服务合同，请到「电子合同」手写签名；订单与合同由门店后台同步。',
+      confirmText: '去下单',
+      cancelText: '知道了',
+      success: (res) => { if (res.confirm) wx.switchTab({ url: '/pages/market/market' }); }
+    });
+  },
+
+  // 家属：我的订单（child 用户用 careToken 查自己的订单）
+  goMyOrders() {
+    wx.navigateTo({ url: '/pages/my-orders/my-orders' });
+  },
+
+  // 家属：父母预警记录（careToken，后端只返回绑定父母的预警，防越权）
+  loadFamilyAlarms() {
+    api.getFamilyAlarms().then(data => {
+      const list = (data && data.list) || [];
+      this.setData({ familyAlarms: list.map(a => Object.assign({}, a, {
+        time: a.time ? String(a.time).replace('T', ' ').slice(0, 16) : ''
+      })) });
+    }).catch(() => { /* 未绑定/未登记时静默 */ });
+  },
+
+  scrollToAlarms() {
+    wx.createSelectorQuery().select('#alarm-card').boundingClientRect(rect => {
+      if (rect) wx.pageScrollTo({ scrollTop: rect.top + 10, duration: 300 });
+    }).exec();
+  },
+
+  // ===== 家属门户：黄金位内容加载（套餐 / 门店 / 服务 / 好物 / 活动）=====
+  // 每个请求独立 try/catch，单个失败不影响其余区块展示
+  loadShowcase() {
+    // 1) 养老服务套餐：取自平台模板（忽略门店 scope，门户只做目录展示，下单再选门店）
+    try { this.setData({ pkgList: packageData.getShowcasePackages() }); } catch (e) {}
+
+    // 2) 附近门店：公开接口，无需登录
+    api.request({ url: '/api/saas/public/stores', noToken: true }).then(res => {
+      const list = (res && res.stores) || [];
+      this.setData({ storeList: list.slice(0, 10).map(s => ({
+        id: s.id, name: s.name, address: s.address || '', businessHours: s.business_hours || ''
+      })) });
+    }).catch(() => {});
+
+    // 3) 优选服务：门店服务列表（store_id 默认 2，与套餐同源门店）
+    const svcStoreId = api.getCurrentStoreId() || 2;
+    api.request({ url: `/api/service/list/pre?store_id=${svcStoreId}&pageSize=8`, noToken: true }).then(res => {
+      const list = Array.isArray(res) ? res : ((res && res.list) || []);
+      this.setData({ svcList: list.slice(0, 10).map(s => ({
+        id: s.id, name: s.name, cover_image: s.cover_image || '', price: Number(s.price) || 0
+      })) });
+    }).catch(() => {});
+
+    // 4) 适老好物：商城商品预览（公开）
+    api.getProducts('', 1, 8).then(res => {
+      const list = (res && res.list) || [];
+      this.setData({ prodList: list.slice(0, 10).map(p => ({
+        id: p.id, name: p.name, cover_image: p.cover_image || p.image_url || '', price: Number(p.price) || Number(p.price_cash) || 0
+      })) });
+    }).catch(() => {});
+
+    // 5) 社区活动：时间银行社区活动（公开）
+    api.getTimeBankActivities(1, 8).then(res => {
+      const list = (res && res.list) || [];
+      this.setData({ actList: list.slice(0, 10).map(a => Object.assign({}, a, {
+        start_time_text: this.fmtActivityTime(a.start_time)
+      })) });
+    }).catch(() => {});
+  },
+
+  fmtActivityTime(t) {
+    if (!t) return '';
+    const d = new Date(t);
+    if (isNaN(d.getTime())) return '';
+    const p = n => String(n).padStart(2, '0');
+    return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  },
+
+  // —— 黄金位跳转 ——
+  goPackage(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.navigateTo({ url: `/pages/package-detail/package-detail?id=${id}`, fail: () => wx.showToast({ title: '页面暂不可用', icon: 'none' }) });
+  },
+  goAllPackages() { wx.navigateTo({ url: '/pages/packages/packages', fail: () => wx.showToast({ title: '页面暂不可用', icon: 'none' }) }); },
+  goStore(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.navigateTo({ url: `/pages/store-detail/store-detail?id=${id}`, fail: () => wx.showToast({ title: '页面暂不可用', icon: 'none' }) });
+  },
+  goAllStores() { wx.navigateTo({ url: '/pages/stores/stores', fail: () => wx.showToast({ title: '页面暂不可用', icon: 'none' }) }); },
+  goService(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.navigateTo({ url: `/pages/service-detail/service-detail?id=${id}`, fail: () => wx.showToast({ title: '页面暂不可用', icon: 'none' }) });
+  },
+  goAllServices() { wx.navigateTo({ url: '/pages/service/recommend/recommend', fail: () => wx.showToast({ title: '页面暂不可用', icon: 'none' }) }); },
+  goProduct(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.navigateTo({ url: `/pages/product-detail/product-detail?id=${id}`, fail: () => wx.showToast({ title: '页面暂不可用', icon: 'none' }) });
+  },
+  goMarket() { wx.switchTab({ url: '/pages/market/market' }); },
+
+  // 社区活动：点开看详情 + 报名
+  onActivityTap(e) {
+    const id = e.currentTarget.dataset.id;
+    const local = (this.data.actList || []).find(a => String(a.id) === String(id)) || {};
+    wx.showLoading({ title: '加载中...' });
+    api.request({ url: `/api/time-bank/activities/${id}`, noToken: true }).then(res => {
+      wx.hideLoading();
+      const a = res || local;
+      const content = [
+        a.content || '欢迎参加社区活动',
+        '',
+        a.location ? '地点：' + a.location : '',
+        a.start_time ? '时间：' + this.fmtActivityTime(a.start_time) : '',
+        (a.points ? '报名可得积分：' + a.points : '')
+      ].filter(Boolean).join('\n');
+      wx.showModal({
+        title: a.title || '社区活动',
+        content,
+        confirmText: '我要报名',
+        cancelText: '关闭',
+        success: (r) => {
+          if (r.confirm) {
+            api.signupTimeBankActivity(id).then(() => wx.showToast({ title: '报名成功', icon: 'success' }))
+              .catch(err => wx.showToast({ title: err.message || '报名失败', icon: 'none' }));
+          }
+        }
+      });
+    }).catch(() => {
+      wx.hideLoading();
+      wx.showToast({ title: '活动详情加载失败', icon: 'none' });
+    });
   },
 
   // ===== 待命接单（志愿者/社区）=====
@@ -122,30 +310,40 @@ Page({
     }).catch(() => {});
   },
 
+  // 2026-11-15 老吴定稿：只填长者姓名，不再要手机号、不再跳登记页。
+  // 姓名只存服务端；绑定成功后立刻刷新同姓名的待签合同（同名同姓在签署前再核对一次）。
   bindElder() {
     wx.showModal({
-      title: '绑定父母',
+      title: '绑定长者',
       editable: true,
-      placeholderText: '请输入父母（长者）的手机号',
+      placeholderText: '请输入长者姓名（如：张建国）',
+      confirmText: '绑定',
       success: (res) => {
-        if (res.confirm && res.content) {
-          const phone = res.content.trim();
-          if (!/^1[3-9]\d{9}$/.test(phone)) {
-            wx.showToast({ title: '手机号格式不正确', icon: 'none' });
-            return;
-          }
-          wx.showLoading({ title: '绑定中...' });
-          api.bindElderToFamily({ elderPhone: phone }).then(() => {
-            wx.hideLoading();
-            wx.showToast({ title: '绑定成功', icon: 'success' });
-            this.loadElders();
-          }).catch(err => {
-            wx.hideLoading();
-            wx.showToast({ title: err.message || '绑定失败', icon: 'none' });
-          });
+        if (!res.confirm) return;
+        const name = String(res.content || '').trim();
+        if (!name || name.length < 2 || name.length > 20) {
+          wx.showToast({ title: '请输入 2-20 位长者姓名', icon: 'none' });
+          return;
         }
+        wx.showLoading({ title: '绑定中...' });
+        api.bindElderName(name).then(() => {
+          wx.hideLoading();
+          wx.showToast({ title: '绑定成功', icon: 'success' });
+          this.setData({ boundElderName: name });
+          this.loadContractPendingCount();
+        }).catch(err => {
+          wx.hideLoading();
+          wx.showToast({ title: (err && err.message) || '绑定失败', icon: 'none' });
+        });
       }
     });
+  },
+
+  // 防同名同姓签错：核对逻辑统一在 utils/contract-claim.js，前端与服务端各校验一次
+  confirmCandidate(e) {
+    const id = e.currentTarget.dataset.id;
+    const c = (this.data.candidateContracts || []).find(x => String(x.id) === String(id));
+    claimUtil.confirmAndClaim(c, this.data.boundElderName);
   },
 
   viewElder(e) {
@@ -170,7 +368,17 @@ Page({
     });
   },
 
-  // ===== 通用 =====
+  // ===== 通用：任何入口进来都能返回 =====
+  goBack() {
+    // 返回：长者回首页，其他身份回「我的」，避免非长者被丢到长者首页
+    identity.safeBack(1);
+  },
+  goProfile() { wx.switchTab({ url: '/pages/profile/profile' }); },
+  // 2026-11-15：切换身份统一入口，位于胶囊避让区下方，不被微信原生菜单遮挡
+  goSwitchRole() {
+    const id = identity.resolve();
+    wx.navigateTo({ url: '/pages/login/login?from=care-home&tab=' + (id.loginTab || 0) });
+  },
   goElderHome() {
     wx.switchTab({ url: '/pages/home/home' });
   },
@@ -184,7 +392,13 @@ Page({
           locReporter.stop();
           wx.removeStorageSync('rescue_on_duty');
           api.careLogout();
-          wx.reLaunch({ url: '/pages/login/login' });
+          // 2026-11-11：家属签署端（guardian_token）登录的家属也从这里登出，一并清理
+          try {
+            wx.removeStorageSync('guardian_token');
+            wx.removeStorageSync('guardian_info');
+          } catch (e) {}
+          identity.setActive('guest');
+          wx.switchTab({ url: '/pages/profile/profile' });
         }
       }
     });

@@ -4,6 +4,8 @@
  * 按门店隔离数据，多员工可在不同设备同时记账
  */
 const api = require('./api.js');
+// 2026-11-17 修复 B：台账被员工与社区共用。原写死 staffToken，社区账号无 staffToken
+// → Authorization 空 → 401 → 静默重登长者污染。改为按 activeRole 选当前持有的 token。
 
 // ===== 工具方法 =====
 
@@ -70,7 +72,7 @@ function formatDate(dateStr) {
 function getStores() {
   // 从后端获取子门店列表（去重）
   return new Promise((resolve) => {
-    api.request({ url: '/api/ledger/sub-stores', staffToken: true })
+    api.request({ url: '/api/ledger/sub-stores', ...api.pickToken() })
       .then(data => resolve(data || []))
       .catch(() => resolve([]));
   });
@@ -89,7 +91,7 @@ function addStore(name, address) {
     url: '/api/ledger/sub-stores',
     method: 'POST',
     data: { name: name || '', address: address || '' },
-    staffToken: true,
+    ...api.pickToken(),
   });
 }
 
@@ -97,7 +99,7 @@ function deleteStore(name) {
   return api.request({
     url: '/api/ledger/sub-stores/' + encodeURIComponent(name || ''),
     method: 'DELETE',
-    staffToken: true,
+    ...api.pickToken(),
   });
 }
 
@@ -116,7 +118,7 @@ function addExpense(data) {
       photoPath: data.photoPath || '',
       note: data.note || '',
     },
-    staffToken: true,
+    ...api.pickToken(),
   });
 }
 
@@ -124,7 +126,7 @@ function getExpensesByDate(date) {
   const sub = getCurrentSubStoreName();
   return api.request({
     url: '/api/ledger/expenses?date=' + (date || getToday()) + '&pageSize=200' + (sub ? '&subStore=' + encodeURIComponent(sub) : ''),
-    staffToken: true,
+    ...api.pickToken(),
   }).then(data => withCatClass(data.list || []));
 }
 
@@ -132,7 +134,7 @@ function getExpensesByMonth(yearMonth) {
   const sub = getCurrentSubStoreName();
   return api.request({
     url: '/api/ledger/expenses?yearMonth=' + yearMonth + '&pageSize=500' + (sub ? '&subStore=' + encodeURIComponent(sub) : ''),
-    staffToken: true,
+    ...api.pickToken(),
   }).then(data => withCatClass(data.list || []));
 }
 
@@ -140,7 +142,7 @@ function getTodayStats() {
   const sub = getCurrentSubStoreName();
   return api.request({
     url: '/api/ledger/stats/today' + (sub ? '?subStore=' + encodeURIComponent(sub) : ''),
-    staffToken: true,
+    ...api.pickToken(),
   }).catch(() => ({ todayTotal: '0.00', todayCount: 0 }));
 }
 
@@ -150,9 +152,9 @@ function getMonthStats(yearMonth) {
   // 后端返回 stats 结构，再获取 list 用于明细
   return new Promise((resolve, reject) => {
     Promise.all([
-      api.request({ url: '/api/ledger/stats/month?yearMonth=' + yearMonth + q, staffToken: true })
+      api.request({ url: '/api/ledger/stats/month?yearMonth=' + yearMonth + q, ...api.pickToken() })
         .catch(() => ({ totalAmount: '0.00', totalCount: 0, categories: [], days: [] })),
-      api.request({ url: '/api/ledger/expenses?yearMonth=' + yearMonth + '&pageSize=500' + q, staffToken: true })
+      api.request({ url: '/api/ledger/expenses?yearMonth=' + yearMonth + '&pageSize=500' + q, ...api.pickToken() })
         .then(data => data.list || [])
         .catch(() => []),
     ]).then(([stats, list]) => {
@@ -174,14 +176,14 @@ function deleteExpense(id) {
   return api.request({
     url: '/api/ledger/expense/' + id,
     method: 'DELETE',
-    staffToken: true,
+    ...api.pickToken(),
   });
 }
 
 function getExpenseById(id) {
   return api.request({
     url: '/api/ledger/expenses?pageSize=1',
-    staffToken: true,
+    ...api.pickToken(),
   }).then(data => {
     // 后端没有单独详情接口，从列表中查找
     // 但我们用 getExpensesByMonth 已经能获取到
@@ -193,7 +195,7 @@ function getAllExpenses() {
   const sub = getCurrentSubStoreName();
   return api.request({
     url: '/api/ledger/expenses?pageSize=500' + (sub ? '&subStore=' + encodeURIComponent(sub) : ''),
-    staffToken: true,
+    ...api.pickToken(),
   }).then(data => withCatClass(data.list || []));
 }
 
@@ -203,7 +205,7 @@ function exportMonthLedger(yearMonth) {
   const sub = getCurrentSubStoreName();
   return api.request({
     url: '/api/ledger/export?yearMonth=' + yearMonth + (sub ? '&subStore=' + encodeURIComponent(sub) : ''),
-    staffToken: true,
+    ...api.pickToken(),
   }).then(data => data.text);
 }
 
@@ -228,7 +230,7 @@ function recognizeReceipt(filePath) {
           url: '/api/ledger/ocr',
           method: 'POST',
           data: { imageBase64: base64 },
-          staffToken: true,
+          ...api.pickToken(),
         }).then(resolve).catch(reject);
       },
       fail: function(err) {

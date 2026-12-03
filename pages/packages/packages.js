@@ -8,6 +8,22 @@ const STORE = require('../../utils/package-store');
 
 function decorate(list) {
   return list.map(function (p) {
+    const groups = p.serviceGroups || null;
+    const totalCount = groups
+      ? groups.reduce(function (s, g) { return s + (g.items ? g.items.length : 0); }, 0)
+      : (p.items || []).length;
+    // 服务矩阵：给每个分组取前 4 项作为卡片预览标签
+    const matrix = groups
+      ? groups.map(function (g) {
+          return {
+            type: g.type,
+            label: g.label,
+            desc: g.desc || '',
+            items: g.items || [],
+            sampleItems: (g.items || []).slice(0, 4)
+          };
+        })
+      : null;
     return {
       id: p.id,
       tier: p.tier,
@@ -22,12 +38,15 @@ function decorate(list) {
       originalPrice: p.originalPrice,
       priceTag: p.priceTag,
       subsidyText: p.subsidyText,
+      subsidyTag: p.subsidyTag || '',
       audience: p.audience,
       summary: p.summary,
-      itemCount: (p.items || []).length,
+      itemCount: totalCount,
+      serviceGroups: matrix,
+      hasGroups: !!matrix,
       previewItems: (p.items || []).slice(0, 4),
       restItems: (p.items || []).slice(4),
-      hasMore: (p.items || []).length > 4,
+      hasMore: !!matrix || (p.items || []).length > 4,
       hasUpgrade: !!p.upgrade
     };
   });

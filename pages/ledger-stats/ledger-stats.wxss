@@ -71,7 +71,7 @@
 }
 .summary-label {
   font-size: 22rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   margin-top: 6rpx;
 }
 .summary-divider {
@@ -102,7 +102,7 @@
   padding: 48rpx 0;
 }
 .empty-icon { font-size: 56rpx; margin-bottom: 12rpx; }
-.empty-title { font-size: 26rpx; color: #999; }
+.empty-title { font-size: 26rpx; color: var(--color-text-secondary); }
 
 /* 分类统计 */
 .category-list { }
@@ -168,7 +168,7 @@
 .cat-count {
   display: block;
   font-size: 20rpx;
-  color: #999;
+  color: var(--color-text-secondary);
 }
 
 /* 每日明细 */
@@ -188,5 +188,5 @@
   flex-direction: column;
 }
 .day-amount { font-size: 28rpx; font-weight: 700; color: #333; }
-.day-count { font-size: 22rpx; color: #999; margin-top: 2rpx; }
+.day-count { font-size: 22rpx; color: var(--color-text-secondary); margin-top: 2rpx; }
 .day-arrow { font-size: 28rpx; color: #ccc; }

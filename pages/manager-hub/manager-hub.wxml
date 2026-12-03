@@ -1,0 +1,91 @@
+<!-- 店长管理聚合页（板块规划第二期）：当日收口一个页面做完 -->
+<page-nav title="店长管理"></page-nav>
+
+<view class="container">
+
+  <!-- 今日待办：一眼看到今天还欠什么 -->
+  <view class="todo-card">
+    <view class="todo-title">📌 今日待办</view>
+    <view class="todo-chips">
+      <view class="todo-chip {{backfillPending ? 'has' : ''}}" bindtap="goBackfill">
+        <text class="todo-num">{{backfillPending || 0}}</text>
+        <text class="todo-label">补录待审批</text>
+      </view>
+      <view class="todo-chip {{pendingCount ? 'has' : ''}}" bindtap="goPointsAudit">
+        <text class="todo-num">{{pendingCount || 0}}</text>
+        <text class="todo-label">积分待审核</text>
+      </view>
+      <view class="todo-chip {{pendingTasks ? 'has' : ''}}" bindtap="goStaffTasks">
+        <text class="todo-num">{{pendingTasks || 0}}</text>
+        <text class="todo-label">服务工单待打卡</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 当日收口 -->
+  <view class="group-title">当日收口</view>
+  <view class="hub-card">
+    <view class="hub-row" bindtap="goBackfill">
+      <view class="hub-icon i-orange">📝</view>
+      <view class="hub-main">
+        <view class="hub-title">补录审批</view>
+        <view class="hub-sub">员工漏打卡申请在这里批，通过后写补录标记并留痕</view>
+      </view>
+      <view class="hub-right">
+        <text class="hub-badge" wx:if="{{backfillPending}}">{{backfillPending}}</text>
+        <text class="hub-arrow">›</text>
+      </view>
+    </view>
+    <view class="hub-row" bindtap="goDaycare">
+      <view class="hub-icon i-green">✅</view>
+      <view class="hub-main">
+        <view class="hub-title">封账与回单</view>
+        <view class="hub-sub">日间照料五节点封账校验，通过后逐人生成签单回单</view>
+      </view>
+      <view class="hub-right"><text class="hub-arrow">›</text></view>
+    </view>
+    <view class="hub-row" bindtap="goPointsAudit">
+      <view class="hub-icon i-orange">⭐</view>
+      <view class="hub-main">
+        <view class="hub-title">积分审核</view>
+        <view class="hub-sub">存时间与积分申请审批，重复审批不会重复发分</view>
+      </view>
+      <view class="hub-right">
+        <text class="hub-badge" wx:if="{{pendingCount}}">{{pendingCount}}</text>
+        <text class="hub-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 人与合同 -->
+  <view class="group-title">人与合同</view>
+  <view class="hub-card">
+    <view class="hub-row" bindtap="goContracts">
+      <view class="hub-icon i-blue">📄</view>
+      <view class="hub-main">
+        <view class="hub-title">电子合同</view>
+        <view class="hub-sub">发起签署、查看进度、已签合同管理</view>
+      </view>
+      <view class="hub-right"><text class="hub-arrow">›</text></view>
+    </view>
+    <view class="hub-row" bindtap="goStaffPerm">
+      <view class="hub-icon i-purple">🔑</view>
+      <view class="hub-main">
+        <view class="hub-title">员工权限配置</view>
+        <view class="hub-sub">高级员工授权与菜单权限管理</view>
+      </view>
+      <view class="hub-right"><text class="hub-arrow">›</text></view>
+    </view>
+    <view class="hub-row" bindtap="goCustomers">
+      <view class="hub-icon i-gray">👥</view>
+      <view class="hub-main">
+        <view class="hub-title">客户管理</view>
+        <view class="hub-sub">长者与家属档案查看</view>
+      </view>
+      <view class="hub-right"><text class="hub-arrow">›</text></view>
+    </view>
+  </view>
+
+  <!-- 说明 -->
+  <view class="hub-sub" style="text-align:center;padding:10rpx 0 30rpx;">分账查看、员工管理等深度操作请用门店管理后台（Web）</view>
+</view>

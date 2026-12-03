@@ -1,0 +1,16 @@
+.page { min-height: 100vh; background: #f6f2ec; padding: 24rpx; box-sizing: border-box; }
+.card { background: #fff; border-radius: 20rpx; padding: 36rpx 30rpx; margin-bottom: 24rpx; }
+.card.center { text-align: center; }
+.card-title { font-size: 36rpx; font-weight: 700; color: #4a2c14; margin-bottom: 16rpx; }
+.tip { font-size: 26rpx; color: #9b8a76; line-height: 1.7; margin-bottom: 16rpx; }
+.center-tip { text-align: center; margin-top: 16rpx; margin-bottom: 0; }
+.err { font-size: 28rpx; color: #d3541e; margin-bottom: 20rpx; }
+.form-item { margin-bottom: 24rpx; }
+.label { display: block; font-size: 28rpx; color: #4a2c14; margin-bottom: 10rpx; }
+.input { background: #f6f2ec; border-radius: 12rpx; padding: 20rpx 24rpx; font-size: 30rpx; }
+.btn-primary { background: #b5651d; color: #fff; border-radius: 44rpx; font-size: 32rpx; margin-top: 24rpx; }
+.btn-ghost { background: #fff; color: #b5651d; border: 2rpx solid #b5651d; border-radius: 44rpx; font-size: 30rpx; margin-top: 20rpx; }
+.info-row { display: flex; justify-content: space-between; padding: 16rpx 0; border-bottom: 1rpx solid #f0e8dc; }
+.info-row:last-of-type { border-bottom: none; }
+.k { font-size: 28rpx; color: #9b8a76; }
+.v { font-size: 28rpx; color: #4a2c14; font-weight: 500; text-align: right; max-width: 420rpx; }

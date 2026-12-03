@@ -5,7 +5,7 @@
 <view class="container">
   <!-- 页面标题 -->
   <view class="header">
-    <view class="header-title" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">智慧养老设备查看</view>
+    <view class="header-title" style="padding-top:16rpx;">智慧养老设备查看</view>
   </view>
 
   <!-- 外部平台入口 -->

@@ -1,5 +1,5 @@
 // 服务合作 v1.0
-const API_BASE = 'https://api.ysjbj.cn';
+const api = require('../../utils/api');
 
 Page({
   data: {
@@ -254,32 +254,11 @@ Page({
     wx.navigateTo({ url: '/pages/distributor-withdraw-list/distributor-withdraw-list' });
   },
 
-  // 封装请求
+    // 复用全局 api 的 token 与 401 自动重新登录；返回保持 {code, data} 兼容现有逻辑（P11）
   request(url, method = 'GET', data = {}) {
-    return new Promise((resolve, reject) => {
-      const token = wx.getStorageSync('token');
-      wx.request({
-        url: API_BASE + url,
-        method,
-        data,
-        header: {
-          'Content-Type': 'application/json',
-          'Authorization': token ? `Bearer ${token}` : ''
-        },
-        success: (res) => {
-          if (res.statusCode === 401) {
-            wx.removeStorageSync('token');
-            wx.removeStorageSync('userInfo');
-            reject(new Error('请先登录'));
-            return;
-          }
-          resolve(res.data);
-        },
-        fail: (err) => {
-          reject(err);
-        }
-      });
-    });
+    return api.request({ url, method, data })
+      .then(inner => ({ code: 0, data: inner }))
+      .catch(err => { throw err; });
   },
 
   // 返回上一页

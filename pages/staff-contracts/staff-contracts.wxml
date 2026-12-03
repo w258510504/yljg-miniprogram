@@ -1,0 +1,79 @@
+<!-- pages/staff-contracts/staff-contracts.wxml - 员工端合同管理 -->
+<page-nav title="合同管理"></page-nav>
+<view class="page">
+  <view class="header">
+    <view class="sub">本店全部合同 · 可转发给家属签署</view>
+  </view>
+
+  <view class="tip-bar">家属还没登记：点「微信转发」把合同卡片发给他，他点开就能签，无需任何码；家属已登记：后台发起时直接选签署方，TA 在「我的电子合同」里就能看到。（微信开发者工具不弹好友列表，请用真机转发）</view>
+
+  <view class="tabs">
+    <view class="tab {{statusTab === 'all' ? 'active' : ''}}" bindtap="switchTab" data-tab="all">全部</view>
+    <view class="tab {{statusTab === 'pending' ? 'active' : ''}}" bindtap="switchTab" data-tab="pending">待签署</view>
+    <view class="tab {{statusTab === 'claim' ? 'active' : ''}}" bindtap="switchTab" data-tab="claim">待转发</view>
+    <view class="tab {{statusTab === 'signed' ? 'active' : ''}}" bindtap="switchTab" data-tab="signed">已签署</view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">加载中...</view>
+
+  <view class="empty" wx:elif="{{!list.length}}">暂无合同</view>
+
+  <view class="list" wx:else>
+    <view class="card" wx:for="{{list}}" wx:key="id" bindtap="openDetail" data-id="{{item.id}}">
+      <view class="row1">
+        <text class="no">{{item.contract_no}}</text>
+        <text class="status s-{{item.status}}">{{item.status_label}}</text>
+      </view>
+      <view class="row2">
+        <text class="elder">服务对象：{{item.elder_name || '未填'}}</text>
+        <text class="signer">签署方：{{item.signer_name || (item.claimable ? '待转发' : '未选')}}</text>
+      </view>
+      <view class="row3">
+        <text class="title2">{{item.title || '合同'}}</text>
+        <text class="date">{{item.created_at}}</text>
+      </view>
+      <view class="claim-chip" wx:if="{{item.claimable}}">未登记家属 · 点下方「微信转发」，家属点开卡片即可签署</view>
+      <view class="card-note" wx:if="{{item.canForward && !item.claimable}}">已指定签署方：{{item.signer_name || '未填'}}，TA 登录小程序后即可在「我的电子合同」看到</view>
+      <view class="card-actions" wx:if="{{item.canForward}}">
+        <button class="ca-btn ca-share" open-type="share" data-id="{{item.id}}" catchtap="onForwardTap">微信转发</button>
+        <button class="ca-btn ca-onsite" data-id="{{item.id}}" catchtap="goOnSiteSign">现场代签</button>
+        <button class="ca-btn ca-copy" data-id="{{item.id}}" catchtap="copyForwardText">复制文字</button>
+      </view>
+      <view class="card-actions" wx:if="{{!item.canForward}}">
+        <button class="ca-btn ca-copy" data-id="{{item.id}}" catchtap="copyForwardText">复制合同信息</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 详情/转发弹层 -->
+  <view class="mask" wx:if="{{detail}}" bindtap="closeDetail">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-title">{{detail.title}}</view>
+      <view class="sheet-meta">
+        <text>合同号：{{detail.contract_no}}</text>
+        <text>服务对象：{{detail.elder_name || '未填'}}</text>
+        <text>签署方：{{detail.signer_name || (detail.claimable ? '待转发' : '未选')}}</text>
+        <text>状态：{{detail.status_label}}</text>
+        <text wx:if="{{detail.signed_at}}">签署时间：{{detail.signed_at}}</text>
+        <text wx:elif="{{detail.expire_at}}">有效期至：{{detail.expire_at}}</text>
+      </view>
+      <view class="sheet-forward-tip" wx:if="{{detail.canForward}}">{{detail.forwardTip}}</view>
+      <scroll-view scroll-y class="sheet-content">
+        <text decode space>{{detail.content || '（内容为上传文件，请联系后台查看）'}}</text>
+      </scroll-view>
+      <!-- 小程序码：家属自己手机扫码，免登记直接签（仅未指定签署方的合同有码） -->
+      <view class="qr-box" wx:if="{{detail.qrcode || detail.qrNote}}">
+        <image wx:if="{{detail.qrcode}}" class="qr-img" src="{{detail.qrcode}}" mode="widthFix" show-menu-by-longpress="{{true}}"></image>
+        <text class="qr-note">{{detail.qrNote}}</text>
+      </view>
+      <view class="sheet-actions" wx:if="{{detail.canForward}}">
+        <button class="btn primary" open-type="share" data-id="{{detail.id}}" catchtap="onForwardTap">微信转发</button>
+        <button class="btn ghost" data-id="{{detail.id}}" catchtap="goOnSiteSign">现场代签</button>
+      </view>
+      <view class="sheet-actions" wx:if="{{detail.canForward && detail.claimable}}">
+        <button class="btn ghost" data-id="{{detail.id}}" catchtap="showQrcode">出示小程序码给家属扫</button>
+      </view>
+      <view class="sheet-close" bindtap="closeDetail">关闭</view>
+    </view>
+  </view>
+</view>

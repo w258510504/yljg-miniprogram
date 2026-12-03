@@ -1,0 +1,35 @@
+/* pages/partner/partner.wxss - 本地合作商家板块 */
+.page { min-height: 100vh; background: #f5f7fa; padding-bottom: 40rpx; }
+.hero { background: linear-gradient(135deg, #0f2d52, #1d6b8c); color: #fff; padding: 24rpx 32rpx 40rpx; border-radius: 0 0 36rpx 36rpx; }
+.hero-tag { display: inline-block; font-size: 22rpx; background: rgba(255,255,255,.18); border-radius: 20rpx; padding: 6rpx 18rpx; }
+.hero-title { font-size: 44rpx; font-weight: 700; margin-top: 18rpx; letter-spacing: 2rpx; }
+.hero-sub { font-size: 24rpx; opacity: .85; margin-top: 8rpx; }
+
+.cats { white-space: nowrap; padding: 24rpx 24rpx 8rpx; }
+.cat { display: inline-block; font-size: 26rpx; color: #475569; background: #fff; border: 1rpx solid #e2e8f0; border-radius: 28rpx; padding: 10rpx 26rpx; margin-right: 14rpx; }
+.cat.on { background: #0f7490; border-color: #0f7490; color: #fff; font-weight: 600; }
+
+.loading, .empty { text-align: center; color: #94a3b8; font-size: 26rpx; padding: 60rpx 20rpx; }
+
+.biz { background: #fff; border-radius: 22rpx; margin: 20rpx 24rpx; padding: 26rpx; box-shadow: 0 6rpx 20rpx rgba(15,23,42,.06); }
+.biz-head { display: flex; align-items: center; }
+.badge { width: 56rpx; height: 56rpx; border-radius: 50%; background: #ff7a45; color: #fff; font-size: 28rpx; font-weight: 700; text-align: center; line-height: 56rpx; margin-right: 16rpx; }
+.biz-name { font-size: 32rpx; font-weight: 700; color: #0f2d52; flex: 1; }
+.official { font-size: 20rpx; color: #0e7490; border: 1rpx solid #0e7490; border-radius: 16rpx; padding: 4rpx 12rpx; }
+.biz-cat { font-size: 22rpx; color: #0e7490; margin: 14rpx 0 6rpx 72rpx; }
+.biz-desc { font-size: 24rpx; color: #64748b; line-height: 1.6; margin: 0 0 14rpx 72rpx; }
+
+.goods { border-top: 1rpx solid #eef2f7; padding-top: 8rpx; }
+.good { display: flex; align-items: center; padding: 20rpx 0; border-bottom: 1rpx solid #f1f5f9; }
+.good:last-child { border-bottom: none; }
+.good-main { flex: 1; min-width: 0; }
+.good-name { font-size: 28rpx; color: #1e293b; font-weight: 600; }
+.good-note { font-size: 22rpx; color: #94a3b8; margin-top: 6rpx; line-height: 1.5; }
+.good-side { text-align: right; margin-left: 18rpx; }
+.price { color: #e6481f; font-size: 34rpx; font-weight: 700; }
+.yen { font-size: 22rpx; }
+.go { font-size: 22rpx; color: #0e7490; margin-top: 6rpx; }
+.no-goods { font-size: 24rpx; color: #94a3b8; padding: 24rpx 0; text-align: center; }
+.store-entry { margin-top: 12rpx; text-align: center; font-size: 24rpx; color: #0f6e5c; background: #ecfdf5; border: 1rpx solid #a7f3d0; border-radius: 14rpx; padding: 16rpx; }
+.laundry-entry { margin-top: 10rpx; text-align: center; font-size: 24rpx; color: #0e7490; background: #eff6ff; border-radius: 14rpx; padding: 16rpx; }
+.foot { text-align: center; color: #94a3b8; font-size: 22rpx; padding: 30rpx 20rpx; }

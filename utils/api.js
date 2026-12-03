@@ -60,6 +60,11 @@ function request(options, retryCount = 0) {
             reject({ code: 401, message: '守望者登录已过期，请重新登录' });
             return;
           }
+          if (options.careToken) {
+            wx.removeStorageSync(CARE_TOKEN_KEY);
+            reject({ code: 401, message: '登录已过期，请重新登录家属/志愿者/社区账号' });
+            return;
+          }
           wx.removeStorageSync(USER_KEY);
           login().then(result => {
             if (result && result.type === 'logged_in') {
@@ -81,36 +86,82 @@ function request(options, retryCount = 0) {
   });
 }
 
+// ===== 多角色共用页：按当前登录身份自动选 token（2026-11-17 新增）=====
+// 根因：社区/志愿者只有 careToken、守望者/家属签署端只有 guardian_token、员工只有 staffToken，
+// 而共用页写死某一种 token 时，账号没有那个 storage key → Authorization 空 → 401 →
+// 触发 request() 的长者静默重登，造成 token 污染。按 activeRole 选当前真实持有的 token 即可。
+// elder/guest 返回空对象（request 默认走长者 token），对长者行为零影响。
+function pickToken() {
+  var role = '';
+  try { role = wx.getStorageSync('activeRole') || ''; } catch (e) {}
+  if (role === 'staff') return { staffToken: true };
+  if (role === 'guardian') return { guardianToken: true };
+  if (role === 'family') {
+    if (wx.getStorageSync(GUARDIAN_TOKEN_KEY)) return { guardianToken: true };
+    if (wx.getStorageSync(CARE_TOKEN_KEY)) return { careToken: true };
+    return { guardianToken: true };
+  }
+  if (role === 'volunteer' || role === 'community') return { careToken: true };
+  return {}; // elder / guest 走默认长者 token
+}
+
 /**
- * 上传文件
+ * 上传文件（2026-11-26：图片上传前先本地压缩，后端 image-opt 再兜底压一次）
  */
 function uploadFile(options) {
   return new Promise((resolve, reject) => {
     const token = wx.getStorageSync('token') || '';
-    wx.uploadFile({
-      ...options,
-      header: {
-        ...(options.header || {}),
-        'Authorization': token
-      },
-      success: (res) => {
-        if (res.statusCode >= 200 && res.statusCode < 300) {
-          try {
-            const data = JSON.parse(res.data);
-            if (data.code === 0 || data.code === 200) {
-              resolve(data.data || data.url || res.data);
-            } else {
-              reject(data);
+    // 2026-11-26 上传前复查：wx.uploadFile 只认完整 https 地址，所有 /api/... 必须补 API_BASE
+    const rawUrl = options.url || '';
+    const fullUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : API_BASE + rawUrl;
+    // 只对图片文件压缩；非图片（如合同 PDF）原样上传。
+    // 2026-11-27：拍照返回的 tmp 路径可能无后缀，正则判不到就跳过压缩——
+    // 拍照上传的调用点统一传 forceImage:true 强制走压缩
+    let filePath = options.filePath;
+    const isImage = options.forceImage === true
+      || /\.(jpe?g|png|webp|bmp)$/i.test(filePath || '')
+      || /image/i.test(options.name || '');
+    const doUpload = (finalPath) => {
+      wx.uploadFile({
+        ...options,
+        url: fullUrl,
+        filePath: finalPath,
+        header: {
+          ...(options.header || {}),
+          'Authorization': token
+        },
+        success: (res) => {
+          if (res.statusCode >= 200 && res.statusCode < 300) {
+            try {
+              const data = JSON.parse(res.data);
+              if (data.code === 0 || data.code === 200) {
+                resolve(data.data || data.url || res.data);
+              } else {
+                reject(data);
+              }
+            } catch {
+              resolve(res.data);
             }
-          } catch {
-            resolve(res.data);
+          } else {
+            // 2026-11-27：细分失败原因——413=照片超服务器上限（nginx/multer），别再笼统弹"上传失败"
+            const code = res.statusCode;
+            const msg = code === 413 ? '照片过大，请重拍后再试'
+              : code === 401 ? '登录已过期，请重新登录'
+              : ('上传失败(' + code + ')');
+            reject({ message: msg, statusCode: code });
           }
-        } else {
-          reject({ message: '上传失败', statusCode: res.statusCode });
-        }
-      },
-      fail: (err) => reject(err)
-    });
+        },
+        fail: (err) => reject(err)
+      });
+    };
+    if (isImage) {
+      const photoCompress = require('./photo-compress');
+      photoCompress.compress(filePath, { targetKB: 400 })
+        .then(doUpload)
+        .catch(() => doUpload(filePath)); // 压缩异常也要能上传
+    } else {
+      doUpload(filePath);
+    }
   });
 }
 
@@ -136,6 +187,9 @@ function login() {
               resolve({ type: 'logged_in', user: data.data.user });
             } else if (data.code === 1) {
               resolve({ type: 'bind_phone', openid: data.data.openid, unionid: data.data.unionid });
+            } else if (data.code === 2) {
+              // 待审核（志愿者/社区等需后台开通的账号）
+              resolve({ type: 'pending_review', message: data.message || '账号审核中，请联系门店激活' });
             } else {
               reject({ message: data.message || '登录失败' });
             }
@@ -146,6 +200,76 @@ function login() {
       fail: () => reject({ message: '微信登录失败' })
     });
   });
+}
+
+/**
+ * 微信一键登录（通用，支持长者 / 家属 / 志愿者 / 社区）
+ * 关键：点击按钮才带 autoCreate=true，新用户直接自动建档（零信息极速注册），不弹"绑手机"墙。
+ * 静默登录（app.onLaunch）仍走 login()，不带 autoCreate → 新用户返回 code=1，不建空账号。
+ *
+ * @param {object} opts
+ *   userType   - 'elder' | 'child' | 'volunteer' | 'community'（默认 elder）
+ *   phoneCode  - <button open-type="getPhoneNumber"> 返回的一次性 code（可空；空则只建微信账号，不绑手机）
+ *   autoCreate - 是否允许自动建档（默认 true，按钮点击场景）
+ *   role       - 兼容旧字段，一般不用
+ * @returns Promise<{type:'logged_in'|'pending_review'|'bind_phone', user?, isNew?, token?, message?}>
+ */
+function wxQuickLogin(opts = {}) {
+  const { userType = 'elder', phoneCode = null, autoCreate = true, role = null, store_id = null } = opts;
+  return new Promise((resolve, reject) => {
+    wx.login({
+      success: (res) => {
+        if (!res.code) { reject({ message: '获取登录凭证失败' }); return; }
+        const isCare = userType && userType !== 'elder';
+        const tokenKey = isCare ? CARE_TOKEN_KEY : TOKEN_KEY;
+        const userKey = isCare ? CARE_USER_KEY : USER_KEY;
+        const data = { code: res.code, autoCreate };
+        if (userType && userType !== 'elder') data.user_type = userType;
+        if (role) data.role = role;
+        if (phoneCode) data.phoneCode = phoneCode;
+        // 2026-11-20 补：新建号时带上门店，避免 store_id 为 NULL 导致台账类接口 403
+        if (store_id) data.store_id = store_id;
+        wx.request({
+          url: API_BASE + '/api/auth/wx-login',
+          method: 'POST',
+          data,
+          header: { 'Content-Type': 'application/json' },
+          success: (httpRes) => {
+            const d = httpRes.data;
+            if (d.code === 0) {
+              wx.setStorageSync(tokenKey, d.data.token);
+              wx.setStorageSync(userKey, d.data.user);
+              resolve({ type: 'logged_in', user: d.data.user, isNew: !!d.data.isNew, token: d.data.token });
+            } else if (d.code === 2) {
+              resolve({ type: 'pending_review', message: d.message });
+            } else if (d.code === 1) {
+              resolve({ type: 'bind_phone' });
+            } else {
+              reject({ message: d.message || '登录失败' });
+            }
+          },
+          fail: () => reject({ message: '网络错误' })
+        });
+      },
+      fail: () => reject({ message: '微信登录失败' })
+    });
+  });
+}
+
+/**
+ * 已登录用户用微信手机号快速绑定（getPhoneNumber 的 code 解密真实手机号）
+ * 用于「微信一键登录」之后补授权手机号，或注册时未授权手机号的账号。
+ * 不需要手填、不需要短信。
+ */
+function wxBindPhone(phoneCode) {
+  return request({ url: '/api/auth/wx-bind-phone', method: 'POST', data: { phoneCode } })
+    .then(data => {
+      // data 为解包后的 user 对象（wx-bind-phone 返回 {id,name,...,hasPhone:true}）
+      const user = data && (data.user || data);
+      if (wx.getStorageSync(TOKEN_KEY)) wx.setStorageSync(USER_KEY, user);
+      if (wx.getStorageSync(CARE_TOKEN_KEY)) wx.setStorageSync(CARE_USER_KEY, user);
+      return user;
+    });
 }
 
 function phoneLogin(phone, password) {
@@ -263,10 +387,10 @@ function redeemProduct(productId) {
 function getMyCodes() { return request({ url: '/api/redemption/my-codes' }); }
 
 function applyPoints(data) {
-  return request({
+  return request(Object.assign({
     url: '/api/points/apply', method: 'POST',
     data: { rule_id: data.rule_id || data.ruleId, remark: data.remark || '', photo_url: data.photo_url || data.image || '' }
-  });
+  }, pickToken()));
 }
 
 function storeWxLogin() {
@@ -279,10 +403,69 @@ function storeWxLogin() {
 function storeLogin(username, password) {
   return request({ url: '/api/auth/store-login', method: 'POST', data: { username, password } })
     .then(data => {
+      // 2026-11-17 修复 H：总部账号（is_hq=1）走 store-login 会签 hq_admin token 当员工 token 用，
+      // 带 permissions 时多接口 403。总部号应到总部管理端 Web 登录，这里直接拦下不写 staffToken。
+      if (data.user && data.user.isHq) {
+        return Promise.reject({ code: 403, message: '该账号为总部管理账号，请在总部管理端登录' });
+      }
       wx.setStorageSync(STAFF_TOKEN_KEY, data.token);
       wx.setStorageSync(STAFF_USER_KEY, data.user);
+      // 2026-11-17 修复核心问题：两条员工登录路径必须统一写 activeRole，
+      // 否则经 staff-login 登录后 activeRole 残留旧值，回到「我的」被 identity.resolve() 判成长者/访客。
+      wx.setStorageSync('activeRole', 'staff');
+      try {
+        const app = getApp();
+        if (app && app.globalData) {
+          app.globalData.staffInfo = data.user;
+          app.globalData.isStaff = true;
+        }
+      } catch (e) {}
       return data.user;
     });
+}
+
+
+
+// ==== 2026-11-16 员工账号自助：本人资料 + 自助改密 ====
+/** 员工读取本人门店账号资料 */
+function getStaffProfile() {
+  return request({ url: '/api/auth/staff-profile', method: 'GET', staffToken: true });
+}
+/** 员工修改本人姓名与手机号（不含权限字段） */
+function updateStaffProfile(data) {
+  return request({ url: '/api/auth/staff-profile', method: 'PUT', data, staffToken: true });
+}
+/** 员工自助修改本人登录密码（复用门店账号改密接口） */
+function staffChangePassword(oldPassword, newPassword) {
+  return request({ url: '/api/auth/store-change-password', method: 'POST', data: { oldPassword, newPassword }, staffToken: true });
+}
+
+// ==== 2026-11-25 员工权限与服务类型配置（高级员工/店长可用） ====
+/** 当前登录者的权限身份 */
+function staffPermMy() {
+  return request({ url: '/api/staff-permissions/my', method: 'GET', staffToken: true });
+}
+/** 本店员工权限配置列表 */
+function staffPermConfig() {
+  return request({ url: '/api/staff-permissions/config', method: 'GET', staffToken: true });
+}
+/** 授予/取消高级员工 */
+function staffPermSetSenior(accountId, isSenior) {
+  return request({ url: '/api/staff-permissions/set-senior', method: 'POST', data: { accountId, isSenior }, staffToken: true });
+}
+/** 配置员工服务类型（多选数组，null=不限） */
+function staffPermSetTypes(accountId, serviceTypes) {
+  return request({ url: '/api/staff-permissions/set-service-types', method: 'POST', data: { accountId, serviceTypes }, staffToken: true });
+}
+
+// ==== 2026-11-26 P0-A 部门组织架构（按部门看服务对象） ====
+/** 当前账号可见部门（部门切换器数据源） */
+function deptMy() {
+  return request({ url: '/api/departments/my', method: 'GET', staffToken: true });
+}
+/** 部门客户列表：进部门看该店服务对象，in_department 标记归属 */
+function deptCustomers(departmentId, keyword) {
+  return request({ url: '/api/departments/customers', method: 'GET', data: { department_id: departmentId, keyword: keyword || '' }, staffToken: true });
 }
 
 function bindStoreOpenid(username, password) {
@@ -409,6 +592,56 @@ function careRegister(payload) {
 }
 
 function checkCareLogin() { return !!wx.getStorageSync(CARE_TOKEN_KEY); }
+
+// ===== 家属（合同签署方）身份：供首页 / 我的页按身份区分展示 =====
+// 2026-11-11：家属注册只发 guardian_token；过去首页和「我的」只认长者端 token，
+// 导致注册后回首页仍显示「长辈您好」、点「我的」还要求重新登录。
+// 统一以 guardian_token + guardian_info.account_type 判定家属身份。
+function getFamilyIdentity() {
+  try {
+    // 2026-11-12：两条家属入口都算家属——
+    // ① 家属注册/登录（guardian_token，guardian_info.account_type='family'）
+    // ② 登录页家属 Tab（careToken，users.user_type='child'）——此前只认①，
+    //    导致 Tab5 登录的家属进「我的」仍被当成未登录/长者
+    const token = wx.getStorageSync('guardian_token');
+    if (token) {
+      const g = wx.getStorageSync('guardian_info') || {};
+      if (g.account_type !== 'family') return null;
+      return buildFamilyIdentity(g);
+    }
+    const care = getCareInfo();
+    const careToken = wx.getStorageSync(CARE_TOKEN_KEY);
+    if (careToken && care && care.user_type === 'child') {
+      return buildFamilyIdentity(Object.assign({}, care, { account_type: 'family' }));
+    }
+    return null;
+  } catch (e) { return null; }
+}
+
+function buildFamilyIdentity(g) {
+  const father = String(g.father_name || '').trim();
+  const mother = String(g.mother_name || '').trim();
+  const elder = String(g.elder_name || '').trim() || [father, mother].filter(Boolean).join('、');
+  const parentsLabel = [father ? '父亲 ' + father : '', mother ? '母亲 ' + mother : '']
+    .filter(Boolean).join(' · ');
+  return {
+    name: g.name || '家属',
+    phone: g.phone || '',
+    relation: g.relation || '',
+    elderName: elder,
+    fatherName: father,
+    motherName: mother,
+    parentsLabel: parentsLabel || (elder ? '长者 ' + elder : ''),
+    account_type: 'family'
+  };
+}
+
+function clearFamilyLogin() {
+  try {
+    wx.removeStorageSync('guardian_token');
+    wx.removeStorageSync('guardian_info');
+  } catch (e) {}
+}
 function getCareInfo() { return wx.getStorageSync(CARE_USER_KEY) || null; }
 function careLogout() {
   wx.removeStorageSync(CARE_TOKEN_KEY);
@@ -424,9 +657,19 @@ function reportRescuerLocation(lat, lng, accountType) {
   return request(opts);
 }
 
+// 查询附近待命人员实时位置（用于地图显示员工/守望者图标）
+function getRealtimeLocations(params) {
+  return request({ url: '/api/location/realtime', method: 'GET', data: params || {} });
+}
+
 // 家属查询绑定的父母（长者）信息
 function getMyElders() {
   return request({ url: '/api/wx/my-elders', careToken: true });
+}
+
+// 家属：绑定父母最近的预警记录（SOS/无活动等，careToken）
+function getFamilyAlarms() {
+  return request({ url: '/api/elder-monitor/family-alarms', careToken: true });
 }
 
 // 家属绑定父母（已登录家属，凭长者手机号定位长者）
@@ -555,22 +798,25 @@ function getGuardianOrders(page = 1, pageSize = 20, status = '') {
 }
 
 // ===== 用户端：我的陪诊订单（用普通用户 token，不是陪诊师 token）=====
+// 2026-11-17 修复 C：陪诊订单页被 elder/family/guardian 三角色共用，
+// 原来写死默认长者 token，纯守望者/家属账号无长者 token → 401 → 静默重登长者污染。
+// 按 activeRole 选当前持有的 token（后端不区分角色，只要带有效 token 即可）。
 function guardianMyBookings(page = 1, pageSize = 20, status = '') {
   let url = `/api/guardian/my-orders?page=${page}&pageSize=${pageSize}`;
   if (status) url += `&status=${status}`;
-  return request({ url });
+  return request(Object.assign({ url }, pickToken()));
 }
 
 function guardianBookingDetail(id) {
-  return request({ url: `/api/guardian/my-orders/${id}` });
+  return request(Object.assign({ url: `/api/guardian/my-orders/${id}` }, pickToken()));
 }
 
 function cancelGuardianBooking(id, reason = '') {
-  return request({ url: `/api/guardian/my-orders/${id}/cancel`, method: 'POST', data: { reason } });
+  return request(Object.assign({ url: `/api/guardian/my-orders/${id}/cancel`, method: 'POST', data: { reason } }, pickToken()));
 }
 
 function reviewGuardianBooking(id, data) {
-  return request({ url: `/api/guardian/my-orders/${id}/review`, method: 'POST', data });
+  return request(Object.assign({ url: `/api/guardian/my-orders/${id}/review`, method: 'POST', data }, pickToken()));
 }
 
 function updateGuardianPatient(id, data) {
@@ -582,12 +828,43 @@ function deleteGuardianPatient(id) {
 }
 
 function staffGetTodayStats() {
-  const staffInfo = wx.getStorageSync(STAFF_USER_KEY) || {};
-  return request({ url: `/api/store/today-stats?storeId=${staffInfo.storeId || ''}`, staffToken: true });
+  // 2026-11-17：后端 resolveStoreScope 已按 token 隔离门店，去掉客户端 storeId 参数，
+  // 避免 storeId=0/缺失时传参触发 403（实测 store_admin 传 storeId=0 → 403，不传 → 200）
+  return request({ url: '/api/store/today-stats', staffToken: true });
 }
 
 function staffGetVerifyHistory(date) {
   return request({ url: '/api/store/verify-history?date=' + (date || ''), staffToken: true });
+}
+
+// ===== 服务工单：门店派单 → 员工接单 → 签到（定位+照片）→ 签退 =====
+// 全部走 /api/service-checkin/dispatch/*，与门店后台「服务打卡」同一条数据
+// 员工端：本店全部合同列表（员工/管理员可转发给家属签署）
+function getStaffContracts(status) {
+  return request({ url: '/api/contracts' + (status ? '?status=' + encodeURIComponent(status) : ''), staffToken: true });
+}
+
+function staffDispatchList(status, departmentId) {
+  // 部门分类：传入 department_id 时只拉该部门工单（后端 orderWhere 已支持，店长可切本店任意部门）
+  var url = '/api/service-checkin/dispatch/list?status=' + encodeURIComponent(status || '');
+  // 2026-11-27 口径：小程序员工端所有打卡列表统一排除日间照料（部门5），
+  // 该部门走独立「日托打卡管理」五节点模块；Web 后台不传此参数，照常看全部派单
+  url += '&exclude_daycare=1';
+  if (departmentId) url += '&department_id=' + encodeURIComponent(departmentId);
+  return request({ url: url, staffToken: true });
+}
+function staffDispatchAccept(id) {
+  return request({ url: `/api/service-checkin/dispatch/${id}/accept`, method: 'POST', data: {}, staffToken: true });
+}
+function staffDispatchCheckIn(id, payload) {
+  return request({ url: `/api/service-checkin/dispatch/${id}/check-in`, method: 'POST', data: payload || {}, staffToken: true });
+}
+function staffDispatchCheckOut(id, payload) {
+  return request({ url: `/api/service-checkin/dispatch/${id}/check-out`, method: 'POST', data: payload || {}, staffToken: true });
+}
+// 居家上门批量签到：一家两位老人=两张派单，一次勾选、共享定位、各自照片
+function staffDispatchBatchCheckIn(payload) {
+  return request({ url: '/api/service-checkin/dispatch/batch-check-in', method: 'POST', data: payload || {}, staffToken: true });
 }
 
 function nearbyStores(params = {}) {
@@ -699,6 +976,11 @@ function getTimeBankRules() {
   return request({ url: '/api/time-bank/rules' });
 }
 
+// 我的组织者徽标（金牌组织者等），赚积分页展示用
+function organizerBadge() {
+  return request({ url: '/api/time-bank/organizer/badge' });
+}
+
 // ===== 平安签到（复刻「在吗在吗」报平安钩子）=====
 // 长者每日一键报平安 → 得积分 → 商城兑换；连续N天未签到触发失联预警
 function peaceSignin(data) {
@@ -718,12 +1000,243 @@ function getPeaceSigninStats() {
 }
 
 // ============================================================
+// 电子合同（家属端，使用 guardianToken）
+// ============================================================
+// 家属有两条登录路径：
+//   a) family/register 注册 -> guardian_token（guardians 表，后台发合同选的签署方）
+//   b) 登录页「家属」Tab -> careToken（users.user_type=child，进 care-home 家属中心）
+// 后端 authGuardian 已按手机号把 b 映射为同一个 guardian，这里前端做 token 兜底即可。
+function familyTokenOptions() {
+  if (wx.getStorageSync('guardian_token')) return { guardianToken: true };
+  if (wx.getStorageSync(CARE_TOKEN_KEY)) return { careToken: true };
+  return { guardianToken: true }; // 都未登录：让接口返回 401 并给出登录提示
+}
+// 2026-11-15 修复「点合同→逼登录→再点合同」死循环（老吴反馈）：
+// 旧逻辑只要本地存着 guardian_token 就一直用它——哪怕它早已过期；而微信一键登录只刷新
+// careToken，不写 guardian_token，于是登录完回来还是带旧 guardian_token 打接口 → 恒 401 →
+// 永远逼登录。现在：两个 token 都在时先用 guardian_token，401（request 内部已把它清掉）后
+// 自动换 careToken 重试一次，两种登录态都能落到同一份合同数据，用户全程无感、不再逼登录。
+function familyRequest(opts) {
+  const hasG = !!wx.getStorageSync('guardian_token');
+  const hasC = !!wx.getStorageSync(CARE_TOKEN_KEY);
+  if (hasG && hasC) {
+    return request(Object.assign({}, opts, { guardianToken: true })).catch(err => {
+      if (err && err.code === 401) {
+        return request(Object.assign({}, opts, { careToken: true }));
+      }
+      throw err;
+    });
+  }
+  if (hasG) return request(Object.assign({}, opts, { guardianToken: true }));
+  if (hasC) return request(Object.assign({}, opts, { careToken: true }));
+  return request(Object.assign({}, opts, { guardianToken: true }));
+}
+// 2026-11-15：页面据此判断是否已有家属/签署方登录态。
+// 无登录态时直接展示引导卡，不再发 /api/contracts/my、/api/guardian/me/invite-info，
+// 避免开发者工具控制台刷 401 红错，也避免用户把「未登录」误看成「没有合同」。
+function hasFamilyLogin() {
+  try {
+    return !!(wx.getStorageSync('guardian_token') || wx.getStorageSync(CARE_TOKEN_KEY));
+  } catch (e) {
+    return false;
+  }
+}
+function getMyContracts() {
+  return familyRequest({ url: '/api/contracts/my' });
+}
+// 家属点开转发链接后把合同绑定到自己账号（凭证在链接里，无需手输）
+function claimContract(data) {
+  return familyRequest({ url: '/api/contracts/my/claim', method: 'POST', data });
+}
+function getContractDetail(id) {
+  return familyRequest({ url: `/api/contracts/my/${id}` });
+}
+function signContract(id, data) {
+  return familyRequest({ url: `/api/contracts/my/${id}/sign`, method: 'POST', data });
+}
+
+// ===== 2026-11-15 家属最短路径：绑定长者姓名 → 按姓名刷合同 → 核对后认领 =====
+// 姓名只存服务端，前端不能凭任意姓名搜全库合同，防越权。
+function getBoundElderName() {
+  return familyRequest({ url: '/api/contracts/my/elder-name' });
+}
+function bindElderName(elderName) {
+  return familyRequest({
+    url: '/api/contracts/my/elder-name', method: 'POST', data: { elder_name: elderName },
+  });
+}
+function claimContractByName(id, elderName) {
+  return familyRequest({
+    url: `/api/contracts/my/${id}/claim-by-name`, method: 'POST', data: { elder_name: elderName },
+  });
+}
+
+// ===== 2026-11-15 员工端现场代签：家属人在现场，把员工手机递给家属当场手写签名 =====
+// 凭证一次性、15 分钟有效；签名落合同家属一方，员工登录态零污染（不写任何 storage）。
+function staffOnSiteToken(id, family) {
+  return request({
+    url: '/api/contracts/on-site-token', method: 'POST', staffToken: true,
+    data: Object.assign({ id: id }, family || {}),
+  });
+}
+function getOnSiteSignInfo(token) {
+  return request({ url: '/api/contracts/public/on-site-sign/' + encodeURIComponent(token), noToken: true });
+}
+function submitOnSiteSign(token, data) {
+  return request({
+    url: '/api/contracts/public/on-site-sign/' + encodeURIComponent(token), method: 'POST', noToken: true, data,
+  });
+}
+// 2026-12-01：居间三方协议·护理员远程签字（免登录，凭 sign_token）
+
+// ===== 2026-12-03 缴费/结算清单独立签字（与合同签字解耦，免登录凭 token） =====
+function getFeeDocSignInfo(token) {
+  return request({ url: '/api/fee-docs/public/' + encodeURIComponent(token), noToken: true });
+}
+function submitFeeDocSign(token, data) {
+  return request({
+    url: '/api/fee-docs/public/' + encodeURIComponent(token) + '/sign', method: 'POST', noToken: true, data,
+  });
+}
+
+function getCaregiverSignInfo(token) {
+  return request({ url: '/api/contracts/public/caregiver-sign/' + encodeURIComponent(token), noToken: true });
+}
+function submitCaregiverSign(token, data) {
+  return request({
+    url: '/api/contracts/public/caregiver-sign/' + encodeURIComponent(token), method: 'POST', noToken: true, data,
+  });
+}
+// 家属签完后转交护理员：凭 sign_token 换签字小程序码（免登录）
+function getCaregiverQrcode(token) {
+  return request({ url: '/api/contracts/public/caregiver-qrcode/' + encodeURIComponent(token), noToken: true });
+}
+// 员工端出示合同小程序码：家属自己手机扫码，点开即登记签署（免转发）
+function getStaffContractQrcode(id) {
+  return request({ url: '/api/contracts/' + id + '/qrcode', staffToken: true });
+}
+
+// ===== 邀请街坊（同店裂变，一级；2026-11-18 新增）=====
+// 后端 /api/referral/neighbor/*，奖励分值后台可调，这里不写死
+function referralNeighborCreate() {
+  return request({ url: '/api/referral/neighbor/create', method: 'POST', data: {} });
+}
+function referralNeighborInfo(code) {
+  return request({ url: '/api/referral/neighbor/info?code=' + encodeURIComponent(code || ''), noToken: true });
+}
+function referralNeighborBind(code) {
+  return request({ url: '/api/referral/neighbor/bind', method: 'POST', data: { code } });
+}
+function referralNeighborMine() {
+  return request({ url: '/api/referral/neighbor/mine' });
+}
+
+// ===== 积分营销裂变（2026-11-27 说明书V1.0）=====
+function viralDeviceId() {
+  var id = '';
+  try { id = wx.getStorageSync('viralDeviceId') || ''; } catch (e) {}
+  if (!id) {
+    id = 'v' + Date.now() + '_' + Math.floor(Math.random() * 100000000);
+    try { wx.setStorageSync('viralDeviceId', id); } catch (e) {}
+  }
+  return id;
+}
+function viralCenter() {
+  return request({ url: '/api/viral/points/center' });
+}
+function viralInviteInfo(uid, ch) {
+  return request({
+    url: '/api/viral/invite/info?uid=' + encodeURIComponent(uid || '') + '&ch=' + encodeURIComponent(ch || 'group'),
+    noToken: true,
+  });
+}
+function viralInviteBind(uid, ch) {
+  return request({
+    url: '/api/viral/invite/bind',
+    method: 'POST',
+    data: { uid: uid, ch: ch || 'group', deviceId: viralDeviceId() },
+  });
+}
+function viralShareStart(channel, targetKey) {
+  return request({
+    url: '/api/viral/share/start',
+    method: 'POST',
+    data: { channel: channel, targetKey: targetKey || '', deviceId: viralDeviceId() },
+  });
+}
+function viralShareReturn(shareId, targetKey) {
+  return request({
+    url: '/api/viral/share/return',
+    method: 'POST',
+    data: { shareId: shareId, targetKey: targetKey || '', deviceId: viralDeviceId() },
+  });
+}
+function viralMomentsConfirm() {
+  return request({
+    url: '/api/viral/share/moments-confirm',
+    method: 'POST',
+    data: { deviceId: viralDeviceId() },
+  });
+}
+function viralRedeemConfirm(code) {
+  return request({ url: '/api/redemption/confirm', method: 'POST', data: { code: code } });
+}
+
+// ===== 悄悄话：今日用量（每日次数护栏）与我的情绪趋势 =====
+// 情绪趋势只返回标签与强度，不返回场景原文摘要
+function whisperUsage() {
+  return request({ url: '/api/whisper/usage' });
+}
+function whisperMoodTrend(days = 7) {
+  return request({ url: '/api/whisper/mood-trend?days=' + days });
+}
+
+// ===== 邻里互助（积分只出不进，不做积分转让）=====
+function charityProjects() {
+  return request({ url: '/api/charity/projects', noToken: true });
+}
+function charityMine() {
+  return request({ url: '/api/charity/mine' });
+}
+function charityRank() {
+  return request({ url: '/api/charity/rank', noToken: true });
+}
+function charityDonate(data) {
+  return request({ url: '/api/charity/donate', method: 'POST', data });
+}
+// ===== 邻里互助赚分 + 社区动态（2026-11-29） =====
+function helpOrders(params) {
+  var q = params && params.owner ? ('?owner=' + params.owner) : '';
+  return request({ url: '/api/neighbor-help/orders' + q });
+}
+// 2026-11-29 服务费版：发布/接单均先确认声明，再创建服务端计价的服务费订单
+// 配置公开可访问，但登录后要带 token 才能返回本人实名校验状态
+function helpConfig() { return request({ url: '/api/neighbor-help/config' }); }
+function helpPrepay(data) { return request({ url: '/api/neighbor-help/prepay', method: 'POST', data }); }
+function helpClaimPrepay(data) { return request({ url: '/api/neighbor-help/claim-prepay', method: 'POST', data }); }
+function helpPayCancel(orderNo) { return request({ url: '/api/neighbor-help/pay-cancel', method: 'POST', data: { orderNo: orderNo } }); }
+function helpPayResult(orderNo) { return request({ url: '/api/neighbor-help/pay-result?orderNo=' + encodeURIComponent(orderNo) }); }
+function helpComments(id) { return request({ url: '/api/neighbor-help/comments?id=' + id }); }
+function helpComment(data) { return request({ url: '/api/neighbor-help/comment', method: 'POST', data }); }
+function helpReport(data) { return request({ url: '/api/neighbor-help/report', method: 'POST', data }); }
+// 兼容旧调用名
+function helpPublish(data) { return helpPrepay(data); }
+function helpClaim(id) { return helpClaimPrepay({ id: id }); }
+function helpFinish(id) { return request({ url: '/api/neighbor-help/finish', method: 'POST', data: { id: id } }); }
+function helpMine() { return request({ url: '/api/neighbor-help/mine' }); }
+function feedList(storeId) { return request({ url: '/api/community-feed/list' + (storeId ? ('?store_id=' + storeId) : '') }); }
+
+
+// ============================================================
 // module.exports - 所有函数已在上方定义为独立 function
 // ============================================================
 module.exports = {
   baseUrl: API_BASE,
   request,
+  pickToken,
   login,
+  wxQuickLogin,
+  wxBindPhone,
   checkLogin,
   getWxCode,
   phoneLogin,
@@ -745,6 +1258,7 @@ module.exports = {
   getEmployeeDetail,
   getProducts,
   getProductDetail,
+  getCurrentStoreId,
   createAppointment,
   getMyAppointments,
   cancelAppointment,
@@ -764,7 +1278,9 @@ module.exports = {
   getCareInfo,
   careLogout,
   reportRescuerLocation,
+  getRealtimeLocations,
   getMyElders,
+  getFamilyAlarms,
   bindElderToFamily,
 
   // 积分规则
@@ -798,6 +1314,15 @@ module.exports = {
   // 员工端 API
   storeWxLogin,
   storeLogin,
+  getStaffProfile,
+  updateStaffProfile,
+  staffChangePassword,
+  staffPermMy,
+  staffPermConfig,
+  staffPermSetSenior,
+  staffPermSetTypes,
+  deptMy,
+  deptCustomers,
   bindStoreOpenid,
   checkStaffLogin,
   getStaffInfo,
@@ -809,6 +1334,14 @@ module.exports = {
   staffGetCustomers,
   staffGetTodayStats,
   staffGetVerifyHistory,
+
+  // 服务工单（派单-接单-签到-签退）
+  staffDispatchList,
+  getStaffContracts,
+  staffDispatchAccept,
+  staffDispatchCheckIn,
+  staffDispatchCheckOut,
+  staffDispatchBatchCheckIn,
 
   // 守望者账号 API
   guardianLogin,
@@ -860,13 +1393,65 @@ module.exports = {
   getTimeBankVolunteers,
   applyTimeBankVolunteer,
   getTimeBankRules,
+  organizerBadge,
 
   // 平安签到
   peaceSignin,
+
+  // 电子合同（家属端）
+  getMyContracts,
+  getContractDetail,
+  signContract,
+  claimContract,
+  familyTokenOptions,
+  familyRequest,
+  hasFamilyLogin,
+  getBoundElderName,
+  bindElderName,
+  claimContractByName,
+  staffOnSiteToken,
+  getOnSiteSignInfo,
+  submitOnSiteSign,
+  getFeeDocSignInfo,
+  submitFeeDocSign,
+  getCaregiverSignInfo,
+  submitCaregiverSign,
+  getCaregiverQrcode,
+  getStaffContractQrcode,
   getPeaceSigninStatus,
   getPeaceSigninCalendar,
   getPeaceSigninStats,
 
   // 老人无活动监测
   reportWeRun,
+
+  // 家属身份（首页 / 我的页按身份展示）
+  getFamilyIdentity,
+  clearFamilyLogin,
+
+  // 邀请街坊（同店裂变）
+  referralNeighborCreate,
+  referralNeighborInfo,
+  referralNeighborBind,
+  referralNeighborMine,
+  viralDeviceId,
+  viralCenter,
+  viralInviteInfo,
+  viralInviteBind,
+  viralShareStart,
+  viralShareReturn,
+  viralMomentsConfirm,
+  viralRedeemConfirm,
+
+  // 悄悄话今日用量与情绪趋势
+  whisperUsage,
+  whisperMoodTrend,
+
+  // 邻里互助
+  charityProjects,
+  charityMine,
+  charityRank,
+  charityDonate,
+  helpOrders, helpConfig, helpPrepay, helpClaimPrepay, helpPayCancel, helpPayResult,
+  helpComments, helpComment, helpReport, helpPublish, helpClaim, helpFinish, helpMine, feedList,
 };

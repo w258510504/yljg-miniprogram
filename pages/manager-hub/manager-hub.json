@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "店长管理",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

@@ -1,0 +1,101 @@
+<!-- pages/staff-contracts/on-site-sign/on-site-sign.wxml - 员工端现场代签 -->
+<page-nav title="现场代签"></page-nav>
+<view class="page">
+
+  <!-- 第一步：员工发起 -->
+  <block wx:if="{{step === 'start'}}">
+    <view class="card">
+      <view class="card-title">合同信息</view>
+      <view class="meta-row"><text class="k">合同号</text><text class="v">{{contractNo || '—'}}</text></view>
+      <view class="meta-row"><text class="k">服务对象</text><text class="v">{{elderName || '未填'}}</text></view>
+      <view class="meta-row" wx:if="{{hasSigner}}"><text class="k">签署方</text><text class="v">{{signerName}}</text></view>
+    </view>
+
+    <view class="card" wx:if="{{!hasSigner}}">
+      <view class="card-title">现场家属登记</view>
+      <view class="form-tip">发起时未指定签署方，请现场询问家属并填写（将自动建档并绑定本合同）</view>
+      <input class="inp" placeholder="家属姓名（至少2个字）" value="{{famName}}" bindinput="onFamName" />
+      <input class="inp" type="number" maxlength="11" placeholder="家属手机号（11位）" value="{{famPhone}}" bindinput="onFamPhone" />
+    </view>
+
+    <view class="card" wx:else>
+      <view class="card-title">确认签署方</view>
+      <view class="form-tip">本合同已指定签署方「{{signerName}}」，请当面核实在场家属就是 TA 本人。</view>
+    </view>
+
+    <view class="warm-tip">操作说明：点下方按钮生成 15 分钟有效的现场签署凭证 → 把手机递给家属 → 家属阅读合同并手写签名 → 签完把手机还给您。家属操作不会登录任何账号，您的员工身份不受影响。</view>
+
+    <button class="btn-main" bindtap="startOnSite" disabled="{{starting}}">{{starting ? '生成中...' : '开始现场签署（生成15分钟凭证）'}}</button>
+  </block>
+
+  <!-- 第二步：家属签署 -->
+  <block wx:if="{{step === 'sign'}}">
+    <view class="card">
+      <view class="card-title">{{info.title}}</view>
+      <view class="meta-row"><text class="k">合同号</text><text class="v">{{info.contractNo}}</text></view>
+      <view class="meta-row"><text class="k">服务对象</text><text class="v">{{info.elderName || '未填'}}</text></view>
+      <view class="meta-row"><text class="k">签署方</text><text class="v">{{info.signerName}}</text></view>
+    </view>
+
+    <view class="card" wx:if="{{info.fileUrl}}">
+      <view class="card-title">合同原文件</view>
+      <image wx:if="{{info.fileType !== 'pdf'}}" class="contract-img" src="{{info.fileUrl}}" mode="widthFix" bindtap="previewContractImage"></image>
+      <button wx:else class="btn-ghost" bindtap="viewContractFile">打开 PDF 合同</button>
+      <view class="file-tip">点击可放大查看原件，原件排版保持不变</view>
+    </view>
+
+    <view class="card" wx:if="{{contentText}}">
+      <view class="card-title">合同内容</view>
+      <!-- 2026-11-16 老吴：手机上看合同不完整 —— 原来是 46vh 内嵌滚动框，只露出一小段。
+           改成整段铺开，由页面自然滚动，合同可完整阅读。 -->
+      <view class="content-full"><text decode space>{{contentText}}</text></view>
+    </view>
+
+    <view class="agree-row">
+      <checkbox-group bindchange="onAgree">
+        <label class="agree-label"><checkbox value="ok" checked="{{agreed}}" />已阅读并理解合同条款</label>
+      </checkbox-group>
+    </view>
+
+    <button class="btn-main" bindtap="startSign">家属手写签字</button>
+    <view class="file-tip center">签完后请把手机还给员工</view>
+  </block>
+
+  <!-- 第三步：完成 -->
+  <block wx:if="{{step === 'done'}}">
+    <view class="done-box">
+      <view class="done-icon">✅</view>
+      <view class="done-title">签署完成</view>
+      <view class="done-msg">{{doneMsg}}</view>
+      <view class="done-tip">已生成带电子章与签名存档，可在后台「合同管理」查看正式件。</view>
+      <button class="btn-main" bindtap="backToStaff">完成，把手机还给员工</button>
+    </view>
+  </block>
+
+  <!-- 全屏横屏手写签名遮罩（与家属端签署页同款体验） -->
+  <!-- 2026-11-19 老吴反馈修复：①签字框保持大尺寸但按钮区常驻可见；②补醒目「返回」；③返回不清空已签笔迹 -->
+  <!-- 2026-11-19 二次调整：按钮竖排到签字框右侧，签字框占满左侧高度（不再扁平） -->
+  <view class="sign-mask" wx:if="{{showSignPad}}" catchtouchmove="noop">
+    <view class="sign-mask-head">
+      <text class="sign-mask-back" bindtap="goBack" hover-class="sign-mask-back-hover">‹ 返回</text>
+      <text class="sign-mask-title">请家属本人手写签名</text>
+      <text class="sign-mask-spacer"></text>
+    </view>
+    <view class="sign-mask-body">
+      <view class="sign-mask-canvas-wrap">
+        <!-- 2026-11-15：disable-scroll + catch 事件，防止手指书写时被页面滚动抢走 touchmove 导致断笔 -->
+        <canvas id="signCanvas" type="2d" class="sign-mask-canvas"
+          disable-scroll="true"
+          catchtouchstart="onTouchStart" catchtouchmove="onTouchMove"
+          catchtouchend="onTouchEnd" catchtouchcancel="onTouchEnd"></canvas>
+      </view>
+      <view class="sign-mask-side">
+        <view class="sign-mask-tip">请写真实姓名，笔画清晰，将作为合同存档</view>
+        <view class="sign-mask-btns">
+          <button class="btn-clear2" bindtap="clearSignature">清除重写</button>
+          <button class="btn-submit2" bindtap="submitSign" disabled="{{signing || !hasSignature}}">{{signing ? '提交中...' : '确认签名并提交'}}</button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

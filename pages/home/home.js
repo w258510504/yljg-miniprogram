@@ -1,13 +1,16 @@
 // pages/home/home.js - v2.0 新设计
 const api = require('../../utils/api');
+const PKG = require('../../utils/package-data');
 const app = getApp();
 const permission = require('../../utils/permission');
 const locReporter = require('../../utils/location-report');
+const identity = require('../../utils/identity');
 
 Page({
   data: {
     userInfo: { name: '加载中...' },
     points: 0,
+    worthYuan: 0,
     todayPoints: 0,
     pendingCount: 0,
     recentActivities: [],
@@ -22,24 +25,97 @@ Page({
     currentStore: '',
     recommendedServices: [],
     featuredServices: [],
-    showMore: false
+    homePackages: [],
+    showMore: false,
+    // 2026-11-14：家属身份专属展示（不同身份进首页看到不一样的窗口）
+    isFamily: false,
+    familyName: '',
+    familyTip: '',
+    familyParents: '',
+    // 今日平安签的日期，增强「今天」的仪式感
+    todayText: '',
+    // 社区动态：邻居在干啥（按绑定门店隔离，2026-11-29）
+    communityFeeds: [],
+    // 赚积分入口上要显示的分值（从规则表读，后台可调；这里是接口没回来时的兜底）
+    p: {
+      daily_checkin: 5,
+      service_hour: 60,
+      activity_taiji: 15,
+      activity_fitness: 15,
+      activity_health: 20,
+      activity_antifraud: 20,
+      activity_media: 30,
+      activity_other: 10,
+      activity_normal: 30,
+      activity_medium: 50,
+      activity_large: 100,
+      referral_register: 100,
+      referral_order: 300,
+      activityMin: 10,
+      activityMax: 100
+    }
   },
 
-  onLoad() {
+  onLoad(query) {
+    // 小程序码统一指向已发布的 home 页，scene 带 uid/ch 时转积分邀请落地页
+    let raw = (query && query.scene) || '';
+    try { raw = decodeURIComponent(raw); } catch (e) {}
+    const params = {};
+    String(raw).split('&').forEach((kv) => {
+      const arr = kv.split('=');
+      if (arr.length >= 2) params[arr[0]] = arr.slice(1).join('=');
+    });
+    const uid = String((query && query.uid) || params.u || params.uid || '').trim().toUpperCase();
+    const ch = String((query && query.ch) || params.c || params.ch || 'group');
+    if (uid) {
+      wx.navigateTo({
+        url: '/pages/viral/landing/landing?uid=' + encodeURIComponent(uid) + '&ch=' + encodeURIComponent(ch),
+      });
+      return;
+    }
+    this.setTodayText();
     this.loadUserInfo();
+    this.loadHomePackages();
+  },
+
+  setTodayText() {
+    const d = new Date();
+    const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    this.setData({ todayText: `${d.getMonth() + 1}月${d.getDate()}日 ${week[d.getDay()]}` });
   },
 
   onShow() {
+    if (identity && identity.noteBoardVisit) identity.noteBoardVisit('/pages/home/home');
     this.setData({ isStaff: app.globalData.isStaff });
     const userInfo = app.globalData.userInfo || {};
     const currentStore = userInfo.storeId ? (userInfo.store_name || '已选门店') : '';
     this.setData({ currentStore });
+    // 家属登录后按身份展示首页：不再冒充长者、不再走长者静默登录和老人活动监测
+    this.applyFamilyIdentity();
     this.waitForLogin().then(() => {
-      this.loadData();
-      // 老人端前台轻量活动监测：仅前台定位心跳 + 微信运动上报（不开后台定位，尊重隐私、省电）
-      // 用于「独居/高风险长者无活动异常监测」：只要手机有活动就不打扰，超时未活动才提醒家属
+      if (!this.data.isFamily) this.loadData();
+      // 社区动态：只在本店用户首页显示
+      this.loadCommunityFeeds();
+      // 登录后门店已确定，刷新首页精选套餐（门店专属套餐按 storeId 过滤）
+      this.loadHomePackages();
+      // 老人端前台轻量活动监测：仅前台定位心跳 + 微信运动上报（家属身份不启用）
       this.startActivityGuard();
     });
+  },
+
+  onReady() {
+    // 2026-11-11：声明不再「每次打开首页都弹」。
+    // 只在刚完成注册时展示一次；关掉/确认后写 sosDisclaimerShown，全局永不自动弹。
+    this.showSosDisclaimerAfterRegister();
+  },
+
+  // 首次注册完成后展示一次；普通登录、冷启动、切 tab 一律不弹
+  showSosDisclaimerAfterRegister() {
+    if (this.data.isFamily) return;   // 家属不是长者，不弹紧急呼叫免责声明
+    if (wx.getStorageSync('sosDisclaimerShown')) return;
+    if (!wx.getStorageSync('sosDisclaimerPendingRegister')) return;
+    const dlg = this.selectComponent('#sosDisclaimer');
+    if (dlg) dlg.open();   // open() 内部写 shown 并清 pending
   },
 
   onHide() {
@@ -53,6 +129,7 @@ Page({
 
   // 启动前台活动监测 + 上报微信运动步数
   startActivityGuard() {
+    if (this.data.isFamily) return;   // 活动监测只针对长者本人，家属登录不采集
     locReporter.start('elder', { foregroundOnly: true, silent: true });
     this.reportWeRun();
   },
@@ -72,6 +149,8 @@ Page({
   },
 
   waitForLogin() {
+    // 家属已有自己的登录态，不再触发长者端微信静默登录（否则会被当成新长者注册）
+    if (this.data.isFamily) return Promise.resolve();
     if (app.globalData.hasLogin && wx.getStorageSync(api.TOKEN_KEY)) {
       return Promise.resolve();
     }
@@ -96,9 +175,44 @@ Page({
     const userInfo = app.globalData.userInfo;
     if (userInfo) {
       this.setData({ userInfo });
-    } else {
-      this.setData({ userInfo: { name: '长辈您好' } });
+    } else if (!this.data.isFamily) {
+      // 未登录访客不再默认自称「长辈」，首页文案由 wxml 按身份分支显示
+      this.setData({ userInfo: { name: '' } });
     }
+  },
+
+  // 家属身份：读 guardian_token + guardian_info，生成首页专属称呼与引导文案
+  applyFamilyIdentity() {
+    const f = api.getFamilyIdentity();
+    if (!f) {
+      if (this.data.isFamily) {
+        this.setData({ isFamily: false, familyName: '', familyTip: '', familyParents: '' });
+      }
+      return;
+    }
+    const parts = [];
+    if (f.fatherName) parts.push('父亲 ' + f.fatherName);
+    if (f.motherName) parts.push('母亲 ' + f.motherName);
+    const tip = parts.length
+      ? '为 ' + parts.join(' / ') + ' 安排服务与用品'
+      : '替爸妈挑选上门服务、适老用品';
+    this.setData({
+      isFamily: true,
+      familyName: f.name,
+      familyTip: tip,
+      familyParents: f.parentsLabel,
+      userInfo: { name: f.name }
+    });
+  },
+
+  // 家属：替父母下单 → 乐龄商城（tabBar 页必须 switchTab）
+  goShopForParents() {
+    wx.switchTab({ url: '/pages/market/market' });
+  },
+
+  // 家属：查看机构发来的电子合同
+  goFamilyContracts() {
+    wx.navigateTo({ url: '/pages/contracts/contracts' });
   },
 
   // 特色服务（调用现成的 /api/service/list，替换已废弃的 /api/service/featured）
@@ -137,11 +251,13 @@ Page({
       let rulesRaw = rulesData.status === 'fulfilled' ? rulesData.value : [];
       rulesRaw = Array.isArray(rulesRaw) ? rulesRaw : (rulesRaw && rulesRaw.data ? rulesRaw.data : []);
 
-      // 计算今日积分
-      const today = new Date().toDateString();
+      // 计算今日积分（2026-11-18 口径统一：按 UTC+8 日期字符串前10位比较，
+      // 与后端「今天」口径一致，避免本地时区/Date 解析差异导致今日积分算错）
+      const nowCn = new Date(Date.now() + 8 * 60 * 60 * 1000);
+      const todayStr = nowCn.toISOString().slice(0, 10);
       const todayRecords = (records.list || []).filter(r => {
-        const recordDate = new Date(r.created_at);
-        return recordDate.toDateString() === today && r.type === 'earn';
+        const d = r.created_at ? String(r.created_at).slice(0, 10) : '';
+        return d === todayStr && r.type === 'earn' && r.status !== 'pending';
       });
       const todayPoints = todayRecords.reduce((sum, r) => sum + (r.amount || 0), 0);
 
@@ -180,13 +296,36 @@ Page({
         price: s.price || 0
       }));
 
+      const currentPoints = balance.balance || 0;
+
+      // 赚积分入口上的分值预览：全部取自规则表，老吴在后台改完首页立刻跟着变
+      const earnP = Object.assign({}, this.data.p);
+      (rulesRaw || []).forEach(r => {
+        const code = r.rule_code || r.type;
+        const v = Number(r.points);
+        if (code && v > 0 && earnP[code] !== undefined) earnP[code] = v;
+      });
+      // 活动区间不写死：按当前规则里各活动类型的实际分值算最小~最大，
+      // 免得老吴把某项调到 200 分，首页还显示「15~100」。
+      const actVals = [
+        earnP.activity_other, earnP.activity_taiji, earnP.activity_fitness,
+        earnP.activity_health, earnP.activity_antifraud, earnP.activity_media,
+        earnP.activity_normal, earnP.activity_medium, earnP.activity_large
+      ].map(Number).filter(v => v > 0);
+      if (actVals.length) {
+        earnP.activityMin = Math.min.apply(null, actVals);
+        earnP.activityMax = Math.max.apply(null, actVals);
+      }
+
       this.setData({
-        points: balance.balance || 0,
+        points: currentPoints,
+        worthYuan: (Math.floor(currentPoints / 10) * 100) / 100,
         todayPoints,
         pendingCount,
         recentActivities,
         pointsRules,
         recommendedServices,
+        p: earnP,
         loading: false
       });
 
@@ -238,8 +377,82 @@ Page({
 
   // ===== 导航方法 =====
 
+  // 首页精选套餐（静态默认模板，展示价格公示入口；门店价由套餐频道页按 storeId 取）
+  loadHomePackages() {
+    try {
+      const list = PKG.getPackages() || [];
+      const pick = list.slice(0, 6).map(function (p) {
+        const groups = p.serviceGroups || null;
+        const total = groups
+          ? groups.reduce(function (s, g) { return s + (g.items ? g.items.length : 0); }, 0)
+          : 0;
+        return {
+          id: p.id,
+          icon: p.icon,
+          name: p.name,
+          tagline: p.tagline,
+          price: p.price,
+          priceUnit: p.priceUnit,
+          priceTag: p.priceTag,
+          badge: p.badge,
+          theme: p.theme,
+          audience: p.audience,
+          subsidyTag: p.subsidyTag || '',
+          matrixHint: groups ? ('🌟 ' + total + ' 项服务全包') : '',
+          hintStrong: groups ? true : false,
+          titleStrong: p.id === 'p599'
+        };
+      });
+      this.setData({ homePackages: pick });
+    } catch (e) {
+      this.setData({ homePackages: [] });
+    }
+  },
+
+  goPackageDetail(e) {
+    const id = e.currentTarget.dataset.id;
+    if (id) {
+      wx.navigateTo({ url: '/pages/package-detail/package-detail?id=' + id });
+    }
+  },
+
+  goPackages() {
+    wx.navigateTo({ url: '/pages/packages/packages' });
+  },
+
   goTimePassbook() {
     wx.navigateTo({ url: '/pages/time-passbook/time-passbook' });
+  },
+
+  // 赚积分专区：签到、义工、活动、邀请街坊的入口都在那一页
+  goEarnPoints() {
+    wx.navigateTo({ url: '/pages/earn-points/earn-points' });
+  },
+
+  // 积分裂变中心：专属邀请码 / 群分享 / 朋友圈海报 / 邀请进度
+  goViralCenter() {
+    wx.navigateTo({ url: '/pages/viral/center/center' });
+  },
+
+  goWhisper() {
+    wx.navigateTo({ url: '/pages/whisper/whisper' });
+  },
+
+  // 社区动态：按用户绑定门店拉取本店「邻居在干啥」
+  async loadCommunityFeeds() {
+    try {
+      const r = await api.feedList();
+      const list = (r && r.list) || [];
+      this.setData({ communityFeeds: list.slice(0, 2) });
+    } catch (e) { /* 静默：动态不影响首页 */ }
+  },
+
+  goCommunityFeed() {
+    wx.navigateTo({ url: '/pages/community-feed/community-feed' });
+  },
+
+  goCharity() {
+    wx.navigateTo({ url: '/pages/charity/charity' });
   },
 
   goPeaceSignin() {
@@ -258,7 +471,11 @@ Page({
   goServiceDetail(e) {
     const id = e.currentTarget.dataset.id;
     if (id) {
-      wx.navigateTo({ url: `/pages/task/create/create?service_id=${id}` });
+      // 携带服务名称，避免「已选服务」空白、后台记错服务（P4）
+      const list = this.data.recommendedServices || [];
+      const s = list.find(it => String(it.id) === String(id)) || {};
+      const name = s.name || '';
+      wx.navigateTo({ url: `/pages/task/create/create?service_id=${id}&service_name=${encodeURIComponent(name)}` });
     } else {
       wx.switchTab({ url: '/pages/tasks/tasks' });
     }
@@ -276,9 +493,18 @@ Page({
       'nearby-service': '/pages/service/recommend/recommend',
       'health-device': '/pages/healthdevice/healthdevice',
       packages: '/pages/packages/packages',
+      laundry: '/pages/laundry/laundry',
+      partner: '/pages/partner/partner',
+      // 2026-11-29 欢享晚年场景卡入口
+      // activities（获取积分主卡）→ 赚积分页：可参加活动 + 分值 + 获得条件 + 报名入口
+      activities: '/pages/earn-points/earn-points',
+      timebank: '/pages/time-passbook/time-passbook',
+      nearby: '/pages/nearby/nearby',
+      'earn-points': '/pages/earn-points/earn-points',
     };
     if (routes[page]) {
-      const tabPages = ['tasks', 'market', 'stores', 'profile'];
+      // tabBar 只有 home/tasks/market/profile；stores 不是 tab 页，用 switchTab 会静默失败（点了没反应）
+      const tabPages = ['tasks', 'market', 'profile'];
       if (tabPages.includes(page)) {
         wx.switchTab({ url: routes[page] });
       } else {
@@ -287,8 +513,30 @@ Page({
     }
   },
 
+  // 身份工作台：家属 / 志愿者 / 社区
+  // 已登录且身份匹配 → 直达关爱端首页；否则 → 登录页对应 Tab（3=志愿者 4=社区 5=家属）
+  goCareHome(e) {
+    const { tab, role } = e.currentTarget.dataset;
+    const info = api.getCareInfo() || {};
+    if (api.checkCareLogin() && info.user_type === role) {
+      wx.navigateTo({ url: '/pages/care-home/care-home' });
+    } else {
+      wx.navigateTo({ url: '/pages/login/login?tab=' + tab });
+    }
+  },
+
   goToSOS() {
     wx.navigateTo({ url: '/pages/emergency/sos/sos' });
+  },
+
+  // 帮助中心
+  goHelp() {
+    wx.navigateTo({ url: '/pages/help-center/help-center' });
+  },
+
+  // 联系我们
+  goContactUs() {
+    wx.navigateTo({ url: '/pages/contact-us/contact-us' });
   },
 
   // 添加紧急联系人（姓名 + 电话两步弹窗，同 SOS 页流程）
@@ -332,9 +580,9 @@ Page({
   },
 
   goHealthDevice() {
-    const token = wx.getStorageSync('token') || '';
+    // 不把 token 拼在 URL 里（P13）
     const url = encodeURIComponent('https://web.yiyangiot.com/device/#/');
-    wx.navigateTo({ url: `/pages/webview/webview?url=${url}&token=${encodeURIComponent(token)}` });
+    wx.navigateTo({ url: `/pages/webview/webview?url=${url}` });
   },
 
   // 银龄守护 - 分类服务入口
@@ -359,6 +607,9 @@ Page({
   },
 
   // ===== 签到 =====
+  // 注意（2026-11-18）：本函数走 /api/user/time-records，只写存时间记录、不发积分，
+  // 且首页 WXML 未绑定，属历史遗留。真正的一键报平安+发分入口是 goPeaceSignin()。
+  // 保留仅为兼容可能的外部调用，不要在页面里重新绑定它。
 
   async doCheckIn() {
     if (this.data.hasCheckedIn) {
@@ -367,14 +618,28 @@ Page({
     }
     const location = await this.getLocation();
     if (location) {
+      // 无门店时先引导选择门店，避免签到落到无关门店（2026-11-14 修正）
+      const userInfo = wx.getStorageSync('userInfo') || {};
+      const storeId = userInfo.storeId || userInfo.store_id;
+      if (!storeId) {
+        wx.showModal({
+          title: '请先选择门店',
+          content: '签到需要绑定您所在的门店，请先选择门店后再签到。',
+          confirmText: '去选择',
+          cancelText: '暂不',
+          success: (res) => {
+            if (res.confirm) wx.navigateTo({ url: '/pages/select-store/select-store' });
+          }
+        });
+        return;
+      }
       try {
         await api.request({
           url: '/api/user/time-records',
           method: 'POST',
           data: {
             // 后端强制要 store_id，且只认 category / remark（2026-11-05 修正）
-            store_id: (wx.getStorageSync('userInfo') || {}).storeId
-              || (wx.getStorageSync('userInfo') || {}).store_id || 1,
+            store_id: storeId,
             latitude: location.latitude,
             longitude: location.longitude,
             category: '每日签到',
@@ -428,6 +693,10 @@ Page({
     
     if (!applyRemark.trim()) {
       wx.showToast({ title: '请填写申请说明', icon: 'none' });
+      return;
+    }
+    if (!applyImage) {
+      wx.showToast({ title: '请上传凭证照片', icon: 'none' });
       return;
     }
 

@@ -1,0 +1,146 @@
+/* 悬浮 AI 陪伴头像「小暖」· 适老化（暖橙、圆润、高对比） */
+.companion {
+  position: fixed;
+  width: 128rpx;
+  z-index: 9000;             /* 低于 SOS 的 9999，危急求助永远在最上 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: opacity .2s ease;
+}
+
+/* 头像轻微上下浮动，引人好奇； respects 用户的浮动开关由 JS 控制 class */
+.companion.floating .avatar { animation: compFloat 3.6s ease-in-out infinite; }
+@keyframes compFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10rpx); }
+}
+
+/* 呼吸光晕：暖橙半透明圆，慢慢放大淡出 */
+.halo {
+  position: absolute;
+  top: 8rpx;
+  left: 50%;
+  width: 112rpx;
+  height: 112rpx;
+  margin-left: -56rpx;
+  border-radius: 50%;
+  background: rgba(255, 122, 69, .22);
+  animation: compPulse 2.8s ease-out infinite;
+  z-index: 0;
+}
+@keyframes compPulse {
+  0%   { transform: scale(.86); opacity: .75; }
+  70%  { transform: scale(1.25); opacity: 0; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+
+/* 头像本体：圆形，暖橙描边 + 柔和投影 */
+.avatar {
+  position: relative;
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4rpx solid #fff;
+  box-shadow: 0 8rpx 22rpx rgba(143, 58, 30, .28), 0 0 0 3rpx rgba(255, 122, 69, .35);
+  background: #fbe0cc;
+  z-index: 1;
+}
+.avatar-img { width: 100%; height: 100%; display: block; }
+
+/* 眨眼：两片与脸同色的眼睑，每 4.5 秒快速眨一下（0.22s） */
+.lid {
+  position: absolute;
+  top: 40rpx;
+  width: 26rpx;
+  height: 0;
+  background: #e8a982;              /* 接近脸部肤色的暖色，压下时盖住眼睛 */
+  border-radius: 0 0 26rpx 26rpx;
+  animation: compBlink 4.6s infinite;
+  z-index: 2;
+}
+.lid-left  { left: 22rpx; }
+.lid-right { right: 22rpx; animation-delay: .04s; }
+@keyframes compBlink {
+  0%, 91%, 96%, 100% { height: 0; }
+  93%, 94%           { height: 30rpx; }
+}
+
+/* 名字小牌 */
+.name-tag {
+  margin-top: 6rpx;
+  z-index: 2;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #fff;
+  background: var(--brand, #c05530);
+  border-radius: 999rpx;
+  padding: 3rpx 14rpx;
+  line-height: 1.5;
+  white-space: nowrap;
+  box-shadow: 0 3rpx 8rpx rgba(143, 58, 30, .22);
+}
+
+/* 首次提示气泡：指向头像 */
+.bubble {
+  position: absolute;
+  right: 118rpx;
+  top: 26rpx;
+  z-index: 3;
+  min-width: 260rpx;
+  max-width: 340rpx;
+  padding: 18rpx 22rpx;
+  background: #fff;
+  color: #7a3b1f;
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 1.5;
+  border: 2rpx solid #f0c9ac;
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 24rpx rgba(143, 58, 30, .18);
+  animation: bubbleIn .35s ease-out;
+}
+.bubble::after {
+  content: '';
+  position: absolute;
+  right: -18rpx;
+  top: 34rpx;
+  border: 10rpx solid transparent;
+  border-left-color: #fff;
+}
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateX(20rpx); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* 收起按钮 */
+.dismiss {
+  position: absolute;
+  top: -6rpx;
+  right: -2rpx;
+  width: 34rpx;
+  height: 34rpx;
+  line-height: 32rpx;
+  text-align: center;
+  font-size: 20rpx;
+  color: #fff;
+  background: rgba(143, 58, 30, .6);
+  border-radius: 50%;
+  z-index: 4;
+}
+
+/* 收起后重新显示的小条（左下角，与 SOS 分列） */
+.companion-reshow {
+  position: fixed;
+  left: 24rpx;
+  bottom: 300rpx;
+  z-index: 9000;
+  padding: 12rpx 22rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #fff;
+  background: #c05530;
+  border-radius: 999rpx;
+  box-shadow: 0 6rpx 16rpx rgba(143, 58, 30, .26);
+}

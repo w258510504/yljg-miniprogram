@@ -10,6 +10,13 @@
     <button class="bind-tip-btn" bindtap="bindWechat">去开启</button>
   </view>
 
+  <!-- 批量处理工具栏（2026-11-12 误报多、易积压，支持批量接单/结案/误报/清理） -->
+  <view class="batch-toolbar" wx:if="{{pendingList.length > 0 || processingList.length > 0}}">
+    <text class="bt-title">批量处理</text>
+    <switch checked="{{batchMode}}" bindchange="toggleBatchMode" color="#e8713a" />
+    <text class="bt-count" wx:if="{{batchMode}}">已选 {{selectedIds.length}} 条</text>
+  </view>
+
   <!-- 待处理求助 -->
   <view class="section" wx:if="{{pendingList.length > 0}}">
     <view class="section-title">
@@ -20,6 +27,7 @@
     <view class="emergency-list">
       <view class="emergency-card urgent" wx:for="{{pendingList}}" wx:key="id">
         <view class="card-header">
+          <view class="batch-ck {{item.selected ? 'on' : ''}}" wx:if="{{batchMode}}" bindtap="toggleSelect" data-id="{{item.id}}"></view>
           <view class="status-badge urgent">紧急</view>
           <text class="time-text">{{item.timeAgo}}</text>
         </view>
@@ -77,6 +85,7 @@
     <view class="emergency-list">
       <view class="emergency-card processing" wx:for="{{processingList}}" wx:key="id">
         <view class="card-header">
+          <view class="batch-ck {{item.selected ? 'on' : ''}}" wx:if="{{batchMode}}" bindtap="toggleSelect" data-id="{{item.id}}"></view>
           <view class="status-badge processing">处理中</view>
           <text class="time-text">{{item.acceptTime}}</text>
         </view>
@@ -124,7 +133,7 @@
 
   <!-- 完成处理弹窗 -->
   <view class="modal-mask" wx:if="{{showCompleteModal}}" bindtap="closeCompleteModal">
-    <view class="modal-content" catchtap="">
+    <view class="modal-content" catchtap="noop">
       <view class="modal-title">完成处理</view>
       <view class="modal-form">
         <view class="form-item">
@@ -154,5 +163,13 @@
         <button class="btn-confirm" bindtap="submitComplete" loading="{{submitting}}">确认完成</button>
       </view>
     </view>
+  </view>
+
+  <!-- 底部批量操作栏 -->
+  <view class="batch-bar" wx:if="{{batchMode}}">
+    <button class="bb-btn accept" bindtap="batchAccept">批量接单</button>
+    <button class="bb-btn resolve" bindtap="batchResolve">批量结案</button>
+    <button class="bb-btn false" bindtap="batchFalse">批量误报</button>
+    <button class="bb-btn clean" bindtap="batchCleanup">清理已处理</button>
   </view>
 </view>

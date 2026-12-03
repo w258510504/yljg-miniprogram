@@ -1,0 +1,21 @@
+/* pages/partner/stores.wxss - 合作商家门店地图 */
+.page { min-height: 100vh; background: #f5f7fa; padding: 20rpx 24rpx 40rpx; box-sizing: border-box; }
+.head { padding: 8rpx 4rpx 20rpx; }
+.head-name { font-size: 34rpx; font-weight: 700; color: #0f2d52; }
+.head-sub { font-size: 24rpx; color: #0e7490; margin-top: 8rpx; }
+
+.map-wrap { height: 480rpx; border-radius: 20rpx; overflow: hidden; box-shadow: 0 6rpx 20rpx rgba(15,23,42,.1); }
+.map { width: 100%; height: 100%; }
+.map-empty { height: 160rpx; border-radius: 18rpx; background: #e8f2f4; color: #5b7b82; font-size: 24rpx; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 30rpx; }
+.loading, .empty { text-align: center; color: #94a3b8; font-size: 25rpx; padding: 30rpx; }
+
+.list { margin-top: 22rpx; }
+.item { display: flex; align-items: flex-start; gap: 18rpx; background: #fff; border-radius: 18rpx; padding: 24rpx 22rpx; margin-bottom: 16rpx; box-shadow: 0 4rpx 14rpx rgba(15,23,42,.05); border-left: 6rpx solid #0e7490; }
+.info { flex: 1; min-width: 0; }
+.name { font-size: 28rpx; font-weight: 600; color: #1e293b; line-height: 1.5; }
+.addr { font-size: 23rpx; color: #64748b; margin-top: 8rpx; line-height: 1.6; }
+.meta { font-size: 22rpx; color: #94a3b8; margin-top: 6rpx; }
+.acts { display: flex; flex-direction: column; align-items: flex-end; gap: 12rpx; flex-shrink: 0; }
+.nav { font-size: 24rpx; color: #fff; background: #0e7490; border-radius: 14rpx; padding: 10rpx 20rpx; }
+.tel { font-size: 22rpx; color: #0e7490; }
+.foot { text-align: center; color: #94a3b8; font-size: 22rpx; padding: 24rpx 10rpx; }

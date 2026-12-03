@@ -10,10 +10,11 @@ Page({
     store: null,
     timeline: [],
     review: null,
+    reviewStars: ['', '', '', '', ''], // 2026-11-15：WXML 不支持调用方法，预计算星级 class
     loading: true,
   },
 
-  // 替换 WXML 里的 item <= review.rating 避免 XML 解析器把 > 当成标签闭合
+  // 保留兼容，WXML 不再依赖
   getStarClass(item, rating) {
     return item <= rating ? 'star-active' : '';
   },
@@ -45,11 +46,14 @@ Page({
       order.statusText = this.getStatusText(order.status);
       order.createTimeText = this.formatTime(order.created_at);
 
+      const rating = (data.review && data.review.rating) || 0;
+      const reviewStars = [1, 2, 3, 4, 5].map(n => n <= rating ? 'star-active' : '');
       this.setData({
         order,
         store: data.store,
         timeline,
         review: data.review,
+        reviewStars,
         loading: false,
       });
     } catch (err) {

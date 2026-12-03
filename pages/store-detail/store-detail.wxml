@@ -5,7 +5,7 @@
 <!--pages/store-detail/store-detail.wxml-->
 <view class="container">
   <!-- 封面 -->
-  <view class="cover" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">
+  <view class="cover" style="padding-top:16rpx;">
     <image class="cover-img" src="{{store.cover || '/images/default-store.jpg'}}" mode="aspectFill" />
     <view class="cover-gradient"></view>
     <view class="cover-info">

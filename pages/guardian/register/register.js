@@ -1,4 +1,5 @@
 // pages/guardian/register/register.js
+const identity = require('../../../utils/identity');
 const api = require('../../../utils/api');
 const permission = require('../../../utils/permission');
 
@@ -40,9 +41,9 @@ Page({
     // 协议全文（弹窗展示）
     protocols: {
       service: {
-        title: '银龄时光服务协议',
+        title: '银龄时光增辉服务协议',
         sections: [
-          { subtitle: '一、协议主体', content: '本协议由您（以下简称"服务者"）与鹿邑县银龄港湾养老运营管理有限公司（运营"银龄时光"平台，以下简称"平台"）共同缔结。您申请成为平台守望者（上门服务人员），即表示同意接受本协议全部条款。' },
+          { subtitle: '一、协议主体', content: '本协议由您（以下简称"服务者"）与鹿邑县银龄港湾养老运营管理有限公司（运营"银龄时光增辉"平台，以下简称"平台"）共同缔结。您申请成为平台守望者（上门服务人员），即表示同意接受本协议全部条款。' },
           { subtitle: '二、服务内容', content: '1. 服务者通过平台接单，为长者用户提供陪同外出陪同、陪护、家政、代购等合同约定的服务。\n2. 服务者应按照订单约定的时间、地点、标准完成服务，并对服务质量负责。\n3. 服务者不得私自线下交易、加价或诱导用户脱离平台交易。' },
           { subtitle: '三、服务酬劳与结算', content: '1. 服务酬劳按平台公示的计算规则核定，订单完成并验收通过后进入可结算状态。\n2. 平台有权依法代扣代缴个人所得税及相关费用。\n3. 具体结算规则以平台最新公告为准。' },
           { subtitle: '四、服务者义务', content: '1. 保证提供的身份、资质信息真实有效。\n2. 遵守平台服务规范，爱护服务对象，不得有任何损害长者权益的行为。\n3. 接受平台组织的培训与考核，考核不合格平台有权暂停或终止合作。' },
@@ -61,7 +62,7 @@ Page({
         ]
       },
       privacy: {
-        title: '银龄时光隐私政策',
+        title: '银龄时光增辉隐私政策',
         sections: [
           { subtitle: '一、我们收集的信息', content: '1. 注册信息：微信昵称、手机号码、姓名。\n2. 身份核验信息：身份证号码、身份证照片（仅用于守望者入驻审核）。\n3. 服务记录：您参与的服务项目、签到签退时间。\n4. 结算信息：收款账户信息。' },
           { subtitle: '二、信息使用目的', content: '1. 提供、维护和改善我们的服务。\n2. 完成身份核验与入驻审核。\n3. 服务派单、酬劳结算与售后维权。\n4. 管理您的账号与交易记录。' },
@@ -100,7 +101,8 @@ Page({
       noToken: true,
     }).then(data => {
       // bindable-stores 返回 { list: [...] } 或直接数组
-      const list = data && (data.list || Array.isArray(data) ? data : []);
+      // 2026-11-15 修复：原三元优先级写错，storeList 被 setData 成整个对象，picker 选不中门店。
+      const list = Array.isArray(data) ? data : ((data && data.list) || []);
       this.setData({ storeList: list, storeLoading: false });
     }).catch(() => {
       this.setData({ storeLoading: false });
@@ -123,7 +125,7 @@ Page({
     const info = wx.getStorageSync('guardian_info');
     if (token && info) {
       if (this.data.mode === 'login') {
-        wx.redirectTo({ url: '/pages/guardian-orders/guardian-orders' });
+        wx.switchTab({ url: '/pages/profile/profile' });
       }
     }
   },
@@ -168,13 +170,14 @@ Page({
       this.setData({ loginSubmitting: false });
 
       wx.setStorageSync('guardian_token', res.token);
+      identity.setActive('guardian');
       if (res.guardian) {
         wx.setStorageSync('guardian_info', res.guardian);
       }
 
       wx.showToast({ title: '登录成功', icon: 'success' });
       setTimeout(() => {
-        wx.redirectTo({ url: '/pages/guardian-orders/guardian-orders' });
+        wx.switchTab({ url: '/pages/profile/profile' });
       }, 800);
     } catch (err) {
       wx.hideLoading();

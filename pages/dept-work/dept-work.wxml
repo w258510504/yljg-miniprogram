@@ -1,0 +1,67 @@
+<!-- 部门工作台：选部门 → 看本部门客户 -->
+<page-nav title="部门工作台"></page-nav>
+
+<view class="container">
+  <!-- 顶部说明 -->
+  <view class="dept-header">
+    <view class="dept-title">按部门开展服务</view>
+    <view class="dept-sub">选部门 → 看本部门长者 → 逐户到岗打卡、巡查、记录</view>
+  </view>
+
+  <!-- 部门切换器（常驻） -->
+  <view class="dept-switcher" wx:if="{{departments.length}}">
+    <view class="switch-label">当前部门</view>
+    <scroll-view scroll-x class="dept-tabs">
+      <view class="dept-tab {{currentDeptId === item.id ? 'active' : ''}}"
+            wx:for="{{departments}}" wx:key="id"
+            data-id="{{item.id}}" bindtap="switchDept">
+        {{item.name}}
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 未分配部门提示 -->
+  <view class="no-dept" wx:if="{{!departments.length && !loading}}">
+    <text class="no-dept-icon">📋</text>
+    <text class="no-dept-text">暂无部门分配</text>
+    <text class="no-dept-sub">请联系店长在后台「部门管理」为您分配部门后再使用</text>
+  </view>
+
+  <block wx:if="{{currentDeptId}}">
+    <!-- 搜索 -->
+    <view class="search-bar">
+      <input class="search-input" placeholder="搜索长者姓名或手机号" value="{{keyword}}" bindinput="onSearch" bindconfirm="doSearch" />
+      <view class="search-btn" bindtap="doSearch">搜索</view>
+      <view class="clear-btn" wx:if="{{keyword}}" bindtap="clearSearch">清空</view>
+    </view>
+
+    <!-- 统计：只显示真实数 -->
+    <view class="stat-line">
+      <text>本店长者 <text class="num">{{totalCount || 0}}</text> 位</text>
+      <text class="dot">·</text>
+      <text>本部门服务对象 <text class="num hl">{{departmentCount || 0}}</text> 位</text>
+    </view>
+
+    <!-- 客户列表 -->
+    <view class="customer-list">
+      <view class="customer-card" wx:for="{{customers}}" wx:key="id"
+            data-id="{{item.id}}" data-name="{{item.name}}" bindtap="goService">
+        <view class="avatar">{{item.avatarText}}</view>
+        <view class="c-info">
+          <view class="c-row1">
+            <text class="c-name">{{item.name}}</text>
+            <text class="c-badge" wx:if="{{item.in_department}}">本部门</text>
+          </view>
+          <view class="c-row2">{{item.phoneText}}<text wx:if="{{item.address}}"> · {{item.address}}</text></view>
+        </view>
+        <view class="c-arrow">›</view>
+      </view>
+
+      <view class="empty" wx:if="{{!customers.length && !loading}}">
+        <text class="empty-icon">👥</text>
+        <text class="empty-text">没有匹配的长者</text>
+      </view>
+      <view class="loading" wx:if="{{loading}}">加载中…</view>
+    </view>
+  </block>
+</view>

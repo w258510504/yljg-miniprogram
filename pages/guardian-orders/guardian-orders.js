@@ -4,6 +4,9 @@ const permission = require('../../utils/permission');
 const app = getApp();
 
 Page({
+  // 空函数：弹窗面板阻止点击冒泡到遮罩层（2026-11-28 修复弹窗误触关闭）
+  noop() {},
+
   data: {
     currentStatus: 'pending',
     orders: [],
@@ -15,6 +18,9 @@ Page({
     servicePhotos: [],
     serviceNote: '',
     submitting: false,
+    // 服务项目勾选（守望者可选，不做强制校验）
+    showItemsPanel: false,
+    selectedItems: [],
     // 计时器
     timer: null,
     // 当前Tab文案（字符串，供空状态提示用）
@@ -110,6 +116,9 @@ Page({
         customerName: o.elder_name || '长者',
         customerPhone: o.elder_phone_mask || o.elder_phone || '',
         address: o.service_address || '',
+        // 服务地址坐标（后端若回传则映射，否则置空，导航时兜底，P6）
+        latitude: o.service_lat || o.latitude || o.lat || '',
+        longitude: o.service_lng || o.longitude || o.lng || '',
         price: o.final_price || o.service_price || 0,
         status: TAB_OF[o.status] || o.status,
         statusText: STATUS_TEXT[o.status] || o.status,
@@ -192,9 +201,24 @@ Page({
   // 导航到客户地址
   navigateToAddress(e) {
     const item = e.currentTarget.dataset.item;
+    const lat = parseFloat(item.latitude);
+    const lng = parseFloat(item.longitude);
+    if (isNaN(lat) || isNaN(lng)) {
+      // 后端未回传坐标时，复制地址给用户自行粘贴到地图 App（避免 NaN 导致 openLocation 失败）
+      if (item.address) {
+        wx.setClipboardData({
+          data: item.address,
+          success: () => wx.showToast({ title: '已复制地址，请粘贴到地图', icon: 'none' }),
+          fail: () => wx.showToast({ title: '暂无位置坐标', icon: 'none' })
+        });
+      } else {
+        wx.showToast({ title: '暂无位置信息', icon: 'none' });
+      }
+      return;
+    }
     wx.openLocation({
-      latitude: parseFloat(item.latitude),
-      longitude: parseFloat(item.longitude),
+      latitude: lat,
+      longitude: lng,
       name: item.customerName + '家',
       address: item.address,
       scale: 18
@@ -251,7 +275,8 @@ Page({
       showCompleteModal: true,
       currentOrder: item,
       servicePhotos: [],
-      serviceNote: ''
+      serviceNote: '',
+      selectedItems: []
     });
   },
 
@@ -294,6 +319,21 @@ Page({
     this.setData({ serviceNote: e.detail.value });
   },
 
+  // ===== 服务项目勾选（守望者可选，不强制至少1项） =====
+  onPickServiceItems() {
+    this.setData({ showItemsPanel: true });
+  },
+  onItemsConfirm(e) {
+    const items = (e && e.detail && e.detail.items) || [];
+    this.setData({ selectedItems: items, showItemsPanel: false });
+  },
+  onItemsCancel() {
+    this.setData({ showItemsPanel: false });
+  },
+  onClearServiceItems() {
+    this.setData({ selectedItems: [] });
+  },
+
   // 提交完成
   // 上传单张图片到服务器，返回完整URL
   uploadImage(filePath) {
@@ -325,7 +365,7 @@ Page({
   },
 
   async submitComplete() {
-    const { currentOrder, serviceNote, submitting, servicePhotos } = this.data;
+    const { currentOrder, serviceNote, submitting, servicePhotos, selectedItems } = this.data;
     if (submitting) return;
 
     this.setData({ submitting: true });
@@ -372,7 +412,8 @@ Page({
           lat: location && location.latitude,
           lng: location && location.longitude,
           photos: photoUrls,           // 后端要数组，存库时 JSON.stringify
-          service_report: serviceNote  // 服务报告
+          service_report: serviceNote,  // 服务报告
+          service_items: selectedItems || []  // 可选服务项目，随签退留痕供家属端查看
         }
       });
 

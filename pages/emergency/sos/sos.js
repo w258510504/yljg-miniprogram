@@ -1,5 +1,6 @@
 // pages/emergency/sos/sos.js
 const api = require('../../../utils/api');
+const identity = require('../../../utils/identity');
 const { EMERGENCY_NUMBERS } = require('../../../utils/constants');
 const tracking = require('../../../utils/emergency-tracking');
 
@@ -16,10 +17,11 @@ Page({
     sosActive: false,  // 是否正在按住
     progress: 0,       // 0-100 进度圈
     remainSec: 3,      // 剩余秒数
-    pressColor: '#ff8a9b',      // 当前按钮色（粉起步）
-    pressColorLight: '#ffc2ca', // 高光色
+    pressColor: '#ff9a86',      // 当前按钮色（粉起步）
+    pressColorLight: '#ffd0b8', // 高光色
     elderId: null,
     elderName: '',
+    disclaimerRead: false,   // 声明已看过则隐藏常驻提示条
   },
 
   onLoad() {
@@ -29,16 +31,30 @@ Page({
       elderName: userInfo.name || '',
     });
     this.loadContacts();
-    this.getUserLocation();
+    // 不在进页面时抢定位授权 / 订阅授权：会和免责声明弹层叠在一起，页面会失控。
+    // 定位改由 getLocationWithTimeout() 在真正发起求助时获取。
+  },
+
+  // 2026-11-11：声明全局只出现一次。注册后首页已看过 → 本页不弹；
+  // 老用户没看过 → 首次打开紧急求助页补看一次（文字可上下滚动阅读）。
+  // 弹层不绑在长按发报上，保证「长按 3 秒即发」零干扰。
+  onReady() {
+    this.showSosDisclaimerOnce();
     this.trySubscribeSOS();
   },
 
-  // 首次进入求助页：主动弹出免责声明（确认后不再弹）
-  onShow() {
-    if (!wx.getStorageSync('sosDisclaimerAck')) {
-      const dlg = this.selectComponent('#sosDisclaimer');
-      if (dlg) dlg.open(null, null);
+  showSosDisclaimerOnce() {
+    if (wx.getStorageSync('sosDisclaimerShown')) return;
+    const dlg = this.selectComponent('#sosDisclaimer');
+    if (dlg) {
+      const done = () => this.setData({ disclaimerRead: true });
+      dlg.open(done, done);
     }
+  },
+
+  onShow() {
+    // 关掉/确认后隐藏常驻免责提示条，之后每次打开求助页都干净
+    this.setData({ disclaimerRead: !!wx.getStorageSync('sosDisclaimerShown') });
   },
 
   // 查看完整免责声明
@@ -46,8 +62,10 @@ Page({
     wx.navigateTo({ url: '/pages/agreement/agreement?type=sos' });
   },
 
-  // 引导订阅 SOS 紧急求助提醒（一次性订阅，攒发送次数）
+  // 引导订阅 SOS 紧急求助提醒：只在用户主动确认声明时问一次，避免每次进页都弹
   async trySubscribeSOS() {
+    if (wx.getStorageSync('sosSubscribeAsked')) return;
+    wx.setStorageSync('sosSubscribeAsked', 1);
     try {
       const res = await api.getWxTemplates();
       const list = (res && res.list) || [];
@@ -66,7 +84,7 @@ Page({
 
   // 返回上一页
   goBack() {
-    wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/home/home' }) });
+    wx.navigateBack({ fail: () => identity.safeBack(1) });
   },
 
   // 分享给家人绑定（带长者 id 和姓名）
@@ -115,22 +133,33 @@ Page({
     });
   },
 
-  // ===== SOS 长按逻辑：按住期间颜色由粉渐变到红，进度圈绕圈点亮 =====
-  // 按下开始
+  // ===== SOS 长按逻辑：按住满 3 秒才发报；轻点/误蹭不起倒数（解决"没长按也在计时"）=====
+  // 按下进入"预按"，连续按住满 350ms 且未松手，才真正进入 3 秒倒数
   startSosPress() {
-    if (this.data.isSending || this.data.sosActive) return;
+    if (this.data.isSending || this._sosPreStarted) return;
     this._sosFired = false;
+    this._sosPreStarted = true;
+    this._sosPreTimer = setTimeout(() => {
+      this._sosPreTimer = null;
+      this._beginSosCountdown();
+    }, 350);
+  },
+
+  // 真正进入倒数：颜色由粉渐变到红，进度圈绕圈点亮
+  _beginSosCountdown() {
+    if (this.data.isSending || this._sosFired) return;
+    this._sosActiveStarted = true;
     this.setData({
       sosActive: true,
       progress: 0,
       remainSec: 3,
-      pressColor: '#ff8a9b',
-      pressColorLight: '#ffc2ca',
+      pressColor: '#ff9a86',
+      pressColorLight: '#ffd0b8',
     });
     this._pressStart = Date.now();
     this._lastRemain = 3;
-    const PINK = [255, 138, 155];  // 起始粉色
-    const RED = [192, 57, 43];     // 终点深红（浅底上更醒目）
+    const PINK = [255, 154, 134];  // 起始珊瑚橘
+    const RED = [214, 62, 40];     // 终点深红（浅底上更醒目）
     this._pressTimer = setInterval(() => {
       const elapsed = Date.now() - this._pressStart;
       const p = Math.min(100, Math.floor(elapsed / 30)); // 3000ms → 100%
@@ -160,27 +189,39 @@ Page({
     }, 60);
   },
 
-  // 松开 / 滑出：未满 3 秒则取消并复位为粉色
+  // 松开 / 滑出：预按期内松手=纯轻点（不提示）；已起倒数但未满 3 秒=取消并复位
   endSosPress() {
-    if (!this.data.sosActive) return;
+    if (this._sosPreTimer) {
+      clearTimeout(this._sosPreTimer);
+      this._sosPreTimer = null;
+    }
+    if (!this._sosActiveStarted) {
+      this._sosPreStarted = false;
+      return;
+    }
     if (this._pressTimer) {
       clearInterval(this._pressTimer);
       this._pressTimer = null;
     }
+    this._sosActiveStarted = false;
+    // 2026-11-25 修复：中途松手取消时必须把「预备中」标记一起清掉。
+    // 原代码只清了计时器和 _sosActiveStarted，_sosPreStarted 一直是 true，
+    // 导致之后每次 startSosPress() 都被首行拦截直接 return —— 表现为「长按再也没反应，发不出求助」。
+    this._sosPreStarted = false;
     this.setData({
       sosActive: false,
       progress: 0,
       remainSec: 3,
-      pressColor: '#ff8a9b',
-      pressColorLight: '#ffc2ca',
+      pressColor: '#ff9a86',
+      pressColorLight: '#ffd0b8',
     });
     // 中途松手才提示（已触发的不再提示）
     if (!this._sosFired) {
-      wx.showToast({ title: '已松开，需长按满 3 秒', icon: 'none' });
+      wx.showToast({ title: '需长按满 3 秒', icon: 'none' });
     }
   },
 
-  // 发送紧急求助（带免责声明闸口）
+  // 发送紧急求助（免责声明已前置，长按满 3 秒即直接发，无弹窗闸口）
   sendEmergencyAlert() {
     const doSend = async () => {
       this.setData({ isSending: true });
@@ -203,38 +244,55 @@ Page({
           wx.navigateTo({ url: `/pages/emergency/status/status?alertId=${alertId}` });
         }
       } catch (err) {
+        // 2026-11-25 修复：原弹窗只有「拨打120」一个动作，求助没发出去时用户除了打120没别的选择，
+        // 被误读成「一按就提示打120」。改成先给重试，绑了家属的可直接呼叫家属，120 只作为最后兜底。
+        const reason = (err && err.message) || '网络异常';
+        const firstContact = (this.data.contacts || []).find((c) => c && c.phone);
         wx.showModal({
-          title: '紧急求助',
-          content: '求助未能发送：' + ((err && err.message) || '请检查网络') + '。请立即拨打120（急救）或110（报警）。',
-          confirmText: '拨打120',
-          cancelText: '关闭',
+          title: '求助没发出去',
+          content: '原因：' + reason + '\n点「重试发送」再试一次；已绑定紧急联系人的可直接呼叫家属。情况紧急请拨打120。',
+          confirmText: '重试发送',
+          cancelText: firstContact ? '呼叫家属' : '拨打120',
           success: (res) => {
-            if (res.confirm) wx.makePhoneCall({ phoneNumber: EMERGENCY_NUMBERS.ambulance });
+            if (res.confirm) {
+              doSend();
+            } else if (firstContact) {
+              wx.makePhoneCall({ phoneNumber: String(firstContact.phone) });
+            } else {
+              wx.makePhoneCall({ phoneNumber: EMERGENCY_NUMBERS.ambulance });
+            }
           }
         });
       } finally {
-        this.setData({
-          isSending: false,
-          countdown: 0,
-          sosStarted: false,
-          sosActive: false,
-          progress: 0,
-          remainSec: 3,
-          pressColor: '#ff8a9b',
-          pressColorLight: '#ffc2ca',
-        });
+        this.setData({ countdown: 0, sosStarted: false });
+        this.resetPressUi();
       }
     };
 
-    // 未确认免责声明：先弹声明，确认后再发
-    if (!wx.getStorageSync('sosDisclaimerAck')) {
-      const dlg = this.selectComponent('#sosDisclaimer');
-      if (dlg) {
-        dlg.open(() => doSend(), () => { this._sosFired = false; });
-        return;
-      }
-    }
+    // 免责声明已前置到首页，这里直接发报，长按满 3 秒即触发。
     doSend();
+  },
+
+  // 长按状态统一复位：弹声明/取消/发完都走这里，避免按钮卡在保持按住/发送中
+  resetPressUi() {
+    if (this._pressTimer) {
+      clearInterval(this._pressTimer);
+      this._pressTimer = null;
+    }
+    if (this._sosPreTimer) {
+      clearTimeout(this._sosPreTimer);
+      this._sosPreTimer = null;
+    }
+    this._sosPreStarted = false;
+    this._sosActiveStarted = false;
+    this.setData({
+      isSending: false,
+      sosActive: false,
+      progress: 0,
+      remainSec: 3,
+      pressColor: '#ff9a86',
+      pressColorLight: '#ffd0b8',
+    });
   },
 
   // 带超时获取位置，失败返回 null（不阻断求助）
@@ -316,6 +374,10 @@ Page({
     if (this._pressTimer) {
       clearInterval(this._pressTimer);
       this._pressTimer = null;
+    }
+    if (this._sosPreTimer) {
+      clearTimeout(this._sosPreTimer);
+      this._sosPreTimer = null;
     }
   },
 });

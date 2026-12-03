@@ -1,6 +1,13 @@
 <!-- 页面导航 -->
 <page-nav title="银龄守护"></page-nav>
 
+<!-- 电子合同入口 -->
+<view class="contract-entry" bindtap="goContracts">
+  <text class="ce-icon">📝</text>
+  <text class="ce-text">电子合同{{contractPendingCount > 0 ? ' · 待签署 ' + contractPendingCount + ' 份' : ' · 点击查看'}}</text>
+  <text class="ce-arrow">›</text>
+</view>
+
 <!-- 银龄守护主页 v3.0 - 8大生活服务分类 -->
 <view class="guardian-page">
 
@@ -64,7 +71,7 @@
 
   <!-- 预约弹窗 -->
   <view class="booking-mask" wx:if="{{showBooking}}" bindtap="closeBooking">
-    <view class="booking-panel" catchtap="">
+    <view class="booking-panel" catchtap="noop">
       <!-- 弹窗头部 -->
       <view class="booking-header">
         <view class="booking-svc">

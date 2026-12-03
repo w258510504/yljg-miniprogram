@@ -1,5 +1,5 @@
 // 酬劳记录
-const API_BASE = 'https://api.ysjbj.cn';
+const api = require('../../utils/api');
 
 Page({
   data: {
@@ -31,16 +31,11 @@ Page({
     }
   },
 
-  request(url) {
-    return new Promise((resolve, reject) => {
-      const token = wx.getStorageSync('token');
-      wx.request({
-        url: API_BASE + url,
-        header: { 'Authorization': `Bearer ${token}` },
-        success: (res) => resolve(res.data),
-        fail: reject
-      });
-    });
+  // 复用全局 api（token / 401 自动重登），返回保持 {code, data}（P11）
+  request(url, method = 'GET', data = {}) {
+    return api.request({ url, method, data })
+      .then(inner => ({ code: 0, data: inner }))
+      .catch(err => { throw err; });
   },
 
   goBack() {

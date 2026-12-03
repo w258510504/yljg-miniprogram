@@ -7,7 +7,7 @@
   <view class="list-section">
     <view class="list-item" wx:for="{{list}}" wx:key="id">
       <view class="item-left">
-        <view class="item-amount" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">¥{{item.amount}}</view>
+        <view class="item-amount" style="padding-top:16rpx;">¥{{item.amount}}</view>
         <view class="item-time">{{item.created_at}}</view>
         <view class="item-method">{{item.method === 'wechat' ? '微信零钱' : '银行卡'}}</view>
       </view>

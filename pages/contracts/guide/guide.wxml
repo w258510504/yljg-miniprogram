@@ -1,0 +1,63 @@
+<page-nav title="签署指引"></page-nav>
+
+<view class="guide-page">
+  <view class="lead">签合同很简单，照着下面 4 步做就行 👇</view>
+
+  <!-- 示例合同页（标注版，非真实条款） -->
+  <view class="paper">
+    <view class="paper-badge">示例 · 非真实合同</view>
+    <view class="paper-title">养老服务协议（示例）</view>
+    <view class="paper-line"></view>
+    <view class="paper-line short"></view>
+    <view class="paper-line"></view>
+    <view class="paper-line short"></view>
+
+    <view class="mark-box sign">
+      <view class="mark-tag">① 签名处</view>
+      <view class="sign-placeholder">✍️ 用手指在屏幕上手写您的姓名</view>
+      <view class="mark-tip">打开合同 → 勾选「已阅读」→ 点「开始手写签字」→ 在这里写名字</view>
+    </view>
+
+    <view class="seal-zone">
+      <view class="seal-circle">机构<br/>公章</view>
+      <view class="mark-tag dark">② 机构公章</view>
+      <view class="mark-tip">签完点「确认签署」后，机构电子公章会自动盖在这里（您不用管）</view>
+    </view>
+  </view>
+
+  <!-- 步骤 -->
+  <view class="steps">
+    <view class="step">
+      <text class="num">1</text>
+      <view class="step-body">
+        <view class="step-t">收到合同</view>
+        <view class="step-d">在「电子合同」页看到机构发给您的合同（待签署）。没收到？让门店员工把合同转发或分配给您。</view>
+      </view>
+    </view>
+    <view class="step">
+      <text class="num">2</text>
+      <view class="step-body">
+        <view class="step-t">阅读并勾选</view>
+        <view class="step-d">打开合同，先勾选「我已阅读并理解全部内容」。</view>
+      </view>
+    </view>
+    <view class="step">
+      <text class="num">3</text>
+      <view class="step-body">
+        <view class="step-t">手写签名</view>
+        <view class="step-d">点「开始手写签字」，用手指在手机屏幕上写下您的姓名，确认提交。</view>
+      </view>
+    </view>
+    <view class="step">
+      <text class="num">4</text>
+      <view class="step-body">
+        <view class="step-t">自动盖章 + 派单</view>
+        <view class="step-d">提交后机构公章自动落款，合同生效；系统自动生成派工单，服务人员按约上门。</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="note">⚠️ 只有机构发给您的合同才看得到；没收到就是还没发给您，不用自己找签署链接，机构会直接把合同卡片发给您。</view>
+
+  <button class="btn-back" bindtap="goBack">明白了，返回</button>
+</view>

@@ -5,6 +5,7 @@
  */
 const PKG = require('../../utils/package-data');
 const STORE = require('../../utils/package-store');
+const { wxPay } = require('../../utils/payment');
 
 function today() {
   const d = new Date(Date.now() + 8 * 3600 * 1000); // 统一 UTC+8
@@ -103,12 +104,15 @@ Page({
     if (!d.orderEnabled) { wx.showToast({ title: '平台暂未开放下单', icon: 'none' }); return; }
 
     const self = this;
-    const summary = d.pkg.name + ' · ' + d.pkg.price + ' ' + (d.pkg.priceUnit || '');
+    const price = Number(d.pkg.price || 0);
+    const unit = d.pkg.priceUnit ? ('/' + d.pkg.priceUnit) : '';
+    const summary = d.pkg.name + ' · ¥' + price.toFixed(2) + unit;
     wx.showModal({
-      title: '确认在线下单',
+      title: '确认下单并支付',
       content: '服务门店：' + (d.storeName || ('#' + d.storeId)) + '\n套餐：' + summary +
-        '\n\n提交后由门店与您联系确认，线下签订服务协议后再付款；本页不收取任何费用。',
-      confirmText: '确认下单',
+        '\n支付金额：¥' + price.toFixed(2) +
+        '\n\n提交并支付后，门店会按您填写的电话联系确认服务。',
+      confirmText: '去支付',
       success: function (r) { if (r.confirm) self.doSubmit(); }
     });
   },
@@ -116,6 +120,7 @@ Page({
   doSubmit: function () {
     const d = this.data;
     const self = this;
+    if (d.submitting) return;
     this.setData({ submitting: true });
     wx.showLoading({ title: '提交中...' });
     STORE.createOrder({
@@ -129,19 +134,25 @@ Page({
       remark: d.remark.trim()
     }).then(function (res) {
       wx.hideLoading();
-      self.setData({ submitting: false });
-      wx.showModal({
-        title: '下单成功',
-        content: '订单号：' + (res && res.orderNo ? res.orderNo : '') +
-          '\n服务门店：' + (d.storeName || '') +
-          '\n门店会按您填写的电话联系确认，请留意接听。',
-        confirmText: '查看订单',
-        cancelText: '返回',
-        success: function (r) {
-          if (r.confirm) wx.redirectTo({ url: '/pages/package-orders/package-orders' });
-          else wx.navigateBack();
-        }
-      });
+      const orderNo = (res && res.orderNo) || '';
+      const amount = (res && res.amount) ? Number(res.amount) : Number(d.pkg.price || 0);
+      const body = (d.pkg && d.pkg.name) || '银龄时光增辉-套餐服务';
+      return wxPay({ amount: amount, order_no: orderNo, body: body, source: 'saas' })
+        .then(function () {
+          self.setData({ submitting: false });
+          wx.showToast({ title: '支付成功', icon: 'success' });
+          setTimeout(function () { wx.redirectTo({ url: '/pages/package-orders/package-orders' }); }, 800);
+        })
+        .catch(function (err) {
+          self.setData({ submitting: false });
+          const msg = (err && err.message) || '支付失败';
+          if (msg.indexOf('取消') >= 0) {
+            wx.showToast({ title: '已下单，可在订单中支付', icon: 'none' });
+          } else {
+            wx.showToast({ title: msg, icon: 'none' });
+          }
+          setTimeout(function () { wx.redirectTo({ url: '/pages/package-orders/package-orders' }); }, 800);
+        });
     }).catch(function (err) {
       wx.hideLoading();
       self.setData({ submitting: false });

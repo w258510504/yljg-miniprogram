@@ -8,12 +8,20 @@
     <text>加载轨迹数据...</text>
   </view>
 
+  <!-- 2026-11-15：加载失败/无轨迹走空态，不展示默认北京地图 -->
+  <view class="track-empty" wx:elif="{{loadFailed || !trackData || !hasMapCenter}}">
+    <text class="track-empty-icon">🗺️</text>
+    <text class="track-empty-title">暂无服务轨迹</text>
+    <text class="track-empty-desc">{{loadFailed ? '网络异常，请点击重新加载' : '该订单尚未记录定位坐标'}}</text>
+    <view class="track-retry" bindtap="retryLoad">重新加载</view>
+  </view>
+
   <view wx:else>
-    <!-- 轨迹地图 -->
+    <!-- 2026-11-15：去掉硬编码北京坐标兜底；无有效坐标时上面已走空态 -->
     <map 
       class="track-map"
-      latitude="{{trackData.arrival.lat || 39.9042}}"
-      longitude="{{trackData.arrival.lng || 116.4074}}"
+      latitude="{{trackData.arrival.lat}}"
+      longitude="{{trackData.arrival.lng}}"
       markers="{{markers}}"
       polyline="{{polyline}}"
       scale="15"

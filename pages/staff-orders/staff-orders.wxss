@@ -1,11 +1,11 @@
 /* 导航栏样式 */
 .nav-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 
 .nav-content {
@@ -161,7 +161,7 @@
 
 .order-no {
   font-size: 24rpx;
-  color: #999;
+  color: var(--color-text-secondary);
 }
 
 .order-status {
@@ -208,7 +208,7 @@
 
 .verify-time {
   font-size: 22rpx;
-  color: #999;
+  color: var(--color-text-secondary);
 }
 
 /* 空状态 */
@@ -225,5 +225,5 @@
 
 .empty-text {
   font-size: 28rpx;
-  color: #999;
+  color: var(--color-text-secondary);
 }

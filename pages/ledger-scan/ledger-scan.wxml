@@ -1,7 +1,7 @@
 <!-- 页面导航 -->
 <page-nav title="扫小票记账"></page-nav>
 
-<view class="container" style="padding-top:calc({{statusBarHeight}}px + 88rpx);">
+<view class="container" style="padding-top:16rpx;">
 
   <!-- 步骤1：拍照/选图 -->
   <view class="section">

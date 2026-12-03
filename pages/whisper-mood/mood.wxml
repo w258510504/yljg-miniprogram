@@ -1,0 +1,64 @@
+<!-- pages/whisper-mood/mood.wxml -->
+<page-nav title="我的心情记录"></page-nav>
+
+<view class="container">
+  <view class="switch-row">
+    <view class="switch-btn {{days === 7 ? 'active' : ''}}" data-days="7" bindtap="switchDays">近 7 天</view>
+    <view class="switch-btn {{days === 30 ? 'active' : ''}}" data-days="30" bindtap="switchDays">近 30 天</view>
+  </view>
+
+  <view class="summary-card" wx:if="{{!loading}}">
+    <view class="summary-text">{{summary}}</view>
+  </view>
+
+  <view class="card" wx:if="{{!loading && list.length}}">
+    <view class="card-title">每天的心情</view>
+    <view class="mood-grid {{days === 30 ? 'grid-30' : ''}}">
+      <view class="mood-cell" wx:for="{{list}}" wx:key="date">
+        <view class="mood-box" style="background: {{item.count ? item.bg : '#f3efeb'}};">
+          <view class="mood-dot" wx:if="{{item.count}}" style="background: {{item.color}};"></view>
+        </view>
+        <view class="mood-label">{{item.label}}</view>
+        <view class="mood-sub" wx:if="{{item.count}}">{{item.mainText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{!loading && stats.length}}">
+    <view class="card-title">这几天的情绪分布</view>
+    <view class="stat-row" wx:for="{{stats}}" wx:key="key">
+      <view class="stat-name">
+        <view class="stat-dot" style="background: {{item.color}};"></view>
+        <text>{{item.text}}</text>
+      </view>
+      <view class="stat-bar-wrap">
+        <view class="stat-bar" style="width: {{item.n > 0 ? (item.n * 100 / total > 100 ? 100 : item.n * 100 / total) : 0}}%; background: {{item.color}};"></view>
+      </view>
+      <view class="stat-num">{{item.n}} 次</view>
+    </view>
+  </view>
+
+  <view class="card stat-cards" wx:if="{{!loading && total > 0}}">
+    <view class="stat-card">
+      <view class="stat-card-num">{{activeDays}}</view>
+      <view class="stat-card-label">有记录的天数</view>
+    </view>
+    <view class="stat-card">
+      <view class="stat-card-num">{{streak}}</view>
+      <view class="stat-card-label">连续天数</view>
+    </view>
+    <view class="stat-card">
+      <view class="stat-card-num">{{avgIntensity}}</view>
+      <view class="stat-card-label">情绪强度均分</view>
+    </view>
+  </view>
+
+  <view class="empty-tip" wx:if="{{!loading && !total}}">
+    <view class="empty-text">这里只记情绪标签，不记您说过的话</view>
+    <view class="empty-sub">想说点什么，随时找小暖聊聊 ›</view>
+  </view>
+
+  <button class="btn-primary" wx:if="{{!loading && !total}}" bindtap="goWhisper">去跟小暖说说话</button>
+
+  <view class="privacy-tip">这里只显示"开心/平静/难过"这类标签和强度，不存您聊过的内容。谁都看不到您说过的话。</view>
+</view>

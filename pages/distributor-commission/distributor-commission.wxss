@@ -1,11 +1,11 @@
 /* 导航栏样式 */
 .nav-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 
 .nav-content {
@@ -47,7 +47,7 @@
 }
 
 .summary-card {
-  background: linear-gradient(135deg, #722ED1, #9c27b0);
+  background: var(--color-gradient-brand);
   padding: 40rpx;
   display: flex;
   justify-content: center;
@@ -90,7 +90,7 @@
 
 .item-time {
   font-size: 24rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   margin-top: 8rpx;
 }
 
@@ -102,7 +102,7 @@
 
 .item-rate {
   font-size: 22rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   text-align: right;
 }
 
@@ -118,6 +118,6 @@
 
 .empty-text {
   font-size: 28rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   margin-top: 16rpx;
 }

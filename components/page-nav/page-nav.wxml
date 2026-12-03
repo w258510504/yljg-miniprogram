@@ -1,6 +1,8 @@
 <!-- components/page-nav/page-nav.wxml -->
-<view class="page-nav" style="padding-top:calc({{statusBarHeight}}px + env(safe-area-inset-top));">
-  <view class="nav-bar">
+<!-- 预留完整高度：状态栏安全区 + 44px 导航条 + 40px 胶囊避让工具行，
+     确保页面内容不会被固定导航栏或工具行压住 -->
+<view class="page-nav" style="padding-top:{{navTop + 44 + 40}}px;">
+  <view class="nav-bar" style="height:{{navTop + 44}}px; padding-top:{{navTop}}px;">
     <!-- 返回按钮：仿微信原生，竖条+箭头，无文字 -->
     <view class="nav-back-btn" bindtap="goBack" hover-class="nav-back-btn-hover">
       <view class="back-bar"></view>
@@ -8,7 +10,19 @@
     </view>
     <!-- 标题 -->
     <view class="nav-title">{{title}}</view>
-    <!-- 占位保持标题居中 -->
-    <view class="nav-placeholder"></view>
+    <!-- 右侧必须留空：微信原生胶囊（··· / ⊙）永远置顶，禁止放任何可点元素 -->
+  </view>
+
+  <!-- 2026-11-15：工具行下移到导航条正下方、胶囊区之外。
+       原「首页 / 我的」绝对定位在导航条右侧，与微信胶囊重叠看不见；
+       现在整行明显可点，并新增「切换身份」统一入口，69 个二级页一次生效。 -->
+  <view class="nav-tools" style="top:{{navTop + 44}}px;">
+    <view class="nav-tool-btn primary" bindtap="goSwitchRole" hover-class="nav-tool-btn-hover">
+      <text class="ntb-icon">⇄</text>
+      <text>切换身份</text>
+    </view>
+    <view class="nav-tool-grow"></view>
+    <view class="nav-tool-btn" bindtap="goHome" hover-class="nav-tool-btn-hover">首页</view>
+    <view class="nav-tool-btn" bindtap="goProfile" hover-class="nav-tool-btn-hover">我的</view>
   </view>
 </view>

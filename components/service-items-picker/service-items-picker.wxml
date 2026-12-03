@@ -1,0 +1,36 @@
+<!-- 服务项目勾选弹层（板块规划配套 2026-11-27）：分类折叠，点大类展开，点项目勾选 -->
+<view class="sip-mask" wx:if="{{show}}" catchtap="onCancel">
+  <view class="sip-panel" catchtap="noop">
+    <view class="sip-head">
+      <text class="sip-title">本次服务项目</text>
+      <text class="sip-close" bindtap="onCancel">×</text>
+    </view>
+    <view class="sip-sub">勾选本次实际做了哪些项目（已选 {{count}} 项），签退后写入打卡记录，导出合规表用</view>
+
+    <scroll-view class="sip-body" scroll-y enhanced>
+      <view class="sip-group" wx:for="{{groups}}" wx:key="name" wx:for-item="g">
+        <view class="sip-group-head" data-name="{{g.name}}" bindtap="toggleGroup">
+          <text class="sip-group-name">{{g.name}}</text>
+          <text class="sip-group-badge" wx:if="{{groupSel[g.name]}}">{{groupSel[g.name]}}</text>
+          <text class="sip-group-arrow">{{openMap[g.name] ? '▾' : '▸'}}</text>
+        </view>
+        <view class="sip-items" wx:if="{{openMap[g.name]}}">
+          <view
+            class="sip-item {{selMap[it] ? 'on' : ''}}"
+            wx:for="{{g.items}}" wx:key="*this" wx:for-item="it"
+            data-item="{{it}}" data-group="{{g.name}}"
+            bindtap="toggleItem">
+            <text class="sip-check">{{selMap[it] ? '☑' : '☐'}}</text>
+            <text class="sip-item-text">{{it}}</text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="sip-foot">
+      <view class="sip-btn ghost" bindtap="onClear">清空</view>
+      <view class="sip-btn ghost" bindtap="onCancel">取消</view>
+      <view class="sip-btn primary" bindtap="onConfirm">确认并签退</view>
+    </view>
+  </view>
+</view>

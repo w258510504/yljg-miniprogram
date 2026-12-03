@@ -1,4 +1,5 @@
 const ledgerDB = require('../../utils/ledger-db');
+const cameraPerm = require('../../utils/camera-permission');
 
 Page({
   data: {
@@ -38,16 +39,19 @@ Page({
     this.setData({ note: e.detail.value });
   },
 
-  // 拍照上传
+  // 拍照上传（接入相机权限引导）
   takePhoto() {
     var that = this;
-    wx.chooseMedia({
+    cameraPerm.chooseMedia({
       count: 1,
       mediaType: ['image'],
       sourceType: ['camera', 'album'],
       sizeType: ['compressed'],
       success: function(res) {
         that.setData({ photoPath: res.tempFiles[0].tempFilePath });
+      },
+      fail: function() {
+        wx.showToast({ title: '打不开相机，请检查权限', icon: 'none' });
       }
     });
   },

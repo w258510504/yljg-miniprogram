@@ -1,7 +1,9 @@
 {
   "usingComponents": {
     "page-nav": "/components/page-nav/page-nav",
-    "floating-sos": "/components/floating-sos/floating-sos"
+    "floating-sos": "/components/floating-sos/floating-sos",
+    "floating-companion": "/components/floating-companion/floating-companion",
+    "sos-disclaimer": "/components/sos-disclaimer/sos-disclaimer"
   },
   "navigationBarTitleText": "银龄时光"
 }

@@ -1,0 +1,24 @@
+<!-- 悬浮 AI 陪伴头像「小暖」· 首页引流入口（2026-11-18 老吴拍板）
+     交互：会眨眼 + 轻微浮动（引人好奇）；轻点头像 → 语音播报引导语 + 进入悄悄话页；
+           右上角 ✕ 收起（状态跨页共享）。与 SOS 悬浮球分列左右下角，互不遮挡。 -->
+<view wx:if="{{!hidden}}" class="companion {{floating ? 'floating' : ''}}"
+      style="left:{{leftPct}}%;top:{{topPct}}%;"
+      bindtap="onTap">
+  <!-- 呼吸光晕 -->
+  <view class="halo"></view>
+  <!-- 头像本体（圆形 PNG，会眨眼用 CSS 眼睑实现） -->
+  <view class="avatar">
+    <image class="avatar-img" src="/images/icons/xiaonuan_round.png" mode="aspectFill"/>
+    <!-- 眨眼：两片肤色眼睑，周期性从上压下再抬起 -->
+    <view class="lid lid-left"></view>
+    <view class="lid lid-right"></view>
+  </view>
+  <!-- 名字小牌 -->
+  <view class="name-tag">小暖陪聊</view>
+  <!-- 首次提示气泡 -->
+  <view class="bubble" wx:if="{{showBubble}}" catchtap="onTap">闷了？跟我聊聊悄悄话</view>
+  <!-- 收起 -->
+  <view class="dismiss" catchtap="dismiss">✕</view>
+</view>
+<!-- 收起后的重新显示小球 -->
+<view wx:else class="companion-reshow" catchtap="showAgain">小暖</view>

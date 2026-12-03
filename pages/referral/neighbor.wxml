@@ -1,0 +1,100 @@
+<!-- pages/referral/neighbor.wxml -->
+<page-nav title="{{mode === 'join' ? '街坊邀请' : '邀请街坊'}}"></page-nav>
+
+<view class="container">
+  <!-- ===== 落地页：好友邀请我 ===== -->
+  <block wx:if="{{mode === 'join'}}">
+    <view class="header-card" wx:if="{{joinValid}}">
+      <view class="header-icon">🏡</view>
+      <view class="header-title">{{joinInviter}} 邀您一起来</view>
+      <view class="header-desc">加入「{{joinStore}}」，您和邀请人各得 {{joinReward}} 积分。以后您在这里签约成交，邀请人还能再得 {{joinOrderReward}} 积分。</view>
+    </view>
+    <view class="card" wx:if="{{joined}}">
+      <view class="ok-badge">✓</view>
+      <view class="ok-title">已经加入啦</view>
+      <view class="ok-desc">积分已经到账，欢迎常来坐坐。</view>
+      <button class="btn-primary" bindtap="goHome">回首页看看</button>
+    </view>
+
+    <view class="card" wx:elif="{{joinValid}}">
+      <view class="row-line">
+        <text class="row-label">邀请门店</text>
+        <text class="row-value">{{joinStore}}</text>
+      </view>
+      <view class="row-line">
+        <text class="row-label">加入后可得</text>
+        <text class="row-value orange">{{joinReward}} 积分</text>
+      </view>
+      <view class="rule-item">· 加入后自动归到这家门店，不用自己挑；</view>
+      <view class="rule-item">· 积分要完成注册并绑定成功才发放；</view>
+      <view class="rule-item">· 只记直接邀请的这一位，不做多级。</view>
+      <view class="rule-item">· 您日后在这里签约成交，邀请人再得 {{joinOrderReward}} 积分。</view>
+      <button class="btn-primary" bindtap="onJoin" loading="{{joining}}">确认加入</button>
+      <view class="need-login" wx:if="{{needLogin}}" bindtap="goLogin">还没登录？点这里登录 ›</view>
+    </view>
+
+    <view class="card" wx:elif="{{!loading}}">
+      <view class="ok-title">邀请码用不了</view>
+      <view class="ok-desc">{{joinReason || '这个邀请码已经失效了'}}</view>
+    </view>
+  </block>
+
+  <!-- ===== 我的邀请 ===== -->
+  <block wx:else>
+    <view class="header-card">
+      <view class="header-icon">🤝</view>
+      <view class="header-title">喊街坊一起来</view>
+      <view class="header-desc">把下面的话转给街坊，他注册后自动跟您归到同一家门店，您和街坊各得 {{rewardPoints}} 积分。街坊以后在咱们这儿签约成交，您再得 {{orderRewardPoints}} 积分。</view>
+    </view>
+
+    <view class="need-login-card" wx:if="{{needLogin}}" bindtap="goLogin">
+      <view class="ok-title">先登录再邀请</view>
+      <view class="ok-desc">登录后自动生成您的专属邀请码</view>
+    </view>
+
+    <view class="card" wx:else>
+      <view class="code-label">我的邀请码</view>
+      <view class="code-text">{{inviteCode || '生成中...'}}</view>
+      <view class="code-line" wx:if="{{inviteCode}}">
+        <text class="copy-btn" bindtap="copyCode">复制</text>
+      </view>
+      <button class="btn-primary" open-type="share">转发给微信好友</button>
+      <view class="tip">不想分享朋友圈？直接把这页转给街坊也一样。</view>
+    </view>
+
+    <view class="card stats" wx:if="{{!needLogin}}">
+      <view class="stat">
+        <view class="stat-num">{{invitedCount}}</view>
+        <view class="stat-label">已邀请（人）</view>
+      </view>
+      <view class="stat">
+        <view class="stat-num">{{totalReward}}</view>
+        <view class="stat-label">累计积分</view>
+      </view>
+      <view class="stat">
+        <view class="stat-num">{{totalOrderReward}}</view>
+        <view class="stat-label">签单奖励</view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{!needLogin && list.length}}">
+      <view class="rule-title">邀请记录</view>
+      <view class="rec-item" wx:for="{{list}}" wx:key="id">
+        <view class="rec-left">
+          <view class="rec-name">{{item.inviteeName || '待绑定'}}</view>
+          <view class="rec-time">{{item.status === 'bound' ? (item.orderPoints ? '已加入 · 已签约' : '已加入') : '等待街坊注册'}}</view>
+        </view>
+        <view class="rec-points" wx:if="{{item.status === 'bound'}}">+{{item.points}}<text class="rec-order" wx:if="{{item.orderPoints}}"> +{{item.orderPoints}}</text></view>
+      </view>
+    </view>
+
+    <view class="card rule" wx:if="{{!needLogin}}">
+      <view class="rule-title">规则说明</view>
+      <view class="rule-item">· 一级邀请，只算您直接邀请的这一位，不做多级；</view>
+      <view class="rule-item">· 街坊完成注册并绑定同一家门店后，积分才到账；</view>
+      <view class="rule-item">· 街坊在咱们这儿签约成交，邀请人再得 {{orderRewardPoints}} 积分（同一街坊只发一次）；</view>
+      <view class="rule-item">· 积分是心意，不涉及现金；</view>
+      <view class="rule-item">· 同一街坊只计一次。</view>
+    </view>
+  </block>
+</view>

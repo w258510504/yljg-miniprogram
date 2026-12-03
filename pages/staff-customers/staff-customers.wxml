@@ -5,7 +5,7 @@
 <!--pages/staff-customers/staff-customers.wxml-->
 <view class="container">
   <!-- 搜索栏 -->
-  <view class="search-bar" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">
+  <view class="search-bar" style="padding-top:16rpx;">
     <input class="search-input" placeholder="搜索客户姓名或手机号" value="{{keyword}}" bindinput="onSearch" />
   </view>
 

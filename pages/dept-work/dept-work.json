@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "部门工作台",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

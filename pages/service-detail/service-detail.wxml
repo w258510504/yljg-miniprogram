@@ -3,7 +3,7 @@
 <page-nav title="服务详情"></page-nav>
 <wxs module="utils" src="./service-detail.wxs" />
 
-<view class="container" style="padding-top: calc({{statusBarHeight}}px + 88rpx);">
+<view class="container" style="padding-top:16rpx;">
 
   <!-- ===== 服务头部 ===== -->
   <view class="svc-header">

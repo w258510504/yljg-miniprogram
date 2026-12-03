@@ -1,0 +1,93 @@
+<page-nav title="服务工单"></page-nav>
+
+<view class="page">
+  <!-- 顶部概览 -->
+  <view class="head">
+    <view class="head-store">{{storeName || '本店'}} · {{staffName}}</view>
+    <view class="head-tip">本页仅含聘用护理员、居家养老上门服务两类工单（日托打卡请到「日托打卡管理」）。门店派单后直接显示在这里，到老人家里点「到店打卡」，干完活点「签退」。不用点接单。</view>
+    <view class="head-who">本机登录：{{staffName}}　谁打卡谁留痕，记录记在你名下</view>
+  </view>
+
+  <!-- 部门分类（2026-11-26）：先看全部，也可只筛某个部门 -->
+  <view class="dept-label">按部门查看</view>
+  <scroll-view class="dept-bar" scroll-x enable-flex>
+    <view class="dept-chip {{deptId === '' ? 'on' : ''}}" data-id="" data-name="全部" bindtap="switchDept">全部</view>
+    <view class="dept-chip {{deptId === item.id ? 'on' : ''}}" wx:for="{{depts}}" wx:key="id"
+          data-id="{{item.id}}" data-name="{{item.name}}" bindtap="switchDept">{{item.name}}</view>
+  </scroll-view>
+
+  <!-- 状态页签 -->
+  <view class="tabs">
+    <view class="tab {{tab === 'todo' ? 'on' : ''}}" data-tab="todo" bindtap="switchTab">
+      待打卡<text class="badge" wx:if="{{deptId === '' && (summary.pending + summary.accepted)}}">{{summary.pending + summary.accepted}}</text>
+    </view>
+    <view class="tab {{tab === 'doing' ? 'on' : ''}}" data-tab="doing" bindtap="switchTab">
+      进行中<text class="badge" wx:if="{{deptId === '' && summary.serving}}">{{summary.serving}}</text>
+    </view>
+    <view class="tab {{tab === 'done' ? 'on' : ''}}" data-tab="done" bindtap="switchTab">已完成</view>
+  </view>
+
+  <!-- 批量签到（2026-11-26）：一家两位老人=两张派单，一次勾选、共享定位、各自拍照 -->
+  <view class="batch-bar" wx:if="{{tab === 'doing' || tab === 'todo'}}">
+    <view class="batch-title">
+      <text class="batch-emoji">👥</text>
+      <text>批量签到 · 一家多人一次签</text>
+    </view>
+    <view class="batch-toggle {{batchMode ? 'on' : ''}}" bindtap="toggleBatchMode">{{batchMode ? '退出批量' : '进入批量'}}</view>
+  </view>
+  <view class="batch-hint" wx:if="{{batchMode}}">勾选多位老人（如一家两位），一次定位、每人各自拍照打卡。待打卡的工单都能勾。</view>
+
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <view class="empty" wx:elif="{{!list.length}}">
+    <view class="empty-icon">📋</view>
+    <view class="empty-title">{{tab === 'todo' ? '现在没有待打卡的服务' : tab === 'doing' ? '没有在进行中的服务' : '还没有完成的记录'}}</view>
+    <view class="empty-sub">门店在后台「服务打卡 - 派单工单」里派单后，这里会马上出现，直接打卡即可。</view>
+  </view>
+
+  <!-- 工单卡片 -->
+  <view class="card {{batchMode && item.canCheckIn ? 'card-selectable' : ''}} {{batchChecked[item.id] ? 'card-checked' : ''}}"
+        wx:for="{{list}}" wx:key="id"
+        wx:if="{{!batchMode || item.canCheckIn}}"
+        bindtap="{{batchMode ? 'toggleBatchCheck' : ''}}" data-id="{{item.id}}">
+    <view class="card-top">
+      <view class="elder">
+        <text wx:if="{{batchMode && item.canCheckIn}}" class="checkbox {{batchChecked[item.id] ? 'checked' : ''}}">{{batchChecked[item.id] ? '✓' : ''}}</text>
+        {{item.elder_name || '未填老人'}}
+      </view>
+      <view class="status s-{{item.status}}">{{item.statusText}}</view>
+    </view>
+
+    <view class="row"><text class="k">所属部门</text><text class="v dept">{{item.deptText}}</text></view>
+    <view class="row"><text class="k">派单号</text><text class="v">{{item.task_no}}</text></view>
+    <view class="row"><text class="k">服务项目</text><text class="v strong">{{item.items || item.service_type}}</text></view>
+    <view class="row"><text class="k">约定时间</text><text class="v">{{item.planText}}</text></view>
+    <view class="row" wx:if="{{item.elder_addr}}" bindtap="openMap" data-addr="{{item.elder_addr}}" data-lat="{{item.elder_lat || item.lat}}" data-lng="{{item.elder_lng || item.lng}}">
+      <text class="k">地址</text><text class="v addr">{{item.elder_addr}} <text class="map">{{(item.elder_lat || item.lat) && (item.elder_lng || item.lng) ? '导航' : '复制地址'}} ›</text></text>
+    </view>
+    <view class="row" wx:if="{{item.remark}}"><text class="k">备注</text><text class="v">{{item.remark}}</text></view>
+    <view class="row" wx:if="{{item.checkinText}}"><text class="k">签到</text><text class="v">{{item.checkinText}}</text></view>
+
+    <view class="acts" wx:if="{{!batchMode}}">
+      <button class="btn ghost" wx:if="{{item.elder_phone}}" bindtap="callElder" data-phone="{{item.elder_phone}}">打电话</button>
+      <button class="btn primary" wx:if="{{item.canCheckIn}}" bindtap="onCheckIn" data-id="{{item.id}}">到店打卡（定位+拍照）</button>
+      <button class="btn warn" wx:if="{{item.canCheckOut}}" bindtap="onCheckOut" data-id="{{item.id}}">结束服务 · 签退</button>
+    </view>
+  </view>
+
+  <!-- 批量签到底部操作条 -->
+  <view class="batch-footer" wx:if="{{batchMode}}">
+    <view class="batch-count">已选 <text class="num">{{batchCount}}</text> 位老人</view>
+    <view class="batch-actions">
+      <view class="batch-btn ghost" bindtap="batchSelectAll">{{batchAllChecked ? '取消全选' : '全选'}}</view>
+      <view class="batch-btn primary {{batchCount === 0 || batchSubmitting ? 'disabled' : ''}}" bindtap="onBatchCheckIn">
+        {{batchSubmitting ? '签到中…' : '批量签到'}}
+      </view>
+    </view>
+  </view>
+
+  <view class="foot-tip" wx:if="{{list.length && !batchMode}}">共 {{list.length}} 单 · 下拉可刷新</view>
+
+  <!-- 服务项目勾选弹层（签退前必选，2026-11-27 国标合规） -->
+  <service-items-picker show="{{showItemsPanel}}" bind:confirm="onItemsConfirm" bind:cancel="onItemsCancel" />
+</view>

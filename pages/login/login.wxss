@@ -3,7 +3,7 @@
 /* 页面容器 - 暖橙渐变背景 */
 .login-page {
   min-height: 100vh;
-  background: linear-gradient(180deg, #fff5e6 0%, #fff8f0 40%, #fafbfc 100%);
+  background: var(--color-bg);
   position: relative;
   padding-bottom: calc(env(safe-area-inset-bottom) + 60rpx);
   overflow: hidden;
@@ -23,7 +23,7 @@
 .bg-circle {
   position: absolute;
   border-radius: 50%;
-  background: linear-gradient(135deg, #ffb347, #ff9500);
+  background: var(--brand);
   opacity: 0.1;
 }
 
@@ -51,10 +51,11 @@
 }
 
 /* ===== 顶部导航栏 ===== */
+/* 2026-11-11：整体画面上移（88→48rpx），给登录卡片和协议勾选留首屏空间 */
 .login-topbar {
   position: relative;
   z-index: 10;
-  padding: 88rpx 40rpx 0;
+  padding: 48rpx 40rpx 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -74,7 +75,7 @@
 
 .back-icon {
   font-size: 56rpx;
-  color: #ff9500;
+  color: var(--brand);
   font-weight: 700;
   line-height: 1;
   margin-top: -8rpx;
@@ -97,35 +98,36 @@
 }
 
 /* ===== 头部 logo ===== */
+/* 2026-11-11：头部压缩（40/60→16/24，logo 140→100），协议勾选才能进首屏 */
 .login-header {
   position: relative;
   z-index: 1;
-  padding: 40rpx 0 60rpx;
+  padding: 16rpx 0 24rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
 .logo-wrap {
-  margin-bottom: 20rpx;
+  margin-bottom: 14rpx;
 }
 
 .app-logo-big {
-  width: 140rpx;
-  height: 140rpx;
-  background: linear-gradient(135deg, #ffb347 0%, #ff9500 100%);
-  border-radius: 36rpx;
+  width: 100rpx;
+  height: 100rpx;
+  background: var(--brand);
+  border-radius: 28rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
-  font-size: 80rpx;
+  font-size: 60rpx;
   font-weight: 900;
   box-shadow: 0 16rpx 40rpx rgba(255, 149, 0, 0.3);
 }
 
 .app-name {
-  font-size: 52rpx;
+  font-size: 44rpx;
   font-weight: 900;
   color: #2d3748;
   margin-bottom: 12rpx;
@@ -139,15 +141,15 @@
   letter-spacing: 2rpx;
 }
 
-/* ===== 登录卡片 ===== */
+/* ===== 登录卡片（品牌统一 v3.0：去掉底部 180rpx 大空洞，内容自适应） ===== */
 .login-card {
   position: relative;
   z-index: 1;
   margin: 0 40rpx;
   background: #ffffff;
-  border-radius: 32rpx;
-  padding: 16rpx 40rpx 40rpx;
-  box-shadow: 0 16rpx 48rpx rgba(255, 149, 0, 0.12);
+  border-radius: 24rpx;
+  padding: 16rpx 40rpx 48rpx;
+  box-shadow: var(--shadow-lg);
 }
 
 /* Tab 切换 */
@@ -177,7 +179,7 @@
 }
 
 .tab-item.active {
-  background: linear-gradient(135deg, #ffb347 0%, #ff9500 100%);
+  background: var(--brand);
   color: #ffffff;
   font-weight: 800;
   box-shadow: 0 4rpx 12rpx rgba(255, 149, 0, 0.3);
@@ -235,6 +237,36 @@
   font-weight: 800;
 }
 
+/* 微信一键获取手机号（可选，次级按钮） */
+.btn-wx-phone {
+  width: 100%;
+  background: rgba(7, 193, 96, 0.10);
+  color: #04a350;
+  border-radius: 24rpx;
+  padding: 22rpx 0;
+  font-size: 28rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid rgba(7, 193, 96, 0.35);
+  margin-bottom: 20rpx;
+}
+
+.btn-wx-phone::after {
+  border: none;
+}
+
+/* 微信一键登录下方的说明小字 */
+.wx-tip {
+  display: block;
+  font-size: 24rpx;
+  color: #8a725f;
+  text-align: center;
+  line-height: 1.5;
+  margin: 0 0 24rpx;
+}
+
 /* 分割线 */
 .login-divider {
   display: flex;
@@ -257,7 +289,7 @@
 
 /* 表单卡片 */
 .form-card {
-  background: #fafbfc;
+  background: var(--color-bg);
   border-radius: 20rpx;
   padding: 8rpx 24rpx;
   margin-bottom: 32rpx;
@@ -304,7 +336,7 @@
 /* 主登录按钮 */
 .btn-primary {
   width: 100%;
-  background: linear-gradient(135deg, #ffb347 0%, #ff9500 100%);
+  background: var(--brand);
   color: #ffffff;
   border-radius: 24rpx;
   padding: 28rpx 0;
@@ -385,7 +417,7 @@
 }
 
 .btn-bind-wx {
-  background: #ff9500;
+  background: var(--brand);
   color: #ffffff;
   font-size: 22rpx;
   padding: 8rpx 20rpx;
@@ -399,12 +431,12 @@
   border: none;
 }
 
-/* 错误提示 */
+/* 错误提示（2026-11-11：移入卡片内；现置于底部固定条，点登录被拦时紧随勾选框提示） */
 .error-msg {
   background: #fff2f0;
   border-radius: 16rpx;
-  padding: 20rpx 24rpx;
-  margin: 24rpx 40rpx 0;
+  padding: 16rpx 24rpx;
+  margin: 0 0 14rpx;
   text-align: center;
   border: 2rpx solid #ffccc7;
 }
@@ -415,13 +447,23 @@
   font-weight: 600;
 }
 
-/* 协议提示 */
+/* ===== 底部固定条：协议勾选 + 错误提示，开屏即见、所有端口通用 ===== */
+.login-footer {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 50;
+  background: #ffffff;
+  padding: 14rpx 40rpx calc(18rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -4rpx 16rpx rgba(0,0,0,.06);
+  border-top: 1rpx solid #f0e6da;
+}
+
+/* 协议提示（固定在底部条内） */
 .agreement-tip {
   display: flex;
   align-items: flex-start;
   justify-content: flex-start;
   flex-wrap: nowrap;
-  padding: 40rpx 40rpx 0;
   gap: 12rpx;
 }
 
@@ -440,8 +482,8 @@
 }
 
 .agree-checkbox.checked {
-  background: #ff9500;
-  border-color: #ff9500;
+  background: var(--brand);
+  border-color: var(--brand);
 }
 
 .agree-check-mark {
@@ -464,7 +506,7 @@
 
 .agreement-link {
   font-size: 22rpx;
-  color: #ff9500;
+  color: var(--brand);
   font-weight: 700;
 }
 
@@ -479,6 +521,16 @@
   padding: 20px 0 24px;
 }
 
+/* 2026-11-11：emoji 换 SVG 图标（渐变圆角方块 + 柔和投影） */
+.guardian-icon-img {
+  width: 116rpx;
+  height: 116rpx;
+  margin-bottom: 14rpx;
+  border-radius: 28rpx;
+  box-shadow: 0 8rpx 24rpx rgba(255, 149, 0, 0.18);
+}
+
+/* 兼容旧结构（个别页面仍用文字图标） */
 .guardian-icon {
   font-size: 56px;
   margin-bottom: 12px;
@@ -492,8 +544,8 @@
 }
 
 .guardian-desc {
-  font-size: 13px;
-  color: #999;
+  font-size: 14px;
+  color: var(--color-text-secondary);
   line-height: 1.6;
   padding: 0 10px;
 }
@@ -502,11 +554,11 @@
   text-align: center;
   padding: 20px 0 8px;
   font-size: 14px;
-  color: #999;
+  color: var(--color-text-secondary);
 }
 
 .tip-link {
-  color: #ff9500;
+  color: var(--brand);
   font-weight: 600;
 }
 
@@ -529,7 +581,7 @@
 }
 .switch-link {
   font-size: 28rpx;
-  color: #ff9500;
+  color: var(--brand);
   font-weight: 600;
   margin-left: 8rpx;
   padding: 8rpx 4rpx;
@@ -591,4 +643,76 @@
 .ph-big {
   font-size: 34rpx;
   color: #b8b8b8;
+}
+
+/* ===== 关爱端注册·门店选择器（2026-11-20 补）=====
+   门店项是纵向布局：标题在上、选择框在下，避免横向挤压导致字挤在一起 */
+.store-item-col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12rpx;
+}
+/* 2026-11-29 附近门店自动推荐提示 */
+.nearby-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8rpx;
+  padding: 14rpx 18rpx;
+  background: #FFF6F0;
+  border: 1rpx solid #FFDCC8;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: #C2511B;
+}
+.nearby-tip-icon {
+  font-size: 26rpx;
+  flex-shrink: 0;
+}
+.store-picker-wrap {
+  width: 100%;
+}
+.picker-display {
+  height: 84rpx;
+  border: 1rpx solid #e8e8e8;
+  border-radius: 12rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  color: #2d3748;
+  background: #fafafa;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+.picker-placeholder {
+  color: #b8b8b8;
+}
+.picker-arrow {
+  color: #ccc;
+  font-size: 20px;
+}
+
+/* 2026-11-29 老用户补绑门店弹窗 */
+.bind-store-mask {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,.5); z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+}
+.bind-store-dialog {
+  width: 620rpx; background: #fff; border-radius: 24rpx; padding: 40rpx 36rpx;
+  box-shadow: 0 8rpx 40rpx rgba(0,0,0,.15);
+}
+.bind-store-title { font-size: 36rpx; font-weight: 700; color: #2d3748; margin-bottom: 16rpx; }
+.bind-store-desc { font-size: 26rpx; color: #718096; line-height: 1.6; margin-bottom: 28rpx; }
+.bind-store-picker {
+  height: 84rpx; border: 1rpx solid #e8e8e8; border-radius: 12rpx;
+  padding: 0 24rpx; font-size: 28rpx; color: #2d3748; background: #fafafa;
+  display: flex; align-items: center; justify-content: space-between; box-sizing: border-box;
+  margin-bottom: 32rpx;
+}
+.bind-store-btn {
+  width: 100%; height: 88rpx; line-height: 88rpx; background: #FF7A45; color: #fff;
+  font-size: 32rpx; font-weight: 700; border-radius: 44rpx; border: none;
 }

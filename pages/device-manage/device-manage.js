@@ -1,5 +1,6 @@
 // pages/device-manage/device-manage.js
 const api = require('../../utils/api');
+const identity = require('../../utils/identity');
 const { SERVICE_PHONE } = require('../../utils/constants');
 
 Page({
@@ -82,7 +83,7 @@ Page({
   },
 
   goBack() {
-    wx.navigateBack({ delta: 1, fail: () => wx.switchTab({ url: '/pages/home/home' }) });
+    wx.navigateBack({ delta: 1, fail: () => identity.safeBack(1) });
   },
 
   // ===== 添加新设备：由门店办理，可一键拨客服（不再弹「开发中」）=====

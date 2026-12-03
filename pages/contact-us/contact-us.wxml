@@ -20,7 +20,7 @@
           <view class="contact-label">客服电话</view>
           <view class="contact-value">{{phone}}</view>
         </view>
-        <view class="contact-arrow" bindtap="onCopyPhone">📋</view>
+        <view class="contact-arrow" catchtap="onCopyPhone">📋</view>
       </view>
 
       <!-- 微信号 -->
@@ -30,7 +30,7 @@
           <view class="contact-label">微信号</view>
           <view class="contact-value">{{wechatId}}</view>
         </view>
-        <view class="contact-arrow" bindtap="onCopyWechat">📋</view>
+        <view class="contact-arrow" catchtap="onCopyWechat">📋</view>
       </view>
 
       <!-- 门店地址 -->
@@ -40,7 +40,7 @@
           <view class="contact-label">门店地址</view>
           <view class="contact-value">{{address}}</view>
         </view>
-        <view class="contact-arrow" bindtap="onCopyAddress">📋</view>
+        <view class="contact-arrow" catchtap="onCopyAddress">📋</view>
       </view>
 
       <!-- 营业时间 -->

@@ -1,11 +1,11 @@
 /* 导航栏样式 */
 .nav-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 
 .nav-content {
@@ -101,7 +101,7 @@
 
 .scan-tip {
   font-size: 24rpx;
-  color: #999;
+  color: var(--color-text-secondary);
 }
 
 /* 手动输入 */
@@ -130,7 +130,7 @@
 .divider-text {
   padding: 0 20rpx;
   font-size: 24rpx;
-  color: #999;
+  color: var(--color-text-secondary);
 }
 
 .input-wrap {
@@ -163,7 +163,7 @@
 
 .verify-btn[disabled] {
   background: #d9d9d9;
-  color: #999;
+  color: var(--color-text-secondary);
 }
 
 /* 核销结果 */
@@ -216,7 +216,7 @@
 
 .detail-label {
   font-size: 26rpx;
-  color: #999;
+  color: var(--color-text-secondary);
 }
 
 .detail-value {
@@ -276,7 +276,7 @@
 
 .recent-time {
   font-size: 22rpx;
-  color: #999;
+  color: var(--color-text-secondary);
 }
 
 .recent-points {
@@ -288,6 +288,6 @@
 .empty {
   text-align: center;
   padding: 40rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   font-size: 26rpx;
 }

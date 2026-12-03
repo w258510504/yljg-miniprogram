@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "商家门店地图",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "light",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

@@ -1,11 +1,11 @@
 /* 导航栏样式 */
 .nav-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 
 .nav-content {
@@ -53,8 +53,8 @@
   align-items: center;
 }
 .item-amount { font-size: 36rpx; color: #333; font-weight: 600; }
-.item-time { font-size: 24rpx; color: #999; margin-top: 8rpx; }
-.item-method { font-size: 22rpx; color: #722ED1; margin-top: 8rpx; background: #f3eaff; display: inline-block; padding: 2rpx 14rpx; border-radius: 16rpx; }
+.item-time { font-size: 24rpx; color: var(--color-text-secondary); margin-top: 8rpx; }
+.item-method { font-size: 22rpx; color: var(--brand); margin-top: 8rpx; background: var(--brand-light); display: inline-block; padding: 2rpx 14rpx; border-radius: 16rpx; }
 .item-status {
   padding: 8rpx 20rpx;
   border-radius: 20rpx;
@@ -66,4 +66,7 @@
 
 .empty { text-align: center; padding: 100rpx 0; }
 .empty-icon { font-size: 80rpx; opacity: 0.5; }
-.empty-text { font-size: 28rpx; color: #999; margin-top: 16rpx; }
+.empty-text { font-size: 28rpx; color: var(--color-text-secondary); margin-top: 16rpx; }
+
+/* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
+.container { background: #f5f9fd; }

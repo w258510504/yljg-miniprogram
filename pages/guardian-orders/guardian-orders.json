@@ -2,6 +2,7 @@
   "navigationBarTitleText": "我的工单",
   "navigationStyle": "custom",
   "usingComponents": {
-    "page-nav": "/components/page-nav/page-nav"
+    "page-nav": "/components/page-nav/page-nav",
+    "service-items-picker": "/components/service-items-picker/service-items-picker"
   }
 }

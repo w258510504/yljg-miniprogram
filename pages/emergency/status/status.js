@@ -45,12 +45,33 @@ Page({
     if (this._loading) return;
     this._loading = true;
     try {
-      // 获取求助详情
-      const res = await api.getEmergencyList(0);
+      // 获取求助详情（不按 status 过滤，否则工单状态变更后读取不到、进度卡死，P5）
+      const res = await api.getEmergencyList();
       const alert = res.list && res.list.find((a) => a.id == alertId);
       if (alert) {
+        const app = getApp();
+        const me = (app && app.globalData && app.globalData.userInfo) || {};
+        const hasGeo = Number(alert.lat) || Number(alert.lng);
         this.setData({
           alert,
+          // 求助者本人头像 + 位置：触发警报后手机屏首要显示
+          selfProfile: {
+            name: alert.user_name || me.nickName || '我',
+            avatar: alert.user_avatar || me.avatarUrl || '',
+            address: alert.address || '位置获取中…',
+            lat: Number(alert.lat) || 0,
+            lng: Number(alert.lng) || 0,
+            hasGeo: !!hasGeo,
+          },
+          selfMarkers: hasGeo ? [{
+            id: 1,
+            latitude: Number(alert.lat),
+            longitude: Number(alert.lng),
+            iconPath: '/images/icons/m_sos.png',
+            width: 32,
+            height: 32,
+            callout: { content: '我在这里', color: '#fff', bgColor: '#e64340', padding: 6, borderRadius: 4, display: 'ALWAYS' },
+          }] : [],
           status: this.getStatusFromCode(alert.status),
           statusText: this.getStatusText(alert.status),
         });

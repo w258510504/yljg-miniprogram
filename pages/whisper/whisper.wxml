@@ -1,0 +1,171 @@
+<!-- pages/whisper/whisper.wxml · 悄悄话 AI 陪伴（语音优先 · 适老化大字暖色）
+     录音 → 方言识别 → 共情回复 → 亲切音色朗读；均可逐级降级到文字 -->
+<view class="page">
+
+  <!-- 顶部：返回 + 陪伴助手 + 计时 + 设置 -->
+  <view class="topbar">
+    <view class="back-btn" bindtap="goBack" hover-class="back-btn-hover">
+      <text class="back-arrow">‹</text><text class="back-text">返回</text>
+    </view>
+    <view class="buddy">
+      <view class="buddy-avatar">暖</view>
+      <view class="buddy-info">
+        <view class="buddy-name">小暖陪你聊</view>
+        <view class="buddy-sub">想到什么就说什么，我认真听</view>
+      </view>
+    </view>
+    <view class="top-right">
+      <view class="timer {{remain <= 30 ? 'urgent' : ''}}">
+        <view class="timer-num">{{started ? remainText : '3:00'}}</view>
+        <view class="timer-label">{{expired ? '时间到' : (started ? '剩余时间' : '开口后计时')}}</view>
+      </view>
+      <view class="set-btn" bindtap="openSettings">⚙</view>
+    </view>
+  </view>
+
+  <!-- 今日用量 + 心情记录入口（2026-11-18 每日次数护栏） -->
+  <view class="usage-bar">
+    <text class="usage-text {{dailyLimited ? 'limited' : ''}}">{{dailyLimited ? '今天聊得有点多，先歇歇脚' : '今天还能聊 ' + dailyRemaining + ' 轮'}}</text>
+    <text class="usage-link" bindtap="goMood">我的心情记录 ›</text>
+  </view>
+
+  <!-- 对话区 -->
+  <scroll-view class="chat" scroll-y scroll-into-view="{{scrollTo}}" enhanced show-scrollbar="{{false}}">
+    <view class="chat-inner">
+      <view class="welcome" wx:if="{{messages.length === 0}}">
+        <view class="welcome-emoji">🌼</view>
+        <view class="welcome-t">你好呀，我是小暖</view>
+        <view class="welcome-guide">有什么心事，都可以跟我聊聊</view>
+        <view class="welcome-guide">不开心的事，说出来也会轻松些</view>
+
+        <!-- 屏幕中央大按钮：碰一下小暖打招呼(语音播报)，按住就能说话 -->
+        <view class="hero-mic-wrap">
+          <view class="hero-halo"></view>
+          <view class="hero-mic {{heroActive ? 'active' : ''}} {{expired ? 'disabled' : ''}}"
+                bindtouchstart="onHeroTouchStart" bindtouchend="onHeroTouchEnd" bindtouchcancel="onHeroTouchCancel">
+            <view class="hero-mic-icon">🎤</view>
+            <view class="hero-mic-text">{{recording ? '松手告诉我' : '说句悄悄话'}}</view>
+          </view>
+        </view>
+
+        <view class="welcome-tip">碰一下小暖会跟你打招呼 · 按住就能说话</view>
+        <view class="welcome-tip2">不说话不计时 · 也可以打字，下面输入框一样方便</view>
+      </view>
+
+      <view wx:for="{{messages}}" wx:key="id" id="msg-{{item.id}}" class="msg-row {{item.role === 'user' ? 'mine' : ''}}">
+        <view class="msg-avatar" wx:if="{{item.role !== 'user'}}">暖</view>
+        <view class="bubble-wrap">
+          <view class="bubble {{item.role === 'user' ? 'bubble-mine' : 'bubble-ai'}}">{{item.content}}</view>
+          <view class="replay" wx:if="{{item.role !== 'user' && item.content}}" bindtap="playMsg" data-content="{{item.content}}">🔊 再听一遍</view>
+        </view>
+        <view class="msg-avatar mine-avatar" wx:if="{{item.role === 'user'}}">我</view>
+      </view>
+
+      <view class="typing" wx:if="{{sending}}">
+        <view class="msg-avatar">暖</view>
+        <view class="bubble bubble-ai dots"><text class="dot">·</text><text class="dot">·</text><text class="dot">·</text></view>
+      </view>
+
+      <view class="human-tip" wx:if="{{showHumanTip}}">
+        <text>如果心里难受，随时找子女、社区，或拨打 12345 聊聊，有人会认真听你说。</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 录音状态提示 -->
+  <view class="recording-bar" wx:if="{{recording}}">
+    <view class="rec-wave">● ● ●</view>
+    <text>正在听…松手就发给我</text>
+  </view>
+
+  <!-- 输入区：开聊后录音按钮回到这里 + 文字备选（未开聊时主按钮在屏幕中央） -->
+  <view class="inputbar">
+    <view class="mic-btn {{recording ? 'recording' : ''}} {{expired || sending ? 'disabled' : ''}}"
+          wx:if="{{messages.length > 0}}"
+          bindtouchstart="onRecordStart" bindtouchend="onRecordEnd" bindtouchcancel="onRecordCancel">
+      <view class="mic-icon">🎤</view>
+      <view class="mic-text">{{recording ? '松手' : '按住说话'}}</view>
+    </view>
+    <view class="input-col">
+      <input class="input" value="{{draft}}" focus="{{inputFocus}}" bindinput="onInput" bindconfirm="send" bindblur="onInputBlur"
+             placeholder="在这里打字，跟小暖说…" confirm-type="send" disabled="{{expired || sending}}" maxlength="200"/>
+      <view class="send-btn {{expired || sending || !draft ? 'disabled' : ''}}" bindtap="send">发送</view>
+    </view>
+  </view>
+
+  <!-- 设置弹窗：方言 / 音色 / 留痕 -->
+  <view class="mask" wx:if="{{showSettings}}" bindtap="closeSettings">
+    <view class="set-card" catchtap="noop">
+      <view class="set-title">聊天的设置</view>
+
+      <view class="set-group">
+        <view class="set-label">我说的话（方言）</view>
+        <view class="chip-row">
+          <view wx:for="{{dialects}}" wx:key="key" class="chip {{dialect === item.key ? 'sel' : ''}}"
+                bindtap="pickDialect" data-key="{{item.key}}">{{item.label}}</view>
+        </view>
+        <view class="set-hint">选一次就记住，河南话/安徽话识别更准</view>
+      </view>
+
+      <view class="set-group">
+        <view class="set-label">小暖的声音</view>
+        <view class="chip-row">
+          <view wx:for="{{voices}}" wx:key="key" class="chip {{voice === item.key ? 'sel' : ''}}"
+                bindtap="pickVoice" data-key="{{item.key}}">{{item.label}}</view>
+        </view>
+        <view class="set-hint">挑一个听着顺耳的</view>
+      </view>
+
+      <view class="set-group row-line">
+        <view style="flex:1;padding-right:16rpx;">
+          <view class="set-label">不留聊天细节</view>
+          <view class="set-hint">打开后只记心情标签，不留聊天内容。隐私信息一律隐去，仅总部能看到；若说到轻生等消极话，仍会提醒总部来关心你。</view>
+        </view>
+        <switch checked="{{!keepRecord}}" bindchange="toggleKeep" color="#FF7A45"/>
+      </view>
+
+      <view class="set-group row-line">
+        <view>
+          <view class="set-label">自动读出回复</view>
+          <view class="set-hint">小暖说完自动念给你听</view>
+        </view>
+        <switch checked="{{autoSpeak}}" bindchange="toggleAuto" color="#FF7A45"/>
+      </view>
+
+      <view class="set-voice-state">
+        <view>语音识别：{{asrCloud ? '方言模式' : (pluginReady ? '畅听模式' : '文字模式')}}</view>
+        <view>声音朗读：{{ttsCloud ? '亲切音色' : (pluginReady ? '畅听朗读' : '仅文字')}}</view>
+      </view>
+
+      <view class="set-done" bindtap="saveSettings">保存，重新聊</view>
+      <view class="set-cancel" bindtap="closeSettings">先不改</view>
+    </view>
+  </view>
+
+  <!-- 超时续时弹窗 -->
+  <view class="mask" wx:if="{{showTopup}}" bindtap="closeTopup">
+    <view class="topup-card" catchtap="noop">
+      <view class="topup-emoji">☕</view>
+      <view class="topup-title">还想接着聊？</view>
+      <view class="topup-sub">咱们刚才聊得正好，续一会儿吧</view>
+      <view class="topup-plans">
+        <view class="plan {{selectedPlan === 1 ? 'sel' : ''}}" bindtap="pickPlan" data-plan="1">
+          <view class="plan-price">1<text class="plan-unit">元</text></view>
+          <view class="plan-time">再聊 3 分钟</view>
+          <view class="plan-check" wx:if="{{selectedPlan === 1}}">✓</view>
+        </view>
+        <view class="plan {{selectedPlan === 2 ? 'sel' : ''}}" bindtap="pickPlan" data-plan="2">
+          <view class="plan-price">2<text class="plan-unit">元</text></view>
+          <view class="plan-time">再聊 6 分钟</view>
+          <view class="plan-check" wx:if="{{selectedPlan === 2}}">✓</view>
+        </view>
+      </view>
+      <view class="topup-note">付费后时间自动加上，不用重新聊</view>
+      <view class="topup-btns">
+        <view class="topup-cancel" bindtap="closeTopup">先不聊了</view>
+        <view class="topup-pay" bindtap="doTopup">{{paying ? '支付中…' : '付款续时'}}</view>
+      </view>
+    </view>
+  </view>
+
+</view>

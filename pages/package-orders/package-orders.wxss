@@ -11,7 +11,7 @@ page { background: #f4f7fc; }
 .status.pending { background: #fff1e0; color: #e08a00; }
 .status.accepted { background: #e8f0ff; color: #2f6fed; }
 .status.done { background: #e8f8ef; color: #07c160; }
-.status.muted { background: #f2f2f2; color: #999; }
+.status.muted { background: #f2f2f2; color: var(--color-text-secondary); }
 .order-name { font-size: 30rpx; font-weight: 600; color: #2d3748; margin: 16rpx 0 12rpx; }
 .order-row { font-size: 23rpx; color: #7a8798; line-height: 1.8; }
 .order-bottom {
@@ -29,3 +29,6 @@ page { background: #f4f7fc; }
   color: #fff; background: #ff9500; border-radius: 40rpx;
 }
 .fine { font-size: 21rpx; color: #98a4b4; line-height: 1.8; margin: 20rpx 6rpx; }
+
+/* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
+page { background: #f5f9fd; }

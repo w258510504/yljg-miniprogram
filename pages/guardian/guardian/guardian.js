@@ -1,7 +1,11 @@
 // pages/guardian/guardian/guardian.js - 银龄守护 v3.0
 const api = require('../../../utils/api');
+const identity = require('../../../utils/identity');
 
 Page({
+  // 空函数：弹窗面板阻止点击冒泡到遮罩层（2026-11-28 修复弹窗误触关闭）
+  noop() {},
+
   data: {
     curCat: 'companion',
     loading: false,
@@ -100,6 +104,7 @@ Page({
 
     curServices: [],
     curCategory: {},
+    contractPendingCount: 0,
   },
 
   onLoad(options) {
@@ -110,6 +115,25 @@ Page({
     this.loadPatients();
     this.loadHospitals();
     this.switchCat({ currentTarget: { dataset: { key: cat } } });
+  },
+
+  onShow() {
+    this.loadContractCount();
+  },
+
+  // 待签署合同数量（家属端电子合同入口）
+  async loadContractCount() {
+    try {
+      // api.request 已解包，返回体就是 { pending, signed, others }
+      const res = await api.getMyContracts();
+      if (res && Array.isArray(res.pending)) {
+        this.setData({ contractPendingCount: res.pending.length });
+      }
+    } catch (e) { /* 静默 */ }
+  },
+
+  goContracts() {
+    wx.navigateTo({ url: '/pages/contracts/contracts' });
   },
 
   // 日期格式化 yyyy-MM-dd
@@ -351,6 +375,6 @@ Page({
   },
 
   goBack() {
-    wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/home/home' }) });
+    wx.navigateBack({ fail: () => identity.safeBack(1) });
   },
 });

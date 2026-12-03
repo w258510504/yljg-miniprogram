@@ -107,6 +107,53 @@ page {
 }
 .pkg-tag.green { color: #2f7d5d; background: #e6f4ec; }
 
+/* 国补标签：红底白字，醒目 */
+.pkg-subsidy-tag {
+  display: inline-block; margin-top: 12rpx;
+  font-size: 24rpx; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, #ff5a4d, #e23b2e);
+  padding: 8rpx 20rpx; border-radius: 24rpx;
+  box-shadow: 0 4rpx 12rpx rgba(226, 59, 46, 0.28);
+}
+
+/* 服务矩阵（599 全能照护卡）：主动 / 被动 分组 */
+.pkg-matrix { margin-top: 6rpx; }
+.pkg-matrix-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  background: linear-gradient(135deg, #fff3df, #ffe6c2);
+  border-radius: 14rpx; padding: 16rpx 20rpx; margin-bottom: 14rpx;
+}
+.pkg-matrix-title { font-size: 30rpx; font-weight: 800; color: #b3402f; }
+.pkg-matrix-total { font-size: 22rpx; color: #a05a12; font-weight: 600; }
+.pkg-matrix-group { margin-bottom: 16rpx; }
+.pkg-matrix-glabel {
+  display: flex; align-items: center; gap: 12rpx; margin-bottom: 10rpx;
+}
+.pkg-matrix-gname {
+  font-size: 26rpx; font-weight: 700; color: #2d3748;
+  padding-left: 16rpx; position: relative;
+}
+.pkg-matrix-gname::before {
+  content: ''; position: absolute; left: 0; top: 4rpx; bottom: 4rpx;
+  width: 8rpx; border-radius: 4rpx; background: #ff9500;
+}
+.pkg-matrix-glabel.passive .pkg-matrix-gname::before { background: var(--brand); }
+.pkg-matrix-gcount {
+  font-size: 21rpx; color: #fff; background: #ff9500;
+  padding: 2rpx 14rpx; border-radius: 18rpx;
+}
+.pkg-matrix-glabel.passive .pkg-matrix-gcount { background: var(--brand); }
+.pkg-matrix-tags { display: flex; flex-wrap: wrap; gap: 8rpx; }
+.pkg-matrix-tag {
+  font-size: 20rpx; color: #6b5a44; background: #f6efe3;
+  border: 1rpx solid #ece0cc; padding: 4rpx 14rpx; border-radius: 16rpx;
+}
+.pkg-matrix-more { font-size: 20rpx; color: #a05a12; padding: 4rpx 6rpx; }
+.pkg-matrix-expand { margin-top: 8rpx; padding-top: 10rpx; border-top: 1rpx dashed #ecdfc8; }
+.pkg-matrix-expand-title {
+  font-size: 24rpx; font-weight: 700; color: #b3402f; margin-bottom: 6rpx;
+}
+
 .pkg-items { padding: 4rpx 0; }
 .pkg-item { display: flex; align-items: flex-start; font-size: 25rpx; color: #3d4a5c; line-height: 1.8; }
 .pkg-check { color: #2f7d5d; font-weight: 700; margin-right: 12rpx; }
@@ -187,7 +234,8 @@ page {
 
 /* 门店选择浮层 */
 .picker-mask {
-  position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 90;
+  /* 2026-11-15：提到 1000 盖住 page-nav(999)，避免浮层打开时误触导航栏跳走 */
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 1000;
   background: rgba(20,30,50,.45); display: flex; align-items: flex-end;
 }
 .picker-panel {

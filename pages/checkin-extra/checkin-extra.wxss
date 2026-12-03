@@ -1,0 +1,34 @@
+/* 打卡管理 · 员工端手机页 */
+.page { min-height: 100vh; background: #f4f7fb; padding: 20rpx 22rpx 60rpx; box-sizing: border-box; }
+
+.tabs { display: flex; background: #fff; border-radius: 18rpx; padding: 8rpx; box-shadow: 0 4rpx 18rpx rgba(21, 93, 168, .08); margin-bottom: 18rpx; }
+.tab { flex: 1; text-align: center; padding: 20rpx 0; font-size: 32rpx; color: #5b6d80; border-radius: 14rpx; font-weight: 600; }
+.tab.on { background: #155da8; color: #fff; box-shadow: 0 6rpx 16rpx rgba(21, 93, 168, .25); }
+
+.tip { background: #fff7ed; border-left: 8rpx solid #ff7a45; color: #7a4a22; font-size: 28rpx; line-height: 1.7; padding: 20rpx 22rpx; border-radius: 12rpx; margin-bottom: 18rpx; }
+
+.form { background: #fff; border-radius: 18rpx; padding: 24rpx; box-shadow: 0 4rpx 18rpx rgba(21, 93, 168, .08); }
+.field { margin-bottom: 26rpx; }
+.label { font-size: 30rpx; color: #1d3550; font-weight: 600; margin-bottom: 12rpx; }
+.req { color: #e14b3b; }
+.input, .picker, .textarea { width: 100%; box-sizing: border-box; background: #fff; border: 2rpx solid #d7e0ea; border-radius: 12rpx; padding: 18rpx 20rpx; font-size: 30rpx; color: #1d3550; }
+.picker { color: #155da8; }
+.textarea { min-height: 130rpx; }
+.row { display: flex; gap: 16rpx; }
+.half { flex: 1; }
+.input + .input, .picker + .input { margin-top: 14rpx; }
+
+.submit { width: 100%; height: 92rpx; line-height: 92rpx; background: linear-gradient(135deg, #ff9a56, #e4621c); color: #fff; font-size: 34rpx; font-weight: 700; border-radius: 16rpx; border: none; box-shadow: 0 10rpx 22rpx rgba(228, 98, 28, .3); margin-top: 10rpx; }
+
+.list-wrap { background: #fff; border-radius: 18rpx; padding: 22rpx; box-shadow: 0 4rpx 18rpx rgba(21, 93, 168, .08); }
+.filters .input, .filters .picker { margin-bottom: 14rpx; }
+.query { width: 100%; height: 80rpx; line-height: 80rpx; background: #155da8; color: #fff; font-size: 32rpx; border-radius: 12rpx; margin-top: 4rpx; }
+.count { font-size: 28rpx; color: #7b8b9c; margin: 22rpx 0 12rpx; }
+.empty { text-align: center; color: #8b99a8; font-size: 30rpx; padding: 50rpx 0; }
+
+.rec { border: 2rpx solid #e8eef5; border-radius: 14rpx; padding: 20rpx; margin-bottom: 16rpx; background: #fbfdff; }
+.rec-head { display: flex; align-items: center; gap: 18rpx; margin-bottom: 10rpx; }
+.rec-time { font-size: 30rpx; color: #155da8; font-weight: 700; }
+.rec-name { font-size: 32rpx; color: #1d3550; font-weight: 700; }
+.rec-line { font-size: 28rpx; color: #5b6d80; line-height: 1.7; }
+.rec-note { margin-top: 10rpx; font-size: 28rpx; color: #c0392b; background: #fff3f1; border-radius: 10rpx; padding: 12rpx; line-height: 1.6; }

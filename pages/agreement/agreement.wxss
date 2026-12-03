@@ -1,11 +1,11 @@
 /* 导航栏样式 */
 .nav-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-gradient-brand);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1200;
 }
 
 .nav-content {
@@ -43,10 +43,24 @@
 
 /* pages/agreement/agreement.wxss */
 page { background: #fdf8f4; }
-.agreement-page { padding: 32rpx; padding-bottom: 60rpx; }
+.agreement-page { padding: 32rpx; padding-top: 60rpx; padding-bottom: 80rpx; }
 .section { margin-bottom: 32rpx; }
 .title { display: block; font-size: 36rpx; font-weight: bold; color: #333; margin-bottom: 12rpx; }
-.update-date { display: block; font-size: 24rpx; color: #999; margin-bottom: 16rpx; }
+.update-date { display: block; font-size: 24rpx; color: var(--color-text-secondary); margin-bottom: 16rpx; }
 .subtitle { display: block; font-size: 30rpx; font-weight: bold; color: #5c3a21; margin-bottom: 12rpx; margin-top: 8rpx; }
 .content { display: block; font-size: 28rpx; color: #666; line-height: 1.8; }
 .content.para { margin-bottom: 22rpx; }
+/* 声明页底部常驻大按钮：不用去找左上角返回箭头 */
+.sos-back-btn {
+  margin: 40rpx 0 20rpx;
+  padding: 28rpx 0;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #ffffff;
+  background: #c0392b;
+  border-radius: 16rpx;
+}
+
+/* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
+page { background: #f4f9fe; }
