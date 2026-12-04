@@ -406,3 +406,12 @@ page {
 
 /* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
 page { background: #f5f9fd; }
+
+/* 2026-12-04 家属端报平安口号：和长者端/分享文案统一 */
+.card-slogan {
+  margin: -6rpx 0 16rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #b7502c;
+  line-height: 1.5;
+}

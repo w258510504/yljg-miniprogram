@@ -74,6 +74,7 @@
   <!-- 家属：我的长者（2026-11-15 只填姓名，绑定后自动刷出同姓名合同） -->
   <view class="card" wx:if="{{userType === 'child'}}">
     <view class="card-title">我的父母 · 报平安</view>
+    <view class="card-slogan">父母签到我收到，遇事一键能求助</view>
     <view class="bound-name" wx:if="{{boundElderName}}">已绑定长者：<text class="bound-name-v">{{boundElderName}}</text></view>
     <view class="elder-list" wx:if="{{elderList.length > 0}}">
       <view class="elder-item" wx:for="{{elderList}}" wx:key="id" bindtap="viewElder" data-id="{{item.id}}">

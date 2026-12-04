@@ -16,7 +16,7 @@
       <view class="hello-title" wx:elif="{{userInfo.name && userInfo.name !== '未登录' && userInfo.name !== '加载中...'}}">{{userInfo.name}}，早上好</view>
       <view class="hello-title" wx:else>欢迎来到银龄时光</view>
       <view class="hello-sub" wx:if="{{isFamily}}">{{familyTip}}</view>
-      <view class="hello-sub" wx:else>每天报一声平安，家人安心，还能攒积分</view>
+      <view class="hello-sub" wx:else>父母签到我收到，遇事一键能求助</view>
     </view>
   </view>
 
@@ -28,15 +28,15 @@
       <view class="peace-badge" wx:else>每天一次</view>
     </view>
     <view class="peace-main">
-      <view class="peace-ring {{todayPoints > 0 ? 'done' : ''}}" bindtap="goPeaceSignin" hover-class="peace-ring-hover">
+      <view class="peace-ring {{peaceSignedToday ? 'done' : ''}}" bindtouchstart="onPeaceTouchStart" bindtap="onPeaceTap" bindlongpress="onPeaceLongPress" hover-class="peace-ring-hover">
         <view class="peace-ring-inner">
           <image class="peace-icon" src="/images/icons/m_peace.png" mode="aspectFit"/>
-          <view class="peace-btn-text">{{todayPoints > 0 ? '已报平安' : '报平安'}}</view>
+          <view class="peace-btn-text">{{peaceSignedToday ? '已报平安' : '报平安'}}</view>
         </view>
       </view>
       <view class="peace-copy">
-        <view class="peace-title">{{todayPoints > 0 ? '今天已报平安' : '今天还没报平安'}}</view>
-        <view class="peace-sub">点一下，家人就放心了</view>
+        <view class="peace-title">{{peaceSignedToday ? '今天已报平安' : '今天还没报平安'}}</view>
+        <view class="peace-sub">父母签到我收到，遇事一键能求助</view>
         <view class="peace-award">
           <text class="award-plus">+5</text>
           <text class="award-unit">积分</text>
@@ -94,10 +94,10 @@
         <view class="scene-copy"><view class="scene-title">时间银行</view><view class="scene-cap">搭把手，攒积分</view></view>
       </view>
       <view class="scene-col">
-        <view class="scene scene-short" bindtap="goPeaceSignin" hover-class="scene-hover">
+        <view class="scene scene-short" bindtouchstart="onPeaceTouchStart" bindtap="onPeaceTap" bindlongpress="onPeaceLongPress" hover-class="scene-hover">
           <image class="scene-img" src="/images/scenes/peace.jpg" mode="aspectFill"/>
           <view class="scene-veil"></view>
-          <view class="scene-copy"><view class="scene-title">平安签到</view><view class="scene-cap">报一声，家人放心</view></view>
+          <view class="scene-copy"><view class="scene-title">平安签到</view><view class="scene-cap">点一下直接报平安 +5</view></view>
         </view>
         <view class="scene scene-short" bindtap="goToPage" data-page="tasks" hover-class="scene-hover">
           <image class="scene-img" src="/images/scenes/care-nail.jpg" mode="aspectFill"/>
@@ -121,14 +121,16 @@
     </view>
   </view>
 
-  <!-- ② 紧急求助：图片卡未覆盖的安全刚需，独立大红条保留 -->
-  <view class="sos-big" bindtap="goToSOS">
+  <!-- ② 紧急求助：图片卡未覆盖的安全刚需，首页长按3秒直接发报，不跳二级页 -->
+  <view class="sos-big {{sosPressing ? 'pressing' : ''}}" bindtouchstart="onSosTouchStart" bindtouchend="onSosTouchEnd" bindlongpress="onSosLongPress" bindtap="onSosTap">
     <view class="sos-big-round">SOS</view>
     <view class="sos-big-body">
       <view class="sos-big-title">紧急求助</view>
-      <view class="sos-big-sub">点进去，长按3秒呼叫家人和社区</view>
+      <view class="sos-big-sub" wx:if="{{sosPressing}}">持续按住，{{sosRemainSec}} 秒后发出求助</view>
+      <view class="sos-big-sub" wx:else>长按3秒直接呼叫家人和社区</view>
+      <view class="sos-progress" wx:if="{{sosPressing}}"><view class="sos-progress-in" style="width:{{sosProgress}}%"></view></view>
     </view>
-    <view class="sos-big-arrow">›</view>
+    <view class="sos-big-arrow">{{sosPressing ? sosRemainSec + 's' : '›'}}</view>
   </view>
 
   <!-- ③ 其他服务：只留图片卡没覆盖的入口，文字列表清晰不重复 -->
@@ -142,7 +144,7 @@
       </view>
       <button class="yl-row invite-row" hover-class="func-hover" open-type="share">
         <view class="yl-icon-box"><image class="yl-icon-img" src="/images/icons/ic_family.png" mode="aspectFit"/></view>
-        <view class="row-body"><view class="row-title">邀请家人绑定</view><view class="row-sub">家人可随时查看您的平安状态</view></view>
+        <view class="row-body"><view class="row-title">邀请家人绑定</view><view class="row-sub">父母签到我收到，遇事一键能求助</view></view>
         <view class="yl-row-arrow">›</view>
       </button>
       <view class="yl-row" bindtap="addContact">
@@ -199,4 +201,8 @@
   <floating-sos></floating-sos>
   <floating-companion wx:if="{{!isFamily}}"></floating-companion>
   <sos-disclaimer id="sosDisclaimer"></sos-disclaimer>
+
+  <!-- 2026-12-04 首页快捷报平安结果：签到后直接出结果，不再跳二级页 -->
+  <signin-result visible="{{showSignResult}}" got="{{srGot}}" total="{{srTotal}}" days="{{srDays}}" already-signed="{{srAlready}}"
+    bind:invite="onSRInvite" bind:redeem="onSRRedeem" bind:close="onSRClose" />
 </view>

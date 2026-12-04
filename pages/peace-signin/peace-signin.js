@@ -3,6 +3,7 @@
 const api = require('../../utils/api');
 const dailyCheckin = require('../../utils/daily-checkin');
 const analytics = require('../../utils/analytics');
+const app = getApp();
 
 Page({
   // 空函数：弹窗面板阻止点击冒泡到遮罩层（2026-11-28 修复弹窗误触关闭）
@@ -149,6 +150,15 @@ Page({
   // 去商城兑换
   goMarket() {
     wx.switchTab({ url: '/pages/market/market' });
+  },
+
+  // 分享给家人：统一口号，和首页/求助页一致
+  onShareAppMessage() {
+    const u = (app.globalData && app.globalData.userInfo) || {};
+    return {
+      title: '父母签到我收到，遇事一键能求助',
+      path: `/pages/family-bind/family-bind?elderId=${u.id || ''}&elderName=${encodeURIComponent(u.name || '')}`,
+    };
   },
 
   // 紧急求助

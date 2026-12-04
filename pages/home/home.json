@@ -3,7 +3,8 @@
     "page-nav": "/components/page-nav/page-nav",
     "floating-sos": "/components/floating-sos/floating-sos",
     "floating-companion": "/components/floating-companion/floating-companion",
-    "sos-disclaimer": "/components/sos-disclaimer/sos-disclaimer"
+    "sos-disclaimer": "/components/sos-disclaimer/sos-disclaimer",
+    "signin-result": "/components/signin-result/signin-result"
   },
   "navigationBarTitleText": "银龄时光"
 }

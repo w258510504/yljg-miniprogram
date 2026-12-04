@@ -91,7 +91,7 @@ Page({
   onShareAppMessage() {
     const { elderId, elderName } = this.data;
     return {
-      title: '绑定家人，接收紧急求助提醒',
+      title: '父母签到我收到，遇事一键能求助',
       path: `/pages/family-bind/family-bind?elderId=${elderId || ''}&elderName=${encodeURIComponent(elderName || '')}`,
     };
   },

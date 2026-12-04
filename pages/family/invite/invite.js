@@ -124,7 +124,7 @@ Page({
   onShareAppMessage() {
     const code = this.data.code;
     return {
-      title: '邀您加入银龄时光，一起守护家中老人',
+      title: '父母签到我收到，遇事一键能求助',
       path: '/pages/family/register/register?invite_code=' + encodeURIComponent(code || ''),
     };
   }

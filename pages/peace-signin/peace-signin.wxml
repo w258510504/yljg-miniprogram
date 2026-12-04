@@ -5,11 +5,11 @@
   <!-- 顶部问候 -->
   <view class="hero">
     <view class="hero-greeting">{{signedToday ? '今天已报平安，真棒！' : '今天报平安了吗？'}}</view>
-    <view class="hero-sub">每天报一声平安，家人安心，还能攒积分换好礼</view>
+    <view class="hero-sub">父母签到我收到，遇事一键能求助</view>
   </view>
 
   <!-- 一键报平安大按钮 -->
-  <view class="signin-circle {{signedToday ? 'signed' : ''}}" bindtap="doSignin">
+  <view class="signin-circle {{signedToday ? 'signed' : ''}}" bindtap="doSignin" bindlongpress="doSignin">
     <view class="circle-inner">
       <text class="circle-icon">{{signedToday ? '✅' : '🕊️'}}</text>
       <text class="circle-text">{{signedToday ? '今日已报平安' : '一键报平安'}}</text>

@@ -6,6 +6,9 @@ const permission = require('../../utils/permission');
 const locReporter = require('../../utils/location-report');
 const identity = require('../../utils/identity');
 const rewardConfig = require('../../utils/reward-config');
+const dailyCheckin = require('../../utils/daily-checkin');
+const analytics = require('../../utils/analytics');
+const { EMERGENCY_NUMBERS } = require('../../utils/constants');
 
 Page({
   data: {
@@ -42,6 +45,19 @@ Page({
     gapPoints: 0,
     gapPercent: 0,
     invitePer: 60,
+    // 2026-12-04 报平安快捷签到：首页直接出结果，不再跳二级页
+    peaceSignedToday: false,
+    continuousDays: 0,
+    quickSigning: false,
+    showSignResult: false,
+    srGot: 5,
+    srTotal: 0,
+    srDays: 0,
+    srAlready: false,
+    // 2026-12-04 首页直接长按求助：按住进度 + 明确反馈
+    sosPressing: false,
+    sosProgress: 0,
+    sosRemainSec: 3,
     // 赚积分入口上要显示的分值（从规则表读，后台可调；这里是接口没回来时的兜底）
     p: {
       daily_checkin: 5,
@@ -99,7 +115,10 @@ Page({
     // 家属登录后按身份展示首页：不再冒充长者、不再走长者静默登录和老人活动监测
     this.applyFamilyIdentity();
     this.waitForLogin().then(() => {
-      if (!this.data.isFamily) this.loadData();
+      if (!this.data.isFamily) {
+        this.loadData();
+        this.refreshPeaceState();
+      }
       // 社区动态：只在本店用户首页显示
       this.loadCommunityFeeds();
       // 登录后门店已确定，刷新首页精选套餐（门店专属套餐按 storeId 过滤）
@@ -482,6 +501,110 @@ Page({
     wx.navigateTo({ url: '/pages/peace-signin/peace-signin' });
   },
 
+  // 2026-12-04 报平安快捷签到：点击/长按首页大按钮直接完成签到发分，不跳二级页
+  async refreshPeaceState() {
+    try {
+      const [today, status] = await Promise.all([
+        dailyCheckin.getTodayStatus(),
+        api.getPeaceSigninStatus(),
+      ]);
+      this.setData({
+        peaceSignedToday: !!(today && today.signed) || !!(status && status.signedToday),
+        continuousDays: Number((status && status.continuousDays) || 0),
+      });
+    } catch (e) {
+      // 静默：状态拉取失败不影响快捷签到主流程
+    }
+  },
+
+  onPeaceTouchStart() {
+    this._peaceLongPressed = false;
+  },
+
+  onPeaceTap() {
+    if (this._peaceLongPressed) {
+      this._peaceLongPressed = false;
+      return;
+    }
+    this.quickPeaceSignin('tap');
+  },
+
+  onPeaceLongPress() {
+    this._peaceLongPressed = true;
+    this.quickPeaceSignin('longpress');
+  },
+
+  async quickPeaceSignin(from) {
+    if (this.data.quickSigning) return;
+    if (this.data.peaceSignedToday) {
+      this.setData({
+        showSignResult: true,
+        srAlready: true,
+        srGot: 0,
+        srTotal: Number(this.data.points) || 0,
+        srDays: Number(this.data.continuousDays) || 0,
+      });
+      return;
+    }
+    this.setData({ quickSigning: true });
+    try {
+      // 提交前复查，防止页面停留期间已在时间存折/平安签到页签过
+      const today = await dailyCheckin.getTodayStatus();
+      if (today && today.signed) {
+        this.setData({
+          peaceSignedToday: true,
+          signedSource: today.source || '',
+          showSignResult: true,
+          srAlready: true,
+          srTotal: Number(this.data.points) || 0,
+          srDays: Number(this.data.continuousDays) || 0,
+        });
+        return;
+      }
+      const res = await api.peaceSignin({});
+      analytics.track('invite_first_signin', { from: from || 'home_peace' });
+      const got = Number((res && res.points) || 5);
+      const current = Number(this.data.points) || 0;
+      const total = Number((res && res.balance) || 0) || current + got;
+      let days = Number(this.data.continuousDays) || 1;
+      try {
+        const status = await api.getPeaceSigninStatus();
+        days = Number((status && status.continuousDays) || 0) || days;
+      } catch (e) {}
+      this.setData({
+        peaceSignedToday: true,
+        todayPoints: Number(this.data.todayPoints) + got,
+        points: total,
+        worthYuan: (Math.floor(total / 10) * 100) / 100,
+        showSignResult: true,
+        srAlready: false,
+        srGot: got,
+        srTotal: total,
+        srDays: days,
+      });
+      try { wx.vibrateShort({ type: 'light' }); } catch (e) {}
+      this.loadData();
+    } catch (err) {
+      wx.showToast({ title: (err && err.message) || '签到失败，请稍后再试', icon: 'none' });
+    } finally {
+      this.setData({ quickSigning: false });
+    }
+  },
+
+  onSRInvite() {
+    this.setData({ showSignResult: false });
+    wx.navigateTo({ url: '/pages/referral/neighbor' });
+  },
+
+  onSRRedeem() {
+    this.setData({ showSignResult: false });
+    wx.switchTab({ url: '/pages/market/market' });
+  },
+
+  onSRClose() {
+    this.setData({ showSignResult: false });
+  },
+
   // 展开/收起「更多服务」
   toggleMore() {
     this.setData({ showMore: !this.data.showMore });
@@ -552,6 +675,112 @@ Page({
     wx.navigateTo({ url: '/pages/emergency/sos/sos' });
   },
 
+  // 2026-12-04 首页紧急求助大按钮：轻点给提示，持续长按3秒直接发报，不跳二级页
+  onSosTouchStart() {
+    if (this._sosHoldTimer) { clearInterval(this._sosHoldTimer); this._sosHoldTimer = null; }
+    this._sosLongFired = false;
+    this.setData({ sosPressing: false, sosProgress: 0, sosRemainSec: 3 });
+  },
+
+  onSosLongPress() {
+    if (this._sosLongFired || this.data.sosPressing || this._sosFiring) return;
+    this.setData({ sosPressing: true, sosProgress: 0, sosRemainSec: 3 });
+    this._sosPressStart = Date.now();
+    this._sosLastRemain = 3;
+    this._sosHoldTimer = setInterval(() => {
+      const elapsed = Date.now() - this._sosPressStart;
+      const progress = Math.min(100, Math.floor(elapsed / 30));
+      const remain = Math.max(1, Math.ceil((3000 - elapsed) / 1000));
+      if (remain !== this._sosLastRemain) {
+        this._sosLastRemain = remain;
+        try { wx.vibrateShort({ type: 'light' }); } catch (e) {}
+      }
+      this.setData({ sosProgress: progress, sosRemainSec: remain });
+      if (progress >= 100) {
+        if (this._sosHoldTimer) { clearInterval(this._sosHoldTimer); this._sosHoldTimer = null; }
+        this._sosLongFired = true;
+        this.setData({ sosPressing: false, sosProgress: 0, sosRemainSec: 3 });
+        this.sendEmergencyAlertDirect();
+      }
+    }, 60);
+  },
+
+  onSosTouchEnd() {
+    if (this._sosHoldTimer) { clearInterval(this._sosHoldTimer); this._sosHoldTimer = null; }
+    if (this._sosLongFired) return;
+    if (this.data.sosPressing) {
+      this.setData({ sosPressing: false, sosProgress: 0, sosRemainSec: 3 });
+      wx.showToast({ title: '需持续长按满 3 秒', icon: 'none' });
+    }
+  },
+
+  onSosTap() {
+    if (this._sosLongFired) {
+      this._sosLongFired = false;
+      return;
+    }
+    if (this.data.sosPressing) return;
+    wx.showToast({ title: '长按 3 秒直接发起紧急求助', icon: 'none' });
+  },
+
+  async sendEmergencyAlertDirect() {
+    if (this._sosFiring) return;
+    this._sosFiring = true;
+    wx.showLoading({ title: '正在发送求助', mask: true });
+    try {
+      const loc = await this.getEmergencyLocation();
+      const res = await api.sendEmergencyAlert({
+        type: 'manual',
+        lat: loc ? loc.lat : null,
+        lng: loc ? loc.lng : null,
+        address: '',
+      });
+      wx.hideLoading();
+      wx.showToast({
+        title: (res && res.message) || '求助已发出，正在通知相关人员',
+        icon: 'success',
+        duration: 2500,
+      });
+      const alertId = res && res.alert_id;
+      if (alertId) {
+        setTimeout(() => {
+          wx.navigateTo({ url: `/pages/emergency/status/status?alertId=${alertId}` });
+        }, 800);
+      }
+    } catch (err) {
+      wx.hideLoading();
+      const reason = (err && err.message) || '网络异常';
+      wx.showModal({
+        title: '求助没发出去',
+        content: '原因：' + reason + '\n点「重试发送」再试一次；情况紧急请拨打120。',
+        confirmText: '重试发送',
+        cancelText: '拨打120',
+        success: (r) => {
+          if (r.confirm) this.sendEmergencyAlertDirect();
+          else wx.makePhoneCall({ phoneNumber: EMERGENCY_NUMBERS.ambulance });
+        },
+      });
+    } finally {
+      this._sosFiring = false;
+      this.setData({ sosPressing: false, sosProgress: 0, sosRemainSec: 3 });
+    }
+  },
+
+  getEmergencyLocation() {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (val) => {
+        if (!done) { done = true; resolve(val); }
+      };
+      wx.getLocation({
+        type: 'gcj02',
+        success: (res) => finish({ lat: res.latitude, lng: res.longitude }),
+        fail: () => finish(null),
+      });
+      setTimeout(() => finish(null), 3000);
+    });
+  },
+
   // 帮助中心
   goHelp() {
     wx.navigateTo({ url: '/pages/help-center/help-center' });
@@ -597,7 +826,7 @@ Page({
   onShareAppMessage() {
     const u = (app.globalData && app.globalData.userInfo) || {};
     return {
-      title: '绑定家人，接收紧急求助提醒',
+      title: '父母签到我收到，遇事一键能求助',
       path: `/pages/family-bind/family-bind?elderId=${u.id || ''}&elderName=${encodeURIComponent(u.name || '')}`,
     };
   },
