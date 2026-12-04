@@ -20,27 +20,27 @@
     <view class="top-badge" wx:if="{{isOrganizer}}">🏅 {{organizerLabel}}</view>
   </view>
 
-  <!-- 2026-12-03 老吴：邀请入口前置 —— 第一屏最显眼的位置，直接给码 -->
+  <!-- 2026-12-04 邀请入口前置：只给分享链接和二维码海报，不再让用户填数字邀请码 -->
   <view class="invite-hero" wx:if="{{inviteLogged}}">
     <view class="ih-head">
       <view class="ih-title">喊街坊一起来，你我都得积分</view>
-      <view class="ih-sub">转发给街坊，他注册后自动跟您归到同一家门店</view>
+      <view class="ih-sub">父母签到我收到，遇事一键能求助 · 点链接或扫码自动绑定</view>
     </view>
     <view class="ih-code-row">
       <view class="ih-code-box">
-        <view class="ih-code-label">我的邀请码</view>
-        <view class="ih-code">{{inviteCode || '生成中…'}}</view>
+        <view class="ih-code-label">我的专属分享链接</view>
+        <view class="ih-code">已生成，好友点卡片或扫码即可</view>
       </view>
-      <view class="ih-btn-copy" bindtap="copyInvite">复制</view>
-      <button class="ih-btn-share" open-type="share">转发好友</button>
+      <view class="ih-btn-copy" bindtap="copyInvite">文案</view>
+      <view class="ih-btn-copy" bindtap="goPoster">海报</view>
+      <button class="ih-btn-share" open-type="share">转发</button>
     </view>
     <view class="ih-reward">
-      <view class="ih-rw"><text class="ih-rw-n">{{p.referral_register}}</text><text class="ih-rw-t">分</text><view class="ih-rw-d">街坊注册绑定</view></view>
-      <view class="ih-rw"><text class="ih-rw-n">{{p.referral_order}}</text><text class="ih-rw-t">分</text><view class="ih-rw-d">街坊日后签约</view></view>
+      <view class="ih-rw"><text class="ih-rw-n">{{inviteRegister}}</text><text class="ih-rw-t">分</text><view class="ih-rw-d">注册双方各得</view></view>
+      <view class="ih-rw"><text class="ih-rw-n">{{inviteQualify}}</text><text class="ih-rw-t">分</text><view class="ih-rw-d">他首签我再得</view></view>
       <view class="ih-rw"><text class="ih-rw-n">{{inviteCount}}</text><text class="ih-rw-t">人</text><view class="ih-rw-d">我已邀请</view></view>
     </view>
-    <view class="ih-tip" wx:if="{{inviteNeedStore}}" bindtap="goStores">还没选门店？点这里选一家，街坊才能自动归到同一家 ›</view>
-    <view class="ih-tip" wx:else>街坊扫码或点链接进来就能加入，不用注册就能先看门店</view>
+    <view class="ih-tip">不用手输码，只算直接邀请一层，不做多级</view>
   </view>
 
   <!-- 积分互助养老：机制介绍（攒分→时间银行→帮邻里/换服务） -->

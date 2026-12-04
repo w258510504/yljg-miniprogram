@@ -47,7 +47,7 @@
 
       <view class="subsection">
         <text class="subsection-title">5. 剪贴板（仅写入）</text>
-        <text class="content">当您主动点击「复制转发文字」「复制邀请码」或复制客服联系方式时，我们会将对应文字写入系统剪贴板，便于您粘贴使用；不会读取剪贴板中已有的内容。</text>
+        <text class="content">当您主动点击「复制转发文字」或复制客服联系方式时，我们会将对应文字写入系统剪贴板，便于您粘贴使用；不会读取剪贴板中已有的内容。</text>
         <text class="content">涉及权限：剪贴板（写入）</text>
       </view>
 

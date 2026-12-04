@@ -36,8 +36,8 @@
   </block>
 
   <view wx:else class="state-card">
-    <view class="state-title">邀请码不可用</view>
-    <view class="state-sub">{{reason || '请确认扫码进入的是最新邀请码'}}</view>
+    <view class="state-title">邀请链接不可用</view>
+    <view class="state-sub">{{reason || '请让好友重新转发最新邀请链接'}}</view>
     <button class="primary-btn" bindtap="goHome">回首页</button>
   </view>
 </view>

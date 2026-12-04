@@ -37,14 +37,14 @@
       </view>
     </view>
 
-    <!-- 专属邀请码 -->
+    <!-- 专属分享链接（用户侧不再展示数字邀请码） -->
     <view class="card">
-      <view class="card-title">我的专属邀请码</view>
-      <view class="code-box" bindtap="copyCode">
-        <text class="code">{{invite.inviteCode || '生成中'}}</text>
-        <text class="copy">复制</text>
+      <view class="card-title">我的专属分享链接</view>
+      <view class="code-box">
+        <text class="code">无需手输码，点链接或扫码自动绑定</text>
+        <text class="copy">已生成</text>
       </view>
-      <view class="tips">好友扫码注册双方各得20分；好友签到并绑定联系人后，双方再各得30分。邀请积分冻结7天。</view>
+      <view class="tips">好友扫码或点小程序卡片进来，注册双方各得{{rules.inviteRegisterPoints || 60}}分；好友首次签到，邀请人再得{{rules.inviteQualifyPoints || 20}}分。邀请积分冻结7天。</view>
       <button class="primary-btn" open-type="share" bindtap="setShareChannel" data-channel="group">发到微信群 +5分</button>
       <view class="tips small">每天最多2次，同一个群7天只计1次；分享积分冻结24小时。</view>
     </view>
@@ -66,10 +66,10 @@
       <view class="tips" wx:if="{{invite.nextTier}}">下一档奖励：{{invite.nextTier.points}}积分 · {{invite.nextTier.extra}}</view>
     </view>
 
-    <!-- 朋友圈海报 -->
+    <!-- 推广二维码海报 -->
     <view class="card">
-      <view class="card-title">发朋友圈 +5分</view>
-      <view class="tips">先生成专属海报，保存到相册发朋友圈，回来点「已发圈领积分」。系统不校验朋友圈是否发布成功。</view>
+      <view class="card-title">推广二维码海报（推荐）</view>
+      <view class="tips">生成带您专属链接的小海报，别人扫码或长按识别后注册，邀请关系自动绑定，无需手输码。保存后发朋友圈，回来点「已发圈领积分」。</view>
       <view class="poster-actions">
         <button class="primary-btn" bindtap="makePoster">生成专属海报</button>
         <button class="second-btn" bindtap="savePoster" disabled="{{!posterPath}}">保存海报</button>

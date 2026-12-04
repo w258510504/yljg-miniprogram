@@ -373,11 +373,39 @@ Page({
     }, 600);
   },
 
-  // 2026-11-18 邀请街坊：登录/注册成功后，若本地存着「街坊邀请码」，先把邀请关系补上再回首页。
-  // 没有待绑定邀请码时行为与原来完全一致（直接回首页）。
+  // 登录/注册成功后自动补邀请关系：优先 viral 分享链接，其次客户线索链接。
+  // 2026-12-04：新用户线不再让用户填码，扫码/点链接进来后注册成功就自动绑定发分。
   _goHomeAfterLogin(delay = 800) {
+    let viralPending = null;
     let code = '';
-    try { code = wx.getStorageSync('neighborPendingCode') || ''; } catch (e) {}
+    try {
+      viralPending = wx.getStorageSync('viralPendingInvite') || null;
+      code = wx.getStorageSync('neighborPendingCode') || '';
+    } catch (e) {}
+
+    if (viralPending && viralPending.uid) {
+      const uid = String(viralPending.uid || '').toUpperCase();
+      const ch = viralPending.ch || 'group';
+      api.viralInviteBind(uid, ch).then((d) => {
+        try { wx.removeStorageSync('viralPendingInvite'); } catch (e) {}
+        const pts = Number((d && d.registerPoints) || 0) || 60;
+        wx.showToast({ title: '已锁定，' + pts + '积分已冻结', icon: 'none' });
+        const backPath = '/pages/viral/landing/landing?uid=' + encodeURIComponent(uid) + '&ch=' + encodeURIComponent(ch);
+        setTimeout(() => {
+          const pages = getCurrentPages();
+          if (pages && pages.length > 1) {
+            wx.navigateBack({ delta: 1, fail: () => wx.redirectTo({ url: backPath }) });
+          } else {
+            wx.redirectTo({ url: backPath });
+          }
+        }, delay);
+      }).catch(() => {
+        // 绑定失败不拦住登录，照常回首页，待绑定信息保留，下次进落地页再试
+        setTimeout(() => wx.switchTab({ url: '/pages/home/home' }), delay);
+      });
+      return;
+    }
+
     if (!code) {
       setTimeout(() => wx.switchTab({ url: '/pages/home/home' }), delay);
       return;
@@ -387,7 +415,7 @@ Page({
       wx.showToast({ title: '已加入，积分到账', icon: 'success' });
       setTimeout(() => wx.navigateTo({ url: '/pages/referral/neighbor?code=' + code }), delay);
     }).catch(() => {
-      // 绑定失败不拦住登录，照常回首页，邀请码保留，下次进来再试
+      // 绑定失败不拦住登录，照常回首页，链接待绑定信息保留，下次进来再试
       setTimeout(() => wx.switchTab({ url: '/pages/home/home' }), delay);
     });
   },

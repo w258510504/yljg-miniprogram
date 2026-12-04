@@ -58,13 +58,14 @@ Page({
     activities: [],
     activitiesLoaded: false,
 
-    // 2026-12-03 老吴：邀请入口前置 —— 顶部要能直接看到自己的邀请码
+    // 2026-12-04 用户侧不再展示数字邀请码：只给分享链接和二维码海报
     inviteCode: '',
+    inviteSharePath: '',
     inviteStoreName: '',
     inviteNeedStore: false,
     inviteCount: 0,
-    inviteTotalReward: 0,
-    inviteOrderReward: 0,
+    inviteRegister: 60,
+    inviteQualify: 20,
     inviteLogged: false,
     copyingInvite: false,
 
@@ -129,58 +130,46 @@ Page({
     }).catch(() => {});
   },
 
-  // 2026-12-03 老吴：邀请街坊的邀请码直接摆在赚积分第一屏，
-  // 不用再点进二级页才看得到；生成不出来时自动补建一次。
+  // 2026-12-04 新用户邀请线：分享链接/二维码海报，用户侧不再填码
   loadInvite() {
     if (!api.checkLogin()) {
       this.setData({ inviteLogged: false });
       return Promise.resolve();
     }
-    return api.referralNeighborMine().then((d) => {
-      if (!d || !d.inviteCode) {
-        // 兜底：主动创建（后端 /mine 已自动补建，这里再兜一层防止老版本后端）
-        return api.referralNeighborCreate().then((c) => {
-          if (!c || !c.inviteCode) return null;
-          return {
-            inviteCode: c.inviteCode,
-            storeName: c.storeName || '',
-            needStore: !!c.needStore,
-            invitedCount: c.invitedCount || 0,
-            totalReward: 0,
-            totalOrderReward: 0,
-          };
-        }).catch(() => null);
-      }
-      return d;
-    }).then((d) => {
-      if (!d) { this.setData({ inviteLogged: true }); return; }
-      const code = d.inviteCode || '';
-      if (code) { try { wx.setStorageSync('neighborInviteCode', code); } catch (e) {} }
+    return api.viralCenter().then((d) => {
+      const inv = (d && d.invite) || {};
+      const rules = (d && d.rules) || {};
+      const code = inv.inviteCode || '';
+      if (code) { try { wx.setStorageSync('viralMyInviteCode', code); } catch (e) {} }
+      const path = inv.sharePath || (code ? ('/pages/viral/landing/landing?uid=' + encodeURIComponent(code) + '&ch=group') : '');
       this.setData({
         inviteLogged: true,
         inviteCode: code,
-        inviteStoreName: d.storeName || '',
-        inviteNeedStore: !!d.needStore,
-        inviteCount: d.invitedCount || 0,
-        inviteTotalReward: d.totalReward || 0,
-        inviteOrderReward: d.totalOrderReward || 0,
+        inviteSharePath: path,
+        inviteCount: Number(inv.totalInvited) || 0,
+        inviteRegister: Number(rules.inviteRegisterPoints) || 60,
+        inviteQualify: Number(rules.inviteQualifyPoints) || 20,
+        inviteStoreName: '',
+        inviteNeedStore: false,
       });
     }).catch(() => {
       this.setData({ inviteLogged: true });
     });
   },
 
-  // 一键复制邀请码（带说明文案，方便直接粘到微信群）
+  // 复制转发文案：只说点卡片/扫码，不给数字码、不让填码
   copyInvite() {
-    const code = this.data.inviteCode || '';
-    if (!code) { wx.showToast({ title: '邀请码还没生成，稍后再试', icon: 'none' }); return; }
-    const txt = '我在银龄时光增辉养老社区，街坊你一起来：\n'
-      + '我的邀请码：' + code + '\n'
-      + '打开「银龄时光增辉」小程序 →「获取积分」→ 邀请街坊，填这个码就能加入。\n'
-      + '你我各得积分，街坊以后签约我再得一笔。';
+    if (!this.data.inviteSharePath) {
+      wx.showToast({ title: '分享链接还没生成，稍后再试', icon: 'none' });
+      return;
+    }
+    const reg = Number(this.data.inviteRegister) || 60;
+    const txt = '父母签到我收到，遇事一键能求助。\n'
+      + '我在「银龄时光增辉」每天签到报平安。你点我发的小程序卡片进来注册绑手机号，咱俩各得' + reg + '分。\n'
+      + '不用手输码，链接进来自动绑定，只算这一层。';
     wx.setClipboardData({
       data: txt,
-      success: () => wx.showToast({ title: '邀请码已复制，发给街坊吧', icon: 'none' }),
+      success: () => wx.showToast({ title: '转发文案已复制，发给街坊吧', icon: 'none' }),
     });
   },
 
@@ -189,14 +178,18 @@ Page({
     wx.navigateTo({ url: '/pages/stores/stores' });
   },
 
-  // 分享给微信好友
+  // 分享给微信好友：链接里带专属凭证，好友点进来自动绑定，不用填码
   onShareAppMessage() {
-    let code = this.data.inviteCode || '';
-    if (!code) { try { code = wx.getStorageSync('neighborInviteCode') || ''; } catch (e) {} }
-    const pts = (this.data.p && this.data.p.referral_register) || 100;
+    let path = this.data.inviteSharePath || '';
+    if (!path) {
+      let code = this.data.inviteCode || '';
+      if (!code) { try { code = wx.getStorageSync('viralMyInviteCode') || ''; } catch (e) {} }
+      if (code) path = '/pages/viral/landing/landing?uid=' + encodeURIComponent(code) + '&ch=group';
+    }
+    const pts = Number(this.data.inviteRegister) || 60;
     return {
-      title: '我在银龄时光增辉养老社区，想请你一起（你我各得' + pts + '积分）',
-      path: '/pages/referral/neighbor?code=' + encodeURIComponent(code),
+      title: '父母签到我收到，遇事一键能求助 · 点链接注册咱俩各得' + pts + '分',
+      path: path || '/pages/viral/landing/landing',
       imageUrl: '/images/icons/xiaonuan_round.png',
     };
   },
@@ -418,6 +411,11 @@ Page({
   // ===== 跳转 =====
   goInvite() {
     wx.navigateTo({ url: '/pages/referral/neighbor' });
+  },
+
+  // 生成推广二维码海报（海报页里复用现有 Canvas 生成）
+  goPoster() {
+    wx.navigateTo({ url: '/pages/viral/center/center' });
   },
 
   goPassbook() {

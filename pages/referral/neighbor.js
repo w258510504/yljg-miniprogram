@@ -170,8 +170,8 @@ Page({
     const visit = Number(p.lead && p.lead.visit) || 100;
     const deal = Number(p.lead && p.lead.deal) || 300;
     const txt = inv.kind === 'friend'
-      ? ('我在「银龄时光增辉」每天签到报平安，一次+5分。你点进来注册绑手机号，咱俩各得' + reg + '分；' + reg + '分能换一次泡脚或艾灸。\n邀请码：' + inv.code + '\n小程序里搜「银龄时光增辉」→ 邀请街坊，填码即可。')
-      : ('我在「银龄时光增辉」这边参加社区活动。介绍你到店里坐坐、测个血压，记' + visit + '分；后来签了服务再记' + deal + '分。\n邀请码：' + inv.code + '\n小程序里搜「银龄时光增辉」→ 邀请街坊，填码即可。');
+      ? ('我在「银龄时光增辉」每天签到报平安，一次+5分。你点我发的小程序卡片进来注册绑手机号，咱俩各得' + reg + '分；' + reg + '分能换一次泡脚或艾灸。\n不用手输码，链接进来自动绑定，只算这一层。')
+      : ('我在「银龄时光增辉」这边参加社区活动。你点我发的小程序卡片进来，到店里坐坐、测个血压，记' + visit + '分；后来签了服务再记' + deal + '分。\n不用手输码，链接进来自动归到我这家门店。');
     wx.setClipboardData({ data: txt, success: () => wx.showToast({ title: '邀请文案已复制，发给街坊吧', icon: 'none' }) });
   },
 
@@ -195,7 +195,7 @@ Page({
     const p = this.data.p || {};
     const reg = Number(p.new_user && p.new_user.register) || 60;
     const title = inv.kind === 'friend'
-      ? ('我在银龄时光增辉每天签到，邀请你注册咱俩各得' + reg + '分')
+      ? ('父母签到我收到，遇事一键能求助 · 点链接注册咱俩各得' + reg + '分')
       : '银龄时光增辉 · 社区养老服务，欢迎来坐坐';
     return {
       title,
@@ -228,7 +228,12 @@ Page({
           joinOrderReward: Number(p.lead && p.lead.deal) || d.orderRewardPoints || 300,
         });
       } else {
-        this.setData({ loading: false, joinValid: false, joinReason: (d && d.reason) || '邀请码不可用' });
+        const reason = (d && d.reason) || '邀请链接不可用';
+        this.setData({
+          loading: false,
+          joinValid: false,
+          joinReason: reason.indexOf('邀请码') >= 0 ? '邀请链接已失效，请让好友重新转发' : reason,
+        });
       }
     } catch (e) {
       this.setData({ loading: false, joinValid: false, joinReason: '网络异常，请稍后再试' });

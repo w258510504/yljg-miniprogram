@@ -12,9 +12,7 @@
       <image wx:if="{{qrcode}}" class="qrcode" src="{{qrcode}}" mode="aspectFit"></image>
       <view wx:else class="qrcode-loading">{{qrcodeTip || '二维码生成中...'}}</view>
     </view>
-    <view class="code-line">我的邀请码：<text class="code-text">{{code}}</text>
-      <text class="copy-btn" bindtap="copyCode">复制</text>
-    </view>
+    <view class="code-line">专属二维码已生成，转发链接或保存海报即可</view>
     <button class="btn-save" bindtap="saveQrcode" loading="{{saving}}">保存到相册</button>
     <button class="btn-share" open-type="share">转发给微信好友</button>
   </view>
@@ -32,7 +30,7 @@
 
   <view class="card rule" wx:if="{{code}}">
     <view class="rule-title">规则说明</view>
-    <view class="rule-item">· 对方通过您的二维码/链接注册，无需手动填写邀请码；</view>
+    <view class="rule-item">· 对方通过您的二维码/链接注册，无需手输码；</view>
     <view class="rule-item">· 每成功邀请 1 人，您与对方免费期各延长 1 个月；</view>
     <view class="rule-item">· 邀请人自动与被邀请人归属同一门店。</view>
   </view>
@@ -45,5 +43,5 @@
     <view class="lg-btn" bindtap="goLogin">去登录 ›</view>
   </view>
 
-  <view wx:elif="{{!code && !loading}}" class="empty-tip">未获取到邀请码，请重新登录后重试</view>
+  <view wx:elif="{{!code && !loading}}" class="empty-tip">未获取到专属分享链接，请重新登录后重试</view>
 </view>

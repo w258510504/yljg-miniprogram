@@ -60,10 +60,11 @@ Page({
         rp = Number(cfg.new_user && cfg.new_user.register) || 60;
         qp = Number(cfg.new_user && cfg.new_user.activate) || 20;
       } catch (e) {}
+      const rawReason = (d && d.reason) || '';
       this.setData({
         loading: false,
         valid: !!(d && d.valid),
-        reason: (d && d.reason) || '',
+        reason: rawReason.indexOf('邀请码') >= 0 ? '邀请链接已失效，请让好友重新转发' : rawReason,
         inviterName: (d && d.inviterName) || '一位街坊',
         storeName: (d && d.storeName) || '',
         rewardText: (d && d.rewardText) || ('注册绑手机号，你俩各得' + rp + '积分'),
