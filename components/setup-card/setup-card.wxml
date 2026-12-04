@@ -1,0 +1,14 @@
+<!-- 一次性设置卡片：只出现一次，点任一按钮后写缓存永久关闭 -->
+<view class="setup-card" wx:if="{{visible}}">
+  <view class="sc-head">
+    <view class="sc-icon">🔔</view>
+    <view class="sc-head-text">
+      <view class="sc-title">再花 10 秒，让家人更放心</view>
+      <view class="sc-desc">{{isElder ? '开启后，你的报平安和紧急求助能第一时间通知家人。' : '开启后，父母的紧急求助和异常提醒能第一时间通知你。'}}</view>
+    </view>
+  </view>
+  <view class="sc-actions">
+    <view class="sc-btn sc-primary" bindtap="onSetup" hover-class="sc-btn-hover">一键开启</view>
+    <view class="sc-btn sc-ghost" bindtap="onSkip" hover-class="sc-btn-hover">以后再说</view>
+  </view>
+</view>

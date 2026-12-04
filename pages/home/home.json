@@ -4,7 +4,8 @@
     "floating-sos": "/components/floating-sos/floating-sos",
     "floating-companion": "/components/floating-companion/floating-companion",
     "sos-disclaimer": "/components/sos-disclaimer/sos-disclaimer",
-    "signin-result": "/components/signin-result/signin-result"
+    "signin-result": "/components/signin-result/signin-result",
+    "setup-card": "/components/setup-card/setup-card"
   },
   "navigationBarTitleText": "银龄时光"
 }

@@ -118,7 +118,11 @@ function ensure(scope, opts) {
   return new Promise((resolve) => {
     check(scope).then((st) => {
       if (st === true) return resolve(true);
-      if (st === false && !o.interactive) return resolve(false);
+      // 2026-12-04 修正：静默模式 = 只要不是「已授权」，一律不弹。
+      // 原写法 `if (st === false && !o.interactive)` 只挡「拒绝过」，
+      // 没问过(st===undefined)照样 wx.authorize，导致 login.js 注释写
+      // 「静默定位不打扰长者」实际一进登录页就弹授权框。
+      if (!o.interactive && st !== true) return resolve(false);
       if (st === undefined) {
         // 没问过：微信原生弹窗，一次机会
         wx.authorize({

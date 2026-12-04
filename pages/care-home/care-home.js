@@ -73,8 +73,8 @@ Page({
     }
     if (utype === 'child') {
       this.loadElders();
-      // 家属：引导订阅 SOS + 无活动提醒模板（一次性订阅，攒发送次数），并拉取父母活动状态
-      this.ensureSubscribe();
+      // 2026-12-04：订阅授权不再一进家属首页就弹。
+      // 新用户在 bind-family 绑定成功时弹；老用户由首页一次性设置卡片承接。
       this.loadElderStatus();
       this.loadContractPendingCount();
       this.loadFamilyAlarms();

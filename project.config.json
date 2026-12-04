@@ -50,6 +50,14 @@
         "type": "folder"
       },
       {
+        "value": "tests",
+        "type": "folder"
+      },
+      {
+        "value": "package.json",
+        "type": "file"
+      },
+      {
         "value": "privacy.html",
         "type": "file"
       },

@@ -1,0 +1,9 @@
+{
+  "name": "yljg-miniprogram-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "银龄时光增辉 · 纯 Node 小程序回归测试（无需微信开发者工具）",
+  "scripts": {
+    "test": "node tests/auth-flow.test.js"
+  }
+}

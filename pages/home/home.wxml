@@ -5,6 +5,9 @@
      邻里互助是积分出口、功能保留，从图片卡解绑、移入「其他服务」。 -->
 <view class="page">
 
+  <!-- 2026-12-04 一次性设置卡片：点任一按钮后写缓存，之后不再提示 -->
+  <setup-card isElder="{{!isFamily}}" />
+
   <!-- 品牌头 + 问候：真实社区照片头图（2026-11-29 按预览版面，复用包内 community.jpg） -->
   <view class="hero">
     <image class="hero-img" src="/images/scenes/community-hall.jpg" mode="aspectFill"/>

@@ -8,6 +8,8 @@ const identity = require('../../utils/identity');
 const rewardConfig = require('../../utils/reward-config');
 const dailyCheckin = require('../../utils/daily-checkin');
 const analytics = require('../../utils/analytics');
+const cache = require('../../utils/cache');
+const auth = require('../../utils/authorize');
 const { EMERGENCY_NUMBERS } = require('../../utils/constants');
 
 Page({
@@ -153,9 +155,16 @@ Page({
   },
 
   // 启动前台活动监测 + 上报微信运动步数
+  // 2026-12-04：老人端默认不监测定位。只有本人主动报警成功后才进入可监测状态；
+  // 未报警时既不获取也不展示老人位置。微信运动上报不涉位置，照常保留。
   startActivityGuard() {
-    if (this.data.isFamily) return;   // 活动监测只针对长者本人，家属登录不采集
-    locReporter.start('elder', { foregroundOnly: true, silent: true });
+    if (this.data.isFamily) return;   // 家属登录不采集
+    const monitored = cache.get('sos_monitor_enabled', { default: false });
+    if (monitored === true) {
+      locReporter.start('elder', { foregroundOnly: true, silent: true });
+    } else {
+      locReporter.stop();
+    }
     this.reportWeRun();
   },
 
@@ -742,6 +751,10 @@ Page({
         duration: 2500,
       });
       const alertId = res && res.alert_id;
+      // 2026-12-04：只有主动报警成功后，老人端才进入可监测状态。
+      // 24h TTL 到期自动失效，下次冷启动不会再默默定位。
+      cache.set('sos_monitor_enabled', true, { ttl: 24 * 3600 * 1000, version: 1 });
+      locReporter.start('elder', { foregroundOnly: true, silent: true });
       if (alertId) {
         setTimeout(() => {
           wx.navigateTo({ url: `/pages/emergency/status/status?alertId=${alertId}` });
@@ -768,15 +781,31 @@ Page({
 
   getEmergencyLocation() {
     return new Promise((resolve) => {
+      // 报警场景先用缓存定位（7天有效），不重复要位置
+      const cached = cache.get('userLocation', { default: null });
+      if (cached && cached.latitude != null) {
+        resolve({ lat: cached.latitude, lng: cached.longitude });
+        return;
+      }
       let done = false;
       const finish = (val) => {
-        if (!done) { done = true; resolve(val); }
+        if (!done) {
+          done = true;
+          if (val && val.lat != null) {
+            cache.set('userLocation', { latitude: val.lat, longitude: val.lng }, { ttl: 7 * 24 * 3600 * 1000, version: 1 });
+          }
+          resolve(val);
+        }
       };
-      wx.getLocation({
-        type: 'gcj02',
-        success: (res) => finish({ lat: res.latitude, lng: res.longitude }),
-        fail: () => finish(null),
-      });
+      // 用户已主动长按求助，此时申请定位语境明确，允许弹一次授权
+      auth.ensureLocation({ interactive: true }).then((ok) => {
+        if (!ok) return finish(null);
+        wx.getLocation({
+          type: 'gcj02',
+          success: (res) => finish({ lat: res.latitude, lng: res.longitude }),
+          fail: () => finish(null),
+        });
+      }).catch(() => finish(null));
       setTimeout(() => finish(null), 3000);
     });
   },

@@ -242,7 +242,7 @@ Page({
       const _info = Object.assign({}, wx.getStorageSync('careInfo') || user || {}, { user_type: _careType });
       wx.setStorageSync('careInfo', _info);
       identity.setActive(_careType === 'child' ? 'family' : (_careType === 'community' ? 'community' : 'volunteer'));
-      this.requestLocation().then(() => {
+      Promise.resolve().then(() => {
         this._goAfterCareLogin(_careType, '登录成功');
       });
     }).catch(err => {
@@ -305,7 +305,7 @@ Page({
       const _info = Object.assign({}, wx.getStorageSync('careInfo') || user || {}, { user_type: _careType });
       wx.setStorageSync('careInfo', _info);
       identity.setActive(_careType === 'child' ? 'family' : (_careType === 'community' ? 'community' : 'volunteer'));
-      this.requestLocation().then(() => {
+      Promise.resolve().then(() => {
         this._goAfterCareLogin(_careType, '注册成功');
       });
     }).catch(err => {
@@ -425,7 +425,7 @@ Page({
     const _info = Object.assign({}, user || {}, { user_type: type });
     wx.setStorageSync('careInfo', _info);
     identity.setActive(type === 'child' ? 'family' : (type === 'community' ? 'community' : 'volunteer'));
-    this.requestLocation().then(() => {
+    Promise.resolve().then(() => {
       this._goAfterCareLogin(type, '登录成功');
     });
   },
@@ -467,6 +467,8 @@ Page({
     return true;
   },
 
+  // 2026-12-04：登录/注册流程已不再调用本函数，改为登录后直接收口。
+  // 本函数保留给确实需要主动定位的业务场景；权限声明一项未减，功能页按需申请。
   requestLocation() {
     return new Promise((resolve) => {
       this.setData({ locationStatus: '正在获取定位信息...' });
@@ -645,7 +647,7 @@ Page({
     }).then(user => {
       app.globalData.userInfo = user;
       app.globalData.hasLogin = true;
-      return this.requestLocation().then(() => {
+      return Promise.resolve().then(() => {
         wx.showToast({ title: '登录成功', icon: 'success' });
         this._goHomeAfterLogin();
       });
@@ -699,7 +701,7 @@ Page({
       app.globalData.staffInfo = data.user;
       app.globalData.isStaff = true;
       identity.setActive('staff');
-      return this.requestLocation().then(() => {
+      return Promise.resolve().then(() => {
         wx.showToast({ title: '员工登录成功', icon: 'success' });
         // 2026-11-27：员工登录后直接进员工工作台主界面（今日工单/日间照料/打卡管理都在首屏），
         // 不再落「我的」页让用户二次点「进入工作台」
@@ -746,7 +748,7 @@ Page({
       // 如果该用户未绑定微信，提示绑定
       const needBind = !data.user.openid;
 
-      return this.requestLocation().then(() => {
+      return Promise.resolve().then(() => {
         if (needBind) {
           // 登录成功，提示绑定微信，然后跳转首页
           this.setData({ loading: false, locationStatus: '', showBindWx: true });
@@ -837,7 +839,7 @@ Page({
     app.register(phone, password, name, store_id).then(() => {
       // 长者首次注册：回首页时看一次免责声明（全局仅一次）
       wx.setStorageSync('sosDisclaimerPendingRegister', 1);
-      return this.requestLocation().then(() => {
+      return Promise.resolve().then(() => {
         wx.showToast({ title: '注册成功', icon: 'success' });
         this._goHomeAfterLogin();
       });

@@ -1,4 +1,7 @@
 <view class="care-page">
+  <!-- 2026-12-04 一次性设置卡片：家属端只承接订阅提醒，完成后不再提示 -->
+  <setup-card isElder="{{false}}" />
+
   <!-- 常驻返回条：任何入口进来都能回首页 / 回「我的」（2026-11-11） -->
   <view class="top-bar">
     <view class="top-bar-btn" bindtap="goBack">‹ 返回</view>

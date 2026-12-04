@@ -3,6 +3,7 @@
 const api = require('../../utils/api');
 const dailyCheckin = require('../../utils/daily-checkin');
 const analytics = require('../../utils/analytics');
+const cache = require('../../utils/cache');
 const app = getApp();
 
 Page({
@@ -131,7 +132,10 @@ Page({
   },
 
   // 引导订阅（签到后弹授权，一次性订阅攒发送次数）
+  // 2026-12-04：全局只问一次；问过（含拒绝）就写缓存，不再反复打扰
   async trySubscribe() {
+    if (cache.get('subscribe_asked_once', { default: false }) === true) return;
+    cache.set('subscribe_asked_once', true, { version: 1 });
     try {
       const res = await api.getWxTemplates();
       const list = (res && res.list) || [];

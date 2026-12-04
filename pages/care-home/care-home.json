@@ -1,4 +1,7 @@
 {
+  "usingComponents": {
+    "setup-card": "/components/setup-card/setup-card"
+  },
   "navigationBarTitleText": "关爱中心",
   "navigationBarBackgroundColor": "#ff9500",
   "navigationBarTextStyle": "white"
