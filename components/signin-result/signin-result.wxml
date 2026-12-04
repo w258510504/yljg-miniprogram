@@ -1,0 +1,29 @@
+<!-- 统一签到结果弹窗（三个签到入口共用，2026-12-04） -->
+<view class="sr-mask" wx:if="{{visible}}" bindtap="onClose">
+  <view class="sr-panel" catchtap="noop">
+
+    <!-- 签到到账态 -->
+    <block wx:if="{{!alreadySigned}}">
+      <view class="sr-coin">+{{got}}</view>
+      <view class="sr-title">积分到账啦</view>
+      <view class="sr-line">{{lineBalance}}</view>
+      <view class="sr-line sr-gap" wx:if="{{lineGap}}">{{lineGap}}</view>
+      <view class="sr-line sr-invite" wx:if="{{lineInvite}}">{{lineInvite}}</view>
+      <view class="sr-btn" bindtap="onInvite">{{inviteBtn}}</view>
+      <view class="sr-btn2" bindtap="onRedeem">{{redeemBtn}}</view>
+      <view class="sr-close" bindtap="onClose">知道了</view>
+    </block>
+
+    <!-- 已签过引导态（再点签到按钮时出现，不留死胡同） -->
+    <block wx:else>
+      <view class="sr-coin sr-coin-done">✓</view>
+      <view class="sr-title">今天已签到 · 明天再来</view>
+      <view class="sr-line" wx:if="{{targetName}}">想快点换{{targetName}}？邀 1 位街坊 = {{registerPoints}} 分</view>
+      <view class="sr-line" wx:else>想多攒分？邀 1 位街坊 = {{registerPoints}} 分</view>
+      <view class="sr-btn" bindtap="onInvite">立即邀请</view>
+      <view class="sr-btn2" bindtap="onRedeem">看积分能换什么</view>
+      <view class="sr-close" bindtap="onClose">知道了</view>
+    </block>
+
+  </view>
+</view>

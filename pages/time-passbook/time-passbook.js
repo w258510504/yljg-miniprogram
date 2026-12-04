@@ -26,6 +26,13 @@ Page({
 
     // 加载状态
     loading: false,
+
+    // 统一签到结果弹窗（2026-12-04 裂变第2步）
+    showSignResult: false,
+    srGot: 5,
+    srTotal: 0,
+    srDays: 0,
+    srAlready: false,
   },
 
   onLoad() {
@@ -281,13 +288,17 @@ Page({
 
   // 签到
   async onCheckin() {
-    if (this.data.isChecked) return;
+    // 2026-12-04 已签过也弹引导：邀 1 位街坊 = 60 分，不留死胡同
+    if (this.data.isChecked) {
+      this.setData({ showSignResult: true, srAlready: true, srTotal: Number(this.data.totalPoints) || 0, srDays: Number(this.data.consecutiveDays) || 0 });
+      return;
+    }
 
     // 2026-11-05 收敛：提交前复查，防止页面停留期间在「平安签到」已签过
     const today = await dailyCheckin.getTodayStatus();
     if (today.signed) {
       this.setData({ isChecked: true, signedSource: today.source });
-      wx.showToast({ title: dailyCheckin.signedTip(today.source), icon: 'none' });
+      this.setData({ showSignResult: true, srAlready: true, srTotal: Number(this.data.totalPoints) || 0, srDays: Number(this.data.consecutiveDays) || 0 });
       return;
     }
 
@@ -298,18 +309,19 @@ Page({
     }).then(res => {
       // 2026-11-05 签到合并：全站每天只发 5 分，不再有 +10 分和连签额外奖励
       const { points_awarded = 5, bonus_points = 0, total = 0, consecutive_days = 1 } = res;
+      const got = Number(points_awarded) + Number(bonus_points);
       this.setData({
         isChecked: true,
         signedSource: 'timebank',
-        totalPoints: total || this.data.totalPoints + points_awarded + bonus_points,
-        todayPoints: this.data.todayPoints + points_awarded + bonus_points,
+        totalPoints: total || this.data.totalPoints + got,
+        todayPoints: this.data.todayPoints + got,
         consecutiveDays: consecutive_days || this.data.consecutiveDays + 1,
-      });
-      wx.showModal({
-        title: '🎉 签到成功！',
-        content: `获得 +${points_awarded} 积分，明天继续签到哦！`,
-        showCancel: false,
-        confirmText: '知道了',
+        // 2026-12-04 统一结果弹窗（替换原来只有「知道了」的 wx.showModal）
+        showSignResult: true,
+        srAlready: false,
+        srGot: got,
+        srTotal: total || this.data.totalPoints + got,
+        srDays: consecutive_days || this.data.consecutiveDays + 1,
       });
     }).catch(err => {
       wx.showToast({
@@ -318,6 +330,21 @@ Page({
         duration: 2000,
       });
     });
+  },
+
+  // ===== 统一签到结果弹窗（2026-12-04）=====
+  onSRInvite() {
+    this.setData({ showSignResult: false });
+    wx.navigateTo({ url: '/pages/referral/neighbor' });
+  },
+
+  onSRRedeem() {
+    this.setData({ showSignResult: false });
+    wx.switchTab({ url: '/pages/market/market' });
+  },
+
+  onSRClose() {
+    this.setData({ showSignResult: false });
   },
 
   // 查看活动详情

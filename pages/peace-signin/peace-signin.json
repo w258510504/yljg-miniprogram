@@ -2,6 +2,7 @@
   "navigationBarTitleText": "平安签到",
   "navigationStyle": "custom",
   "usingComponents": {
-    "page-nav": "/components/page-nav/page-nav"
+    "page-nav": "/components/page-nav/page-nav",
+    "signin-result": "/components/signin-result/signin-result"
   }
 }

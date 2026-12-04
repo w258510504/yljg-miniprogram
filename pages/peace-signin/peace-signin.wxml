@@ -86,15 +86,8 @@
 
   <view class="safe-bottom"></view>
 
-  <!-- 签到成功积分到账弹窗：数字到账 + 去时间存折引导（方案第一阶段） -->
-  <view class="award-mask" wx:if="{{showAward}}" bindtap="closeAward">
-    <view class="award-panel" catchtap="noop">
-      <view class="award-coin">+{{awardPoints}}</view>
-      <view class="award-title">积分到账啦</view>
-      <view class="award-sub">已存入您的时间银行，攒够可换上门服务</view>
-      <view class="award-balance">现在共 <text class="award-num">{{awardTotal}}</text> 积分</view>
-      <view class="award-btn" bindtap="goPassbookFromAward">去时间存折看看 ›</view>
-      <view class="award-close" bindtap="closeAward">知道了</view>
-    </view>
-  </view>
 </view>
+
+<!-- 统一签到结果弹窗：三个签到入口同一套文案和出口（2026-12-04） -->
+<signin-result visible="{{showSignResult}}" got="{{srGot}}" total="{{srTotal}}" days="{{srDays}}" already-signed="{{srAlready}}"
+  bind:invite="onSRInvite" bind:redeem="onSRRedeem" bind:close="onSRClose" />

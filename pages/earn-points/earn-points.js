@@ -74,6 +74,13 @@ Page({
     serviceRemark: '',
     serviceImage: '',
     submitting: false,
+
+    // 统一签到结果弹窗（2026-12-04 裂变第2步，替换原来的 toast 死胡同）
+    showSignResult: false,
+    srGot: 5,
+    srTotal: 0,
+    srDays: 0,
+    srAlready: false,
   },
 
   onLoad() {
@@ -254,20 +261,51 @@ Page({
 
   // ===== 签到 =====
   onCheckin() {
-    if (this.data.checked || this.data.checking) return;
+    // 已签过不再静默变灰：弹「已签态」引导（邀 1 位街坊 = 60 分），不留死胡同
+    if (this.data.checked) {
+      this.setData({ showSignResult: true, srAlready: true, srTotal: Number(this.data.points) || 0, srDays: Number(this.data.consecutiveDays) || 0 });
+      return;
+    }
+    if (this.data.checking) return;
     this.setData({ checking: true });
     api.timeBankCheckin().then((res) => {
       const got = Number((res && res.points_awarded) || this.data.p.daily_checkin || 5);
-      this.setData({ checking: false, checked: true });
-      wx.showToast({ title: '签到成功 +' + got + ' 分', icon: 'none', duration: 2000 });
+      this.setData({
+        checking: false,
+        checked: true,
+        showSignResult: true,
+        srAlready: false,
+        srGot: got,
+        srTotal: Number((res && res.total) || 0) || (Number(this.data.points) || 0) + got,
+        srDays: Number((res && res.consecutive_days) || 0) || (Number(this.data.consecutiveDays) || 0) + 1,
+      });
       this.loadBalance();
     }).catch((err) => {
       const msg = (err && err.message) || '';
       // 已经签过也把状态改成已签，避免老人反复点
       const already = msg.indexOf('签') >= 0;
       this.setData({ checking: false, checked: already });
+      if (already) {
+        this.setData({ showSignResult: true, srAlready: true, srTotal: Number(this.data.points) || 0, srDays: Number(this.data.consecutiveDays) || 0 });
+        return;
+      }
       wx.showToast({ title: msg || '签到没成功，稍后再试', icon: 'none' });
     });
+  },
+
+  // ===== 统一签到结果弹窗（2026-12-04）=====
+  onSRInvite() {
+    this.setData({ showSignResult: false });
+    wx.navigateTo({ url: '/pages/referral/neighbor' });
+  },
+
+  onSRRedeem() {
+    this.setData({ showSignResult: false });
+    wx.switchTab({ url: '/pages/market/market' });
+  },
+
+  onSRClose() {
+    this.setData({ showSignResult: false });
   },
 
   // ===== 志愿服务（义工）=====

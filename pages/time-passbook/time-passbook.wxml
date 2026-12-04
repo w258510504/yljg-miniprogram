@@ -47,8 +47,8 @@
           </view>
         </view>
       </view>
-      <button class="checkin-btn {{isChecked ? 'checked' : ''}}" bindtap="onCheckin" disabled="{{isChecked}}">
-        {{isChecked ? '已签到' : '立即签到'}}
+      <button class="checkin-btn {{isChecked ? 'checked' : ''}}" bindtap="onCheckin">
+        {{isChecked ? '已签到，点看怎么多攒分' : '立即签到'}}
       </button>
     </view>
 
@@ -205,3 +205,7 @@
     </button>
   </view>
 </view>
+
+<!-- 统一签到结果弹窗：到账/已签态 → 邀请 or 商城（2026-12-04） -->
+<signin-result visible="{{showSignResult}}" got="{{srGot}}" total="{{srTotal}}" days="{{srDays}}" already-signed="{{srAlready}}"
+  bind:invite="onSRInvite" bind:redeem="onSRRedeem" bind:close="onSRClose" />

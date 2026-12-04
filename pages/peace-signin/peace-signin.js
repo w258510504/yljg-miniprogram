@@ -16,9 +16,12 @@ Page({
     loading: true,
     signing: false,
     signedSource: '',
-    showAward: false,
-    awardPoints: 0,
-    awardTotal: 0
+    // 统一签到结果弹窗（2026-12-04 裂变第2步，替换原 award 弹窗）
+    showSignResult: false,
+    srGot: 5,
+    srTotal: 0,
+    srDays: 0,
+    srAlready: false
   },
 
   onShow() {
@@ -75,8 +78,9 @@ Page({
 
   // 一键报平安
   async doSignin() {
+    // 2026-12-04 已签过不再只弹 toast：引导邀 1 位街坊 = 60 分
     if (this.data.signedToday) {
-      wx.showToast({ title: dailyCheckin.signedTip(this.data.signedSource), icon: 'none' });
+      this.setData({ showSignResult: true, srAlready: true, srTotal: Number(this.data.totalPoints) || 0, srDays: Number(this.data.continuousDays) || 0 });
       return;
     }
     if (this.data.signing) return;
@@ -85,14 +89,19 @@ Page({
       // 2026-11-05 收敛：提交前复查，防止页面停留期间在「时间存折」已签过
       const today = await dailyCheckin.getTodayStatus();
       if (today.signed) {
-        this.setData({ signedToday: true, signedSource: today.source });
-        wx.showToast({ title: dailyCheckin.signedTip(today.source), icon: 'none' });
+        this.setData({ signedToday: true, signedSource: today.source, showSignResult: true, srAlready: true, srTotal: Number(this.data.totalPoints) || 0, srDays: Number(this.data.continuousDays) || 0 });
         return;
       }
       const res = await api.peaceSignin({});
-      const got = (res && res.points) || 5;
-      // 方案第一阶段：签到成功弹出积分到账动画（带数字）+ 去时间存折引导
-      this.setData({ showAward: true, awardPoints: got, awardTotal: (res && res.balance) || this.data.totalPoints + got });
+      const got = Number((res && res.points) || 5);
+      // 2026-12-04 统一结果弹窗：+5 → 目标差多少 → 邀请 or 商城（不再只引去时间存折）
+      this.setData({
+        showSignResult: true,
+        srAlready: false,
+        srGot: got,
+        srTotal: Number((res && res.balance) || 0) || Number(this.data.totalPoints) + got,
+        srDays: Number(this.data.continuousDays) || 1,
+      });
       this.loadStatus();
       this.trySubscribe(); // 签到后引导授权（攒订阅次数）
     } catch (err) {
@@ -102,15 +111,19 @@ Page({
     }
   },
 
-  // 关闭到账弹窗
-  closeAward() {
-    this.setData({ showAward: false });
+  // ===== 统一签到结果弹窗（2026-12-04）=====
+  onSRInvite() {
+    this.setData({ showSignResult: false });
+    wx.navigateTo({ url: '/pages/referral/neighbor' });
   },
 
-  // 到账弹窗 → 直达时间存折（方案：积分已存入时间银行，攒够可换上门服务）
-  goPassbookFromAward() {
-    this.setData({ showAward: false });
-    wx.navigateTo({ url: '/pages/time-passbook/time-passbook' });
+  onSRRedeem() {
+    this.setData({ showSignResult: false });
+    wx.switchTab({ url: '/pages/market/market' });
+  },
+
+  onSRClose() {
+    this.setData({ showSignResult: false });
   },
 
   // 引导订阅（签到后弹授权，一次性订阅攒发送次数）

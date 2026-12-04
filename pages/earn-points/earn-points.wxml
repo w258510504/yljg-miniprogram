@@ -126,8 +126,8 @@
       </view>
       <view class="row-pt">+{{p.daily_checkin}}</view>
     </view>
-    <button class="btn {{checked ? 'btn-done' : ''}}" bindtap="onCheckin" disabled="{{checked || checking}}">
-      {{checked ? '今天已签到' : (checking ? '签到中...' : '立即签到')}}
+    <button class="btn {{checked ? 'btn-done' : ''}}" bindtap="onCheckin" disabled="{{checking}}">
+      {{checked ? '今天已签到，点看怎么多攒分' : (checking ? '签到中...' : '立即签到')}}
     </button>
     <view class="note" wx:if="{{checked}}">
       今天已赚 {{todayPoints}} 分{{consecutiveDays > 0 ? '，连续签到 ' + consecutiveDays + ' 天' : ''}}
@@ -241,3 +241,7 @@
     <view class="panel-tip">提交后由门店核实，通过后积分自动到账</view>
   </view>
 </view>
+
+<!-- 统一签到结果弹窗：到账/已签态 → 邀请 or 商城，不再 toast 死胡同（2026-12-04） -->
+<signin-result visible="{{showSignResult}}" got="{{srGot}}" total="{{srTotal}}" days="{{srDays}}" already-signed="{{srAlready}}"
+  bind:invite="onSRInvite" bind:redeem="onSRRedeem" bind:close="onSRClose" />
