@@ -29,6 +29,8 @@ Page({
     signing: false,
     // 完成页
     doneMsg: '',
+    // 护理员环节（2026-12-04）：三方协议等含护理员签字方时，家属签完后进入 caregiver 步骤
+    caregiverLabel: '',
   },
 
   onLoad(options) {
@@ -44,6 +46,13 @@ Page({
 
   onUnload() {
     try { wx.setPageOrientation({ orientation: 'auto' }); } catch (e) { /* ignore */ }
+  },
+
+  // 从护理员签字页返回时自动刷新：护理员若已签完，服务端在护理员提交时已自动签齐生效
+  onShow() {
+    if (this.data.step === 'caregiver' && this._caregiver && this._caregiver.token) {
+      this.checkCaregiverSigned();
+    }
   },
 
   onFamName(e) { this.setData({ famName: e.detail.value }); },
@@ -65,9 +74,11 @@ Page({
     this.setData({ starting: true });
     try {
       const res = await api.staffOnSiteToken(this.data.contractId, family);
-      // request 已解包：{ token, expire_at, contract }
+      // request 已解包：{ token, expire_at, contract, caregiver? }
       if (res && res.token && res.contract) {
         this._token = res.token;
+        // 护理员签字凭证（三方协议等才有）：存页面内存，不落 storage
+        this._caregiver = res.caregiver || null;
         const c = res.contract || {};
         const content = String(c.content || '')
           .replace(/\{\{[^}]*\}\}/g, '＿＿＿')
@@ -82,6 +93,7 @@ Page({
             fileType: c.file_type || '',
           },
           contentText: content,
+          caregiverLabel: this._caregiver ? (this._caregiver.label || '护理员') : '',
           step: 'sign',
           starting: false,
         });
@@ -365,12 +377,15 @@ Page({
       });
       // request 已解包：{ allSigned, cert_hash?, pendingParties? }
       if (res && (res.allSigned !== undefined)) {
+        // 2026-12-04：家属签完若还有护理员待签，进入护理员环节而不是直接结束
+        const nextStep = res.allSigned ? 'done' : (this._caregiver ? 'caregiver' : 'done');
+        const doneMsg = res.allSigned
+          ? '合同已全部签齐生效' + (res.dispatch && res.dispatch.ok === false ? '' : '，稍后自动生成派工单')
+          : (this._caregiver ? '' : '家属已签字，等待其他签署方完成');
         this.setData({
           signing: false, showSignPad: false,
-          step: 'done',
-          doneMsg: res.allSigned
-            ? '家属已签字，合同已全部签齐生效' + (res.dispatch && res.dispatch.ok === false ? '' : '，稍后自动生成派工单')
-            : '家属已签字，等待其他签署方完成',
+          step: nextStep,
+          doneMsg: doneMsg,
         });
         this._canvas = null;
         this._ctx = null;
@@ -389,4 +404,36 @@ Page({
   },
 
   backToStaff() { wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/profile/profile' }) }); },
+
+  // ===== 护理员签字环节（2026-12-04）：复用现成的 caregiver-sign 页与远程签字通道 =====
+  // 护理员当场在本机签：跳转现成的免登录签字页，token 只经页面参数传递，不落 storage
+  caregiverSignHere() {
+    if (!this._caregiver || !this._caregiver.token) return;
+    wx.navigateTo({ url: '/pages/contracts/caregiver-sign/caregiver-sign?token=' + encodeURIComponent(this._caregiver.token) });
+  },
+
+  // 转发远程签：复制 H5 签字链接（护理员微信里打开即可签，链路口径与后台转发一致）
+  copyCaregiverLink() {
+    if (!this._caregiver || !this._caregiver.url) return;
+    wx.setClipboardData({
+      data: this._caregiver.url,
+      success: () => wx.showToast({ title: '链接已复制，可发给' + (this.data.caregiverLabel || '护理员'), icon: 'none' }),
+    });
+  },
+
+  // 刷新护理员签署状态：已签署时 GET 接口返回 409「已签署」，此时合同已在服务端签齐生效
+  async checkCaregiverSigned() {
+    if (!this._caregiver || !this._caregiver.token) return;
+    try {
+      await api.getCaregiverSignInfo(this._caregiver.token);
+      // 未签署：停留在护理员环节
+    } catch (err) {
+      const msg = (err && err.message) || '';
+      if (msg.indexOf('已签署') >= 0) {
+        this.setData({ step: 'done', doneMsg: '家属与' + (this.data.caregiverLabel || '护理员') + '均已签字，合同签齐生效' });
+      }
+    }
+  },
+
+  refreshCaregiverStatus() { this.checkCaregiverSigned(); },
 });

@@ -61,7 +61,19 @@
     <view class="file-tip center">签完后请把手机还给员工</view>
   </block>
 
-  <!-- 第三步：完成 -->
+  <!-- 第三步：护理员签字（三方协议等含护理员环节时，家属签完进入；2026-12-04 新增） -->
+  <block wx:if="{{step === 'caregiver'}}">
+    <view class="card">
+      <view class="card-title">家属已签字 ✅</view>
+      <view class="form-tip">本合同还需要「{{caregiverLabel}}」签字才能生效。可以让{{caregiverLabel}}当场在这台手机上签字，也可以复制签字链接发给 TA 远程签。</view>
+    </view>
+    <button class="btn-main" bindtap="caregiverSignHere">{{caregiverLabel}}当场在本机签字</button>
+    <button class="btn-ghost" bindtap="copyCaregiverLink" style="margin-top:20rpx;">复制签字链接，发给{{caregiverLabel}}</button>
+    <view class="warm-tip">说明：两种方式签名都落{{caregiverLabel}}本人名下，与后台转发签字链接完全同一条链路；签齐后合同自动生效并归档。</view>
+    <view class="file-tip center" bindtap="refreshCaregiverStatus">已签完了？点这里刷新签署状态</view>
+  </block>
+
+  <!-- 第四步：完成 -->
   <block wx:if="{{step === 'done'}}">
     <view class="done-box">
       <view class="done-icon">✅</view>
