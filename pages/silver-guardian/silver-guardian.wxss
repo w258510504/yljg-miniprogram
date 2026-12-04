@@ -318,3 +318,10 @@
 .sos-btn::after {
   border: none;
 }
+/* 暖居细节 · 四个守护入口加一道暖橘内嵌边，层级更清楚 */
+.guardian-features .feature-item.guardian-feature {
+  box-shadow: inset 6rpx 0 0 var(--brand-mid), 0 2px 12px rgba(183,80,44,0.08);
+}
+.guardian-features .feature-item.guardian-feature:active {
+  box-shadow: inset 6rpx 0 0 var(--brand), 0 1px 8px rgba(183,80,44,0.14);
+}

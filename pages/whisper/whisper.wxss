@@ -272,3 +272,6 @@ page { background: #fff7ef; }
 .usage-text { font-size: 23rpx; color: #a8825c; }
 .usage-text.limited { color: #e5341f; font-weight: 700; }
 .usage-link { font-size: 23rpx; color: #ff7a45; font-weight: 700; }
+/* 暖居细节 · 小暖陪聊的名字/说明区 */
+.buddy-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.buddy-sub { line-height: 1.5; }

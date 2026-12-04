@@ -92,4 +92,7 @@
 }
 .qr-img { width: 360rpx; height: 360rpx; background: #fff; border-radius: 8rpx; }
 .qr-note { margin-top: 12rpx; font-size: 23rpx; color: #8a5a2b; text-align: center; line-height: 1.6; }
+/* 暖居细节 · 签署方一行 */
+.signer { display: block; margin-top: 10rpx; font-size: 23rpx; color: var(--color-text-secondary); }
+.signer::before { content: '✎ '; color: var(--brand-mid); }
 

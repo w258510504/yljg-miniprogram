@@ -494,3 +494,9 @@ page, .page {
   content: ''; display: inline-block; width: 6rpx; height: 15px;
   background: var(--brand); border-radius: 4rpx; margin-right: 8px;
 }
+/* 暖居细节 · 距下一档积分提示做成暖金胶囊 */
+.stat-gap {
+  display: inline-block; margin-top: 8rpx; padding: 4rpx 12rpx;
+  background: var(--brand-light); color: var(--brand-deep);
+  border-radius: 999rpx; font-size: 20rpx; line-height: 1.5;
+}

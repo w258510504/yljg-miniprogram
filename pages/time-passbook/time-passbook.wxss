@@ -416,6 +416,17 @@
   background: #fff3e0;
   color: #e65100;
 }
+/* 后端 activity_type 是自由文本：未单独配色的类型统一走暖绿小签 */
+.activity-badge-normal,
+.activity-badge-health,
+.activity-badge-antifraud,
+.activity-badge-media,
+.activity-badge-taiji,
+.activity-badge-fitness,
+.activity-badge-other {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
 
 .activity-points-badge {
   font-size: 14px;

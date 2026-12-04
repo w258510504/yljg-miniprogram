@@ -206,3 +206,6 @@
 .ih-rw-t { font-size: 22rpx; color: #e8630a; font-weight: 700; }
 .ih-rw-d { font-size: 21rpx; color: #8a5a2b; margin-top: 4rpx; }
 .ih-tip { font-size: 22rpx; color: #8a5a2b; margin-top: 14rpx; line-height: 1.5; }
+/* 暖居细节 · 积分主数值区 */
+.top-main { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.top-label { letter-spacing: 1rpx; }

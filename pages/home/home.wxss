@@ -813,7 +813,7 @@ page {
 
 /* 首页横滑卡：599 服务矩阵提示 + 1399 国补标签 */
 .pkg-slide-hint {
-  font-size: 19rpx; color: #b3402f; font-weight: 700;
+  font-size: 22rpx; color: #b3402f; font-weight: 700;
   background: #fff1e6; border-radius: 14rpx; padding: 4rpx 12rpx;
   margin-top: 6rpx; align-self: flex-start;
 }
@@ -826,7 +826,7 @@ page {
   box-shadow: 0 4rpx 12rpx rgba(242, 98, 43, 0.32);
 }
 .pkg-slide-subsidy {
-  font-size: 19rpx; font-weight: 700; color: #fff;
+  font-size: 22rpx; font-weight: 700; color: #fff;
   background: linear-gradient(135deg, #c8963e, #a9782c);
   border-radius: 16rpx; padding: 5rpx 14rpx; margin-top: 8rpx;
   align-self: flex-start; box-shadow: 0 3rpx 10rpx rgba(226, 59, 46, 0.26);
@@ -1398,6 +1398,18 @@ page {
 .peace-ring-inner .peace-icon { width: 64rpx; height: 64rpx; }
 .peace-btn-text { font-size: 18px; margin-top: 4rpx; }
 .peace-sub { font-size: 14px; font-weight: 600; color: #b7502c; }
+/* 报平安大按钮的 hover-class：原 WXML 已绑定但 WXSS 漏定义，按下无反馈。
+ * 与上面的 .peace-ring:active 同一套"压下去"观感，长按时也能看见响应。 */
+.peace-ring-hover {
+  box-shadow:
+    inset 0 6rpx 12rpx rgba(255,255,255,0.45),
+    inset 0 -12rpx 24rpx rgba(92,30,10,0.4),
+    inset 0 0 0 2rpx rgba(255,232,214,0.5),
+    0 4rpx 0 #7d3218,
+    0 8rpx 14rpx rgba(105,40,18,0.26),
+    0 18rpx 30rpx rgba(183,80,44,0.24);
+  transform: scale(.985);
+}
 
 .sos-big {
   min-height: 180rpx;

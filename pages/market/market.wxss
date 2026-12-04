@@ -352,3 +352,6 @@ page {
 .product-card:active, .points-product:active { transform: scale(.97); box-shadow: 0 10rpx 24rpx rgba(120,80,40,0.14); }
 .category-tab { transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
 .category-tab:active { transform: scale(.94); }
+/* 暖居细节 · 价格行：现金价与积分价并排不挤压 */
+.product-price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6rpx 12rpx; min-width: 0; }
+.product-price-row .price-points { color: var(--brand-deep); font-weight: 700; }

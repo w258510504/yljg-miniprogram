@@ -202,3 +202,7 @@ page {
 }
 .picker-item-name { font-size: 28rpx; font-weight: 600; color: #2d3748; }
 .picker-item-addr { font-size: 22rpx; color: #8a97a8; margin-top: 6rpx; }
+/* package-data 里有 blue 主题：补齐与其它主题同级的暖金边 */
+.d-hero.theme-blue { border-color: #e3c98d; }
+.theme-blue .d-badge { background: var(--gold); }
+.theme-blue .d-icon { background: var(--gold-light); }

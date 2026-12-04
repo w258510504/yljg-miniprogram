@@ -300,3 +300,7 @@ page {
   background: linear-gradient(135deg, #fff3ea, #ffe0cf);
   font-size: 26rpx; color: #b7502c; font-weight: 700;
 }
+/* 暖居细节 · 库存一行 */
+.stock-row { margin-top: 14rpx; }
+.stock-icon { font-size: 26rpx; }
+.stock-text { color: var(--color-text-secondary); font-size: 24rpx; }

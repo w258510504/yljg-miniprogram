@@ -330,3 +330,14 @@
 .cgqr-close { width: 100%; background: #f5f5f5; color: #333; border-radius: 12rpx; font-size: 28rpx; padding: 18rpx 0; }
 .cgqr-link { margin: 20rpx 0; padding: 20rpx; background: #f8f8f8; border: 1rpx solid #eee; border-radius: 10rpx; font-size: 22rpx; color: #555; word-break: break-all; line-height: 1.5; text-align: left; }
 .cgqr-copy { width: 100%; background: #ff7a45; color: #fff; border-radius: 12rpx; font-size: 28rpx; padding: 18rpx 0; margin-bottom: 16rpx; }
+/* 暖居细节 · 合同信息行与签署指引卡 */
+.meta-line { padding: 8rpx 0; border-bottom: 1rpx solid var(--color-line); color: var(--color-text-secondary); line-height: 1.6; }
+.meta-line:last-child { border-bottom: none; }
+.guide-entry {
+  margin: 18rpx 0; padding: 20rpx 24rpx;
+  background: linear-gradient(100deg, #fff6ec, #fffaf5);
+  border: 1rpx solid #f0cfae; border-radius: 14rpx;
+  color: #a44708; font-size: 26rpx; font-weight: 600;
+  box-shadow: inset 6rpx 0 0 var(--brand-mid);
+}
+.guide-entry-hover { opacity: .86; transform: scale(.99); }

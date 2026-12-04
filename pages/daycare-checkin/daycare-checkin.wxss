@@ -213,3 +213,5 @@
 .bf-ops { display: flex; gap: 16rpx; margin-top: 12rpx; }
 .bf-op { font-size: 24rpx; padding: 10rpx 26rpx; border-radius: 10rpx; background: #F4F6FA; color: #5A6573; }
 .bf-op.ok { background: #EDF7F0; color: #2E9E5B; font-weight: 700; }
+/* STATUS_TEXT 里的 pending 原先没配色，补成暖金待办态 */
+.status-pending { background: #FFF4E5; color: #A05A00; }

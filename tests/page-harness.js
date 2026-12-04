@@ -291,7 +291,22 @@ function loadPage(name, opts) {
       config: {}
     },
     whenReady: () => Promise.resolve(),
+    // 全量页面冒烟用：真实 app.js 都有这些方法，桩只补「存在 + 合理返回」，
+    // 不替页面做登录态判定（判定由 globalData.me 控制）。
+    login: () => Promise.resolve(me || { id: 'u1' }),
+    ensureLogin: () => Promise.resolve(me || { id: 'u1' }),
+    _safeLogin: () => Promise.resolve(me || { id: 'u1' }),
+    refreshUserInfo: () => Promise.resolve(me || { id: 'u1' }),
     refreshMe: () => Promise.resolve(),
+    getUserInfo: () => Promise.resolve(me || { id: 'u1' }),
+    getLocation: () => Promise.resolve({ latitude: 34.5, longitude: 115.6 }),
+    phoneLogin: () => Promise.resolve(me || { id: 'u1' }),
+    register: () => Promise.resolve(me || { id: 'u1' }),
+    bindPhone: () => Promise.resolve(me || { id: 'u1' }),
+    logout: () => {},
+    staffWxLogin: () => Promise.resolve(me || { id: 'u1' }),
+    staffLogin: () => Promise.resolve(me || { id: 'u1' }),
+    staffLogout: () => {},
     // 与 app.js 的 redirectIfSealed 同口径：门店 sealed 且当前身份是普通成员时跳受限页。
     // 桩必须复刻真实判据（含超管不拦、档案非 active 不拦），
     // 否则「超管进台账解封」这条路径会被桩拦掉，测出来的绿是假的。
@@ -306,8 +321,22 @@ function loadPage(name, opts) {
     }
   }
   global.getApp = () => app
+  global.getCurrentPages = () => [{ route: 'pages/home/home' }]
+  // 微信同声传译插件：真机未授权时页面要能降级，桩返回空插件让降级分支可跑。
+  global.requirePlugin = () => ({})
   global.wx = {
     env: { USER_DATA_PATH: 'wxfile://usr' },
+    // 真机基础库都有；很多页面在 onLoad 直接读它算安全区，缺桩会让冒烟全红。
+    // 返回真机常见形状，字段齐全但不伪造"已授权"等状态。
+    getSystemInfoSync: () => ({
+      statusBarHeight: 20, pillHeight: 32, pixelRatio: 2, model: 'iPhone',
+      windowWidth: 375, windowHeight: 812, screenWidth: 375, screenHeight: 812,
+      safeArea: { top: 20, bottom: 780, left: 0, right: 375 },
+    }),
+    getWindowInfo: () => ({
+      statusBarHeight: 20, pixelRatio: 2, windowWidth: 375, windowHeight: 812,
+      safeArea: { top: 20, bottom: 780, left: 0, right: 375 },
+    }),
     showToast: o => toasts.push(o.title),
     showModal: o => { modals.push(o); if (o.success && opts.autoConfirm) o.success({ confirm: true, content: o.content || '' }) },
     showLoading: () => { loading.shows++ }, hideLoading: () => { loading.hides++ },

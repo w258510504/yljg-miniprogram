@@ -46,6 +46,13 @@ function loadCard() {
   return inst
 }
 
+// 替换 api 模块：订阅拒绝分支不能靠真网络，桩必须可控
+function stubApi(exportsObj) {
+  const p = require.resolve('../utils/api.js')
+  require.cache[p] = { id: p, filename: p, loaded: true, exports: exportsObj }
+  return () => { delete require.cache[p] }
+}
+
 // 用坏源码造一个独立 cache 模块实例（Module._compile，不污染真文件）
 function useBrokenCache(badSrc) {
   const p = require.resolve('../utils/cache.js')
@@ -147,6 +154,27 @@ async function main() {
     const c2 = loadCard()
     c2.lifetimes.attached.call(c2)
     ok(c2.data.visible === false, 'C4 下次进入不再提示')
+  }
+
+  {
+    // 用户拒绝订阅：卡片不能卡住、不能反复弹、不能上报未接受的模板
+    cache.invalidate()
+    const reported = []
+    const unApi = stubApi({
+      getWxTemplates: () => Promise.resolve({ list: [{ templateId: 'tpl1' }] }),
+      subscribeMessage: () => Promise.resolve({ tpl1: 'reject' }),
+      reportSubscribe: ids => reported.push(ids),
+    })
+    try {
+      const c = loadCard()
+      c.lifetimes.attached.call(c)
+      await c.onSetup()
+      ok(c.data.visible === false && c.data.setting === false, 'C5 订阅被拒绝时卡片照常结束、不卡住')
+      ok(reported.length === 0, 'C6 拒绝的模板不上报')
+      ok(cache.get('setup_card_done_v2', { version: 2 }) === true, 'C7 拒绝后也不再重复提示')
+    } finally {
+      unApi()
+    }
   }
 
   console.log('\n===== D. 权限配置不减少 =====')

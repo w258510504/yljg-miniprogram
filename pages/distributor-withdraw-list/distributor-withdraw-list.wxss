@@ -70,3 +70,5 @@
 
 /* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
 .container { background: #f5f9fd; }
+/* 暖居细节 · 提现记录左栏不挤压 */
+.item-left { display: flex; flex-direction: column; gap: 6rpx; min-width: 0; flex: 1; }

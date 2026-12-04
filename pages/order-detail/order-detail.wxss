@@ -97,6 +97,15 @@
 .review-card { background: #fafafa; border-radius: 12rpx; padding: 16rpx; }
 .star { font-size: 32rpx; color: #ddd; margin-right: 4rpx; }
 .star-active { color: #ffc107; }
+/* 暖居细节 · 订单详情分区：细描边 + 柔和投影，门店卡加一道暖橘内嵌边 */
+.status-info { display: flex; flex-direction: column; min-width: 0; }
+.store-section, .goods-section, .timeline-section, .review-section {
+  border: 1rpx solid var(--color-line);
+  box-shadow: 0 6rpx 18rpx rgba(120,80,40,0.05);
+}
+.store-section { box-shadow: inset 6rpx 0 0 var(--brand-mid), 0 6rpx 18rpx rgba(183,80,44,0.06); }
+.timeline-content { display: flex; flex-direction: column; min-width: 0; }
+.review-stars { display: flex; flex-wrap: wrap; }
 .review-content { font-size: 26rpx; color: #555; display: block; margin-top: 8rpx; }
 .review-time { font-size: 22rpx; color: var(--color-text-secondary); display: block; margin-top: 6rpx; }
 .review-btn {

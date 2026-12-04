@@ -330,3 +330,10 @@ page { background: #f5f9fd; }
 .cn-sub { margin-top: 6rpx; font-size: 22rpx; color: #6B7684; }
 .cn-row { display: flex; gap: 14rpx; margin-top: 14rpx; }
 .cn-half { flex: 1; background: #FFF8F3; border-color: #FFE9D6; }
+/* 暖居细节 · 门店事务图标各给一层柔和底色，远看也能分清 */
+.grid-icon { display: flex; align-items: center; justify-content: center; width: 88rpx; height: 88rpx; border-radius: 24rpx; }
+.icon-scan { background: #fff0e4; }
+.icon-manual { background: #f7f0e2; }
+.icon-orders { background: #edf5ef; }
+.icon-customer { background: #fbeee7; }
+.icon-emergency { background: #fdeceb; }

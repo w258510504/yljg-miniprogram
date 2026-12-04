@@ -432,3 +432,9 @@ page { background: #e4edfc; }
     inset 0 0 0 5rpx rgba(255,255,255,0.28);
 }
 .sos-main { text-shadow: 0 3rpx 0 rgba(130,10,6,0.6), 0 8rpx 18rpx rgba(80,6,4,0.44); }
+/* 暖居细节 · 紧急联系人列表分组 */
+.contact-list { display: flex; flex-direction: column; gap: 12rpx; margin-top: 24rpx; }
+.contact-list .contact-item {
+  background: #fffaf5; border: 1rpx solid var(--color-line);
+  border-radius: 14rpx; padding: 18rpx 20rpx;
+}

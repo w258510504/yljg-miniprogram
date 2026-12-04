@@ -35,3 +35,11 @@
 .lg-desc { font-size: 28rpx; color: #6b5b4d; line-height: 1.6; margin: 14rpx 0 28rpx; }
 .lg-btn { background: #e8713a; color: #fff; font-size: 30rpx; font-weight: bold; border-radius: 14rpx; padding: 24rpx 0; }
 .lg-btn:active { opacity: 0.88; }
+/* 暖居细节 · 规则卡：暖白底 + 暖橘内嵌边 */
+.card.rule {
+  background: linear-gradient(100deg, #fffaf5, #ffffff);
+  border: 1rpx solid var(--color-line);
+  box-shadow: inset 6rpx 0 0 var(--brand-mid), 0 4rpx 16rpx rgba(183,80,44,0.06);
+}
+.card.rule .rule-title { color: var(--brand-deep); }
+.card.rule .rule-item { color: var(--color-text-secondary); }

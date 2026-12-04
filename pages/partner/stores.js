@@ -1,5 +1,5 @@
 // pages/partner/stores.js - 合作商家线下门店地图
-const api = require('../../../utils/api');
+const api = require('../../utils/api');
 
 Page({
   data: {

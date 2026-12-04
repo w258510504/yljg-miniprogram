@@ -57,3 +57,5 @@
 
 /* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
 .page { background: #f5f9fd; }
+/* 状态胶囊的暖色中性底：s1/s2/s3/s4 的具体色仍由上面的规则决定 */
+.status.s { background: #f7f1ea; color: #8a6b4a; }

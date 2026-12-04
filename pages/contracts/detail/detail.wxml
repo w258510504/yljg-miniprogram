@@ -26,7 +26,7 @@
 
   <!-- 待签署：阅读确认 → 点开手写签字 -->
   <block wx:if="{{contract.status === 'pending'}}">
-    <view class="guide-entry" bindtap="goGuide" style="margin:18rpx 0;padding:20rpx 24rpx;background:#fff8f3;border:1rpx solid #ffd9b3;border-radius:12rpx;color:#b44708;font-size:26rpx;">📖 还不会签？点这里看签署示例指引</view>
+    <view class="guide-entry" bindtap="goGuide" hover-class="guide-entry-hover">📖 还不会签？点这里看签署示例指引</view>
     <checkbox-group bindchange="onAgree" class="agree-group">
       <label class="agree-row">
         <checkbox value="agree" checked="{{agreed}}" color="#ff7a45" />

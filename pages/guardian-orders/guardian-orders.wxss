@@ -677,3 +677,6 @@
 
 /* 终审补强：服务项目文本 flex 子项可收缩 */
 .service-items-text { min-width: 0; }
+/* 状态胶囊补齐暖色待处理态，避免 item.status 落在未定义值时变灰底白字 */
+.status-pending { background: #fff4e5; color: #a05a00; }
+.status-cancelled, .status-refunded { background: #f5f0eb; color: var(--color-text-secondary); }

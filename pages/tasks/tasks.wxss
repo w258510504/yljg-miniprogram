@@ -1246,3 +1246,6 @@ page {
 .svc-card:active { transform: scale(.97); box-shadow: 0 10rpx 26rpx rgba(120,80,40,0.14); }
 .grp-head { position: sticky; top: 0; z-index: 5; background: var(--color-bg); padding-top: 10rpx; padding-bottom: 10rpx; }
 .grp-badge { box-shadow: 0 4rpx 12rpx rgba(120,80,40,0.10); }
+/* 暖居细节 · 品牌区文字层次：只加间距，不改已定死的字号与色相 */
+.brand { display: flex; flex-direction: column; gap: 6rpx; }
+.brand-kicker, .brand-title, .brand-sub { flex-shrink: 0; }

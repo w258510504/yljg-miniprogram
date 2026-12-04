@@ -384,3 +384,7 @@
 .pg-step { min-width: 0; }
 .pg-step-time { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pg-detail { margin-top: 16rpx; text-align: right; font-size: 25rpx; color: #1668B3; font-weight: 600; padding: 10rpx 0 2rpx; }
+/* 暖居细节 · 服务进展列表：订单号不折行、服务人员做成暖色小签 */
+.progress-list { display: flex; flex-direction: column; gap: 16rpx; }
+.pg-no { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pg-staff { padding: 2rpx 10rpx; border-radius: 999rpx; background: var(--brand-light); color: var(--brand-deep); font-size: 22rpx; }

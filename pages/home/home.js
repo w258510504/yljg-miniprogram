@@ -485,6 +485,11 @@ Page({
     wx.navigateTo({ url: '/pages/referral/neighbor' });
   },
 
+  // 「其他服务 → 邀请街坊赚积分」入口：与签到卡邀请钩子同一落点
+  goInviteNeighbor() {
+    this.goInvite();
+  },
+
   goWhisper() {
     wx.navigateTo({ url: '/pages/whisper/whisper' });
   },

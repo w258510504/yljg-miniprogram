@@ -4,6 +4,10 @@
   "private": true,
   "description": "银龄时光增辉 · 纯 Node 小程序回归测试（无需微信开发者工具）",
   "scripts": {
-    "test": "node tests/auth-flow.test.js"
+    "test": "node tests/auth-flow.test.js && node tests/full-smoke.test.js && node tests/ui-contract.test.js && node tests/key-flows.test.js",
+    "test:auth": "node tests/auth-flow.test.js",
+    "test:smoke": "node tests/full-smoke.test.js",
+    "test:ui": "node tests/ui-contract.test.js",
+    "test:flows": "node tests/key-flows.test.js"
   }
 }

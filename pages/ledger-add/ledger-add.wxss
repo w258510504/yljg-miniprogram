@@ -117,16 +117,16 @@
 }
 .photo-del-btn {
   position: absolute;
-  top: -12rpx;
-  right: -12rpx;
-  width: 36rpx;
-  height: 36rpx;
+  top: -18rpx;
+  right: -18rpx;
+  width: 56rpx;
+  height: 56rpx;
   background: #ff3b30;
   color: #fff;
   border-radius: 50%;
   text-align: center;
-  line-height: 34rpx;
-  font-size: 28rpx;
+  line-height: 54rpx;
+  font-size: 34rpx;
 }
 
 /* 提交 */
