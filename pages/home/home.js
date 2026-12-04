@@ -60,6 +60,8 @@ Page({
     sosPressing: false,
     sosProgress: 0,
     sosRemainSec: 3,
+    // 2026-12-05：未绑手机号提示（紧急求助时后台联系不上）
+    noPhone: false,
     // 赚积分入口上要显示的分值（从规则表读，后台可调；这里是接口没回来时的兜底）
     p: {
       daily_checkin: 5,
@@ -190,7 +192,8 @@ Page({
     }
     return app.login().then(user => {
       if (user) {
-        this.setData({ userInfo: app.globalData.userInfo });
+        // 2026-12-05：登录成功统一走 loadUserInfo，顺带刷新「未绑手机号」状态
+        this.loadUserInfo();
         return;
       }
       this.setData({ userInfo: { name: '未登录' }, points: '--', loading: false });
@@ -208,11 +211,43 @@ Page({
   loadUserInfo() {
     const userInfo = app.globalData.userInfo;
     if (userInfo) {
-      this.setData({ userInfo });
+      // 2026-12-05：手机号绑定状态（老吴要求——紧急求助时后台必须能联系上客户）
+      const noPhone = !(userInfo.phone && String(userInfo.phone).trim());
+      this.setData({ userInfo, noPhone: noPhone && !this.data.isFamily });
     } else if (!this.data.isFamily) {
       // 未登录访客不再默认自称「长辈」，首页文案由 wxml 按身份分支显示
-      this.setData({ userInfo: { name: '' } });
+      this.setData({ userInfo: { name: '' }, noPhone: false });
     }
+  },
+
+  // 2026-12-05：首页一键补绑手机号（微信授权，免填免短信）。
+  // 目的：客户发起紧急求助时，门店/社区后台能直接看到并拨打其手机号。
+  onBindPhoneQuick(e) {
+    const code = e && e.detail && e.detail.code;
+    if (!code) {
+      // 用户取消授权：不阻断主流程，只提示一次
+      wx.showToast({ title: '未授权，紧急求助时可能联系不上您', icon: 'none', duration: 2500 });
+      return;
+    }
+    wx.showLoading({ title: '正在绑定', mask: true });
+    api.wxBindPhone(code).then((user) => {
+      wx.hideLoading();
+      if (user && app.globalData) {
+        app.globalData.userInfo = Object.assign({}, app.globalData.userInfo || {}, user, { hasPhone: true });
+      }
+      this.setData({
+        noPhone: false,
+        userInfo: app.globalData.userInfo || this.data.userInfo,
+      });
+      wx.showToast({ title: '手机号已绑定', icon: 'success' });
+    }).catch((err) => {
+      wx.hideLoading();
+      wx.showModal({
+        title: '绑定失败',
+        content: (err && err.message) || '网络异常，请稍后重试',
+        showCancel: false,
+      });
+    });
   },
 
   // 家属身份：读 guardian_token + guardian_info，生成首页专属称呼与引导文案

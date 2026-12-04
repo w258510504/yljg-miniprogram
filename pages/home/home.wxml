@@ -136,6 +136,16 @@
     <view class="sos-big-arrow">{{sosPressing ? sosRemainSec + 's' : '›'}}</view>
   </view>
 
+  <!-- 2026-12-05 未绑手机号提示：紧急求助时门店/社区要能直接拨打客户电话，未绑就联系不上 -->
+  <view class="nophone-card" wx:if="{{noPhone && !isFamily}}">
+    <view class="nophone-icon">📱</view>
+    <view class="nophone-body">
+      <view class="nophone-title">还没绑定手机号</view>
+      <view class="nophone-sub">绑定后万一您按了紧急求助，社区和家人能立刻给您打回来</view>
+    </view>
+    <button class="nophone-btn" open-type="getPhoneNumber" bindgetphonenumber="onBindPhoneQuick" hover-class="nophone-btn-hover">一键绑定</button>
+  </view>
+
   <!-- ③ 其他服务：只留图片卡没覆盖的入口，文字列表清晰不重复 -->
   <view class="yl-sec">其他服务</view>
   <view class="yl-card asset-card">
