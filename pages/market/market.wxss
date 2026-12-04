@@ -142,6 +142,18 @@ page {
   margin-bottom: 4px;
 }
 
+/* 2026-12-04 裂变第4步：三档权益置顶 + 商品差额 */
+.top-rewards { margin: 20rpx 24rpx 0; padding: 22rpx; background: #fffaf3; border-radius: 20rpx; border: 2rpx solid #f0d5c5; }
+.tr-head { font-size: 26rpx; font-weight: 700; color: #b7502c; margin-bottom: 16rpx; }
+.tr-scroll { white-space: nowrap; }
+.tr-item { display: inline-block; width: 220rpx; margin-right: 16rpx; padding: 18rpx; background: #fff; border-radius: 16rpx; vertical-align: top; }
+.tr-icon { font-size: 44rpx; }
+.tr-name { font-size: 24rpx; color: #2d1a0d; margin-top: 8rpx; white-space: normal; }
+.tr-cost { font-size: 28rpx; font-weight: 800; color: #ff6b35; margin-top: 6rpx; }
+.tr-gap { font-size: 22rpx; color: #b7502c; margin-top: 8rpx; white-space: normal; }
+.tr-enough { color: #3faf6e; }
+.pp-gap { font-size: 20rpx; color: #b7502c; margin-top: 6rpx; }
+
 .pp-cost {
   font-size: 14px;
   font-weight: 700;

@@ -6,6 +6,7 @@
 //   +5 到账 → 连续天数 + 总分 → 距目标差 X 分 → 邀 N 位好友即可 → 两个出口
 // 分值口径全部来自 utils/reward-config（后端 /api/points/reward-config 下发），前端不写死。
 const rewardConfig = require('../../utils/reward-config');
+const analytics = require('../../utils/analytics');
 
 Component({
   properties: {
@@ -38,6 +39,10 @@ Component({
   observers: {
     'visible, total, got, days, alreadySigned': function () {
       if (!this.data.visible) return;
+      if (!this._shown) {
+        this._shown = true;
+        analytics.track('sign_result_show', { already: this.data.alreadySigned });
+      }
       this.refresh();
     },
   },
@@ -87,11 +92,13 @@ Component({
 
     // 主按钮：去邀请（页面侧 navigateTo /pages/referral/neighbor）
     onInvite() {
+      analytics.track('sign_result_invite_click', { already: this.data.alreadySigned });
       this.triggerEvent('invite', { from: 'sign_result' });
     },
 
     // 次按钮：看积分能换什么（页面侧 switchTab 到商城）
     onRedeem() {
+      analytics.track('sign_result_redeem_click', {});
       this.triggerEvent('redeem', { from: 'sign_result' });
     },
 

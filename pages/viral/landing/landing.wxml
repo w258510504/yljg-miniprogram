@@ -5,9 +5,10 @@
 
   <block wx:elif="{{valid}}">
     <view class="hero">
-      <view class="hero-title">{{inviterName}} 邀请你一起报平安</view>
+      <view class="hero-title">{{inviterName}} 请你来领 {{registerPoints}} 积分</view>
+      <view class="hero-sub">注册绑手机号，你俩各得 {{registerPoints}} 分</view>
+      <view class="hero-sub">{{registerPoints}} 分能换一次泡脚或艾灸</view>
       <view class="hero-sub" wx:if="{{storeName}}">{{storeName}} · 社区平安服务站</view>
-      <view class="hero-sub" wx:else>社区平安服务站</view>
     </view>
 
     <view class="card">
@@ -15,15 +16,15 @@
       <view class="reward">{{rewardText}}</view>
       <view class="reward-sub">{{totalText}}</view>
       <view class="steps">
-        <view class="step"><text class="step-n">1</text><text>扫码注册，双方各得20分</text></view>
-        <view class="step"><text class="step-n">2</text><text>首次签到 + 绑定联系人，双方再各得30分</text></view>
-        <view class="step"><text class="step-n">3</text><text>积分可到店换富氢水、艾灸、泡脚、餐券</text></view>
+        <view class="step"><text class="step-n">1</text><text>扫码注册绑手机号，双方各得 {{registerPoints}} 分</text></view>
+        <view class="step"><text class="step-n">2</text><text>第一次签到，邀请人再得 {{qualifyPoints}} 分</text></view>
+        <view class="step"><text class="step-n">3</text><text>积分可到店换泡脚、艾灸等门店服务</text></view>
       </view>
     </view>
 
     <view class="card" wx:if="{{joined}}">
       <view class="done-title">已加入</view>
-      <view class="reward-sub">完成签到和绑定联系人后，第二笔30分会自动到账。</view>
+      <view class="reward-sub">完成签到后，邀请人的 {{qualifyPoints}} 分会自动到账。</view>
       <button class="primary-btn" bindtap="goCenter">去签到领积分</button>
       <button class="second-btn" bindtap="goHome">回首页</button>
     </view>

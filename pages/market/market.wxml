@@ -21,6 +21,20 @@
     <text>购买商品可使用积分抵扣，10积分=1元</text>
   </view>
 
+  <!-- 2026-12-04 裂变第4步：三档权益置顶，把「积分不够」翻译成「还差几位街坊」 -->
+  <view class="top-rewards">
+    <view class="tr-head">积分能换什么 · 最近的三档</view>
+    <scroll-view class="tr-scroll" scroll-x>
+      <view class="tr-item" wx:for="{{topRewards}}" wx:key="name" bindtap="goInvite">
+        <view class="tr-icon">{{item.icon}}</view>
+        <view class="tr-name">{{item.name}}</view>
+        <view class="tr-cost">{{item.points}} 分</view>
+        <view class="tr-gap" wx:if="{{item.gap > 0}}">还差 {{item.gap}} 分 → 邀 {{item.inviteN}} 位</view>
+        <view class="tr-gap tr-enough" wx:else>积分够啦，去兑换 ›</view>
+      </view>
+    </scroll-view>
+  </view>
+
   <!-- 积分专区（积分兑换商品） -->
   <view class="points-section" wx:if="{{pointsGoods.length}}">
     <view class="points-section-title">
@@ -34,6 +48,7 @@
           <view class="pp-icon">{{item.emoji || item.icon || '🎁'}}</view>
           <view class="pp-name">{{item.name}}</view>
           <view class="pp-cost">{{item.points || item.points_cost}}积分</view>
+          <view class="pp-gap" wx:if="{{item.gapPoints > 0}}">还差 {{item.gapPoints}} 分 → 邀 {{item.gapInviteN}} 位</view>
         </view>
       </view>
     </scroll-view>

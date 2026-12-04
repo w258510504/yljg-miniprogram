@@ -39,12 +39,24 @@
     </view>
   </block>
 
-  <!-- ===== 我的邀请 ===== -->
+  <!-- ===== 我的邀请（2026-12-04 拆两入口，数字全从统一口径下发）===== -->
   <block wx:else>
     <view class="header-card">
       <view class="header-icon">🤝</view>
-      <view class="header-title">喊街坊一起来</view>
-      <view class="header-desc">把下面的话转给街坊，他注册后自动跟您归到同一家门店，您和街坊各得 {{rewardPoints}} 积分。街坊以后在咱们这儿签约成交，您再得 {{orderRewardPoints}} 积分。</view>
+      <view class="header-title">两条路攒积分，选一条开始</view>
+      <view class="header-desc">邀请街坊注册和介绍客户到店是两回事，各记各的，不重复发。</view>
+    </view>
+
+    <!-- 两个入口切换 -->
+    <view class="entry-tabs">
+      <view class="entry-tab {{activeTab === 'friend' ? 'active' : ''}}" data-tab="friend" bindtap="switchTab">
+        <view class="et-title">① 邀请街坊注册</view>
+        <view class="et-desc">双方各 {{p.new_user.register}} 分</view>
+      </view>
+      <view class="entry-tab {{activeTab === 'lead' ? 'active' : ''}}" data-tab="lead" bindtap="switchTab">
+        <view class="et-title">② 介绍客户到店</view>
+        <view class="et-desc">到店 {{p.lead.visit}} / 签单 {{p.lead.deal}} 分</view>
+      </view>
     </view>
 
     <view class="need-login-card" wx:if="{{needLogin}}" bindtap="goLogin">
@@ -52,49 +64,74 @@
       <view class="ok-desc">登录后自动生成您的专属邀请码</view>
     </view>
 
-    <view class="card" wx:else>
-      <view class="code-label">我的邀请码</view>
-      <view class="code-text">{{inviteCode || '生成中...'}}</view>
-      <view class="code-line" wx:if="{{inviteCode}}">
-        <text class="copy-btn" bindtap="copyCode">复制</text>
-      </view>
-      <button class="btn-primary" open-type="share">转发给微信好友</button>
-      <view class="tip">不想分享朋友圈？直接把这页转给街坊也一样。</view>
-    </view>
-
-    <view class="card stats" wx:if="{{!needLogin}}">
-      <view class="stat">
-        <view class="stat-num">{{invitedCount}}</view>
-        <view class="stat-label">已邀请（人）</view>
-      </view>
-      <view class="stat">
-        <view class="stat-num">{{totalReward}}</view>
-        <view class="stat-label">累计积分</view>
-      </view>
-      <view class="stat">
-        <view class="stat-num">{{totalOrderReward}}</view>
-        <view class="stat-label">签单奖励</view>
-      </view>
-    </view>
-
-    <view class="card" wx:if="{{!needLogin && list.length}}">
-      <view class="rule-title">邀请记录</view>
-      <view class="rec-item" wx:for="{{list}}" wx:key="id">
-        <view class="rec-left">
-          <view class="rec-name">{{item.inviteeName || '待绑定'}}</view>
-          <view class="rec-time">{{item.status === 'bound' ? (item.orderPoints ? '已加入 · 已签约' : '已加入') : '等待街坊注册'}}</view>
+    <block wx:else>
+      <!-- 入口①：邀请街坊注册（viral 码） -->
+      <view class="card" wx:if="{{activeTab === 'friend'}}">
+        <view class="rule-title">邀请街坊注册</view>
+        <view class="rule-item">· 街坊注册绑手机号，你得 {{p.new_user.register}} 分，TA 也得 {{p.new_user.register}} 分；</view>
+        <view class="rule-item">· TA 第一次签到，你再得 {{p.new_user.activate}} 分；TA 第一次成交，你再得 {{p.new_user.first_order}} 分；</view>
+        <view class="rule-item">· 只算你直接邀请的人，一次性，不重复给。</view>
+        <view class="code-label">我的邀请码</view>
+        <view class="code-text">{{viralCode || '生成中...'}}</view>
+        <view class="code-line" wx:if="{{viralCode}}">
+          <text class="copy-btn" bindtap="copyCode">复制邀请码</text>
+          <text class="copy-btn" bindtap="copyInviteText">复制邀请文案</text>
         </view>
-        <view class="rec-points" wx:if="{{item.status === 'bound'}}">+{{item.points}}<text class="rec-order" wx:if="{{item.orderPoints}}"> +{{item.orderPoints}}</text></view>
+        <button class="btn-primary" open-type="share">转发给微信好友</button>
+        <view class="tip">已邀请 {{viralInvited}} 人 · 不分享也不影响签到和兑换</view>
+        <view class="tip" bindtap="goViralCenter">看邀请进度和海报 ›</view>
       </view>
-    </view>
 
-    <view class="card rule" wx:if="{{!needLogin}}">
-      <view class="rule-title">规则说明</view>
-      <view class="rule-item">· 一级邀请，只算您直接邀请的这一位，不做多级；</view>
-      <view class="rule-item">· 街坊完成注册并绑定同一家门店后，积分才到账；</view>
-      <view class="rule-item">· 街坊在咱们这儿签约成交，邀请人再得 {{orderRewardPoints}} 积分（同一街坊只发一次）；</view>
-      <view class="rule-item">· 积分是心意，不涉及现金；</view>
-      <view class="rule-item">· 同一街坊只计一次。</view>
-    </view>
+      <!-- 入口②：介绍客户到店（referral 码） -->
+      <view class="card" wx:else>
+        <view class="rule-title">介绍客户到店考察</view>
+        <view class="rule-item">· 介绍有意向的客户到店里坐坐、测个血压，记 {{p.lead.visit}} 分；</view>
+        <view class="rule-item">· 客户后来签了服务，再记 {{p.lead.deal}} 分；</view>
+        <view class="rule-item">· 这是客户介绍，和邀请新用户注册是两回事，各记各的。</view>
+        <view class="need-store-tip" wx:if="{{needStore}}" bindtap="goStores">先去【我的店铺】选一家门店，街坊才能归到同一家 ›</view>
+        <view class="code-label">我的邀请码</view>
+        <view class="code-text">{{inviteCode || '生成中...'}}</view>
+        <view class="code-line" wx:if="{{inviteCode}}">
+          <text class="copy-btn" bindtap="copyCode">复制邀请码</text>
+          <text class="copy-btn" bindtap="copyInviteText">复制邀请文案</text>
+        </view>
+        <button class="btn-primary" open-type="share">转发给微信好友</button>
+        <view class="tip">{{storeName ? '归属门店：' + storeName + ' · ' : ''}}不分享也不影响签到和兑换</view>
+      </view>
+
+      <view class="card stats">
+        <view class="stat">
+          <view class="stat-num">{{invitedCount}}</view>
+          <view class="stat-label">已介绍（人）</view>
+        </view>
+        <view class="stat">
+          <view class="stat-num">{{totalReward}}</view>
+          <view class="stat-label">到店积分</view>
+        </view>
+        <view class="stat">
+          <view class="stat-num">{{totalOrderReward}}</view>
+          <view class="stat-label">签单奖励</view>
+        </view>
+      </view>
+
+      <view class="card" wx:if="{{list.length}}">
+        <view class="rule-title">客户记录</view>
+        <view class="rec-item" wx:for="{{list}}" wx:key="id">
+          <view class="rec-left">
+            <view class="rec-name">{{item.inviteeName || '待绑定'}}</view>
+            <view class="rec-time">{{item.status === 'bound' ? (item.orderPoints ? '已到店 · 已签约' : '已到店') : '等待客户到店'}}</view>
+          </view>
+          <view class="rec-points" wx:if="{{item.status === 'bound'}}">+{{item.points}}<text class="rec-order" wx:if="{{item.orderPoints}}"> +{{item.orderPoints}}</text></view>
+        </view>
+      </view>
+
+      <view class="card rule">
+        <view class="rule-title">规则说明</view>
+        <view class="rule-item">· 只算直接邀请的一层，不做多级；</view>
+        <view class="rule-item">· 积分不能提现、不能转让、不能跨店使用；</view>
+        <view class="rule-item">· 同一位街坊/客户只计一次；</view>
+        <view class="rule-item">· 分享完全自愿，不分享不影响签到和兑换。</view>
+      </view>
+    </block>
   </block>
 </view>

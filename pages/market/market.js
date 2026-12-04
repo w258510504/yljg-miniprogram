@@ -1,6 +1,8 @@
 // miniprogram/pages/market/market.js
 const api = require('../../utils/api');
 const identity = require('../../utils/identity');
+const rewardConfig = require('../../utils/reward-config');
+const analytics = require('../../utils/analytics');
 
 Page({
   data: {
@@ -13,6 +15,9 @@ Page({
     pointsGoods: [],
     myPoints: 0,
     loading: false,
+    // 2026-12-04 裂变第4步：三档权益置顶 + 每个商品「还差X分」
+    rewardConfig: rewardConfig.getFallback(),
+    topRewards: [],
   },
 
   onLoad() {
@@ -20,6 +25,7 @@ Page({
     this.setData({
       statusBarHeight: systemInfo.statusBarHeight || 20
     });
+    rewardConfig.getConfig().then((c) => this.setData({ rewardConfig: c }));
     const app = getApp();
     // 先确保登录（拿到token），再加载数据
     app.getUserInfo().catch(() => {}).then(() => {
@@ -107,10 +113,37 @@ Page({
   async loadPoints() {
     try {
       const data = await api.getPointsBalance();
-      const bal = data.balance || 0;
+      const bal = Number(data.balance || 0);
       const rising = !this._numRisen && bal > 0;
       if (rising) this._numRisen = true;
-      this.setData({ myPoints: bal, numRising: rising });
+      const cfg = this.data.rewardConfig || rewardConfig.getFallback();
+      const per = Number(cfg.new_user && cfg.new_user.register) || 60;
+      // 三档权益置顶：泡脚50（邀1人即可）/ 艾灸50 / 会员卡450
+      const redeem = cfg.redeem || {};
+      const topRewards = [
+        { name: '泡脚一次', points: Number(redeem.footbath) || 50, icon: '🦶' },
+        { name: '艾灸一次', points: Number(redeem.moxa) || 50, icon: '🔥' },
+        { name: '门店会员卡（月卡）', points: Number(redeem.member_month) || 450, icon: '💳' },
+      ].map(r => Object.assign({}, r, {
+        gap: Math.max(0, r.points - bal),
+        inviteN: Math.max(1, Math.ceil(Math.max(0, r.points - bal) / per)),
+      }));
+      // 每个商品也标「还差X分 → 邀N位」
+      const withGap = (list) => (list || []).map(g => {
+        const need = Number(g.price_points || g.points || 0);
+        const gap = Math.max(0, need - bal);
+        return Object.assign({}, g, {
+          gapPoints: gap,
+          gapInviteN: gap ? Math.max(1, Math.ceil(gap / per)) : 0,
+        });
+      });
+      this.setData({
+        myPoints: bal,
+        numRising: rising,
+        topRewards,
+        pointsGoods: withGap(this.data.pointsGoods),
+        displayGoods: withGap(this.data.displayGoods),
+      });
       if (rising) setTimeout(() => this.setData({ numRising: false }), 700);
     } catch (e) {
       console.error('加载积分失败', e);
@@ -181,6 +214,12 @@ Page({
 
   goTimePassbook() {
     wx.navigateTo({ url: '/pages/time-passbook/time-passbook' });
+  },
+
+  // 2026-12-04 裂变第4步：「还差X分 → 去邀人」统一跳邀请页
+  goInvite() {
+    analytics.track('market_gap_click', { points: this.data.myPoints });
+    wx.navigateTo({ url: '/pages/referral/neighbor' });
   },
 
   goBack() {

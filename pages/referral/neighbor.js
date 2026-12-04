@@ -1,27 +1,39 @@
-// pages/referral/neighbor - 邀请街坊（同店裂变，一级）
+// pages/referral/neighbor - 邀请页（2026-12-04 封版：拆两个入口）
 // 两种模式：
-//   1) 不带 code 进入 → 我的邀请页：生成邀请码、转发给微信好友、看已邀请记录
-//   2) 带 code 进入   → 落地页：展示邀请人与门店，点「加入」完成绑定并拿积分
-// 合规：奖励只跟"真实注册绑定"挂钩，点了分享不给分；不做分享任务墙、不做多级。
+//   1) 不带 code 进入 → 我的邀请页，两个独立入口：
+//      ① 邀请街坊注册（新用户线 60/20/40）—— 走 viral 邀请码 + landing 转发链接
+//      ② 介绍客户到店（客户线 100/300）—— 走 referral 邀请码 + neighbor 落地页
+//   2) 带 code 进入   → 客户线索落地页：展示邀请人与门店，点「加入」完成绑定
+// 合规：只算直接邀请一层、积分不可提现/跨店；分享自愿，不分享不影响签到兑换。
 const api = require('../../utils/api');
+const rewardConfig = require('../../utils/reward-config');
+const analytics = require('../../utils/analytics');
 
-const PENDING_KEY = 'neighborPendingCode';   // 待绑定的邀请码（登录/注册后回来自动完成）
+const PENDING_KEY = 'neighborPendingCode';   // 客户线索待绑定邀请码
+const VIRAL_KEY = 'viralPendingInvite';      // 新用户线待绑定邀请
 
 Page({
   data: {
     mode: 'mine',          // mine 我的邀请 / join 好友邀请我
     loading: true,
     needLogin: false,
+    activeTab: 'friend',   // friend 邀街坊注册 / lead 介绍客户到店（2026-12-04 拆两入口）
 
-    // 我的邀请
+    // 统一口径（后端下发，前端不写死）
+    p: rewardConfig.getFallback(),
+
+    // 入口① 邀请街坊注册（viral 码，注册60/激活20/首单40）
+    viralCode: '',
+    viralSharePath: '',
+    viralInvited: 0,
+
+    // 入口② 介绍客户到店（referral 码，到店100/签单300）
     inviteCode: '',
     storeName: '',
-    needStore: false,       // 还没绑定门店 → 提示去【我的店铺】选一家，街坊才能自动归到同一家
+    needStore: false,
     invitedCount: 0,
     totalReward: 0,
-    rewardPoints: 100,        // 基础奖励：街坊注册绑定成功（后台可调）
-    totalOrderReward: 0,      // 签单奖励累计
-    orderRewardPoints: 300,   // 签单奖励：街坊签约成交（后台可调）
+    totalOrderReward: 0,
     list: [],
 
     // 落地页
@@ -44,6 +56,7 @@ Page({
       this.loadJoinInfo(code);
     } else {
       this.setData({ mode: 'mine' });
+      rewardConfig.getConfig().then((c) => this.setData({ p: c }));
       this.loadMine();
     }
   },
@@ -57,17 +70,36 @@ Page({
     }
   },
 
-  // ===== 我的邀请 =====
+  switchTab(e) {
+    const tab = (e.currentTarget.dataset.tab === 'lead') ? 'lead' : 'friend';
+    this.setData({ activeTab: tab });
+  },
+
+  // ===== 我的邀请（两个入口的码一起拉，切换不等待）=====
   async loadMine() {
     if (!api.checkLogin()) {
       this.setData({ loading: false, needLogin: true });
       return;
     }
-    try {
+    // 入口①：viral 邀请码（/points/center 会自动补建，最可靠的码源）
+    const viralTask = api.viralCenter().then((d) => {
+      const inv = (d && d.invite) || {};
+      const code = inv.inviteCode || '';
+      let path = inv.sharePath || '';
+      if (code && !path) path = '/pages/viral/landing/landing?uid=' + encodeURIComponent(code) + '&ch=group';
+      if (code) { try { wx.setStorageSync('viralMyInviteCode', code); } catch (e) {} }
+      this.setData({
+        viralCode: code,
+        viralSharePath: path,
+        viralInvited: Number(inv.totalInvited) || 0,
+      });
+    }).catch((e) => {
+      console.warn('[neighbor] viral 邀请码加载失败:', e && e.message);
+    });
+
+    // 入口②：客户线索邀请码（后端 /mine 已补建，前端再兜一层 create）
+    const leadTask = (async () => {
       let d = await api.referralNeighborMine();
-      // 2026-12-03 老吴：「邀请码生成不出来」。
-      // 根因：/mine 只查表不建码 —— 从没邀请过的人表里没记录 → inviteCode 为空 → 永远卡「生成中...」。
-      // 现在后端 /mine 已会自动补建；这里再兜一层：万一仍为空，主动调 create。
       if (!d || !d.inviteCode) {
         try {
           const c = await api.referralNeighborCreate();
@@ -75,74 +107,125 @@ Page({
             d = Object.assign({}, d || {}, {
               inviteCode: c.inviteCode,
               storeName: (c && c.storeName) || (d && d.storeName) || '',
-              needStore: (c && c.needStore) || false,
+              needStore: !!(c && c.needStore),
             });
           }
         } catch (e2) {
           console.warn('[neighbor] 生成邀请码失败:', e2 && e2.message);
         }
       }
-      // 邀请码缓存到本地：分享卡片、海报、复制都用它，页面再开也能直接显示
       const code = (d && d.inviteCode) || '';
       if (code) { try { wx.setStorageSync('neighborInviteCode', code); } catch (e3) {} }
       this.setData({
-        loading: false,
         needLogin: false,
         inviteCode: code,
         storeName: (d && d.storeName) || '',
         needStore: !!(d && d.needStore),
         invitedCount: (d && d.invitedCount) || 0,
         totalReward: (d && d.totalReward) || 0,
-        rewardPoints: (d && d.rewardPoints) || 100,
         totalOrderReward: (d && d.totalOrderReward) || 0,
-        orderRewardPoints: (d && d.orderRewardPoints) || 300,
         list: (d && d.list) || [],
       });
-    } catch (e) {
-      this.setData({ loading: false });
+    })().catch((e) => {
       wx.showToast({ title: (e && e.message) || '加载失败', icon: 'none' });
-    }
+    });
+
+    this.setData({ loading: true });
+    await Promise.allSettled([viralTask, leadTask]);
+    this.setData({ loading: false });
   },
 
   goLogin() {
     wx.navigateTo({ url: '/pages/login/login?from=neighbor' });
   },
 
-  copyCode() {
-    if (!this.data.inviteCode) return;
-    wx.setClipboardData({
-      data: this.data.inviteCode,
-      success: () => wx.showToast({ title: '邀请码已复制', icon: 'none' }),
-    });
+  // 当前入口的邀请码与转发路径
+  currentInvite() {
+    if (this.data.activeTab === 'friend') {
+      return { code: this.data.viralCode, path: this.data.viralSharePath, kind: 'friend' };
+    }
+    const code = this.data.inviteCode || '';
+    return { code, path: code ? ('/pages/referral/neighbor?code=' + encodeURIComponent(code)) : '', kind: 'lead' };
   },
 
-  // 转发给微信好友（只转发，不强制、不给分）
+  copyCode() {
+    const inv = this.currentInvite();
+    if (!inv.code) {
+      wx.showToast({ title: '邀请码还没生成，稍后再试', icon: 'none' });
+      return;
+    }
+    wx.setClipboardData({ data: inv.code, success: () => wx.showToast({ title: '邀请码已复制', icon: 'none' }) });
+  },
+
+  // 复制可转发的完整文字（邀请码 + 进入方式），方便直接粘到微信群
+  copyInviteText() {
+    const inv = this.currentInvite();
+    if (!inv.code) {
+      wx.showToast({ title: '邀请码还没生成，稍后再试', icon: 'none' });
+      return;
+    }
+    const p = this.data.p || {};
+    const reg = Number(p.new_user && p.new_user.register) || 60;
+    const act = Number(p.new_user && p.new_user.activate) || 20;
+    const visit = Number(p.lead && p.lead.visit) || 100;
+    const deal = Number(p.lead && p.lead.deal) || 300;
+    const txt = inv.kind === 'friend'
+      ? ('我在「银龄时光增辉」每天签到报平安，一次+5分。你点进来注册绑手机号，咱俩各得' + reg + '分；' + reg + '分能换一次泡脚或艾灸。\n邀请码：' + inv.code + '\n小程序里搜「银龄时光增辉」→ 邀请街坊，填码即可。')
+      : ('我在「银龄时光增辉」这边参加社区活动。介绍你到店里坐坐、测个血压，记' + visit + '分；后来签了服务再记' + deal + '分。\n邀请码：' + inv.code + '\n小程序里搜「银龄时光增辉」→ 邀请街坊，填码即可。');
+    wx.setClipboardData({ data: txt, success: () => wx.showToast({ title: '邀请文案已复制，发给街坊吧', icon: 'none' }) });
+  },
+
+  // 转发给微信好友（自愿分享，不强制、不给分享分）
   onShareAppMessage() {
-    // 2026-12-03：码可能还没加载完 → 用本地缓存兜底，避免分享出去是空链接
-    let code = this.data.inviteCode || '';
-    if (!code) { try { code = wx.getStorageSync('neighborInviteCode') || ''; } catch (e) {} }
-    const pts = this.data.rewardPoints || 100;
-    const oPts = this.data.orderRewardPoints || 300;
+    analytics.track('invite_share', { entry: this.data.activeTab });
+    let inv = this.currentInvite();
+    if (!inv.code) {
+      try {
+        const fallback = inv.kind === 'friend'
+          ? wx.getStorageSync('viralMyInviteCode')
+          : wx.getStorageSync('neighborInviteCode');
+        if (fallback) {
+          inv.code = fallback;
+          inv.path = inv.kind === 'friend'
+            ? '/pages/viral/landing/landing?uid=' + encodeURIComponent(fallback) + '&ch=group'
+            : '/pages/referral/neighbor?code=' + encodeURIComponent(fallback);
+        }
+      } catch (e) {}
+    }
+    const p = this.data.p || {};
+    const reg = Number(p.new_user && p.new_user.register) || 60;
+    const title = inv.kind === 'friend'
+      ? ('我在银龄时光增辉每天签到，邀请你注册咱俩各得' + reg + '分')
+      : '银龄时光增辉 · 社区养老服务，欢迎来坐坐';
     return {
-      title: '我在银龄时光增辉养老社区，想请你一起来（你我各得' + pts + '积分）',
-      path: '/pages/referral/neighbor?code=' + encodeURIComponent(code),
+      title,
+      path: inv.path || '/pages/referral/neighbor',
       imageUrl: '/images/icons/xiaonuan_round.png',
     };
   },
 
-  // ===== 落地页：好友邀请我 =====
+  goViralCenter() {
+    wx.navigateTo({ url: '/pages/viral/center/center' });
+  },
+
+  goStores() {
+    wx.navigateTo({ url: '/pages/stores/stores' });
+  },
+
+  // ===== 落地页：好友邀请我（客户线）=====
   async loadJoinInfo(code) {
     this.setData({ loading: true });
     try {
       const d = await api.referralNeighborInfo(code);
       if (d && d.valid) {
+        const p = this.data.p || {};
         this.setData({
           loading: false,
           joinValid: true,
           joinInviter: d.inviterName || '一位街坊',
           joinStore: d.storeName || '',
-          joinReward: d.rewardPoints || 100,
-          joinOrderReward: d.orderRewardPoints || 300,
+          joinReward: Number(p.lead && p.lead.visit) || d.rewardPoints || 100,
+          joinOrderReward: Number(p.lead && p.lead.deal) || d.orderRewardPoints || 300,
         });
       } else {
         this.setData({ loading: false, joinValid: false, joinReason: (d && d.reason) || '邀请码不可用' });
@@ -178,6 +261,7 @@ Page({
     this.setData({ joining: true });
     try {
       const d = await api.referralNeighborBind(code);
+      analytics.track('invite_register', { entry: 'lead' });
       try { wx.removeStorageSync(PENDING_KEY); } catch (e) {}
       this.setData({ joined: true, joining: false, joinReward: (d && d.rewardPoints) || this.data.joinReward });
       if (!silent) {

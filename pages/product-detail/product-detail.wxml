@@ -32,6 +32,10 @@
     </view>
     <view class="product-name">{{product.name}}</view>
     <view class="product-subtitle" wx:if="{{product.subtitle}}">{{product.subtitle}}</view>
+    <!-- 2026-12-04 裂变第4步：把「差多少分」翻译成「邀几位好友」 -->
+    <view class="detail-gap" wx:if="{{gapPoints > 0}}" bindtap="goInvite">
+      还差 {{gapPoints}} 分，邀 {{gapInviteN}} 位好友即可换 · 去邀人 ›
+    </view>
     <view class="stock-row" wx:if="{{product.inventory > 0}}">
       <text class="stock-icon">📦</text>
       <text class="stock-text">库存 {{product.inventory}} 件</text>

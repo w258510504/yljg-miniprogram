@@ -10,6 +10,7 @@ Page({
     points: {},
     invite: {},
     shares: {},
+    rules: {},
     shareChannel: 'group',
     sharePath: '',
     shareId: '',
@@ -45,6 +46,7 @@ Page({
         points: d.points || {},
         invite: d.invite || {},
         shares: d.shares || {},
+        rules: d.rules || {},
       });
     } catch (e) {
       this.setData({ loading: false });
@@ -183,7 +185,10 @@ Page({
         ctx.fillText('扫码 → 签到 → 绑联系人', 38, 172);
         ctx.fillStyle = '#4A4A4A';
         ctx.font = '18px sans-serif';
-        ctx.fillText('两步共得50积分，7天后可用', 24, 218);
+        // 2026-12-04 封版：注册双方各60，首次签到推荐人再+20（原写死50已作废）
+        const rp = Number((this.data.rules && this.data.rules.inviteRegisterPoints) || 60);
+        const qp = Number((this.data.rules && this.data.rules.inviteQualifyPoints) || 20);
+        ctx.fillText('注册各得' + rp + '分，签到后邀请人再得' + qp + '分', 24, 218);
 
         const img = canvas.createImage();
         img.onload = () => {

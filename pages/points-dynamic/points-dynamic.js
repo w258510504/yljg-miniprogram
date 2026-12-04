@@ -65,6 +65,13 @@ Page({
         user_name: r.user_name || this.maskName(r.user_name || '用户'),
         action_text: r.title ? '' : this.getActionText(r.type),
         icon: this.getIcon(r.type),
+        // 2026-12-04 裂变第4步：每笔标注来源线（签到/邀请/活动/义工），一眼看清分从哪来
+        sourceLine: this.getSourceLine(r),
+      }));
+      const taggedToday = todayRecords.map(r => Object.assign({}, r, {
+        sourceLine: this.getSourceLine(r),
+        action_text: r.title ? '' : this.getActionText(r.type),
+        icon: this.getIcon(r.type),
       }));
 
       this.setData({
@@ -72,12 +79,24 @@ Page({
         todayPoints,
         todayActivities,
         displayRecords,
+        taggedToday,
         marqueeDuration: Math.max(15, records.length * 2),
       });
     }).catch(() => {
       // 无数据时显示空状态
       this.setData({ todayRecords: [], displayRecords: [], todayPoints: 0, todayActivities: 0 });
     });
+  },
+
+  // 2026-12-04：来源线归类，前端只做展示映射，不改任何分值
+  getSourceLine(r) {
+    const raw = String((r && (r.source || r.type || r.title)) || '').toLowerCase();
+    if (/viral|referral|invite|邀请|推荐/.test(raw)) return '邀请线';
+    if (/activity|活动/.test(raw)) return '活动线';
+    if (/volunteer|义工|志愿服务|service_hour/.test(raw)) return '义工线';
+    if (/signin|checkin|签到|peace/.test(raw)) return '签到线';
+    if (/order|签单|成交/.test(raw)) return '签单线';
+    return '其他';
   },
 
   getActionText(type) {

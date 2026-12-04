@@ -2,6 +2,7 @@
 // 每日平安签到（复刻「在吗在吗」报平安钩子）：一键报平安 → 得积分 → 商城兑换
 const api = require('../../utils/api');
 const dailyCheckin = require('../../utils/daily-checkin');
+const analytics = require('../../utils/analytics');
 
 Page({
   // 空函数：弹窗面板阻止点击冒泡到遮罩层（2026-11-28 修复弹窗误触关闭）
@@ -93,6 +94,8 @@ Page({
         return;
       }
       const res = await api.peaceSignin({});
+      // 2026-12-04 埋点：被邀请人首次签到 = 邀请激活
+      analytics.track('invite_first_signin', {});
       const got = Number((res && res.points) || 5);
       // 2026-12-04 统一结果弹窗：+5 → 目标差多少 → 邀请 or 商城（不再只引去时间存折）
       this.setData({

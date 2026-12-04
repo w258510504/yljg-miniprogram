@@ -55,12 +55,13 @@
   <view class="records-section">
     <view class="section-title">📜 今日全部记录</view>
     <view class="records-list">
-      <view class="record-row" wx:for="{{todayRecords}}" wx:key="id">
+      <view class="record-row" wx:for="{{taggedToday}}" wx:key="id">
         <view class="record-left">
           <text class="record-icon">{{item.icon || '💰'}}</text>
           <view class="record-info">
             <text class="record-user">{{item.user_name || '匿名用户'}}</text>
             <text class="record-title">{{item.title || item.action_text || '积分记录'}}</text>
+            <text class="record-source">{{item.sourceLine}}</text>
           </view>
         </view>
         <view class="record-points add">+{{item.points}}</view>

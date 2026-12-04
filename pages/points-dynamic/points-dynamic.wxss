@@ -264,3 +264,9 @@ page {
 
 /* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
 page { background: #f5f9fd; }
+
+/* 2026-12-04 裂变第4步：来源线标签 */
+.record-source {
+  display: inline-block; margin-top: 6rpx; padding: 2rpx 12rpx;
+  font-size: 20rpx; color: #b7502c; background: #fff3ea; border-radius: 999rpx;
+}

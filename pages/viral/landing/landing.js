@@ -1,5 +1,6 @@
 // pages/viral/landing - 积分裂变邀请落地页
 const api = require('../../../utils/api');
+const analytics = require('../../../utils/analytics');
 
 const PENDING_INVITE = 'viralPendingInvite';
 
@@ -27,6 +28,9 @@ Page({
     storeName: '',
     rewardText: '',
     totalText: '',
+    // 2026-12-04 封版分值（后端下发，不写死）
+    registerPoints: 60,
+    qualifyPoints: 20,
     joined: false,
     joining: false,
   },
@@ -49,14 +53,23 @@ Page({
   async loadInfo(uid, ch) {
     try {
       const d = await api.viralInviteInfo(uid, ch);
+      // 分值从统一口径源取（落地页首屏靠它显示「各得60分」）
+      let rp = 60, qp = 20;
+      try {
+        const cfg = await require('../../../utils/reward-config').getConfig();
+        rp = Number(cfg.new_user && cfg.new_user.register) || 60;
+        qp = Number(cfg.new_user && cfg.new_user.activate) || 20;
+      } catch (e) {}
       this.setData({
         loading: false,
         valid: !!(d && d.valid),
         reason: (d && d.reason) || '',
         inviterName: (d && d.inviterName) || '一位街坊',
         storeName: (d && d.storeName) || '',
-        rewardText: (d && d.rewardText) || '',
+        rewardText: (d && d.rewardText) || ('注册绑手机号，你俩各得' + rp + '积分'),
         totalText: (d && d.totalText) || '',
+        registerPoints: rp,
+        qualifyPoints: qp,
       });
     } catch (e) {
       this.setData({ loading: false, valid: false, reason: '网络异常，请稍后再试' });
@@ -93,14 +106,16 @@ Page({
     this.setData({ joining: true });
     try {
       const d = await api.viralInviteBind(uid, ch);
+      analytics.track('invite_register', { entry: 'viral' });
       try { wx.removeStorageSync(PENDING_INVITE); } catch (e) {}
       this.setData({ joined: true, joining: false, needLogin: false });
-      if (!silent) {
-        wx.showToast({
-          title: d && d.registerPoints ? '已锁定，20积分已冻结' : '邀请关系已锁定',
-          icon: 'none',
-        });
-      }
+        if (!silent) {
+          const pts = d && d.registerPoints ? d.registerPoints : this.data.registerPoints;
+          wx.showToast({
+            title: pts ? ('已锁定，' + pts + '积分已冻结') : '邀请关系已锁定',
+            icon: 'none',
+          });
+        }
     } catch (e) {
       this.setData({ joining: false });
       wx.showToast({ title: (e && e.message) || '加入失败', icon: 'none' });

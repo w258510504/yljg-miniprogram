@@ -5,6 +5,7 @@ const app = getApp();
 const permission = require('../../utils/permission');
 const locReporter = require('../../utils/location-report');
 const identity = require('../../utils/identity');
+const rewardConfig = require('../../utils/reward-config');
 
 Page({
   data: {
@@ -36,6 +37,11 @@ Page({
     todayText: '',
     // 社区动态：邻居在干啥（按绑定门店隔离，2026-11-29）
     communityFeeds: [],
+    // 2026-12-04 签到裂变第3步：签到卡下的「距目标还差X分」进度条
+    gapTarget: '',
+    gapPoints: 0,
+    gapPercent: 0,
+    invitePer: 60,
     // 赚积分入口上要显示的分值（从规则表读，后台可调；这里是接口没回来时的兜底）
     p: {
       daily_checkin: 5,
@@ -328,6 +334,18 @@ Page({
         p: earnP,
         loading: false
       });
+      // 进度条按统一口径算：就近目标（泡脚50 → 会员卡450），不写死数字
+      rewardConfig.pickTarget(currentPoints).then((t) => {
+        rewardConfig.getConfig().then((c) => {
+          const per = Number(c.new_user && c.new_user.register) || 60;
+          this.setData({
+            gapTarget: t ? t.name : '',
+            gapPoints: t ? t.gap : 0,
+            gapPercent: t ? Math.max(0, Math.min(100, Math.round(currentPoints / t.points * 100))) : 100,
+            invitePer: per,
+          });
+        });
+      });
 
     } catch (err) {
       console.error('[Home] 加载数据失败:', err);
@@ -432,6 +450,11 @@ Page({
   // 积分裂变中心：专属邀请码 / 群分享 / 朋友圈海报 / 邀请进度
   goViralCenter() {
     wx.navigateTo({ url: '/pages/viral/center/center' });
+  },
+
+  // 2026-12-04 裂变第3步：签到卡常驻邀请钩子 → 邀请页（两个入口）
+  goInvite() {
+    wx.navigateTo({ url: '/pages/referral/neighbor' });
   },
 
   goWhisper() {

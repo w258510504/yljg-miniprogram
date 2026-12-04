@@ -2,6 +2,7 @@
 const api = require('../../utils/api');
 const { wxPay } = require('../../utils/payment');
 const { SERVICE_PHONE } = require('../../utils/constants');
+const rewardConfig = require('../../utils/reward-config');
 
 Page({
   data: {
@@ -9,6 +10,9 @@ Page({
     product: null,
     myPoints: 0,
     loading: true,
+    // 2026-12-04 裂变第4步：还差X分，邀N位好友即可
+    gapPoints: 0,
+    gapInviteN: 0,
   },
 
   onLoad(options) {
@@ -86,10 +90,22 @@ Page({
   async loadPoints() {
     try {
       const data = await api.getPointsBalance();
-      this.setData({ myPoints: data.balance || 0 });
+      const bal = Number(data.balance || 0);
+      const need = Number((this.data.product && this.data.product.price_points) || 0);
+      let gap = Math.max(0, need - bal);
+      let n = 0;
+      if (gap) {
+        const c = await rewardConfig.getConfig();
+        n = Math.max(1, Math.ceil(gap / (Number(c.new_user && c.new_user.register) || 60)));
+      }
+      this.setData({ myPoints: bal, gapPoints: gap, gapInviteN: n });
     } catch (e) {
       this.setData({ myPoints: 0 });
     }
+  },
+
+  goInvite() {
+    wx.navigateTo({ url: '/pages/referral/neighbor' });
   },
 
   // 现金购买

@@ -999,6 +999,19 @@ page {
 }
 .peace-foot-more { font-size: 14px; font-weight: 700; color: var(--brand); }
 
+/* 2026-12-04 裂变第3步：签到卡进度条 + 邀请钩子 */
+.peace-gap { margin-top: 14rpx; }
+.pg-line { font-size: 13px; color: var(--brand-deep); font-weight: 600; }
+.pg-bar { height: 10rpx; margin-top: 10rpx; border-radius: 999rpx; background: #f6e4d9; overflow: hidden; }
+.pg-bar-in { height: 100%; border-radius: 999rpx; background: linear-gradient(90deg, #ff8f5a, #ff6b35); transition: width .3s; }
+.peace-invite {
+  display: flex; align-items: center; justify-content: space-between; gap: 10rpx;
+  margin-top: 16rpx; padding: 16rpx 18rpx; border-radius: 14rpx;
+  background: linear-gradient(135deg, #fff3ea, #ffe3d3);
+  font-size: 13px; color: #a04422; font-weight: 600;
+}
+.peace-invite-arrow { color: var(--brand); font-weight: 700; flex-shrink: 0; }
+
 /* 紧急求助 v5.1：按预览稿改成全宽红色主行动条（原为白底红边卡，视觉太轻） */
 .sos-big {
   display: flex; align-items: center; gap: 22rpx;

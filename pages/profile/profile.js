@@ -5,6 +5,7 @@
 const api = require('../../utils/api');
 const identity = require('../../utils/identity');
 const { SERVICE_PHONE } = require('../../utils/constants');
+const rewardConfig = require('../../utils/reward-config');
 const app = getApp();
 
 Page({
@@ -26,6 +27,10 @@ Page({
     points: 0,
     records: [],
     myStore: null,
+    // 2026-12-04 裂变第4步：积分旁显示「距下一档还差X分」
+    nextTarget: '',
+    nextGap: 0,
+    nextInviteN: 0,
 
     // 家属红点
     contractPendingCount: 0,
@@ -139,7 +144,17 @@ Page({
         points: r.type === 'earn' ? r.amount : -r.amount,
         time: this.formatTime(r.created_at),
       }));
-      this.setData({ points: balanceData.balance || 0, records });
+      const bal = Number(balanceData.balance || 0);
+      this.setData({ points: bal, records });
+      rewardConfig.pickTarget(bal).then(async (t) => {
+        const c = await rewardConfig.getConfig();
+        const per = Number(c.new_user && c.new_user.register) || 60;
+        this.setData({
+          nextTarget: t ? t.name : '',
+          nextGap: t ? t.gap : 0,
+          nextInviteN: t ? Math.max(1, Math.ceil(t.gap / per)) : 0,
+        });
+      });
       this.loadMyStore();
     } catch (err) {
       console.error('加载长者数据失败:', err);

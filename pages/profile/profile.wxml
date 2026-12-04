@@ -49,6 +49,7 @@
     <view class="stat-item" bindtap="goTimePassbook">
       <view class="stat-value">{{points}}</view>
       <view class="stat-label">时间积分</view>
+      <view class="stat-gap" wx:if="{{nextTarget}}">距{{nextTarget}}还差 {{nextGap}} 分 → 邀 {{nextInviteN}} 位</view>
     </view>
     <view class="stat-item" bindtap="goOrderList">
       <view class="stat-value">{{records.length}}</view>

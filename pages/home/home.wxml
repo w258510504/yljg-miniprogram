@@ -48,6 +48,15 @@
       <text>积分可抵服务费，10 分抵 1 元</text>
       <text class="peace-foot-more">看我的存折 ›</text>
     </view>
+    <!-- 2026-12-04 裂变第3步：签到卡下的进度条 + 常驻邀请钩子（签到不再是死胡同） -->
+    <view class="peace-gap" wx:if="{{gapTarget}}">
+      <view class="pg-line">距「{{gapTarget}}」还差 {{gapPoints}} 分</view>
+      <view class="pg-bar"><view class="pg-bar-in" style="width:{{gapPercent}}%"></view></view>
+    </view>
+    <view class="peace-invite" bindtap="goInvite">
+      <text>邀 1 位街坊注册，你得 {{invitePer}} 分，TA 也得 {{invitePer}} 分</text>
+      <text class="peace-invite-arrow">去邀请 ›</text>
+    </view>
   </view>
 
   <!-- 社区动态：邻居在干啥（只显示本店，无动态时整块不出现） -->

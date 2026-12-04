@@ -293,3 +293,10 @@ page {
   font-weight: 800;
   line-height: 1;
 }
+
+/* 2026-12-04 裂变第4步：还差X分提示 */
+.detail-gap {
+  margin-top: 16rpx; padding: 18rpx 20rpx; border-radius: 14rpx;
+  background: linear-gradient(135deg, #fff3ea, #ffe0cf);
+  font-size: 26rpx; color: #b7502c; font-weight: 700;
+}
