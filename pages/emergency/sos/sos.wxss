@@ -226,17 +226,20 @@ page { background: #e4edfc; }
 .empty-tip { font-size: 26rpx; color: #a8b2c6; margin-top: 12rpx; display: block; font-weight: 600; }
 
 /* ===== 快捷电话 ===== */
-.quick-calls { display: flex; gap: 20rpx; margin: 0 8rpx; }
+.quick-calls { display: flex; flex-wrap: wrap; gap: 20rpx; margin: 0 8rpx; }
 .quick-call-item {
-  flex: 1;
+  flex: 1 1 28%;
+  min-width: 28%;
   border-radius: 26rpx;
   padding: 28rpx 16rpx;
   text-align: center;
 }
+.store-call { flex: 1 1 100%; min-width: 100%; background: rgba(255, 255, 255, 0.65); }
 .card-hover { transform: scale(0.97); }
 .quick-icon { font-size: 52rpx; display: block; }
 .quick-label { font-size: 26rpx; font-weight: 700; color: #7a8aa8; display: block; margin-top: 10rpx; }
 .quick-number { font-size: 48rpx; font-weight: 800; color: #c0392b; display: block; margin-top: 8rpx; letter-spacing: 2rpx; }
+.quick-number-phone { font-size: 40rpx; letter-spacing: 1rpx; }
 
 /* ===== 底部居中悬浮 SOS 大圆钮（浅底上鲜红最醒目） ===== */
 .sos-float {

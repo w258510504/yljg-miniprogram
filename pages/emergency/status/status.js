@@ -11,6 +11,8 @@ Page({
     tracks: [],
     status: 'sending', // sending, received, handling, resolved
     statusText: '求助发送中...',
+    storePhone: '',   // 绑定门店值班电话（第1层补强）
+    storeName: '',
   },
 
   onLoad(options) {
@@ -18,6 +20,7 @@ Page({
     this.setData({ statusBarHeight: systemInfo.statusBarHeight || 20 });
     this.setData({ alertId: options.alertId });
     this.loadAlertDetail(options.alertId);
+    this.loadStorePhone();
     this.startPolling();
     // 2026-11-05：求助发出后持续上报移动轨迹。
     // 两条发报入口（sos 页长按、悬浮 SOS 按钮）最终都会跳到本页，故只在此处启动一次。
@@ -160,10 +163,28 @@ Page({
     });
   },
 
+  // 加载绑定门店值班电话
+  async loadStorePhone() {
+    try {
+      const res = await api.getEmergencyStorePhone();
+      const d = (res && res.data) || {};
+      this.setData({ storePhone: d.phone || '', storeName: d.storeName || '' });
+    } catch (e) {
+      console.error('加载门店值班电话失败:', e);
+    }
+  },
+
   // 打电话给处理人
   callHandler() {
     if (this.data.alert && this.data.alert.handler_phone) {
       wx.makePhoneCall({ phoneNumber: this.data.alert.handler_phone });
+    }
+  },
+
+  // 打电话给门店值班室
+  callStore() {
+    if (this.data.storePhone) {
+      wx.makePhoneCall({ phoneNumber: this.data.storePhone });
     }
   },
 

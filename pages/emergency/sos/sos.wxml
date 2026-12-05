@@ -78,6 +78,12 @@
       <text class="quick-label">消防电话</text>
       <text class="quick-number">119</text>
     </view>
+    <!-- 绑定门店时显示值班电话：SOS 之外多一条能直接打通的求助路径 -->
+    <view wx:if="{{storePhone}}" class="quick-call-item store-call" bindtap="callContact" data-phone="{{storePhone}}" hover-class="card-hover">
+      <text class="quick-icon">🏠</text>
+      <text class="quick-label">{{storeName || '社区门店'}}</text>
+      <text class="quick-number quick-number-phone">{{storePhone}}</text>
+    </view>
   </view>
 
   <!-- 底部居中悬浮 SOS 大圆钮（方便大拇指） -->

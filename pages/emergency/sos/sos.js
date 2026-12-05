@@ -22,6 +22,8 @@ Page({
     elderId: null,
     elderName: '',
     disclaimerRead: false,   // 声明已看过则隐藏常驻提示条
+    storePhone: '',          // 绑定门店值班电话（SOS「呼叫门店」按钮）
+    storeName: '',
   },
 
   onLoad() {
@@ -31,6 +33,7 @@ Page({
       elderName: userInfo.name || '',
     });
     this.loadContacts();
+    this.loadStorePhone();
     // 不在进页面时抢定位授权 / 订阅授权：会和免责声明弹层叠在一起，页面会失控。
     // 定位改由 getLocationWithTimeout() 在真正发起求助时获取。
   },
@@ -39,16 +42,39 @@ Page({
   // 老用户没看过 → 首次打开紧急求助页补看一次（文字可上下滚动阅读）。
   // 弹层不绑在长按发报上，保证「长按 3 秒即发」零干扰。
   onReady() {
-    this.showSosDisclaimerOnce();
-    this.trySubscribeSOS();
+    // 声明弹层与订阅引导弹层必须串行：声明没看完不弹订阅，避免两个弹层叠一起失控。
+    if (wx.getStorageSync('sosDisclaimerShown')) {
+      this.trySubscribeSOS();
+    } else {
+      this.showSosDisclaimerOnce(() => this.trySubscribeSOS());
+    }
   },
 
-  showSosDisclaimerOnce() {
-    if (wx.getStorageSync('sosDisclaimerShown')) return;
+  showSosDisclaimerOnce(after) {
+    if (wx.getStorageSync('sosDisclaimerShown')) {
+      if (after) after();
+      return;
+    }
     const dlg = this.selectComponent('#sosDisclaimer');
     if (dlg) {
-      const done = () => this.setData({ disclaimerRead: true });
+      const done = () => {
+        this.setData({ disclaimerRead: true });
+        if (after) after();
+      };
       dlg.open(done, done);
+    } else if (after) {
+      after();
+    }
+  },
+
+  // 加载绑定门店值班电话，供「呼叫门店」按钮使用（无绑定门店则按钮不显示）
+  async loadStorePhone() {
+    try {
+      const res = await api.getEmergencyStorePhone();
+      const d = (res && res.data) || {};
+      this.setData({ storePhone: d.phone || '', storeName: d.storeName || '' });
+    } catch (e) {
+      console.error('加载门店值班电话失败:', e);
     }
   },
 
@@ -62,23 +88,56 @@ Page({
     wx.navigateTo({ url: '/pages/agreement/agreement?type=sos' });
   },
 
-  // 引导订阅 SOS 紧急求助提醒：只在用户主动确认声明时问一次，避免每次进页都弹
+  // 2026-12-05 第1层补强：一次性订阅用完即失效，不能只问一次就永久标记。
+  // 每次进页查剩余次数：为 0 才引导续订（先弹说明，用户确认后才弹微信授权框，不打扰）。
   async trySubscribeSOS() {
-    if (wx.getStorageSync('sosSubscribeAsked')) return;
-    wx.setStorageSync('sosSubscribeAsked', 1);
+    try {
+      const status = await api.getSubscribeStatus();
+      const list = (status && status.data && status.data.list) || [];
+      const sosStat = list.find(s => s.key === 'sos');
+      // 查不到状态（未绑微信/模板未配）时不打扰；有剩余次数也不打扰
+      if (!sosStat) return;
+      if ((sosStat.remain || 0) > 0) return;
+
+      // 距上次引导 <10 分钟不重复弹，避免用户拒绝后每次进页都被问
+      const last = Number(wx.getStorageSync('sosSubscribeGuideAt') || 0);
+      if (Date.now() - last < 10 * 60 * 1000) return;
+
+      wx.showModal({
+        title: '开启紧急提醒',
+        content: '您的紧急提醒次数已用完。续订后，遇险时系统才能通知到家属和附近门店。',
+        confirmText: '立即续订',
+        cancelText: '暂不',
+        success: async (r) => {
+          if (!r.confirm) {
+            wx.setStorageSync('sosSubscribeGuideAt', Date.now());
+            return;
+          }
+          await this.doSubscribeSOS();
+        },
+      });
+    } catch (e) {
+      console.error('订阅状态检查失败:', e);
+    }
+  },
+
+  // 实际发起微信订阅授权并上报（供续订引导与手动入口共用）
+  async doSubscribeSOS() {
     try {
       const res = await api.getWxTemplates();
       const list = (res && res.list) || [];
       const sosTpl = list.find(t => t.key === 'sos');
-      if (!sosTpl || !sosTpl.templateId) return; // 模板未配置，跳过
+      if (!sosTpl || !sosTpl.templateId) return;
       const tmplIds = [sosTpl.templateId];
       const authRes = await api.subscribeMessage(tmplIds);
       const accepted = tmplIds.filter(tid => authRes[tid] === 'accept');
+      wx.setStorageSync('sosSubscribeGuideAt', Date.now());
       if (accepted.length) {
         await api.reportSubscribe(accepted);
+        wx.showToast({ title: '紧急提醒已开启', icon: 'success' });
       }
     } catch (e) {
-      console.error('订阅引导失败:', e);
+      console.error('订阅授权失败:', e);
     }
   },
 

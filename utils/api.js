@@ -555,6 +555,16 @@ function reportSubscribe(templateIds, options = {}) {
   return request({ url: '/api/wx/subscribe', method: 'POST', data: { templateIds }, ...options });
 }
 
+// 查询各模板剩余订阅次数（一次性订阅用完即失效，需重新授权）
+function getSubscribeStatus() {
+  return request({ url: '/api/wx/subscribe-status' });
+}
+
+// 获取本人绑定门店的值班电话（SOS「呼叫门店」按钮）
+function getEmergencyStorePhone() {
+  return request({ url: '/api/emergency/store-phone' });
+}
+
 // 家属绑定长者（凭 code 换 openid，家属未登录时也需访问）
 function bindFamily(code, elderId, name) {
   return request({ url: '/api/wx/bind-family', method: 'POST', data: { code, elderId, name }, noToken: true });
@@ -1303,6 +1313,8 @@ module.exports = {
   getWxTemplates,
   subscribeMessage,
   reportSubscribe,
+  getSubscribeStatus,
+  getEmergencyStorePhone,
   bindFamily,
   bindStaff,
   getTaskTrack,

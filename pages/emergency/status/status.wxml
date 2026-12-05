@@ -65,6 +65,7 @@
   <!-- 操作按钮 -->
   <view class="action-buttons">
     <button class="btn-cancel" bindtap="cancelAlert" wx:if="{{status !== 'resolved'}}">取消求助</button>
+    <button class="btn-call" bindtap="callStore" wx:if="{{storePhone}}">呼叫门店</button>
     <button class="btn-call" bindtap="callHandler" wx:if="{{alert && alert.handler_phone}}">联系处理人</button>
   </view>
 </view>
