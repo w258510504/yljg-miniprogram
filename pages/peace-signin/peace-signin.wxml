@@ -2,6 +2,9 @@
 <page-nav title="平安签到"></page-nav>
 
 <view class="container">
+  <!-- 平安卡碰一碰落地提示（2026-12-07） -->
+  <view class="card-tip" wx:if="{{cardTip}}">📇 {{cardTip}}</view>
+
   <!-- 顶部问候 -->
   <view class="hero">
     <view class="hero-greeting">{{signedToday ? '今天已报平安，真棒！' : '今天报平安了吗？'}}</view>

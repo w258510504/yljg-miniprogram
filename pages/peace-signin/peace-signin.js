@@ -24,7 +24,25 @@ Page({
     srGot: 5,
     srTotal: 0,
     srDays: 0,
-    srAlready: false
+    srAlready: false,
+    // 2026-12-07 平安卡碰一碰/扫码落地：卡片校验结果提示
+    cardTip: ''
+  },
+
+  // 平安卡碰一碰（NFC Scheme query=token）或扫码（小程序码 scene=token）进页
+  onLoad(options) {
+    const raw = (options && (options.token || options.scene)) || '';
+    let token = '';
+    try { token = decodeURIComponent(raw); } catch (e) { token = raw; }
+    if (!token) return;
+    api.peaceCardTap(token).then((card) => {
+      if (!card || !card.cardNo) return;
+      const who = card.userName ? (' · ' + card.userName) : '';
+      const where = card.community ? (' · ' + card.community) : '';
+      this.setData({
+        cardTip: '平安卡 ' + card.cardNo + who + where + (card.bound ? ' · 已绑定' : ' · 待绑定老人')
+      });
+    }).catch(() => { /* 卡片校验失败不阻断报平安主流程 */ });
   },
 
   onShow() {

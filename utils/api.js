@@ -992,6 +992,11 @@ function organizerBadge() {
 }
 
 // ===== 平安签到（复刻「在吗在吗」报平安钩子）=====
+// 平安卡碰一碰/扫码落地校验：公开接口，未登录也能查卡片是否有效
+function peaceCardTap(token) {
+  return request({ url: `/api/peace-card/tap?token=${encodeURIComponent(token || '')}`, noToken: true });
+}
+
 // 长者每日一键报平安 → 得积分 → 商城兑换；连续N天未签到触发失联预警
 function peaceSignin(data) {
   return request({ url: '/api/peace-signin/signin', method: 'POST', data: data || {} });
@@ -1408,6 +1413,7 @@ module.exports = {
   organizerBadge,
 
   // 平安签到
+  peaceCardTap,
   peaceSignin,
 
   // 电子合同（家属端）

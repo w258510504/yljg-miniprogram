@@ -464,3 +464,15 @@ page { background: #f4f9fe; }
     0 14rpx 0 #1a6038,
     0 24rpx 32rpx rgba(30,90,55,0.28);
 }
+
+/* 平安卡碰一碰落地提示（2026-12-07） */
+.card-tip {
+  margin: 16rpx 24rpx 0;
+  padding: 18rpx 22rpx;
+  background: #fff5e6;
+  border: 2rpx solid #f0a950;
+  border-radius: 16rpx;
+  color: #8a4b08;
+  font-size: 27rpx;
+  line-height: 1.5;
+}
