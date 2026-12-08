@@ -18,6 +18,26 @@
     </view>
   </view>
 
+  <!-- 2026-12-08 门店主页橱窗位：门店后台挑好的 4 个特色服务，空位不展示 -->
+  <view class="slots-section" wx:if="{{homeSlots.length}}">
+    <view class="slots-head">
+      <text class="slots-title">本店特色服务</text>
+      <text class="slots-sub">门店精选 · 点击查看详情</text>
+    </view>
+    <view class="slots-grid">
+      <view class="slot-card" wx:for="{{homeSlots}}" wx:key="slotNo"
+            bindtap="goSlotService" data-svc="{{item.service}}">
+        <view class="slot-name">{{item.title || item.service.name}}</view>
+        <view class="slot-desc">{{item.subtitle || item.service.description || '欢迎咨询门店'}}</view>
+        <view class="slot-foot">
+          <text class="slot-price">¥{{item.service.priceCash}}</text>
+          <text class="slot-unit">/{{item.service.unit}}</text>
+          <text class="slot-go">去看看 ›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
   <!-- 基本信息 -->
   <view class="section">
     <view class="section-title">基本信息</view>

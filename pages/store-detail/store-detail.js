@@ -1,12 +1,14 @@
 // pages/store-detail/store-detail.js
-const { getStoreDetail } = require('../../utils/api');
+const { getStoreDetail, getStoreHomeSlots } = require('../../utils/api');
 
 Page({
   data: {
     statusBarHeight: 20,
     pageTitle: "门店详情",
     id: '',
-    store: {}
+    store: {},
+    // 2026-12-08 门店主页橱窗位：门店后台挑好的 4 个特色服务
+    homeSlots: []
   },
 
   onLoad(options) {
@@ -17,7 +19,28 @@ Page({
     if (options.id) {
       this.setData({ id: options.id });
       this.loadStoreDetail(options.id);
+      this.loadHomeSlots(options.id);
     }
+  },
+
+  // 2026-12-08 加载门店主页橱窗位（4 个位，空位不展示）
+  async loadHomeSlots(storeId) {
+    try {
+      const res = await getStoreHomeSlots(storeId);
+      const slots = (res && res.slots) || [];
+      const filled = slots.filter(s => s && s.serviceId && s.service && s.enabled !== 0);
+      this.setData({ homeSlots: filled });
+    } catch (err) {
+      console.error('加载橱窗位失败:', err);
+      this.setData({ homeSlots: [] });
+    }
+  },
+
+  // 点橱窗位 → 进服务详情下单
+  goSlotService(e) {
+    const svc = e.currentTarget.dataset.svc;
+    if (!svc || !svc.id) return;
+    wx.navigateTo({ url: '/pages/service-detail/service-detail?id=' + svc.id });
   },
 
   // 加载门店详情

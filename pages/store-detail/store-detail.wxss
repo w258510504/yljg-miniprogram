@@ -145,6 +145,96 @@
   color: #1890ff;
 }
 
+/* 2026-12-08 门店主页橱窗位：4 个特色服务，门店后台「主页橱窗位」页配置 */
+.slots-section {
+  background: #fff;
+  margin-bottom: 20rpx;
+  padding: 30rpx 0 26rpx;
+}
+
+.slots-head {
+  display: flex;
+  align-items: baseline;
+  padding: 0 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.slots-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.slots-sub {
+  font-size: 24rpx;
+  color: #9aa1ad;
+  margin-left: 14rpx;
+}
+
+.slots-grid {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0 30rpx;
+}
+
+.slot-card {
+  width: calc(50% - 8rpx);
+  margin-right: 16rpx;
+  margin-bottom: 16rpx;
+  background: linear-gradient(150deg, #fff8f2 0%, #fff2e6 100%);
+  border: 2rpx solid #ffd9bf;
+  border-radius: 18rpx;
+  padding: 20rpx 18rpx;
+  box-sizing: border-box;
+  min-height: 150rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.slot-card:nth-child(2n) {
+  margin-right: 0;
+}
+
+.slot-name {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #5a3410;
+  line-height: 1.4;
+}
+
+.slot-desc {
+  font-size: 22rpx;
+  color: #a5713f;
+  margin-top: 8rpx;
+  line-height: 1.5;
+  flex: 1;
+  overflow: hidden;
+}
+
+.slot-foot {
+  display: flex;
+  align-items: baseline;
+  margin-top: 12rpx;
+}
+
+.slot-price {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #e8781a;
+}
+
+.slot-unit {
+  font-size: 20rpx;
+  color: #b98a5e;
+  margin-left: 6rpx;
+}
+
+.slot-go {
+  margin-left: auto;
+  font-size: 22rpx;
+  color: #e8781a;
+}
+
 /* 服务项目 */
 .service-list {
   /* */

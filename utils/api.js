@@ -890,6 +890,11 @@ function getStoreDetail(id) {
   return request({ url: '/api/store/detail/' + id, noToken: true });
 }
 
+// 2026-12-08 门店主页橱窗位：门店后台挑 4 个特色服务推到门店主页顶部，这里公开读
+function getStoreHomeSlots(storeId) {
+  return request({ url: '/api/store-home-slots/public?store_id=' + storeId, noToken: true });
+}
+
 // 2026-07-16: 服务项目详情（预约表单预选用）
 // 注意：必须返回完整响应 {code, data}，因为 service-detail.js 要检查 code
 function getServiceDetail(id) {
@@ -1390,6 +1395,7 @@ module.exports = {
   // 门店 API
   nearbyStores,
   getStoreDetail,
+  getStoreHomeSlots,
   getServiceDetail,
 
   // 订单跟踪 & 评价 API
