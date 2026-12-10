@@ -1,5 +1,5 @@
 // pages/appointment/appointment.js
-const { getStoreDetail, getServiceDetail, createAppointment, getMyAppointments } = require('../../utils/api');
+const { getStoreDetail, getServiceDetail, createAppointment, getMyAppointments, getPointsBalance } = require('../../utils/api');
 const { wxPay } = require('../../utils/payment');
 const app = getApp();
 
@@ -28,7 +28,13 @@ Page({
     ],
     durationIndex: 1,
     durationHours: 2,
-    totalPoints: 0,
+    totalPoints: 0,       // 所需总积分（price_points × 时长）
+    totalCash: 0,         // 服务现金总价（price_cash × 时长）
+    pointsDeduct: 0,      // 本次积分抵扣
+    pointsDeductCashText: '0.00', // 抵扣折合现金（WXML 不能调 toFixed，JS 算好）
+    cashDue: 0,           // 本次现金补差
+    cashDueText: '0.00',
+    totalCashText: '0.00',
     userPoints: 0,
     canSubmit: false
   },
@@ -49,11 +55,30 @@ Page({
     } else if (caregiverId) {
       this.setData({ preferredCaregiverId: caregiverId });
     }
-    // 获取用户积分
+    // 获取用户积分：先用缓存秒显，再拉实时值覆盖（缓存积分可能过期，影响组合支付抵扣）
     const userInfo = wx.getStorageSync('userInfo') || {};
     this.setData({ userPoints: userInfo.points || 0 });
+    this.refreshUserPoints();
     // 设置默认日期为明天
     this.setDefaultDate();
+  },
+
+  // 实时积分：以服务端账本为准，避免拿缓存旧值算错抵扣/现金补差
+  async refreshUserPoints() {
+    // 未登录时接口恒返回 balance:0，别用 0 覆盖缓存；预约提交后端也会 401 拦截
+    if (!wx.getStorageSync('token')) return;
+    try {
+      const res = await getPointsBalance();
+      const pts = res && (res.points !== undefined ? res.points : (res.balance !== undefined ? res.balance : (res.data && res.data.points)));
+      if (pts !== undefined && pts !== null) {
+        const n = Math.max(0, Number(pts) || 0);
+        this.setData({ userPoints: n });
+        this.calculateCost();
+      }
+    } catch (e) {
+      // 拉不到就沿用缓存值，不阻断预约
+      console.warn('实时积分获取失败，沿用缓存:', e);
+    }
   },
 
   // 设置默认日期
@@ -158,13 +183,26 @@ Page({
     this.setData({ remark: e.detail.value });
   },
 
-  // 计算费用
+  // 计算费用（2026-12-10 修正：现金+积分组合计价，10积分=1元）
+  // 积分标价取 price_points，现金标价取 price_cash；缺字段时按现金价×10 兜底。
   calculateCost() {
-    const { selectedService, durationHours } = this.data;
-    if (selectedService) {
-      const total = selectedService.price * durationHours;
-      this.setData({ totalPoints: total });
-    }
+    const { selectedService, durationHours, userPoints } = this.data;
+    if (!selectedService) return;
+    const POINTS_PER_YUAN = 10;
+    const svc = selectedService;
+    const cashUnit = Number(svc.price_cash || svc.price || 0);
+    const pointUnit = Number(svc.price_points || svc.points || 0) || Math.round(cashUnit * POINTS_PER_YUAN);
+    const totalPoints = Math.round(pointUnit * durationHours);
+    const totalCash = Math.round(cashUnit * durationHours * 100) / 100;
+    // 积分够→全积分抵扣、现金0；不够→积分全抵、现金补差
+    const pointsDeduct = Math.min(userPoints || 0, totalPoints);
+    const cashDue = Math.round(((totalPoints - pointsDeduct) / POINTS_PER_YUAN) * 100) / 100;
+    this.setData({
+      totalPoints, totalCash, pointsDeduct, cashDue,
+      totalCashText: totalCash.toFixed(2),
+      cashDueText: cashDue.toFixed(2),
+      pointsDeductCashText: (pointsDeduct / POINTS_PER_YUAN).toFixed(2)
+    });
   },
 
   // 检查是否可提交
@@ -179,18 +217,18 @@ Page({
   // 连点会弹出多个确认框、进而重复建单/重复扣积分（资损）。锁直到 doSubmit 结束才释放。
   async onSubmit() {
     if (this._submitting) return;
-    const { storeId, selectedService, selectedDate, selectedTime, durationHours, remark, totalPoints, userPoints } = this.data;
+    const { storeId, selectedService, selectedDate, selectedTime, totalPoints, pointsDeduct, cashDue } = this.data;
+    // 进入提交前按最新 userPoints 重算一次，防止缓存积分与本次抵扣不一致
+    this.calculateCost();
+    const cost = this.data;
 
-    // 2026-11-19 积分+现金混合支付：积分不足不再拦死，自动积分全抵+现金补差（2026-11-28 口径统一：10积分=1元）
-    if (totalPoints > userPoints) {
-      const pointsUsed = Math.max(0, userPoints);
-      const cashDue = Math.round(((totalPoints - pointsUsed) / 10) * 100) / 100;
-      const cashTip = cashDue >= 0.01
-        ? `本次需 ${totalPoints} 积分，您的 ${userPoints} 积分将全部抵扣（约${(pointsUsed / 10).toFixed(2)}元），还需现金支付 ${cashDue} 元`
-        : `本次需 ${totalPoints} 积分，将直接现金支付 ${(totalPoints / 10).toFixed(2)} 元`;
+    // 现金+积分组合支付：积分够→纯积分；不够→积分全抵+现金补差（10积分=1元）
+    if (cost.cashDue > 0) {
       wx.showModal({
-        title: '积分不足，可现金补差',
-        content: cashTip + '\n\n确认后拉起微信支付，支付完成即预约成功',
+        title: '积分 + 现金支付',
+        content: `预约「${selectedService.name}」需 ${cost.totalPoints} 积分（约¥${cost.totalCash}）\n` +
+          `积分抵扣：${cost.pointsDeduct} 分（¥${(cost.pointsDeduct / 10).toFixed(2)}）\n` +
+          `现金补差：¥${cost.cashDue}\n\n确认后拉起微信支付`,
         confirmText: '去支付',
         cancelText: '取消',
         success: (res) => {
@@ -202,7 +240,7 @@ Page({
 
     wx.showModal({
       title: '确认预约',
-      content: `确认预约「${selectedService.name}」吗？\n将消耗${this.data.totalPoints}积分`,
+      content: `确认预约「${selectedService.name}」吗？\n将消耗 ${cost.totalPoints} 积分（全部积分抵扣，无需现金）`,
       success: (res) => {
         if (res.confirm) {
           this.doSubmit({});

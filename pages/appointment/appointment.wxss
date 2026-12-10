@@ -140,6 +140,10 @@
 
 .service-price {
   text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2rpx;
 }
 
 .price {
@@ -148,8 +152,20 @@
   font-weight: bold;
 }
 
-.unit {
+/* 2026-12-10：现金+积分双标价 */
+.price-cash {
+  font-size: 32rpx;
+  color: #ff7a45;
+  font-weight: bold;
+}
+
+.price-pts {
   font-size: 22rpx;
+  color: #0d9488;
+}
+
+.unit {
+  font-size: 20rpx;
   color: var(--color-text-secondary);
 }
 
@@ -214,6 +230,17 @@
 .cost-value {
   font-size: 28rpx;
   color: #333;
+}
+
+.cost-value.deduct {
+  color: #0d9488;
+}
+
+.pay-hint {
+  font-size: 22rpx;
+  color: #a8adb5;
+  padding-top: 12rpx;
+  line-height: 1.6;
 }
 
 .cost-row.total .cost-label,

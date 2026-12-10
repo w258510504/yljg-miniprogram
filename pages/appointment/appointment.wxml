@@ -34,8 +34,9 @@
           <text class="service-desc">{{item.description || '专业服务'}}</text>
         </view>
         <view class="service-price">
-          <text class="price">{{item.price}}</text>
-          <text class="unit">积分/小时</text>
+          <text class="price-cash">¥{{item.price_cash || item.price || 0}}</text>
+          <text class="price-pts">{{item.price_points || item.points || 0}} 积分</text>
+          <text class="unit">{{item.unit || '次'}}</text>
         </view>
       </view>
     </view>
@@ -71,23 +72,32 @@
               value="{{remark}}" bindinput="onRemarkInput" maxlength="200" />
   </view>
 
-  <!-- 费用明细 -->
-  <view class="section">
+  <!-- 费用明细（2026-12-10：现金+积分组合计价，10积分=1元） -->
+  <view class="section" wx:if="{{selectedService}}">
     <view class="section-title">费用明细</view>
     <view class="cost-list">
       <view class="cost-row">
-        <text class="cost-label">服务费用</text>
-        <text class="cost-value">{{selectedService.price || 0}} 积分/小时</text>
+        <text class="cost-label">服务单价</text>
+        <text class="cost-value">¥{{selectedService.price_cash || selectedService.price || 0}} / {{selectedService.price_points || selectedService.points || 0}}积分</text>
       </view>
       <view class="cost-row">
         <text class="cost-label">服务时长</text>
-        <text class="cost-value">{{durationHours}} 小时</text>
+        <text class="cost-value">{{durationHours}} {{selectedService.unit || '小时'}}</text>
+      </view>
+      <view class="cost-row">
+        <text class="cost-label">服务总价</text>
+        <text class="cost-value">¥{{totalCashText}}（{{totalPoints}}积分）</text>
+      </view>
+      <view class="cost-row">
+        <text class="cost-label">积分抵扣</text>
+        <text class="cost-value deduct">-{{pointsDeduct}} 积分（¥{{pointsDeductCashText}}）</text>
       </view>
       <view class="cost-row total">
-        <text class="cost-label">合计积分</text>
-        <text class="cost-value">{{totalPoints}} 积分</text>
+        <text class="cost-label">{{cashDue > 0 ? '现金补差' : '实付积分'}}</text>
+        <text class="cost-value">{{cashDue > 0 ? '¥' + cashDueText : totalPoints + ' 积分'}}</text>
       </view>
     </view>
+    <view class="pay-hint" wx:if="{{cashDue > 0}}">积分不够的部分用现金补齐，10积分抵1元</view>
   </view>
 
   <!-- 底部提交栏 -->
