@@ -39,6 +39,13 @@
           <text class="unit">{{item.unit || '次'}}</text>
         </view>
       </view>
+      <!-- 2026-12-10：数量选择器紧跟服务列表，选中服务即可见，避免"看不到却按2份算" -->
+      <view class="qty-row" wx:if="{{selectedService}}">
+        <text class="qty-label">服务数量</text>
+        <picker mode="selector" range="{{durationOptions}}" range-key="text" value="{{durationIndex}}" bindchange="onDurationChange">
+          <view class="qty-picker"><text class="qty-minus">−</text><text class="qty-val">{{durationOptions[durationIndex].text}}</text><text class="qty-plus">＋</text></view>
+        </picker>
+      </view>
     </view>
   </view>
 
@@ -57,12 +64,6 @@
         <text class="picker-value">{{selectedTime || '请选择时间'}}</text>
       </view>
     </picker>
-    <view class="picker-row">
-      <text class="picker-label">服务数量</text>
-      <picker mode="selector" range="{{durationOptions}}" range-key="text" value="{{durationIndex}}" bindchange="onDurationChange">
-        <text class="picker-value">{{durationOptions[durationIndex].text}}</text>
-      </picker>
-    </view>
   </view>
 
   <!-- 备注 -->
@@ -109,7 +110,7 @@
     <view class="points-info">
       <text class="points-label">我的积分：</text>
       <text class="points-value">{{userPoints}} 积分</text>
-      <text class="ver-tag">v1.1.72</text>
+      <text class="ver-tag">v1.1.73</text>
     </view>
     <button class="submit-btn" bindtap="onSubmit" disabled="{{!canSubmit}}">
       提交预约
