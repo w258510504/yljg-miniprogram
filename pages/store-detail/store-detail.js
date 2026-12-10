@@ -110,6 +110,14 @@ Page({
     wx.navigateTo({ url: `/pages/product-detail/product-detail?id=${id}` });
   },
 
+  // 点单个服务 → 进预约页并预选该服务（2026-12-10：门店详情双标价后可从服务直接下单）
+  goService(e) {
+    const { id } = e.currentTarget.dataset;
+    const storeId = this.data.id;
+    if (!id) return;
+    wx.navigateTo({ url: `/pages/appointment/appointment?storeId=${storeId}&serviceId=${id}` });
+  },
+
   // 预约服务
   goAppointment() {
     const { id } = this.data;

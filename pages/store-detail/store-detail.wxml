@@ -63,9 +63,15 @@
   <view class="section" wx:if="{{store.services && store.services.length}}">
     <view class="section-title">服务项目</view>
     <view class="service-list">
-      <view class="service-item" wx:for="{{store.services}}" wx:key="id">
-        <text class="service-name">{{item.name}}</text>
-        <text class="service-price">{{item.price}}积分/小时</text>
+      <view class="service-item" wx:for="{{store.services}}" wx:key="id" bindtap="goService" data-id="{{item.id}}">
+        <view class="service-info">
+          <text class="service-name">{{item.name}}</text>
+          <text class="service-unit">{{item.unit || '次'}}</text>
+        </view>
+        <view class="service-price">
+          <text class="price-cash">¥{{item.price_cash || item.price || 0}}</text>
+          <text class="price-pts">{{item.price_points || item.points || 0}} 积分</text>
+        </view>
       </view>
     </view>
   </view>
@@ -79,7 +85,10 @@
         <view class="product-info">
           <text class="product-name">{{item.name}}</text>
           <view class="product-footer">
-            <text class="product-price">{{item.points}}积分</text>
+            <view class="product-price-wrap">
+              <text class="product-price-cash" wx:if="{{item.price_cash || item.price}}">¥{{item.price_cash || item.price}}</text>
+              <text class="product-price-pts">{{item.price_points || item.points || 0}} 积分</text>
+            </view>
             <text class="product-exchange">兑换</text>
           </view>
         </view>

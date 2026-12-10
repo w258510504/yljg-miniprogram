@@ -48,14 +48,16 @@
           <view class="sc-name">{{svc.name}}</view>
           <view class="sc-desc">{{svc.description || '专业师傅上门，服务有保障'}}</view>
           <view class="sc-bottom">
-            <view class="sc-price-wrap" wx:if="{{svc.price > 0}}">
-              <text class="sc-yen">¥</text>
-              <text class="sc-price">{{svc.priceDisplay}}</text>
-              <text class="sc-unit" wx:if="{{svc.unit}}">/{{svc.unit}}</text>
-            </view>
-            <view class="sc-price-wrap" wx:else>
-              <text class="sc-price pts">{{svc.pointsDisplay}}</text>
-              <text class="sc-unit">积分</text>
+            <view class="sc-price-wrap">
+              <view class="sc-cash-line" wx:if="{{svc.priceDisplay && svc.priceDisplay != '0'}}">
+                <text class="sc-yen">¥</text>
+                <text class="sc-price">{{svc.priceDisplay}}</text>
+                <text class="sc-unit" wx:if="{{svc.unit}}">/{{svc.unit}}</text>
+              </view>
+              <view class="sc-pts-line" wx:if="{{svc.pointsDisplay && svc.pointsDisplay != '0'}}">
+                <text class="sc-pts-num">{{svc.pointsDisplay}}</text>
+                <text class="sc-pts-unit">积分</text>
+              </view>
             </view>
             <view class="sc-book">预约</view>
           </view>

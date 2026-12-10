@@ -203,8 +203,10 @@ Page({
           categoryName: cat ? cat.name : '其他服务',
           isFeatured: s.featured === 1 || s.featured === true,
           // 格式化后的显示文本
-          priceDisplay: formatPrice(s.price),
-          pointsDisplay: (parseInt(s.points) || 0).toString(),
+          // 2026-12-10：现金价与积分价双标价（服务/商品统一两种显示方式）
+          // 现金取 price_cash（兜底 price），积分取 price_points（兜底 points / 现金×10）
+          priceDisplay: formatPrice(s.price_cash || s.price),
+          pointsDisplay: (parseInt(s.price_points || s.points) || Math.round(parseFloat(s.price_cash || s.price || 0) * 10) || 0).toString(),
         }
       })
       // ===== 板块化分组（v5.0）=====

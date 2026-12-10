@@ -1139,8 +1139,34 @@ page {
 
 .sc-price-wrap {
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
+}
+
+/* 2026-12-10：现金价 + 积分价双标价，两种显示方式同时呈现 */
+.sc-cash-line {
+  display: flex;
+  align-items: baseline;
+}
+
+.sc-pts-line {
+  display: flex;
+  align-items: baseline;
+  margin-top: 2px;
+}
+
+.sc-pts-num {
+  font-size: 12px;
+  font-weight: 700;
+  color: #2F7D46;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-pts-unit {
+  font-size: 10px;
+  color: #2F7D46;
+  margin-left: 2px;
 }
 
 .sc-yen {
