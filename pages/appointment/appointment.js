@@ -17,17 +17,19 @@ Page({
     selectedDate: '',
     selectedTime: '',
     remark: '',
+    // 2026-12-10 修正：服务按「次/套/半天/张」计价，不是按小时。
+    // 原来默认 2 小时 → 200元服务被算成 400元（资损+误导），改为默认 1 份。
     durationOptions: [
-      { value: 1, text: '1小时' },
-      { value: 2, text: '2小时' },
-      { value: 3, text: '3小时' },
-      { value: 4, text: '4小时' },
-      { value: 5, text: '5小时' },
-      { value: 6, text: '6小时' },
-      { value: 8, text: '8小时（整天）' }
+      { value: 1, text: '1份' },
+      { value: 2, text: '2份' },
+      { value: 3, text: '3份' },
+      { value: 4, text: '4份' },
+      { value: 5, text: '5份' },
+      { value: 6, text: '6份' },
+      { value: 8, text: '8份' }
     ],
-    durationIndex: 1,
-    durationHours: 2,
+    durationIndex: 0,
+    durationHours: 1,
     totalPoints: 0,       // 所需总积分（price_points × 时长）
     totalCash: 0,         // 服务现金总价（price_cash × 时长）
     pointsDeduct: 0,      // 本次积分抵扣
@@ -81,12 +83,15 @@ Page({
     }
   },
 
-  // 设置默认日期
+  // 设置默认日期与时间（2026-12-10：默认补齐时间，避免按钮灰着却不知道卡在哪）
   setDefaultDate() {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     const dateStr = tomorrow.toISOString().split('T')[0];
-    this.setData({ selectedDate: dateStr });
+    // 默认服务时间 09:00，用户可在下方 picker 改成任意时间
+    this.setData({ selectedDate: dateStr, selectedTime: '09:00' }, () => {
+      this.checkCanSubmit();
+    });
   },
 
   // 加载门店信息（2026-07-16 支持 serviceId 预选）
