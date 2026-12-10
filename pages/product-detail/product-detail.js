@@ -10,6 +10,10 @@ Page({
     product: null,
     myPoints: 0,
     loading: true,
+    // 2026-12-10 混合结算：积分全抵 + 现金补差（10积分=1元）
+    checkoutPointsUsed: 0,
+    checkoutCashDue: 0,
+    checkoutCashDueText: '0.00',
     // 2026-12-04 裂变第4步：还差X分，邀N位好友即可
     gapPoints: 0,
     gapInviteN: 0,
@@ -48,9 +52,25 @@ Page({
       ? (imgRaw.startsWith('http') ? imgRaw : BASE_URL + imgRaw)
       : '';
     product.price_cash = parseFloat(product.price_cash || product.price || 0);
-    product.price_points = parseInt(product.price_points || 0);
+    // 2026-12-10：积分价兜底——price_points 缺失时按现金价×10（项目统一 10分=1元）
+    product.price_points = parseInt(product.price_points || 0) || Math.round(product.price_cash * 10);
     product.inventory = parseInt(product.inventory || product.stock || 0);
-    this.setData({ product, loading: false });
+    this.setData({ product, loading: false }, () => this.calcCheckout());
+  },
+
+  // 2026-12-10 混合结算试算：积分有多少抵多少（前期不设上限），不足按 10分=1元 现金补差
+  calcCheckout() {
+    const { product, myPoints } = this.data;
+    if (!product) return;
+    const POINTS_PER_YUAN = 10;
+    const totalPoints = Number(product.price_points) || 0;
+    const pointsUsed = Math.min(Math.max(0, Number(myPoints) || 0), totalPoints);
+    const cashDue = Math.round(((totalPoints - pointsUsed) / POINTS_PER_YUAN) * 100) / 100;
+    this.setData({
+      checkoutPointsUsed: pointsUsed,
+      checkoutCashDue: cashDue,
+      checkoutCashDueText: cashDue.toFixed(2)
+    });
   },
 
   // 图片加载失败时显示占位 emoji
@@ -98,9 +118,9 @@ Page({
         const c = await rewardConfig.getConfig();
         n = Math.max(1, Math.ceil(gap / (Number(c.new_user && c.new_user.register) || 60)));
       }
-      this.setData({ myPoints: bal, gapPoints: gap, gapInviteN: n });
+      this.setData({ myPoints: bal, gapPoints: gap, gapInviteN: n }, () => this.calcCheckout());
     } catch (e) {
-      this.setData({ myPoints: 0 });
+      this.setData({ myPoints: 0 }, () => this.calcCheckout());
     }
   },
 
@@ -109,6 +129,110 @@ Page({
   },
 
   // 现金购买
+  // 2026-12-10 统一混合结算入口：积分全抵 + 现金补差（保留旧方法兼容其它入口）
+  async onCheckout() {
+    if (this._submitting) return;
+    const { product } = this.data;
+    if (!product) return;
+    this._submitting = true;
+
+    // 实时积分，避免缓存过期算错抵扣
+    let myPoints = this.data.myPoints || 0;
+    try {
+      const bal = await api.getPointsBalance();
+      if (bal && bal.balance !== undefined) myPoints = Number(bal.balance) || 0;
+    } catch (e) { /* 拉不到沿用缓存 */ }
+    this.setData({ myPoints });
+    this.calcCheckout();
+
+    const POINTS_PER_YUAN = 10;
+    const totalPoints = Number(product.price_points) || 0;
+    const pointsUsed = Math.min(myPoints, totalPoints);
+    const cashDue = Math.round(((totalPoints - pointsUsed) / POINTS_PER_YUAN) * 100) / 100;
+    const totalCash = Number(product.price_cash || 0);
+
+    // 纯积分（含全额抵扣）
+    if (cashDue <= 0 && totalPoints > 0) {
+      this._submitting = false;
+      wx.showModal({
+        title: '确认兑换',
+        content: `「${product.name}」\n全额积分抵扣 ${totalPoints} 积分（约¥${totalCash.toFixed(2)}），无需现金\n\n确认兑换？`,
+        confirmText: '确认兑换', cancelText: '取消',
+        success: (r) => { if (r.confirm) this.doMixedOrder(0); }
+      });
+      return;
+    }
+
+    // 混合：积分不够，现金补差
+    this._submitting = false;
+    wx.showModal({
+      title: '积分 + 现金结算',
+      content: `「${product.name}」需 ${totalPoints} 积分（约¥${totalCash.toFixed(2)}）\n` +
+        `积分抵扣：${pointsUsed} 分（¥${(pointsUsed / POINTS_PER_YUAN).toFixed(2)}）\n` +
+        `现金补差：¥${cashDue.toFixed(2)}\n\n确认后拉起微信支付`,
+      confirmText: '去支付', cancelText: '取消',
+      success: (r) => { if (r.confirm) this.doMixedOrder(1); }
+    });
+  },
+
+  // 执行混合下单（requestId 幂等，防重复提交/重复扣积分）
+  async doMixedOrder(payCash) {
+    if (this._submitting) return;
+    this._submitting = true;
+    const { product } = this.data;
+    const requestId = 'mallmix_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    wx.showLoading({ title: '提交中...', mask: true });
+    try {
+      const result = await api.request({
+        url: '/api/mall/order/mixed',
+        method: 'POST',
+        data: { product_id: product.id, quantity: 1, requestId }
+      });
+      const d = (result && result.data) || result || {};
+
+      // 全额积分抵扣成功：直接显示核销码
+      if (d.status === 'paid' || (!d.cashDue && d.redemptionCode)) {
+        wx.hideLoading();
+        wx.showModal({
+          title: '兑换成功',
+          content: d.redemptionCode
+            ? `核销码：${d.redemptionCode}\n\n请到门店出示此码核销`
+            : '兑换成功，请在订单中查看核销码',
+          showCancel: false, confirmText: '知道了',
+          success: () => wx.navigateTo({ url: `/pages/order-detail/order-detail?id=${d.orderId}` })
+        });
+        return;
+      }
+
+      // 积分不足：拉起微信支付补差
+      if (d.status === 'pending' && d.cashDue > 0) {
+        wx.hideLoading();
+        wx.showLoading({ title: '调起支付...' });
+        await wxPay({
+          amount: d.cashDue,
+          order_no: d.payOrderNo || d.orderNo,
+          source: 'mall',
+          body: `银龄时光增辉-${product.name}`
+        });
+        wx.hideLoading();
+        wx.showToast({ title: '支付成功', icon: 'success' });
+        setTimeout(() => {
+          wx.navigateTo({ url: `/pages/order-detail/order-detail?id=${d.orderId}` });
+        }, 1200);
+        return;
+      }
+
+      throw new Error(d.message || '下单失败');
+    } catch (err) {
+      wx.hideLoading();
+      console.error('混合结算失败:', err);
+      if (err && err.message && err.message.indexOf('取消') >= 0) return;
+      wx.showModal({ title: '结算失败', content: (err && err.message) || '请稍后重试', showCancel: false });
+    } finally {
+      this._submitting = false;
+    }
+  },
+
   async buyWithCash() {
     const { product } = this.data;
     if (!product || product.price_cash <= 0) {

@@ -30,6 +30,9 @@
       <text class="price-points" wx:if="{{product.price_points > 0}}">{{product.price_points}} 积分</text>
       <text class="price-free" wx:if="{{product.price_cash <= 0 && product.price_points <= 0}}">暂无报价</text>
     </view>
+    <view class="mix-hint" wx:if="{{product.price_points > 0}}">
+      <text>💡 10积分=1元 · 你有{{myPoints}}积分，可抵{{checkoutPointsUsed}}分</text>
+    </view>
     <view class="product-name">{{product.name}}</view>
     <view class="product-subtitle" wx:if="{{product.subtitle}}">{{product.subtitle}}</view>
     <!-- 2026-12-04 裂变第4步：把「差多少分」翻译成「邀几位好友」 -->
@@ -84,14 +87,12 @@
     <text class="service-text">客服</text>
   </view>
   <view class="footer-btns">
-    <view class="btn-cash" bindtap="buyWithCash" wx:if="{{product.price_cash > 0}}">
-      <text class="btn-label">现金购买</text>
-      <text class="btn-price">¥{{product.price_cash}}</text>
-    </view>
-    <view class="btn-points {{product.price_cash > 0 ? 'btn-points-small' : ''}}" bindtap="redeemWithPoints">
-      <text class="btn-label">积分兑换</text>
-      <text class="btn-price" wx:if="{{product.price_points > 0}}">{{product.price_points}}积分</text>
-      <text class="btn-price" wx:else>免费领</text>
+    <!-- 2026-12-10 统一混合结算：积分全抵 + 现金补差（10积分=1元） -->
+    <view class="btn-mixed" bindtap="onCheckout">
+      <text class="btn-label">立即结算</text>
+      <text class="btn-price" wx:if="{{checkoutCashDue > 0}}">积分抵{{checkoutPointsUsed}} + ¥{{checkoutCashDueText}}</text>
+      <text class="btn-price" wx:elif="{{product.price_points > 0}}">{{product.price_points}}积分全抵</text>
+      <text class="btn-price" wx:else>¥{{product.price_cash || 0}}</text>
     </view>
   </view>
 </view>
