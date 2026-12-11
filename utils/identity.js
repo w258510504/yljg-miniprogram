@@ -170,6 +170,7 @@ function menuGroups(role, ctx) {
         ]),
         G('家属服务', [
           I('escort', '陪诊 / 代办订单', '陪同就医、代买代办', '/images/icons/m_escort.png', 'page', '/pages/guardian-my-orders/guardian-my-orders'),
+          I('healtharchive', '父母健康档案', '查看绑定长辈的一人一档（只读）', '/images/icons/m_device.png', 'page', '/pages/health-archive/health-archive'),
         ]),
         G('账号', commonTail),
       ];
@@ -192,6 +193,7 @@ function menuGroups(role, ctx) {
         G('合同与台账', [
           I('staffcontracts', '本店合同', '查看待签合同并微信转发给家属', '/images/icons/m_contract.png', 'page', '/pages/staff-contracts/staff-contracts'),
           I('ledger', '服务台账', '服务记录与按月台账', '/images/icons/m_timebank.png', 'page', '/pages/ledger/ledger'),
+          I('healtharchive', '健康档案', '本店老人一人一档：查看与手机建档', '/images/icons/m_device.png', 'page', '/pages/health-archive/health-archive'),
         ]),
         G('管理功能（店长）', [
           admin ? I('customers', '客户管理', '本店长者与客户档案', '/images/icons/m_store.png', 'page', '/pages/staff-customers/staff-customers') : null,
@@ -246,6 +248,7 @@ function menuGroups(role, ctx) {
         G('台账与记录', [
           I('ledger', '服务台账', '本片区服务记录', '/images/icons/m_timebank.png', 'page', '/pages/ledger/ledger'),
           I('ledgerstats', '服务统计', '片区服务数据统计', '/images/icons/m_partner.png', 'page', '/pages/ledger-stats/ledger-stats'),
+          I('healtharchive', '健康档案', '片区老人一人一档：查看与手机建档', '/images/icons/m_device.png', 'page', '/pages/health-archive/health-archive'),
           I('points', '积分动态', '积分发放与兑换明细', '/images/icons/m_points.png', 'page', '/pages/points-dynamic/points-dynamic'),
         ]),
         G('账号', commonTail),

@@ -1,0 +1,85 @@
+/* pages/health-archive/health-archive.wxss —— 健康档案一人一档 */
+.ha-page { min-height: 100vh; background: #f7f6f2; padding: 20rpx 24rpx 60rpx; box-sizing: border-box; }
+
+.ha-role-bar { display: flex; align-items: center; gap: 14rpx; padding: 16rpx 20rpx; background: #e7efeb; border-radius: 12rpx; margin-bottom: 18rpx; }
+.ha-role-tag { font-size: 26rpx; font-weight: 600; color: #1b4a43; }
+.ha-role-desc { font-size: 23rpx; color: #5c7a70; }
+
+/* 当前建档归属：只展示不切换 */
+.ha-scope-bar { display: flex; align-items: center; gap: 10rpx; padding: 14rpx 20rpx; background: #fff8ec; border: 1rpx solid #f2e2c4; border-radius: 12rpx; margin-bottom: 18rpx; }
+.ha-scope-ico { font-size: 24rpx; color: #c9763b; }
+.ha-scope-text { font-size: 25rpx; color: #9a6430; }
+
+/* 搜不到时现场新建老人 */
+.ha-new-entry { display: flex; align-items: center; gap: 12rpx; padding: 18rpx 22rpx; background: #fff; border: 1rpx dashed #d9b98a; border-radius: 14rpx; margin-bottom: 20rpx; }
+.ha-new-plus { width: 44rpx; height: 44rpx; line-height: 42rpx; text-align: center; border-radius: 50%; background: #c9763b; color: #fff; font-size: 34rpx; }
+.ha-new-text { flex: 1; font-size: 26rpx; color: #9a6430; }
+.ha-new-arrow { font-size: 34rpx; color: #c9a478; }
+.ha-empty-new { display: inline-block; margin-top: 16rpx; padding: 12rpx 24rpx; background: #c9763b; color: #fff; border-radius: 24rpx; font-size: 25rpx; }
+.ha-modal-tip { font-size: 23rpx; color: #a5ada7; line-height: 1.6; margin: 4rpx 0 8rpx; }
+.ha-gender-row { display: flex; gap: 16rpx; flex: 1; }
+.ha-gender-opt { flex: 1; text-align: center; min-height: 72rpx; line-height: 72rpx; background: #f7f8f5; border-radius: 10rpx; font-size: 26rpx; color: #5c6660; }
+.ha-gender-opt.on { background: #1b4a43; color: #fff; }
+
+.ha-search { display: flex; gap: 12rpx; margin-bottom: 18rpx; }
+.ha-input { flex: 1; min-width: 0; height: 72rpx; background: #fff; border: 1rpx solid #e3e5e0; border-radius: 12rpx; padding: 0 20rpx; font-size: 27rpx; }
+.ha-search-btn { width: 120rpx; height: 72rpx; line-height: 72rpx; text-align: center; background: #1b4a43; color: #fff; border-radius: 12rpx; font-size: 27rpx; }
+
+.ha-loading, .ha-empty { text-align: center; color: #98a09a; font-size: 27rpx; padding: 80rpx 0; }
+
+.ha-elder-list { white-space: nowrap; margin-bottom: 18rpx; }
+.ha-elder-chip { display: inline-block; padding: 14rpx 30rpx; margin-right: 14rpx; background: #fff; border: 1rpx solid #e3e5e0; border-radius: 40rpx; font-size: 27rpx; color: #55605a; }
+.ha-elder-chip.on { background: #1b4a43; color: #fff; border-color: #1b4a43; }
+
+.ha-card { background: #fff; border-radius: 16rpx; padding: 26rpx 24rpx; margin-bottom: 20rpx; box-shadow: 0 2rpx 10rpx rgba(27,74,67,0.04); }
+.ha-profile { border-left: 6rpx solid #1b4a43; }
+.ha-profile-top { display: flex; align-items: center; gap: 22rpx; }
+.ha-avatar { width: 96rpx; height: 96rpx; border-radius: 50%; background: #1b4a43; color: #fff; font-size: 40rpx; text-align: center; line-height: 96rpx; flex-shrink: 0; }
+.ha-profile-main { flex: 1; min-width: 0; }
+.ha-name { font-size: 36rpx; font-weight: 700; color: #26332e; }
+.ha-risk { font-size: 22rpx; color: #c9763b; background: #fbeee5; border-radius: 20rpx; padding: 4rpx 14rpx; margin-left: 10rpx; vertical-align: middle; }
+.ha-sub { font-size: 25rpx; color: #7b857e; margin-top: 8rpx; }
+.ha-tags { margin-top: 18rpx; }
+.ha-tag { display: inline-block; font-size: 22rpx; color: #5c7a70; background: #eef3f0; border-radius: 16rpx; padding: 6rpx 16rpx; margin-right: 12rpx; }
+
+.ha-stats { display: flex; background: #fff; border-radius: 16rpx; padding: 24rpx 0; margin-bottom: 20rpx; }
+.ha-stat { flex: 1; text-align: center; border-right: 1rpx solid #f0f0ec; }
+.ha-stat:last-child { border-right: none; }
+.ha-stat-num { display: block; font-size: 40rpx; font-weight: 700; color: #1b4a43; }
+.ha-stat-label { display: block; font-size: 23rpx; color: #8a938e; margin-top: 6rpx; }
+
+.ha-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16rpx; }
+.ha-card-title { font-size: 30rpx; font-weight: 600; color: #26332e; }
+.ha-add-btn { font-size: 25rpx; color: #fff; background: #c9763b; border-radius: 24rpx; padding: 8rpx 22rpx; }
+.ha-empty-inline { font-size: 25rpx; color: #a5ada7; padding: 20rpx 0; }
+
+.ha-entry { position: relative; border: 1rpx solid #eceee9; border-radius: 12rpx; padding: 20rpx; margin-bottom: 16rpx; }
+.ha-entry-top { display: flex; justify-content: space-between; align-items: center; }
+.ha-entry-cat { font-size: 23rpx; color: #1b4a43; background: #e7efeb; border-radius: 14rpx; padding: 4rpx 14rpx; }
+.ha-entry-date { font-size: 23rpx; color: #98a09a; }
+.ha-entry-title { font-size: 28rpx; font-weight: 600; color: #26332e; margin-top: 12rpx; }
+.ha-entry-content { font-size: 26rpx; color: #4a554f; line-height: 1.6; margin-top: 8rpx; white-space: pre-wrap; padding-right: 70rpx; }
+.ha-entry-by { font-size: 22rpx; color: #a5ada7; margin-top: 10rpx; }
+.ha-entry-del { position: absolute; right: 20rpx; bottom: 18rpx; font-size: 23rpx; color: #c05b4b; }
+
+.ha-line { border-bottom: 1rpx solid #f2f3f0; padding: 16rpx 0; }
+.ha-line:last-child { border-bottom: none; }
+.ha-line-title { font-size: 28rpx; color: #33413a; font-weight: 500; }
+.ha-line-sub { font-size: 24rpx; color: #8a938e; margin-top: 8rpx; line-height: 1.5; }
+.ha-status { font-size: 21rpx; color: #5c7a70; background: #eef3f0; border-radius: 14rpx; padding: 2rpx 12rpx; margin-left: 8rpx; }
+.ha-metric { color: #c9763b; font-size: 24rpx; }
+.ha-file-link { font-size: 25rpx; color: #1b6fb8; margin-top: 10rpx; }
+
+/* 编辑弹窗 */
+.ha-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; display: flex; align-items: flex-end; }
+.ha-modal { width: 100%; background: #fff; border-radius: 24rpx 24rpx 0 0; padding: 32rpx 28rpx 40rpx; box-sizing: border-box; max-height: 85vh; overflow-y: auto; }
+.ha-modal-title { font-size: 32rpx; font-weight: 700; color: #26332e; margin-bottom: 24rpx; text-align: center; }
+.ha-form-row { display: flex; align-items: center; margin-bottom: 20rpx; }
+.ha-form-col { flex-direction: column; align-items: stretch; }
+.ha-label { width: 110rpx; font-size: 26rpx; color: #5c6660; flex-shrink: 0; }
+.ha-form-input, .ha-picker { flex: 1; min-height: 72rpx; line-height: 72rpx; background: #f7f8f5; border-radius: 10rpx; padding: 0 18rpx; font-size: 26rpx; color: #33413a; }
+.ha-textarea { width: 100%; min-height: 200rpx; background: #f7f8f5; border-radius: 10rpx; padding: 18rpx; font-size: 26rpx; color: #33413a; margin-top: 12rpx; box-sizing: border-box; }
+.ha-modal-btns { display: flex; gap: 20rpx; margin-top: 28rpx; }
+.ha-btn-ghost, .ha-btn-primary { flex: 1; height: 84rpx; line-height: 84rpx; text-align: center; border-radius: 14rpx; font-size: 28rpx; }
+.ha-btn-ghost { background: #eef0ec; color: #5c6660; }
+.ha-btn-primary { background: #1b4a43; color: #fff; }

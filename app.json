@@ -92,7 +92,8 @@
     "pages/package-detail/package-detail",
     "pages/package-order/package-order",
     "pages/package-orders/package-orders",
-    "pages/manager-hub/manager-hub"
+    "pages/manager-hub/manager-hub",
+    "pages/health-archive/health-archive"
   ],
   "window": {
     "backgroundTextStyle": "light",

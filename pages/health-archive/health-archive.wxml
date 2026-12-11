@@ -1,0 +1,212 @@
+<!-- pages/health-archive/health-archive.wxml -->
+<page-nav title="健康档案"></page-nav>
+
+<view class="ha-page">
+
+  <!-- 身份提示条 -->
+  <view class="ha-role-bar">
+    <text class="ha-role-tag">{{roleLabel || '工作人员'}}</text>
+    <text class="ha-role-desc">{{canWrite ? '可查看并建档' : '只读 · 仅可查看绑定老人'}}</text>
+  </view>
+
+  <!-- 当前建档归属（门店/社区）：只展示，不切换，守住隔离 -->
+  <view wx:if="{{scopeLabel}}" class="ha-scope-bar">
+    <text class="ha-scope-ico">◇</text>
+    <text class="ha-scope-text">建档归属：{{scopeLabel}}</text>
+  </view>
+
+  <!-- 老人选择/搜索 -->
+  <view class="ha-search">
+    <input class="ha-input" placeholder="搜索老人姓名 / 手机号" value="{{keyword}}" bindinput="onKeywordInput" confirm-type="search" bindconfirm="onSearch" />
+    <view class="ha-search-btn" bindtap="onSearch">搜索</view>
+  </view>
+
+  <!-- 搜不到时现场新建老人：常驻入口（有写入权的身份） -->
+  <view wx:if="{{canWrite && !loading}}" class="ha-new-entry" bindtap="openNewElder">
+    <text class="ha-new-plus">＋</text>
+    <text class="ha-new-text">搜不到？当场新建老人档案</text>
+    <text class="ha-new-arrow">›</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="ha-loading">加载中…</view>
+
+  <block wx:else>
+    <!-- 老人横向选择 -->
+    <scroll-view class="ha-elder-list" scroll-x wx:if="{{elders.length > 1}}">
+      <view wx:for="{{elders}}" wx:key="id" class="ha-elder-chip {{item.id === elderId ? 'on' : ''}}" data-id="{{item.id}}" bindtap="selectElder">
+        {{item.name || ('ID' + item.id)}}
+      </view>
+    </scroll-view>
+
+    <view wx:if="{{!elders.length}}" class="ha-empty">
+      <view>{{keyword ? '没找到「' + keyword + '」相关的老人' : '暂无可访问的老人档案'}}</view>
+      <view wx:if="{{canWrite && keyword}}" class="ha-empty-new" bindtap="openNewElder">＋ 当场新建「{{keyword}}」的档案</view>
+    </view>
+
+    <block wx:if="{{archive}}">
+      <!-- 档案头 -->
+      <view class="ha-card ha-profile">
+        <view class="ha-profile-top">
+          <view class="ha-avatar">{{(archive.profile.name || '老人').slice(0,1)}}</view>
+          <view class="ha-profile-main">
+            <view class="ha-name">{{archive.profile.name || '未命名'}} <text wx:if="{{archive.profile.riskLevel}}" class="ha-risk">{{archive.profile.riskLevel}}</text></view>
+            <view class="ha-sub">{{archive.profile.gender || '—'}} · {{archive.profile.phone || '无手机号'}}</view>
+            <view class="ha-sub" wx:if="{{archive.profile.community}}">{{archive.profile.community}}</view>
+          </view>
+        </view>
+        <view class="ha-tags" wx:if="{{archive.profile.tags.length}}">
+          <text wx:for="{{archive.profile.tags}}" wx:key="*this" wx:for-item="tag" class="ha-tag">{{tag}}</text>
+        </view>
+      </view>
+
+      <!-- 概览数字 -->
+      <view class="ha-stats">
+        <view class="ha-stat"><text class="ha-stat-num">{{archive.entries.length}}</text><text class="ha-stat-label">建档记录</text></view>
+        <view class="ha-stat"><text class="ha-stat-num">{{archive.assessments.length}}</text><text class="ha-stat-label">能力评估</text></view>
+        <view class="ha-stat"><text class="ha-stat-num">{{archive.exams.length}}</text><text class="ha-stat-label">体检报告</text></view>
+        <view class="ha-stat"><text class="ha-stat-num">{{archive.visits.count}}</text><text class="ha-stat-label">探访记录</text></view>
+      </view>
+
+      <!-- 建档记录 -->
+      <view class="ha-card">
+        <view class="ha-card-head">
+          <text class="ha-card-title">建档记录</text>
+          <view wx:if="{{canWrite}}" class="ha-add-btn" bindtap="openEditor">＋ 新增</view>
+        </view>
+        <view wx:if="{{!archive.entries.length}}" class="ha-empty-inline">暂无建档记录</view>
+        <view wx:for="{{archive.entries}}" wx:key="id" class="ha-entry" data-entry="{{item}}" bindtap="{{canWrite ? 'openEditor' : ''}}">
+          <view class="ha-entry-top">
+            <text class="ha-entry-cat">{{item.category}}</text>
+            <text class="ha-entry-date">{{item.recordDate || ''}}</text>
+          </view>
+          <view class="ha-entry-title" wx:if="{{item.title}}">{{item.title}}</view>
+          <view class="ha-entry-content">{{item.content}}</view>
+          <view class="ha-entry-by">{{item.creatorName || '工作人员'}}{{item.creatorRole === 'family' ? '（家属）' : ''}} · {{item.createdAt || ''}}</view>
+          <view wx:if="{{canWrite}}" class="ha-entry-del" data-id="{{item.id}}" catchtap="deleteEntry">删除</view>
+        </view>
+      </view>
+
+      <!-- 能力评估 -->
+      <view class="ha-card">
+        <view class="ha-card-head"><text class="ha-card-title">能力评估</text></view>
+        <view wx:if="{{!archive.assessments.length}}" class="ha-empty-inline">暂无评估记录</view>
+        <view wx:for="{{archive.assessments}}" wx:key="id" class="ha-line">
+          <view class="ha-line-title">{{item.abilityLevel || '未定级'}} · {{item.totalScore}}分 <text class="ha-status">{{item.status === 'finished' ? '已归档' : '草稿'}}</text></view>
+          <view class="ha-line-sub">{{item.reportSummary || '（无结论）'}}</view>
+          <view class="ha-line-sub">评估人：{{item.assessorName || '—'}} · {{item.finishedAt || item.createdAt || ''}}</view>
+        </view>
+      </view>
+
+      <!-- 体检报告 -->
+      <view class="ha-card">
+        <view class="ha-card-head"><text class="ha-card-title">体检报告</text></view>
+        <view wx:if="{{!archive.exams.length}}" class="ha-empty-inline">暂无体检报告</view>
+        <view wx:for="{{archive.exams}}" wx:key="id" class="ha-line">
+          <view class="ha-line-title">{{item.reportDate || '未标日期'}} · {{item.hospital || '体检机构'}}</view>
+          <view class="ha-line-sub" wx:if="{{item.keyMetrics.length}}">
+            <text wx:for="{{item.keyMetrics}}" wx:key="name" wx:for-item="m" class="ha-metric">{{m.name}} {{m.value}}{{m.unit || ''}}  </text>
+          </view>
+          <view wx:if="{{item.fileUrl}}" class="ha-file-link" data-url="{{item.fileUrl}}" bindtap="openFile">查看报告文件（{{item.fileName || item.fileType}}）</view>
+        </view>
+      </view>
+
+      <!-- 用药提醒 -->
+      <view class="ha-card">
+        <view class="ha-card-head"><text class="ha-card-title">用药提醒</text></view>
+        <view wx:if="{{!archive.medications.length}}" class="ha-empty-inline">暂无用药提醒</view>
+        <view wx:for="{{archive.medications}}" wx:key="id" class="ha-line">
+          <view class="ha-line-title">{{item.drugName}} · {{item.dose || '剂量未填'}} <text class="ha-status">{{item.enabled ? '启用' : '停用'}}</text></view>
+          <view class="ha-line-sub">{{item.times || ''}} · {{item.startDate || ''}} 至 {{item.endDate || ''}}</view>
+        </view>
+      </view>
+
+      <!-- 日托体征 -->
+      <view class="ha-card" wx:if="{{archive.vitals.length}}">
+        <view class="ha-card-head"><text class="ha-card-title">近期体征（日托巡查）</text></view>
+        <view wx:for="{{archive.vitals}}" wx:key="id" class="ha-line">
+          <view class="ha-line-title">{{item.metricName}} {{item.metricValue}}{{item.unit || ''}}</view>
+          <view class="ha-line-sub">{{item.measuredAt || ''}} · {{item.measuredBy || ''}} · {{item.sourceSlot || ''}}</view>
+        </view>
+      </view>
+
+      <!-- 探访记录 -->
+      <view class="ha-card">
+        <view class="ha-card-head"><text class="ha-card-title">探访关爱</text></view>
+        <view class="ha-line">
+          <view class="ha-line-title">累计探访 {{archive.visits.count}} 次</view>
+          <view class="ha-line-sub" wx:if="{{archive.visits.lastAt}}">最近一次：{{archive.visits.lastAt}}</view>
+        </view>
+      </view>
+    </block>
+  </block>
+</view>
+
+<!-- 建档编辑弹窗 -->
+<view wx:if="{{showEditor}}" class="ha-mask" bindtap="closeEditor">
+  <view class="ha-modal" catchtap="noop">
+    <view class="ha-modal-title">{{editId ? '编辑记录' : '新增健康档案'}}</view>
+    <view class="ha-form-row">
+      <text class="ha-label">分类</text>
+      <picker mode="selector" range="{{editCategories}}" value="{{editCategories.indexOf(editCategory)}}" bindchange="onCategoryChange">
+        <view class="ha-picker">{{editCategory}} ▾</view>
+      </picker>
+    </view>
+    <view class="ha-form-row">
+      <text class="ha-label">标题</text>
+      <input class="ha-form-input" placeholder="选填，如：高血压随访" value="{{editTitle}}" bindinput="onTitleInput" />
+    </view>
+    <view class="ha-form-row">
+      <text class="ha-label">日期</text>
+      <picker mode="date" value="{{editDate}}" bindchange="onDateChange">
+        <view class="ha-picker">{{editDate || '选择日期'}} ▾</view>
+      </picker>
+    </view>
+    <view class="ha-form-row ha-form-col">
+      <text class="ha-label">内容</text>
+      <textarea class="ha-textarea" placeholder="填写健康情况、病史、用药等" value="{{editContent}}" bindinput="onContentInput" maxlength="2000" />
+    </view>
+    <view class="ha-modal-btns">
+      <view class="ha-btn-ghost" bindtap="closeEditor">取消</view>
+      <view class="ha-btn-primary" bindtap="saveEntry">{{saving ? '保存中…' : '保存'}}</view>
+    </view>
+  </view>
+</view>
+
+<!-- 现场新建老人弹窗 -->
+<view wx:if="{{showNewElder}}" class="ha-mask" bindtap="closeNewElder">
+  <view class="ha-modal" catchtap="noop">
+    <view class="ha-modal-title">新建老人档案</view>
+    <view class="ha-scope-hint" wx:if="{{scopeLabel}}">将建档到：{{scopeLabel}}</view>
+    <view class="ha-form-row">
+      <text class="ha-label">姓名</text>
+      <input class="ha-form-input" placeholder="必填，老人姓名" value="{{newName}}" bindinput="onNewName" />
+    </view>
+    <view class="ha-form-row">
+      <text class="ha-label">手机号</text>
+      <input class="ha-form-input" placeholder="选填，11位手机号" value="{{newPhone}}" bindinput="onNewPhone" maxlength="11" />
+    </view>
+    <view class="ha-form-row">
+      <text class="ha-label">性别</text>
+      <view class="ha-gender-row">
+        <view class="ha-gender-opt {{newGender === 1 ? 'on' : ''}}" data-g="1" bindtap="onNewGender">男</view>
+        <view class="ha-gender-opt {{newGender === 2 ? 'on' : ''}}" data-g="2" bindtap="onNewGender">女</view>
+        <view class="ha-gender-opt {{newGender === 0 ? 'on' : ''}}" data-g="0" bindtap="onNewGender">未知</view>
+      </view>
+    </view>
+    <view class="ha-form-row">
+      <text class="ha-label">生日</text>
+      <picker mode="date" value="{{newBirthday}}" bindchange="onNewBirthday">
+        <view class="ha-picker">{{newBirthday || '选择生日（选填）'}} ▾</view>
+      </picker>
+    </view>
+    <view class="ha-form-row">
+      <text class="ha-label">住址</text>
+      <input class="ha-form-input" placeholder="选填，居住地址" value="{{newAddress}}" bindinput="onNewAddress" />
+    </view>
+    <view class="ha-modal-tip">建好后会自动弹出健康档案，接着填内容即可。</view>
+    <view class="ha-modal-btns">
+      <view class="ha-btn-ghost" bindtap="closeNewElder">取消</view>
+      <view class="ha-btn-primary" bindtap="saveNewElder">{{newSaving ? '新建中…' : '新建并建档'}}</view>
+    </view>
+  </view>
+</view>
