@@ -47,7 +47,7 @@
       <!-- 档案头 -->
       <view class="ha-card ha-profile">
         <view class="ha-profile-top">
-          <view class="ha-avatar">{{(archive.profile.name || '老人').slice(0,1)}}</view>
+          <view class="ha-avatar">{{avatarChar}}</view>
           <view class="ha-profile-main">
             <view class="ha-name">{{archive.profile.name || '未命名'}} <text wx:if="{{archive.profile.riskLevel}}" class="ha-risk">{{archive.profile.riskLevel}}</text></view>
             <view class="ha-sub">{{archive.profile.gender || '—'}} · {{archive.profile.phone || '无手机号'}}</view>
@@ -147,7 +147,7 @@
     <view class="ha-modal-title">{{editId ? '编辑记录' : '新增健康档案'}}</view>
     <view class="ha-form-row">
       <text class="ha-label">分类</text>
-      <picker mode="selector" range="{{editCategories}}" value="{{editCategories.indexOf(editCategory)}}" bindchange="onCategoryChange">
+      <picker mode="selector" range="{{editCategories}}" value="{{editCategoryIndex}}" bindchange="onCategoryChange">
         <view class="ha-picker">{{editCategory}} ▾</view>
       </picker>
     </view>

@@ -26,12 +26,14 @@ Page({
     elderId: 0,
     elder: null,           // 当前选中老人（列表项）
     archive: null,         // 聚合档案
+    avatarChar: '老',      // 头像首字（WXML 不支持 slice，JS 预算）
     keyword: '',
     // 建档弹窗
     showEditor: false,
     editId: 0,
     editCategory: '日常记录',
     editCategories: CATEGORIES,
+    editCategoryIndex: CATEGORIES.indexOf('日常记录'), // picker value 用（WXML 不支持 indexOf）
     editTitle: '',
     editContent: '',
     editDate: '',
@@ -159,7 +161,7 @@ Page({
 
   // 指定老人建档（新建后专用）：确保 elderId 指向新老人再开编辑框
   openEditorFor(elderId) {
-    this.setData({ elderId: elderId, editId: 0, editCategory: '日常记录',
+    this.setData({ elderId: elderId, editId: 0, editCategory: '日常记录', editCategoryIndex: CATEGORIES.indexOf('日常记录'),
       editTitle: '', editContent: '', editDate: this._today(), showEditor: true });
   },
 
@@ -175,7 +177,9 @@ Page({
     api.request({ url: '/api/health-archive/profile', data: { elderId: elderId }, ...api.pickToken() })
       .then(res => {
         wx.hideLoading();
-        this.setData({ archive: res || null });
+        const arch = res || null;
+        const nm = (arch && arch.profile && arch.profile.name) || '老';
+        this.setData({ archive: arch, avatarChar: nm.slice(0, 1) });
       })
       .catch(err => {
         wx.hideLoading();
@@ -195,14 +199,15 @@ Page({
     }
     const entry = e && e.currentTarget && e.currentTarget.dataset.entry;
     if (entry) {
+      const cat = entry.category || '日常记录';
       this.setData({
-        showEditor: true, editId: entry.id, editCategory: entry.category || '日常记录',
+        showEditor: true, editId: entry.id, editCategory: cat, editCategoryIndex: CATEGORIES.indexOf(cat),
         editTitle: entry.title || '', editContent: entry.content || '',
         editDate: entry.recordDate || this._today(),
       });
     } else {
       this.setData({
-        showEditor: true, editId: 0, editCategory: '日常记录',
+        showEditor: true, editId: 0, editCategory: '日常记录', editCategoryIndex: CATEGORIES.indexOf('日常记录'),
         editTitle: '', editContent: '', editDate: this._today(),
       });
     }
@@ -215,7 +220,8 @@ Page({
   noop() {},
 
   onCategoryChange(e) {
-    this.setData({ editCategory: this.data.editCategories[Number(e.detail.value)] || '日常记录' });
+    const idx = Number(e.detail.value);
+    this.setData({ editCategoryIndex: idx, editCategory: this.data.editCategories[idx] || '日常记录' });
   },
   onTitleInput(e) { this.setData({ editTitle: e.detail.value }); },
   onContentInput(e) { this.setData({ editContent: e.detail.value }); },
