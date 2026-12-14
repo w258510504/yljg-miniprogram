@@ -4,7 +4,7 @@
   <!-- 顶部概览 -->
   <view class="head">
     <view class="head-store">{{storeName || '本店'}} · {{staffName}}</view>
-    <view class="head-tip">本页仅含聘用护理员、居家养老上门服务两类工单（日托打卡请到「日托打卡管理」）。门店派单后直接显示在这里，到老人家里点「到店打卡」，干完活点「签退」。不用点接单。</view>
+    <view class="head-tip">本页仅含聘用护理员、居家养老上门服务两类工单（日托打卡请到「日托打卡管理」）。到老人家后点「到达·开始服务」留痕，服务中可查看，干完活点「结束服务·签退」。不用点接单。</view>
     <view class="head-who">本机登录：{{staffName}}　谁打卡谁留痕，记录记在你名下</view>
   </view>
 
@@ -70,7 +70,7 @@
 
     <view class="acts" wx:if="{{!batchMode}}">
       <button class="btn ghost" wx:if="{{item.elder_phone}}" bindtap="callElder" data-phone="{{item.elder_phone}}">打电话</button>
-      <button class="btn primary" wx:if="{{item.canCheckIn}}" bindtap="onCheckIn" data-id="{{item.id}}">到店打卡（定位+拍照）</button>
+      <button class="btn primary" wx:if="{{item.canCheckIn}}" bindtap="onCheckIn" data-id="{{item.id}}">到达客户家 · 开始服务（定位+拍照）</button>
       <button class="btn warn" wx:if="{{item.canCheckOut}}" bindtap="onCheckOut" data-id="{{item.id}}">结束服务 · 签退</button>
     </view>
   </view>

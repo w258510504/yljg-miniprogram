@@ -37,7 +37,7 @@
       </view>
 
       <view class="actions" wx:if="{{!detail || detail.id !== item.id}}">
-        <view wx:if="{{item.canCheckIn}}" class="btn primary" data-id="{{item.id}}" catchtap="onCheckIn">到店打卡</view>
+        <view wx:if="{{item.canCheckIn}}" class="btn primary" data-id="{{item.id}}" catchtap="onCheckIn">到达客户家 · 开始服务</view>
         <view wx:elif="{{item.canCheckOut}}" class="btn primary" data-id="{{item.id}}" catchtap="openDetail">去打卡</view>
         <view wx:else class="btn ghost" data-id="{{item.id}}" catchtap="openDetail">查看记录</view>
       </view>

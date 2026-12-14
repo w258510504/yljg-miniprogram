@@ -89,7 +89,7 @@
       <text class="work-title">🧾 今日工单</text>
       <text class="work-more" bindtap="goStaffTasks">全部 · 批量签到 ›</text>
     </view>
-    <view class="work-tip">到老人家里点「到店打卡」（定位+拍照），干完活点「结束服务·签退」。门店派单后马上出现在这里。</view>
+    <view class="work-tip">到老人家里点「到达·开始服务」（定位+拍照）留痕，干完活点「结束服务·签退」。门店派单后马上出现在这里。</view>
     <view class="work-loading" wx:if="{{workLoading}}">加载中…</view>
     <view class="work-empty" wx:elif="{{!workList.length}}">✅ 暂无待办工单，有派单会出现在这里</view>
     <block wx:else>
@@ -107,7 +107,7 @@
         <view class="w-row" wx:if="{{item.checkinText}}"><text class="wk">签到</text><text class="wv">{{item.checkinText}}</text></view>
         <view class="w-acts">
           <button class="w-btn ghost" wx:if="{{item.elder_phone}}" bindtap="callElder" data-phone="{{item.elder_phone}}">打电话</button>
-          <button class="w-btn primary" wx:if="{{item.canCheckIn}}" bindtap="onCheckIn" data-id="{{item.id}}">到店打卡（定位+拍照）</button>
+          <button class="w-btn primary" wx:if="{{item.canCheckIn}}" bindtap="onCheckIn" data-id="{{item.id}}">到达客户家 · 开始服务</button>
           <button class="w-btn warn" wx:if="{{item.canCheckOut}}" bindtap="onCheckOut" data-id="{{item.id}}">结束服务 · 签退</button>
         </view>
       </view>
