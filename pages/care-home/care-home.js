@@ -131,6 +131,11 @@ Page({
     wx.navigateTo({ url: '/pages/my-orders/my-orders' });
   },
 
+  // 2026-12-15：家属查看父母健康档案（只读，后端按 family_elder_binds 过滤；token 由档案页 pickToken 自动带）
+  goHealthArchive() {
+    wx.navigateTo({ url: '/pages/health-archive/health-archive' });
+  },
+
   // 家属：父母预警记录（careToken，后端只返回绑定父母的预警，防越权）
   loadFamilyAlarms() {
     api.getFamilyAlarms().then(data => {

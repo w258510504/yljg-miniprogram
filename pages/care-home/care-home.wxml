@@ -66,6 +66,11 @@
         <view class="fam-text">父母预警</view>
         <view class="fam-badge warn" wx:if="{{familyAlarms.length > 0}}">{{familyAlarms.length}}</view>
       </view>
+      <!-- 2026-12-15：家属查看父母健康档案（只读，后端按绑定关系过滤） -->
+      <view class="fam-item" bindtap="goHealthArchive">
+        <image class="fam-icon-img" src="/images/icons/m_profile.png" mode="aspectFit"/>
+        <view class="fam-text">父母档案</view>
+      </view>
     </view>
     <!-- 帮长者下单指引：告诉家属怎么替父母选服务、填地址、支付 -->
     <view class="order-guide" bindtap="showOrderGuide">
