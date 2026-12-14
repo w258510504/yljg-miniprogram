@@ -93,7 +93,8 @@
     "pages/package-order/package-order",
     "pages/package-orders/package-orders",
     "pages/manager-hub/manager-hub",
-    "pages/health-archive/health-archive"
+    "pages/health-archive/health-archive",
+    "pages/nfc-write/nfc-write"
   ],
   "window": {
     "backgroundTextStyle": "light",

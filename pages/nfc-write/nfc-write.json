@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "平安卡写入",
+  "navigationBarBackgroundColor": "#1b4a43",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

@@ -1,0 +1,85 @@
+<!-- pages/nfc-write/nfc-write.wxml -->
+<view class="nw-page">
+  <page-nav title="平安卡写入" />
+
+  <!-- 设备状态提示 -->
+  <view wx:if="{{deviceTip}}" class="nw-device-tip">
+    <text class="nw-device-ico">!</text>
+    <text class="nw-device-text">{{deviceTip}}</text>
+    <text wx:if="{{nfcSupported && !nfcEnabled}}" class="nw-device-act" bindtap="openNfcSetting">去开启</text>
+  </view>
+
+  <!-- 步骤1：搜卡 -->
+  <view class="nw-card nw-step">
+    <view class="nw-step-hd"><text class="nw-step-no">1</text><text class="nw-step-title">选择要写入的平安卡</text></view>
+    <view class="nw-search">
+      <input class="nw-input" placeholder="输入卡号搜索" value="{{keyword}}" bindinput="onKeywordInput" bindconfirm="onSearch" />
+      <view class="nw-search-btn" bindtap="onSearch">搜索</view>
+    </view>
+    <view wx:if="{{loading}}" class="nw-loading">加载中…</view>
+    <view wx:elif="{{!cards.length}}" class="nw-empty">没有卡片。先到门店后台/后台批量生成平安卡。</view>
+    <scroll-view wx:else scroll-y class="nw-list">
+      <view wx:for="{{cards}}" wx:key="id" class="nw-item {{cardId === item.id ? 'on' : ''}}" data-id="{{item.id}}" bindtap="selectCard">
+        <view class="nw-item-main">
+          <text class="nw-item-no">{{item.cardNo}}</text>
+          <text class="nw-item-status status-{{item.status}}">{{item.status === 'active' ? '使用中' : (item.status === 'unbound' ? '未绑定' : (item.status === 'lost' ? '已挂失' : '已停用'))}}</text>
+        </view>
+        <view class="nw-item-sub">{{item.userName || '未绑定老人'}}<text wx:if="{{item.nfcUid}}"> · 已写NFC</text></view>
+        <view class="nw-item-qr" data-id="{{item.id}}" catchtap="showQrcode">出码 · 扫码兜底</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 步骤2：写卡内容 -->
+  <view wx:if="{{cardId}}" class="nw-card nw-step">
+    <view class="nw-step-hd"><text class="nw-step-no">2</text><text class="nw-step-title">写入内容 · {{cardNo}}</text></view>
+    <view wx:if="{{schemeText}}" class="nw-scheme">
+      <view class="nw-scheme-label">{{schemeMode === 'encrypted' ? '官方加密链接（安卓+iOS）' : '明文链接（仅 iOS 可跳）'}}</view>
+      <view class="nw-scheme-text">{{schemeText}}</view>
+      <view class="nw-copy" bindtap="copyScheme">复制完整链接（电脑写卡用）</view>
+    </view>
+    <view wx:if="{{schemeNote}}" class="nw-note">{{schemeNote}}</view>
+
+    <view class="nw-guide">
+      <view class="nw-guide-t">写入方法</view>
+      <view class="nw-guide-li">1. 用 NTAG213/215 空白卡，容量够、最便宜</view>
+      <view class="nw-guide-li">2. 点下方按钮后，把卡贴到手机背面 NFC 区</view>
+      <view class="nw-guide-li">3. 写入两条记录：小程序链接 + 微信包名，自动完成</view>
+      <view class="nw-guide-li">4. iPhone 写不了，可复制链接到电脑写卡器，或扫卡上小程序码绑定</view>
+    </view>
+  </view>
+
+  <!-- 写入按钮 -->
+  <view wx:if="{{cardId && schemeFull}}" class="nw-action">
+    <view wx:if="{{writing}}" class="nw-btn nw-btn-wait">写入中…</view>
+    <view wx:else class="nw-btn" bindtap="startWrite">开始贴卡写入</view>
+    <view wx:if="{{writing}}" class="nw-cancel" bindtap="cancelWrite">取消</view>
+  </view>
+
+  <!-- 写入过程/结果 -->
+  <view wx:if="{{writeStep}}" class="nw-card nw-progress">
+    <view class="nw-progress-ico">◎</view>
+    <view class="nw-progress-text">{{writeStep}}</view>
+  </view>
+  <view wx:if="{{writeResult}}" class="nw-result {{writeResult === 'success' ? 'ok' : 'err'}}">
+    <text class="nw-result-ico">{{writeResult === 'success' ? '✓' : '×'}}</text>
+    <text>{{writeMsg}}</text>
+  </view>
+
+  <!-- 扫码兜底弹窗 -->
+  <view wx:if="{{showQr}}" class="nw-mask" bindtap="closeQrcode">
+    <view class="nw-qr-modal" catchtap="noop">
+      <view class="nw-qr-title">平安卡小程序码 · {{qrCardNo}}</view>
+      <view wx:if="{{qrImage}}" class="nw-qr-body">
+        <image class="nw-qr-img" src="{{qrImage}}" mode="widthFix" />
+        <view class="nw-qr-tip">iPhone 或没 NFC 的老人，扫这个码就能报平安。可保存打印到卡片背面。</view>
+        <view class="nw-qr-save" bindtap="saveQrcode">保存到相册</view>
+      </view>
+      <view wx:else class="nw-qr-loading">{{qrNote}}</view>
+      <view wx:if="{{qrNote && qrImage}}" class="nw-qr-note">{{qrNote}}</view>
+      <view class="nw-qr-close" bindtap="closeQrcode">关闭</view>
+    </view>
+  </view>
+
+  <view class="nw-footer">银龄时光增辉 · 平安卡 NFC 写入</view>
+</view>
