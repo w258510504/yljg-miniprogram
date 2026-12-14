@@ -26,3 +26,6 @@
     <view class="nav-tool-btn" bindtap="goProfile" hover-class="nav-tool-btn-hover">我的</view>
   </view>
 </view>
+
+<!-- 2026-12-14 隐私授权弹窗：协议入口可点，替换原 showModal（点协议无响应被审核驳回） -->
+<privacy-popup />

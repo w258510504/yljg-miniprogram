@@ -16,6 +16,43 @@ function isDeny(msg) {
   return /auth deny|authorize|permission deny|scope\.camera|denied/i.test(msg);
 }
 
+/** 查小程序内相机授权真实状态：true=已开 / false=明确拒绝 / undefined=未问过
+ *  坑：荣耀/鸿蒙上 chooseMedia 失败文案常带 authorize/denied，但权限其实开着，
+ *  真因是微信隐私保护指引没同意或系统层拦截。直接弹「去开相机权限」会把人绕死。
+ */
+function getCameraAuth(callback) {
+  try {
+    wx.getSetting({
+      success: function(res) {
+        var auth = res && res.authSetting;
+        callback(auth && auth['scope.camera'] !== undefined ? auth['scope.camera'] : undefined);
+      },
+      fail: function() { callback(undefined); }
+    });
+  } catch (e) { callback(undefined); }
+}
+
+/** 权限已开却失败 → 弹真正的排查引导（隐私授权 / 相册兜底 / 系统层） */
+function guideAlreadyAllowed() {
+  wx.showModal({
+    title: '相机权限已开，换个地方查',
+    content: '权限开着还打不开，多半是这两个原因：\n1. 首次进小程序的「隐私保护指引」没点同意——删掉小程序重新进，弹窗点「同意」\n2. 急用就点「相册」，从相册选小票照片一样能记账',
+    confirmText: '知道了',
+    showCancel: false
+  });
+}
+
+/** 权限被拒分支统一处理：先查真实状态，已开就走已开引导，没开才去设置 */
+function handleDeny(title, content) {
+  getCameraAuth(function(state) {
+    if (state === true) {
+      guideAlreadyAllowed();
+    } else {
+      guideToSetting(title, content);
+    }
+  });
+}
+
 function isSystemOff(msg) {
   // 华为/鸿蒙系统级关闭微信相机时的典型文案
   return /system.*(permission|deny)|camera.*(disable|unavailable)|not support|not available/i.test(msg);
@@ -103,7 +140,7 @@ function chooseMedia(opts) {
         return;
       }
       if (isDeny(msg)) {
-        guideToSetting('需要相机权限', '拍照要用相机，去设置里允许「相机」后就能用了');
+        handleDeny('需要相机权限', '拍照要用相机，去设置里允许「相机」后就能用了');
         if (o.onPermissionDenied) o.onPermissionDenied(msg);
         return;
       }
@@ -137,7 +174,7 @@ function scanCode(opts) {
         return;
       }
       if (isDeny(msg)) {
-        guideToSetting('需要相机权限', '扫码要用相机，去设置里允许「相机」后就能用了');
+        handleDeny('需要相机权限', '扫码要用相机，去设置里允许「相机」后就能用了');
         if (o.onPermissionDenied) o.onPermissionDenied(msg);
         return;
       }
@@ -154,5 +191,6 @@ module.exports = {
   scanCode: scanCode,
   guideToSetting: guideToSetting,
   guideToSystem: guideToSystem,
-  guideFullCheck: guideFullCheck
+  guideFullCheck: guideFullCheck,
+  guideAlreadyAllowed: guideAlreadyAllowed
 };

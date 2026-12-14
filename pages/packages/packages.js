@@ -69,13 +69,21 @@ Page({
     storeList: []
   },
 
-  onLoad: function () {
+  onLoad: function (options) {
+    // 2026-12-10 多店：微信位置服务「在线选购」链接可带 storeId（位置相关参数），
+    // 设置为本次浏览门店（不改老人归属门店），让套餐价按这家店显示。
+    if (options && options.storeId) {
+      STORE.setVisitStore(options.storeId);
+    }
     this.setData({ tiers: PKG.getTiers(), compare: PKG.getCompare(), notes: PKG.NOTES });
     this._loaded = true;
     this.load();
   },
 
   onShow: function () {
+    // 后台被位置链接重新唤起时只走 onShow：补一次浏览门店设置（双保险）
+    var opts = this.options || {};
+    if (opts.storeId) STORE.setVisitStore(opts.storeId);
     // 从下单页选完门店返回时刷新（ensure 有缓存，不重复请求）
     if (this._loaded) STORE.ensure().then(this.refresh.bind(this));
     this._loaded = true;

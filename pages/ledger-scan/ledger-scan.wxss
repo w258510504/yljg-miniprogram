@@ -196,3 +196,39 @@
   color: #52c41a;
   font-weight: 500;
 }
+
+/* 手动记账入口（2026-12-11 补：相机权限不可用时兜底） */
+.manual-entry {
+  margin-top: 28rpx;
+  padding: 20rpx 24rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: #1B4A43;
+  background: #E7EFEB;
+  border: 1rpx solid #C9DAD4;
+  border-radius: 12rpx;
+}
+.manual-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 28rpx;
+  margin-top: 16rpx;
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #1B4A43;
+  background: #E7EFEB;
+  border-radius: 12rpx;
+}
+.manual-exit {
+  font-size: 25rpx;
+  color: #C9763B;
+  text-decoration: underline;
+}
+/* 归属月份提示 */
+.month-hint {
+  font-size: 23rpx;
+  color: #8a8a8a;
+  padding: 0 0 18rpx 0;
+  margin-top: -8rpx;
+}

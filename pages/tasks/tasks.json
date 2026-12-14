@@ -2,6 +2,7 @@
   "navigationBarTitleText": "颐养到家",
   "navigationStyle": "custom",
   "usingComponents": {
-    "floating-sos": "/components/floating-sos/floating-sos"
+    "floating-sos": "/components/floating-sos/floating-sos",
+    "privacy-popup": "/components/privacy-popup/privacy-popup"
   }
 }

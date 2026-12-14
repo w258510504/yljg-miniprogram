@@ -326,8 +326,8 @@
 }
 
 .ver-tag {
-  font-size: 18rpx;
-  color: #bbb;
+  font-size: 20rpx;
+  color: #aaa;
   margin-top: 2rpx;
 }
 

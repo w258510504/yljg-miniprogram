@@ -342,9 +342,14 @@ function resetStoreConfig() {
 /**
  * 当前门店 id：与 utils/package-store.js 的 currentStoreId() 同源（长者绑定门店 / 台账子门店选择），
  * 此处直接读本地缓存，避免循环依赖。用于「门店专属套餐」过滤。
+ * 2026-12-11 补：位置服务链接带的浏览门店（内存态 visitStoreId）优先，
+ * 否则从「在线选购」链接进来的门店专属套餐会被过滤掉看不见。
  */
 function localStoreId() {
   try {
+    const app = getApp();
+    const visitId = app && app.globalData && app.globalData.visitStoreId;
+    if (visitId) return Number(visitId) || 0;
     const u = wx.getStorageSync('userInfo') || {};
     if (u.storeId) return Number(u.storeId) || 0;
     if (u.store_id) return Number(u.store_id) || 0;

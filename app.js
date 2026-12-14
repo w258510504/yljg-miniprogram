@@ -43,24 +43,12 @@ App({
   },
 
   async onLaunch() {
-    // 隐私协议弹窗监听
-    if (wx.onNeedPrivacyAuthorization) {
-      wx.onNeedPrivacyAuthorization(resolve => {
-        wx.showModal({
-          title: '隐私保护提示',
-          content: '在使用相关功能前，我们可能需要获取您的位置（仅小程序前台，退出即停止）、微信运动步数、相机与相册、剪贴板等信息，分别用于紧急求助定位、长者活动状态关怀、服务拍照记录、保存邀请二维码图片、复制转发文字与扫码核销。详细内容请查看《用户协议》和《隐私政策》',
-          confirmText: '同意',
-          cancelText: '拒绝',
-          success: (res) => {
-            if (res.confirm) {
-              resolve({ event: 'agree' });
-            } else {
-              resolve({ event: 'disagree' });
-            }
-          }
-        });
-      });
-    }
+    // 2026-12-14：隐私授权弹窗改由 components/privacy-popup 组件统一处理。
+    // 原 showModal 方案里《用户协议》《隐私政策》是纯文本、点击无响应，
+    // 被微信审核以「隐私政策功能点击无响应」驳回。新组件协议入口可点、
+    // 同意按钮用官方 open-type="agreePrivacyAuthorization"。
+    // 组件挂载时通过 utils/privacy-authorize.js 全局注册 onNeedPrivacyAuthorization，
+    // 这里不再注册，避免两个弹窗叠加。
 
     // 优先检查员工登录（同步，不卡主线程）
     const staffToken = wx.getStorageSync(api.STAFF_TOKEN_KEY);

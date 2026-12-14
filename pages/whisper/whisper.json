@@ -3,5 +3,8 @@
   "navigationBarBackgroundColor": "#fff7ef",
   "navigationBarTextStyle": "black",
   "backgroundColor": "#fff7ef",
-  "disableScroll": true
+  "disableScroll": true,
+  "usingComponents": {
+    "privacy-popup": "/components/privacy-popup/privacy-popup"
+  }
 }

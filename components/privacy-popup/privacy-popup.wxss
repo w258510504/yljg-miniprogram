@@ -1,0 +1,62 @@
+/* components/privacy-popup/privacy-popup.wxss */
+.pp-mask {
+  position: fixed;
+  left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+.pp-dialog {
+  width: 78%;
+  max-width: 640rpx;
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 40rpx 36rpx 0;
+  box-sizing: border-box;
+}
+.pp-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+  text-align: center;
+  margin-bottom: 28rpx;
+}
+.pp-content {
+  font-size: 28rpx;
+  line-height: 1.7;
+  color: #333333;
+  text-align: justify;
+  margin-bottom: 36rpx;
+}
+.pp-link {
+  color: #1a6fb5;
+  text-decoration: underline;
+}
+.pp-btns {
+  display: flex;
+  border-top: 1rpx solid #e5e5e5;
+  margin: 0 -36rpx;
+}
+.pp-btn {
+  flex: 1;
+  height: 96rpx;
+  line-height: 96rpx;
+  text-align: center;
+  font-size: 32rpx;
+  border-radius: 0;
+  border: none;
+  background: #ffffff;
+  padding: 0;
+  margin: 0;
+}
+.pp-btn::after { border: none; }
+.pp-btn-cancel {
+  color: #666666;
+  border-right: 1rpx solid #e5e5e5;
+}
+.pp-btn-agree {
+  color: #1a6fb5;
+  font-weight: 600;
+}

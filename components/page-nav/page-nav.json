@@ -1,4 +1,6 @@
 {
   "component": true,
-  "usingComponents": {}
+  "usingComponents": {
+    "privacy-popup": "../privacy-popup/privacy-popup"
+  }
 }

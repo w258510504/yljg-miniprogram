@@ -1,6 +1,34 @@
 const ledgerDB = require('../../utils/ledger-db');
 const cameraPerm = require('../../utils/camera-permission');
 
+// 生成近 N 个月份列表 ['YYYY-MM', ...]，含当月，最新在前
+function buildMonthList(n) {
+  var list = [];
+  var now = new Date();
+  for (var i = 0; i < n; i++) {
+    var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    var y = d.getFullYear();
+    var m = (d.getMonth() + 1) < 10 ? '0' + (d.getMonth() + 1) : '' + (d.getMonth() + 1);
+    list.push(y + '-' + m);
+  }
+  return list;
+}
+
+// 某月的默认归属日期：当月就取今天，往月取该月最后一天（补录整月小票）
+function defaultDateForMonth(ym) {
+  if (!ym) return '';
+  var parts = ym.split('-');
+  var y = Number(parts[0]);
+  var m = Number(parts[1]);
+  var now = new Date();
+  if (y === now.getFullYear() && m === (now.getMonth() + 1)) {
+    var dd = now.getDate() < 10 ? '0' + now.getDate() : '' + now.getDate();
+    return ym + '-' + dd;
+  }
+  var lastDay = new Date(y, m, 0).getDate();
+  return ym + '-' + (lastDay < 10 ? '0' + lastDay : '' + lastDay);
+}
+
 Page({
   data: {
     statusBarHeight: 20,
@@ -15,14 +43,47 @@ Page({
     submitting: false,
     recognizing: false,    // OCR 识别中
     recognizingItems: [],  // 识别结果
+    manualMode: false,     // 手动记账模式：不拍照也能填明细（2026-12-11 补）
+    monthList: [],         // 可选月份（近12个月）
+    monthIndex: 0,         // 默认当前月
+    expenseDate: '',       // 记账归属日期 YYYY-MM-DD（默认所选月份当天）
   },
 
-  onLoad() {
+  onLoad(options) {
     var systemInfo = wx.getSystemInfoSync();
+    // 生成近12个月份列表（含当月），支持补录上月/往月小票
+    var months = buildMonthList(12);
+    var idx = 0;
+    if (options && options.yearMonth) {
+      var found = months.indexOf(options.yearMonth);
+      if (found >= 0) idx = found;
+    }
     this.setData({
       statusBarHeight: systemInfo.statusBarHeight || 20,
       categories: ledgerDB.getCategories(),
+      monthList: months,
+      monthIndex: idx,
+      expenseDate: defaultDateForMonth(months[idx]),
     });
+  },
+
+  // 切换归属月份
+  onMonthChange(e) {
+    var idx = Number(e.detail.value);
+    this.setData({
+      monthIndex: idx,
+      expenseDate: defaultDateForMonth(this.data.monthList[idx]),
+    });
+  },
+
+  // 进入手动记账模式（不碰相机/相册权限）
+  startManual() {
+    this.setData({ manualMode: true, photoPath: '' });
+  },
+
+  // 退出手动模式，回到拍照入口
+  exitManual() {
+    this.setData({ manualMode: false });
   },
 
   // 拍照（2026-11-25 华为机修复：接入权限引导 + 相机失败可退回相册）
@@ -247,6 +308,7 @@ Page({
       category: category,
       amount: total,
       items: itemNames.join('，'),
+      date: that.data.expenseDate || undefined,  // 归属到所选月份（补录往月小票）
       photoPath: that.data.photoPath,
       note: that.data.note,
     }).then(function() {

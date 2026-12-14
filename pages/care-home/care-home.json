@@ -1,6 +1,7 @@
 {
   "usingComponents": {
-    "setup-card": "/components/setup-card/setup-card"
+    "setup-card": "/components/setup-card/setup-card",
+    "privacy-popup": "/components/privacy-popup/privacy-popup"
   },
   "navigationBarTitleText": "关爱中心",
   "navigationBarBackgroundColor": "#ff9500",

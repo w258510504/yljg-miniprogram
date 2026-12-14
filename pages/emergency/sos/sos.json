@@ -4,6 +4,7 @@
   "navigationBarTextStyle": "white",
   "navigationStyle": "custom",
   "usingComponents": {
-    "sos-disclaimer": "/components/sos-disclaimer/sos-disclaimer"
+    "sos-disclaimer": "/components/sos-disclaimer/sos-disclaimer",
+    "privacy-popup": "/components/privacy-popup/privacy-popup"
   }
 }

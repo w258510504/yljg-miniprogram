@@ -318,10 +318,12 @@ Page({
   onCareGetPhone(e) {
     if (!this._checkAgree()) return;
     const type = this.data.careType;
-    const { errcode, code } = (e && e.detail) || {};
+    const detail = (e && e.detail) || {};
+    const code = detail.code;
     this.setData({ loading: true, errorMsg: '' });
-    // 未授权手机号能力 → 仍用纯微信建档（志愿者/社区待审核；child 直接进）
-    const phoneCode = errcode ? null : code;
+    // 2026-12-11 修复：未拿到 code（用户拒绝/能力未开通 errno=1400001/基础库旧）时，
+    // 仍是纯微信建档（志愿者/社区待审核；child 直接进），不把空 code 传给后端。
+    const phoneCode = code || null;
     api.wxQuickLogin({
       userType: type,
       phoneCode,
@@ -565,10 +567,26 @@ Page({
   // 已登录 → 直接绑定手机号；未登录 → 先极速建档再绑定
   onWxGetPhone(e) {
     if (!this._checkAgree()) return;
-    const { errcode, code } = (e && e.detail) || {};
-    if (errcode) {
-      // 用户取消或未开通手机号能力：回退纯微信登录（不绑手机）
+    const detail = (e && e.detail) || {};
+    const code = detail.code;
+    // 2026-12-11 修复：微信新版回调字段是 errno（额度不足=1400001），老代码只认 errcode。
+    // 能力未开通/欠费/基础库过旧时 errcode 空、code 也空，旧逻辑把空 code 发给后端，
+    // 后端报「缺少手机号授权 code」这种用户看不懂的技术黑话。统一：无 code 一律不发后端。
+    if (detail.errcode && !code) {
+      // 用户主动拒绝（老版字段）：保持原行为，回退纯微信登录
       this.onWxLogin();
+      return;
+    }
+    if (!code) {
+      this.setData({ loading: false, errorMsg: '' });
+      wx.showModal({
+        title: '手机号授权暂不可用',
+        content: detail.errno === 1400001
+          ? '微信手机号快速验证能力尚未开通或额度已用完。请直接用下方「手机号+密码」登录；如需一键授权，请联系门店管理员在微信公众平台开通该能力。'
+          : '未获取到手机号授权，请直接用下方「手机号+密码」登录，不影响使用。',
+        confirmText: '知道了',
+        showCancel: false,
+      });
       return;
     }
     this.setData({ loading: true, errorMsg: '' });

@@ -1,0 +1,15 @@
+<!-- components/privacy-popup/privacy-popup.wxml -->
+<!-- 隐私授权弹窗：协议入口真正可点，同意按钮用微信官方 open-type -->
+<view wx:if="{{show}}" class="pp-mask" catchtouchmove="noop">
+  <view class="pp-dialog">
+    <view class="pp-title">隐私保护提示</view>
+    <view class="pp-content">
+      在使用相关功能前，我们可能需要获取您的位置（仅小程序前台，退出即停止）、微信运动步数、相机与相册、剪贴板等信息，分别用于紧急求助定位、长者活动状态关怀、服务拍照记录、保存邀请二维码图片、复制转发文字与扫码核销。详细内容请查看
+      <text class="pp-link" bindtap="openUserAgreement">《用户协议》</text>和<text class="pp-link" bindtap="openPrivacyPolicy">《隐私政策》</text>。
+    </view>
+    <view class="pp-btns">
+      <view class="pp-btn pp-btn-cancel" bindtap="onDisagree">拒绝</view>
+      <button class="pp-btn pp-btn-agree" id="pp-agree-btn" open-type="agreePrivacyAuthorization" bindagreeprivacyauthorization="onAgreePrivacy">同意</button>
+    </view>
+  </view>
+</view>

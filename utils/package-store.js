@@ -11,10 +11,14 @@ const PKG = require('./package-data');
 
 let cachedStoreId = null;
 
-/** 当前选中的门店：优先用户资料，其次台账子门店选择 */
+/** 当前选中的门店：优先位置服务链接带来的门店，其次用户资料，最后台账子门店选择 */
 function currentStoreId() {
   try {
     const app = getApp();
+    // 2026-12-10 多店：微信位置服务链接带的门店ID，只在本次会话内作为「浏览门店」，
+    // 不写 userInfo，避免把老人归属门店改掉导致积分台账串店。App 重启后自动失效。
+    const visitId = app && app.globalData && app.globalData.visitStoreId;
+    if (visitId) return Number(visitId) || 0;
     const u = (app && app.globalData && app.globalData.userInfo) || wx.getStorageSync('userInfo') || {};
     if (u.storeId) return Number(u.storeId) || 0;
     if (u.store_id) return Number(u.store_id) || 0;
@@ -22,6 +26,16 @@ function currentStoreId() {
     if (s && s.id) return Number(s.id) || 0;
   } catch (e) {}
   return 0;
+}
+
+/** 设置位置服务链接带来的「浏览门店」（内存态，不改归属门店） */
+function setVisitStore(id) {
+  const sid = Number(id) || 0;
+  try {
+    const app = getApp();
+    if (app && app.globalData) app.globalData.visitStoreId = sid;
+  } catch (e) {}
+  invalidate();
 }
 
 /** 记住用户选择的门店，供套餐页与下单页共用 */
@@ -87,6 +101,7 @@ function getMyOrders() {
 module.exports = {
   currentStoreId: currentStoreId,
   setCurrentStore: setCurrentStore,
+  setVisitStore: setVisitStore,
   loadConfig: loadConfig,
   loadStores: loadStores,
   ensure: ensure,

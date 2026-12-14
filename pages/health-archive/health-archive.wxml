@@ -209,4 +209,5 @@
       <view class="ha-btn-primary" bindtap="saveNewElder">{{newSaving ? '新建中…' : '新建并建档'}}</view>
     </view>
   </view>
+  <privacy-popup></privacy-popup>
 </view>

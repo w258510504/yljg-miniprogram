@@ -250,4 +250,5 @@
 
   <!-- 退出登录 -->
   <button class="btn-logout" bindtap="onLogout">退出登录</button>
+  <privacy-popup></privacy-popup>
 </view>

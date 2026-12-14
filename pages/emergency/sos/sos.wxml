@@ -122,3 +122,4 @@
 
 <!-- 全局一次性声明弹层（fixed 遮罩放在页面容器外，避免父级样式影响） -->
 <sos-disclaimer id="sosDisclaimer"></sos-disclaimer>
+<privacy-popup></privacy-popup>

@@ -114,4 +114,5 @@
 
   <!-- 悬浮紧急求助按钮 -->
   <floating-sos></floating-sos>
+  <privacy-popup></privacy-popup>
 </view>

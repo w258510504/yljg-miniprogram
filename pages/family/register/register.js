@@ -165,10 +165,16 @@ Page({
   // 微信手机号一键授权（<button open-type="getPhoneNumber"> 触发，免填免短信）
   // 仅拿到一次性 code，真实手机号由后端解密；本地不落明文，提交时一并带上 phoneCode。
   onWxGetPhone(e) {
-    const { errcode, code } = (e && e.detail) || {};
-    if (errcode) {
-      // 用户取消或未开通手机号能力：仍可手动填写
-      wx.showToast({ title: '可手动填写手机号', icon: 'none' });
+    const detail = (e && e.detail) || {};
+    const code = detail.code;
+    // 2026-12-11 修复：没拿到 code（用户拒绝/能力未开通 errno=1400001/基础库旧）一律提示手填，
+    // 不把空 code 当成功。兼容新版 errno 字段。
+    if (!code) {
+      wx.showToast({
+        title: detail.errno === 1400001 ? '手机号授权未开通，请手动填写' : '可手动填写手机号',
+        icon: 'none',
+        duration: 2500,
+      });
       return;
     }
     this._phoneCode = code;
