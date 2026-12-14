@@ -90,12 +90,31 @@ Page({
     locReporter.stop();
   },
 
+  // 2026-12-14 加固：员工开启待命时引导订阅接收 SOS 推送
+  // 之前员工端只上报位置、没引导订阅 → 就算在 5 公里内也收不到微信订阅消息
+  async ensureSubscribe() {
+    try {
+      const res = await api.getWxTemplates();
+      const list = (res && res.list) || [];
+      const tmplIds = list.map((t) => t.templateId).filter(Boolean);
+      if (!tmplIds.length) return;
+      const authRes = await api.subscribeMessage(tmplIds);
+      const accepted = tmplIds.filter((tid) => authRes[tid] === 'accept');
+      // 员工用 staffToken 上报，后端从 store_accounts 取员工 openid
+      if (accepted.length) await api.reportSubscribe(accepted, { staffToken: true });
+    } catch (e) {
+      console.error('员工订阅授权失败:', e);
+    }
+  },
+
   // 待命接单：开启后定时上报位置，用于 SOS 5 公里就近通知
-  toggleDuty() {
+  async toggleDuty() {
     const onDuty = !this.data.onDuty;
     this.setData({ onDuty });
     wx.setStorageSync('staff_on_duty', onDuty);
     if (onDuty) {
+      // 先引导订阅（否则 5 公里内有位置也收不到求助推送），再启动位置上报
+      await this.ensureSubscribe();
       locReporter.start('staff');
       wx.showToast({ title: '已开启待命，就近接单中', icon: 'success' });
     } else {

@@ -80,6 +80,9 @@ Page({
       this.loadFamilyAlarms();
       // 家属门户黄金位：套餐 / 门店 / 服务 / 好物 / 活动
       this.loadShowcase();
+      // 2026-12-14 加固：一次性订阅用完后引导续订（低频、不打扰）
+      // 之前家属只在绑定时订阅一次，用完再也收不到父母 SOS/预警推送
+      this.checkFamilySubscribe();
     } else {
       this.setData({ contractPendingCount: 0, familyAlarms: [] });
     }
@@ -260,6 +263,33 @@ Page({
     } else {
       locReporter.stop();
       wx.showToast({ title: '已关闭待命', icon: 'none' });
+    }
+  },
+
+  // 2026-12-14 家属续订引导：一次性订阅用完后低频提示续订
+  async checkFamilySubscribe() {
+    try {
+      // 家属只有 careToken，须显式带上，否则后端按老人端 token 解析 → 401/查错账号
+      const status = await api.request({ url: '/api/wx/subscribe-status', careToken: true });
+      const list = (status && status.data && status.data.list) || [];
+      const sosStat = list.find(s => s.key === 'sos');
+      // 查不到状态（模板未配/账号异常）或有剩余次数 → 不打扰
+      if (!sosStat || (sosStat.remain || 0) > 0) return;
+      // 距上次引导 <24 小时不重复弹（家属端比长者端更克制）
+      const last = Number(wx.getStorageSync('familySubscribeGuideAt') || 0);
+      if (Date.now() - last < 24 * 60 * 60 * 1000) return;
+      wx.showModal({
+        title: '续订父母紧急提醒',
+        content: '提醒次数已用完。续订后，父母一键求助或有异常时才能通知到您。',
+        confirmText: '立即续订',
+        cancelText: '暂不',
+        success: async (r) => {
+          wx.setStorageSync('familySubscribeGuideAt', Date.now());
+          if (r.confirm) await this.ensureSubscribe();
+        },
+      });
+    } catch (e) {
+      console.error('家属订阅状态检查失败:', e);
     }
   },
 
