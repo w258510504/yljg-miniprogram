@@ -77,8 +77,9 @@ Page({
       activity_normal: 30,
       activity_medium: 50,
       activity_large: 100,
-      referral_register: 100,
-      referral_order: 300,
+      // 邀请口径兜底统一为 注册60 / 首单40（展示走 invitePer/inviteActivate/inviteFirstOrder 动态值）
+      referral_register: 60,
+      referral_order: 40,
       activityMin: 10,
       activityMax: 100
     }

@@ -155,18 +155,18 @@
     <view class="row">
       <view class="row-icon">👥</view>
       <view class="row-body">
-        <view class="row-name">邀请街坊加入</view>
-        <view class="row-desc">街坊注册绑定成功，您和街坊各得一份</view>
+        <view class="row-name">街坊注册，双方各得</view>
+        <view class="row-desc">注册绑定成功，您和街坊各得一份</view>
       </view>
-      <view class="row-pt">+{{p.referral_register}}</view>
+      <view class="row-pt">+{{inviteRegister}}</view>
     </view>
     <view class="row row-sub">
       <view class="row-icon">🏆</view>
       <view class="row-body">
-        <view class="row-name">街坊日后签约成交</view>
-        <view class="row-desc">同一个街坊只发一次，签了自动到账</view>
+        <view class="row-name">街坊首次签到，您再得</view>
+        <view class="row-desc">同一个街坊只发一次，首签后自动到账</view>
       </view>
-      <view class="row-pt">+{{p.referral_order}}</view>
+      <view class="row-pt">+{{inviteQualify}}</view>
     </view>
     <button class="btn" bindtap="goInvite">去邀请街坊</button>
   </view>

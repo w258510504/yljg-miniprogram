@@ -28,6 +28,23 @@ Page({
     // 2026-11-15：无家属登录态时不发请求、直接展示登录引导
     needLogin: false,
     loginTip: '',
+    // 积分文案口径：从后端统一配置下发，后台改分值页面自动跟随（不再写死）
+    pRegister: 60,
+    pActivate: 20,
+    pPerYuan: 10,
+    pCheckin: 5,
+  },
+
+  onLoad() {
+    // 与 viral/center、首页同一份统一口径；失败时用兜底值，不影响二维码/海报功能
+    rewardConfig.getConfig().then((c) => {
+      this.setData({
+        pRegister: Number(c && c.new_user && c.new_user.register) || 60,
+        pActivate: Number(c && c.new_user && c.new_user.activate) || 20,
+        pPerYuan: Number(c && c.point_per_yuan) || 10,
+        pCheckin: Number(c && c.checkin && c.checkin.daily) || 5,
+      });
+    }).catch(() => {});
   },
 
   onShow() {

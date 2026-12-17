@@ -4,7 +4,7 @@
   <view class="header-card">
     <view class="header-icon">🤝</view>
     <view class="header-title">邀请家属加入</view>
-    <view class="header-desc">这是社区养老服务平台：爸妈签到我收到，遇事一键能求助。邀请亲友来用，双方各得 60 积分；积分 10 分抵 1 元，能换泡脚、艾灸、会员月卡。</view>
+    <view class="header-desc">这是社区养老服务平台：爸妈签到我收到，遇事一键能求助。邀请亲友来用，双方各得 {{pRegister}} 积分；积分 {{pPerYuan}} 分抵 1 元，能换泡脚、艾灸、会员月卡。</view>
   </view>
 
   <view class="card" wx:if="{{code}}">
@@ -35,9 +35,9 @@
   <view class="card rule" wx:if="{{code}}">
     <view class="rule-title">积分规则</view>
     <view class="rule-item">· 对方扫您的码或点链接注册，无需手输码，邀请关系自动绑定；</view>
-    <view class="rule-item">· 注册成功您与对方各得 60 分，对方首次签到您再得 20 分；</view>
-    <view class="rule-item">· 积分 10 分抵 1 元，可换泡脚/艾灸/会员月卡，不可转让不找零；</view>
-    <view class="rule-item">· 每天签到 +5 分，转发到群 +5 分，多邀亲友攒得更快。</view>
+    <view class="rule-item">· 注册成功您与对方各得 {{pRegister}} 分，对方首次签到您再得 {{pActivate}} 分；</view>
+    <view class="rule-item">· 积分 {{pPerYuan}} 分抵 1 元，可换泡脚/艾灸/会员月卡，不可转让不找零；</view>
+    <view class="rule-item">· 每天签到 +{{pCheckin}} 分，转发到群 +5 分，多邀亲友攒得更快。</view>
   </view>
 
   <!-- 2026-11-15：未登录时给明确入口，不再空白 + 401 红错 -->

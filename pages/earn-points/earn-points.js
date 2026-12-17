@@ -22,8 +22,9 @@ const FALLBACK = {
   activity_taiji: 15,
   activity_fitness: 15,
   activity_other: 10,
-  referral_register: 100,
-  referral_order: 300,
+  // 邀请口径兜底（与 reward-config 一致）：注册60 / 首单40；展示优先用 inviteRegister/inviteQualify 动态值
+  referral_register: 60,
+  referral_order: 40,
 };
 
 // 活动类型 → 中文标签
