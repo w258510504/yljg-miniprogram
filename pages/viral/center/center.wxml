@@ -37,12 +37,31 @@
       </view>
     </view>
 
-    <!-- 专属分享链接（用户侧不再展示数字邀请码） -->
-    <view class="card">
-      <view class="card-title">我的专属分享链接</view>
-      <view class="code-box">
-        <text class="code">无需手输码，点链接或扫码自动绑定</text>
-        <text class="copy">已生成</text>
+    <!-- 专属分享链接 → 邀请凭证卡（2026-12-17 重做：图形化，不再堆文字） -->
+    <view class="card pass-card">
+      <view class="pass-hd">
+        <view class="pass-hd-ring pass-hd-ring-a"></view>
+        <view class="pass-hd-ring pass-hd-ring-b"></view>
+        <view class="pass-hd-txt">
+          <view class="pass-hd-brand">银龄守望者 · 邀请凭证</view>
+          <view class="pass-hd-title">我的专属分享卡</view>
+          <view class="pass-hd-sub">把温暖分享给街坊邻里</view>
+        </view>
+        <image class="pass-hd-mascot" src="/images/icons/xiaonuan_round.png" mode="aspectFit"></image>
+        <view class="pass-hd-stamp">专属<br/>已生成</view>
+      </view>
+      <view class="pass-bd">
+        <view class="pass-points">
+          <view class="pass-pt-num">{{rules.inviteRegisterPoints || 60}}</view>
+          <view class="pass-pt-unit">分</view>
+          <view class="pass-pt-desc">好友注册 · 双方各得</view>
+        </view>
+        <view class="pass-flow">
+          <view class="pass-flow-node"><image src="/images/icons/xiaonuan_round.png" mode="aspectFit"></image><text>你</text></view>
+          <view class="pass-flow-line"><view class="pass-flow-dot">›</view></view>
+          <view class="pass-flow-node"><view class="pass-flow-avatar">福</view><text>街坊</text></view>
+        </view>
+        <view class="pass-bind">无需手输码 · 点链接或扫码自动绑定邀请关系</view>
       </view>
       <view class="tips">好友扫码或点小程序卡片进来，注册双方各得{{rules.inviteRegisterPoints || 60}}分；好友首次签到，邀请人再得{{rules.inviteQualifyPoints || 20}}分。邀请积分冻结7天。</view>
       <button class="primary-btn" open-type="share" bindtap="setShareChannel" data-channel="group">发到微信群 +5分</button>

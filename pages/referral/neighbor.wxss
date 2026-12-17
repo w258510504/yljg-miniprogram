@@ -15,12 +15,40 @@
   box-shadow: 0 4rpx 16rpx rgba(45, 26, 13, 0.05);
 }
 
-.code-label { font-size: 26rpx; color: #8a7a6d; text-align: center; }
-.code-text {
-  text-align: center; font-size: 56rpx; font-weight: 700; letter-spacing: 8rpx;
-  color: #2d1a0d; margin: 10rpx 0 6rpx;
-}
-.code-line { text-align: center; margin-bottom: 12rpx; }
+/* ===== 邀请凭证卡（2026-12-17 图形化重做，与积分裂变中心同款视觉） ===== */
+.pass-card { border-radius: 18rpx; overflow: hidden; margin: 18rpx 0 20rpx; border: 1rpx solid #f0e2d6; }
+.pass-hd { position: relative; height: 180rpx; overflow: hidden;
+  background: linear-gradient(118deg, #7a341b 0%, #a8472a 52%, #c86b3e 100%); }
+.pass-hd-ring { position: absolute; border-radius: 50%; border: 2rpx solid rgba(255,255,255,.10); }
+.pass-hd-ring-a { width: 280rpx; height: 280rpx; right: -40rpx; top: -110rpx; background: rgba(255,255,255,.04); }
+.pass-hd-ring-b { width: 180rpx; height: 180rpx; right: 40rpx; top: -60rpx; background: rgba(255,255,255,.05); }
+.pass-hd-txt { position: absolute; left: 24rpx; top: 30rpx; z-index: 2; }
+.pass-hd-brand { font-size: 20rpx; color: #ffd9c4; letter-spacing: 1rpx; }
+.pass-hd-title { font-size: 34rpx; font-weight: 800; color: #fff; margin-top: 7rpx; }
+.pass-hd-sub { font-size: 22rpx; color: #f7cdb2; margin-top: 8rpx; }
+.pass-hd-mascot { position: absolute; right: 104rpx; top: 18rpx; width: 138rpx; height: 138rpx; z-index: 2; }
+.pass-hd-stamp { position: absolute; right: 18rpx; top: 24rpx; z-index: 3; padding: 10rpx 11rpx;
+  font-size: 18rpx; line-height: 1.35; font-weight: 700; color: #ffe9da; text-align: center;
+  border: 2rpx solid rgba(255,220,198,.70); border-radius: 8rpx; transform: rotate(7deg); }
+.pass-bd { position: relative; background: #fff7ed; padding: 24rpx 26rpx 22rpx; }
+.pass-pts { display: flex; align-items: baseline; flex-wrap: wrap; }
+.pass-pts-num { font-size: 64rpx; line-height: 1; font-weight: 800; color: #c05a33; }
+.pass-pts-unit { font-size: 28rpx; font-weight: 700; color: #c05a33; margin-left: 4rpx; }
+.pass-pts-desc { font-size: 24rpx; color: #7a5b45; margin-left: 12rpx; }
+.pass-flow { display: flex; align-items: center; justify-content: center; margin: 20rpx 0 12rpx; }
+.pass-node { display: flex; flex-direction: column; align-items: center; width: 110rpx; }
+.pass-node image { width: 68rpx; height: 68rpx; border-radius: 50%; background: #fff; border: 2rpx solid #ebcdba; }
+.pass-node-avatar { width: 68rpx; height: 68rpx; border-radius: 50%; background: linear-gradient(135deg,#f2a65a,#d9762e);
+  border: 2rpx solid #ebcdba; display: flex; align-items: center; justify-content: center;
+  font-size: 36rpx; font-weight: 800; color: #fff6ec; }
+.pass-node text { font-size: 22rpx; color: #6b4e3b; margin-top: 6rpx; }
+.pass-line { position: relative; width: 130rpx; height: 3rpx; background: repeating-linear-gradient(90deg,#e3b39a 0,#e3b39a 10rpx,transparent 10rpx,transparent 18rpx); }
+.pass-line-dot { position: absolute; right: -8rpx; top: -18rpx; width: 38rpx; height: 38rpx; line-height: 34rpx;
+  text-align: center; border-radius: 50%; background: #b7502c; color: #fff; font-size: 28rpx; font-weight: 700; }
+.pass-bind { text-align: center; font-size: 22rpx; color: #8a6a52; background: #fbead9;
+  border-radius: 999rpx; padding: 10rpx 18rpx; }
+
+.code-line { text-align: center; margin: 4rpx 0 12rpx; }
 .copy-btn { color: #b7502c; font-size: 26rpx; text-decoration: underline; }
 
 .btn-primary {

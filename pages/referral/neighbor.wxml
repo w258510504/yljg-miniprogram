@@ -71,15 +71,39 @@
         <view class="rule-item">· 街坊注册绑手机号，你得 {{p.new_user.register}} 分，TA 也得 {{p.new_user.register}} 分；</view>
         <view class="rule-item">· TA 第一次签到，你再得 {{p.new_user.activate}} 分；TA 第一次成交，你再得 {{p.new_user.first_order}} 分；</view>
         <view class="rule-item">· 只算你直接邀请的人，一次性，不重复给。</view>
-        <view class="code-label">我的专属分享链接</view>
-        <view class="code-text">已生成，好友点链接或扫二维码海报自动绑定</view>
+        <!-- 邀请凭证卡：图形化专属分享入口（实景带+小暖形象+分值，不再堆文字） -->
+        <view class="pass-card">
+          <view class="pass-hd">
+            <view class="pass-hd-ring pass-hd-ring-a"></view>
+            <view class="pass-hd-ring pass-hd-ring-b"></view>
+            <view class="pass-hd-txt">
+              <view class="pass-hd-brand">银龄守望者 · 邀请凭证</view>
+              <view class="pass-hd-title">我的专属分享卡</view>
+              <view class="pass-hd-sub">把温暖分享给街坊邻里</view>
+            </view>
+            <image class="pass-hd-mascot" src="/images/icons/xiaonuan_round.png"></image>
+            <view class="pass-hd-stamp">专属<br/>已生成</view>
+          </view>
+          <view class="pass-bd">
+            <view class="pass-pts">
+              <text class="pass-pts-num">{{p.new_user.register}}</text>
+              <text class="pass-pts-unit">分</text>
+              <text class="pass-pts-desc">好友注册，双方各得</text>
+            </view>
+            <view class="pass-flow">
+              <view class="pass-node"><image src="/images/icons/xiaonuan_round.png" mode="aspectFit"></image><text>你</text></view>
+              <view class="pass-line"><view class="pass-line-dot">›</view></view>
+              <view class="pass-node"><view class="pass-node-avatar">福</view><text>街坊</text></view>
+            </view>
+            <view class="pass-bind">不用手输码 · 点链接或扫海报二维码自动绑定</view>
+          </view>
+        </view>
         <view class="code-line">
           <text class="copy-btn" bindtap="copyInviteText">复制转发文案</text>
           <text class="copy-btn" bindtap="goViralCenter">生成推广海报</text>
         </view>
         <button class="btn-primary" open-type="share">转发给微信好友</button>
-        <view class="tip">不用手输码 · 不分享也不影响签到和兑换</view>
-        <view class="tip">已邀请 {{viralInvited}} 人 · 邀请进度在海报页查看</view>
+        <view class="tip">不分享也不影响签到和兑换 · 已邀请 {{viralInvited}} 人</view>
       </view>
 
       <!-- 入口②：介绍客户到店（referral 码） -->
