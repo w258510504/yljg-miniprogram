@@ -152,7 +152,7 @@
     <block wx:if="{{!isFamily}}">
       <view class="yl-row" bindtap="goInviteNeighbor">
         <view class="yl-icon-box"><image class="yl-icon-img" src="/images/icons/m_timebank.png" mode="aspectFit"/></view>
-        <view class="row-body"><view class="row-title">邀请街坊赚积分</view><view class="row-sub">街坊加入各得 {{p.referral_register}} 分 · 他签约再得 {{p.referral_order}} 分</view></view>
+        <view class="row-body"><view class="row-title">邀请街坊赚积分</view><view class="row-sub">注册双方各得 {{invitePer}} 分 · TA首签再得 {{inviteActivate}} · 首单再得 {{inviteFirstOrder}}</view></view>
         <view class="yl-row-arrow">›</view>
       </view>
       <button class="yl-row invite-row" hover-class="func-hover" open-type="share">

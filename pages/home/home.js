@@ -47,6 +47,8 @@ Page({
     gapPoints: 0,
     gapPercent: 0,
     invitePer: 60,
+    inviteActivate: 20,   // 街坊首签，邀请人再得（统一口径 new_user.activate）
+    inviteFirstOrder: 40, // 街坊首次成交，邀请人再得（统一口径 new_user.first_order）
     // 2026-12-04 报平安快捷签到：首页直接出结果，不再跳二级页
     peaceSignedToday: false,
     continuousDays: 0,
@@ -401,11 +403,15 @@ Page({
       rewardConfig.pickTarget(currentPoints).then((t) => {
         rewardConfig.getConfig().then((c) => {
           const per = Number(c.new_user && c.new_user.register) || 60;
+          const act = Number(c.new_user && c.new_user.activate) || 20;
+          const firstOrder = Number(c.new_user && c.new_user.first_order) || 40;
           this.setData({
             gapTarget: t ? t.name : '',
             gapPoints: t ? t.gap : 0,
             gapPercent: t ? Math.max(0, Math.min(100, Math.round(currentPoints / t.points * 100))) : 100,
             invitePer: per,
+            inviteActivate: act,
+            inviteFirstOrder: firstOrder,
           });
         });
       });
