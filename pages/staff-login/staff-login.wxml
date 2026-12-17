@@ -7,7 +7,7 @@
     <view class="logo-wrap" style="padding-top:16rpx;">
       <image class="logo" src="/images/icons/m_staff.png" mode="aspectFit" />
     </view>
-    <text class="app-name">银龄时光</text>
+    <text class="app-name">银龄守望者</text>
     <text class="app-slogan">员工登录</text>
   </view>
 

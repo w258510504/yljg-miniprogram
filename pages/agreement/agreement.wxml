@@ -7,12 +7,12 @@
   <!-- 用户协议 -->
   <block wx:if="{{type === 'user'}}">
     <view class="section">
-      <text class="title">银龄时光增辉用户协议</text>
+      <text class="title">银龄守望者用户协议</text>
       <text class="update-date">更新日期：2026年5月22日</text>
     </view>
     <view class="section">
       <text class="subtitle">一、服务说明</text>
-      <text class="content">银龄时光增辉是一款养老服务时间银行应用，为长者用户提供志愿服务记录、积分存管与兑换、紧急求助等功能。用户通过参与社区服务积累时间积分，积分可兑换养老服务或商品。</text>
+      <text class="content">银龄守望者是一款养老服务时间银行应用，为长者用户提供志愿服务记录、积分存管与兑换、紧急求助等功能。用户通过参与社区服务积累时间积分，积分可兑换养老服务或商品。</text>
     </view>
     <view class="section">
       <text class="subtitle">二、用户注册与账号</text>
@@ -39,7 +39,7 @@
   <!-- 隐私政策 -->
   <block wx:elif="{{type === 'privacy'}}">
     <view class="section">
-      <text class="title">银龄时光增辉隐私政策</text>
+      <text class="title">银龄守望者隐私政策</text>
       <text class="update-date">更新日期：2026年11月6日</text>
     </view>
 

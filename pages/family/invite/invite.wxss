@@ -17,6 +17,10 @@
 .btn-save::after { border: none; }
 .btn-share { background: #fff; color: #e8713a; border: 2rpx solid #e8713a; border-radius: 12rpx; font-size: 30rpx; padding: 18rpx 0; }
 .btn-share::after { border: none; }
+/* 2026-12-17 完整邀请海报 */
+.poster-canvas { width: 100%; height: 1520rpx; margin-top: 24rpx; background: #FFF7ED; border-radius: 16rpx; }
+.poster-preview { width: 100%; margin-top: 16rpx; border-radius: 16rpx; }
+.poster-note { font-size: 24rpx; line-height: 1.6; color: #8B7A6D; margin-top: 16rpx; }
 
 .stats { display: flex; }
 .stat { flex: 1; text-align: center; }

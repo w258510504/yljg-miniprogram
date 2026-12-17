@@ -1,5 +1,7 @@
 // pages/viral/center - 积分裂变中心（说明书 V1.0）
 const api = require('../../../utils/api');
+const rewardConfig = require('../../../utils/reward-config');
+const invitePoster = require('../../../utils/invite-poster');
 
 const PENDING_SHARE = 'viralPendingShare';
 
@@ -15,6 +17,7 @@ Page({
     sharePath: '',
     shareId: '',
     posterPath: '',
+    posterPreview: '',
     posterReady: false,
     saving: false,
     claiming: false,
@@ -120,17 +123,19 @@ Page({
     }
   },
 
-  // 朋友圈：生成专属码 → 画海报 → 保存 → 回小程序确认，平台不承诺校验是否真的发圈
+  // 朋友圈：生成专属码 → 画完整海报 → 直接产出图片 → 保存/长按
+  // 2026-12-17：原版只有文字+二维码，且保存时重新取画布常失败；改为生成后即缓存图片路径。
   async makePoster() {
     if (this.data.claiming) return;
-    this.setData({ claiming: true, posterReady: false });
+    this.setData({ claiming: true, posterReady: false, posterPreview: '' });
     try {
       const d = await api.viralShareStart('moments');
       this.setData({ sharePath: d.path || '' });
       const qrPath = await this.downloadQrcode();
-      this.setData({ posterPath: qrPath });
-      await this.drawPoster(qrPath);
-      wx.showToast({ title: '海报已生成，请长按保存', icon: 'none' });
+      const cfg = await rewardConfig.getConfig();
+      const tempPath = await this.drawPoster(qrPath, cfg);
+      this.setData({ posterPath: tempPath, posterPreview: tempPath });
+      wx.showToast({ title: '海报已生成，可保存或长按图片', icon: 'none' });
     } catch (e) {
       wx.showToast({ title: (e && e.message) || '海报生成失败', icon: 'none' });
     } finally {
@@ -152,91 +157,50 @@ Page({
     });
   },
 
-  drawPoster(qrPath) {
+  // 统一画布：只负责按实际尺寸初始化，内容和图片导出交给 utils/invite-poster.js
+  drawPoster(qrPath, cfg) {
     return new Promise((resolve, reject) => {
       const query = wx.createSelectorQuery().in(this);
       query.select('#posterCanvas').fields({ node: true, size: true }).exec((res) => {
         if (!res || !res[0] || !res[0].node) { reject({ message: '画布不可用' }); return; }
         const canvas = res[0].node;
-        const ctx = canvas.getContext('2d');
         const dpr = (wx.getWindowInfo && wx.getWindowInfo().pixelRatio) || wx.getSystemInfoSync().pixelRatio || 2;
-        const w = res[0].width;
-        const h = res[0].height;
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        ctx.scale(dpr, dpr);
+        canvas.width = Math.round(res[0].width * dpr);
+        canvas.height = Math.round(res[0].height * dpr);
+        canvas.getContext('2d').scale(dpr, dpr);
         this._posterCanvas = canvas;
-
-        ctx.fillStyle = '#FFF7ED';
-        ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#C9462B';
-        ctx.fillRect(0, 0, w, 10);
-        ctx.fillStyle = '#2B2B2B';
-        ctx.font = 'bold 20px sans-serif';
-        ctx.fillText('父母签到我收到，遇事一键能求助', 24, 50);
-        ctx.font = 'bold 22px sans-serif';
-        ctx.fillStyle = '#C9462B';
-        ctx.fillText('扫码或点链接，注册就得分', 24, 88);
-        ctx.fillStyle = '#4A4A4A';
-        ctx.font = '18px sans-serif';
-        ctx.fillText('银龄时光增辉 · 社区平安服务站', 24, 120);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(24, 136, w - 48, 56);
-        ctx.fillStyle = '#C9462B';
-        ctx.font = 'bold 18px sans-serif';
-        ctx.fillText('无需手输码 · 扫码自动绑定', 38, 172);
-        ctx.fillStyle = '#4A4A4A';
-        ctx.font = '18px sans-serif';
-        // 2026-12-04 封版：注册双方各60，首次签到推荐人再+20（原写死50已作废）
-        const rp = Number((this.data.rules && this.data.rules.inviteRegisterPoints) || 60);
-        const qp = Number((this.data.rules && this.data.rules.inviteQualifyPoints) || 20);
-        ctx.fillText('注册各得' + rp + '分，首次签到邀请人再得' + qp + '分', 24, 218);
-
-        const img = canvas.createImage();
-        img.onload = () => {
-          // 画布 900rpx≈450px：二维码 180px 从 y=232 画到 y=412，底部说明留足空间，避免被裁切
-          const size = Math.min(w - 80, 180);
-          ctx.drawImage(img, (w - size) / 2, 232, size, size);
-          ctx.fillStyle = '#7A7A7A';
-          ctx.font = '18px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('长按识别二维码', w / 2, 434);
-          ctx.textAlign = 'left';
-          resolve();
-        };
-        img.onerror = () => reject({ message: '二维码绘制失败' });
-        img.src = qrPath;
+        invitePoster.createPoster({ canvas, qrcode: qrPath, config: cfg })
+          .then(resolve)
+          .catch(reject);
       });
     });
   },
 
+  // 保存已生成好的海报图片，不再重新取画布：iOS 上重复取画布节点常导致"保存失败"
   savePoster() {
-    if (!this._posterCanvas || this.data.saving) return;
+    const path = this.data.posterPath;
+    if (!path) { wx.showToast({ title: '请先生成海报', icon: 'none' }); return; }
+    if (this.data.saving) return;
     this.setData({ saving: true });
     const auth = require('../../utils/authorize');
-    const doSave = (tempFilePath) => {
+    auth.ensureAlbum({ interactive: true }).then((ok) => {
+      if (!ok) {
+        this.setData({ saving: false });
+        wx.showToast({ title: '未开启保存到相册权限', icon: 'none' });
+        return;
+      }
       wx.saveImageToPhotosAlbum({
-        filePath: tempFilePath,
+        filePath: path,
         success: () => {
           this.setData({ posterReady: true, saving: false });
           wx.showToast({ title: '已保存到相册', icon: 'success' });
         },
-        fail: () => {
+        fail: (err) => {
           this.setData({ saving: false });
-          wx.showToast({ title: '保存失败，请重试', icon: 'none' });
+          const msg = (err && err.errMsg || '').indexOf('deny') >= 0 ? '相册权限未开启' : '保存失败，请重试';
+          wx.showToast({ title: msg, icon: 'none' });
         },
       });
-    };
-    // 2026-11-28 改走统一授权工具：被拒过会四级引导（弹窗→设置页→手机系统设置），开完自动续存
-    wx.canvasToTempFilePath({
-      canvas: this._posterCanvas,
-      success: (res) => {
-        auth.ensureAlbum({ interactive: true }).then((ok) => {
-          if (!ok) { this.setData({ saving: false }); return; }
-          doSave(res.tempFilePath);
-        });
-      },
-      fail: () => { this.setData({ saving: false }); wx.showToast({ title: '海报生成失败', icon: 'none' }); },
     });
   },
 

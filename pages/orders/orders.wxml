@@ -17,7 +17,7 @@
   <view class="order-list" wx:elif="{{orders.length}}">
     <view class="order-card" wx:for="{{orders}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
       <view class="order-header">
-        <text class="store-name">{{item.storeName || '银龄时光'}}</text>
+        <text class="store-name">{{item.storeName || '银龄守望者'}}</text>
         <text class="order-status status-{{item.status}}">{{item.statusText}}</text>
       </view>
       <view class="order-body">

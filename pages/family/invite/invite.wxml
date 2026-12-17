@@ -4,7 +4,7 @@
   <view class="header-card">
     <view class="header-icon">🤝</view>
     <view class="header-title">邀请家属加入</view>
-    <view class="header-desc">把专属二维码或链接发给亲友，对方扫码注册即自动绑定您所在门店，您与对方各延 1 个月免费。</view>
+    <view class="header-desc">这是社区养老服务平台：爸妈签到我收到，遇事一键能求助。邀请亲友来用，双方各得 60 积分；积分 10 分抵 1 元，能换泡脚、艾灸、会员月卡。</view>
   </view>
 
   <view class="card" wx:if="{{code}}">
@@ -12,9 +12,13 @@
       <image wx:if="{{qrcode}}" class="qrcode" src="{{qrcode}}" mode="aspectFit"></image>
       <view wx:else class="qrcode-loading">{{qrcodeTip || '二维码生成中...'}}</view>
     </view>
-    <view class="code-line">专属二维码已生成，转发链接或保存海报即可</view>
-    <button class="btn-save" bindtap="saveQrcode" loading="{{saving}}">保存到相册</button>
+    <view class="code-line">这是我本人的专属二维码，扫码自动绑定，不用手输邀请码</view>
+    <button class="btn-save" bindtap="makePoster" loading="{{posterLoading}}">生成邀请海报</button>
+    <button class="btn-save" bindtap="savePoster" loading="{{saving}}" disabled="{{!posterPath}}">保存海报</button>
     <button class="btn-share" open-type="share">转发给微信好友</button>
+    <canvas type="2d" id="invitePosterCanvas" class="poster-canvas"></canvas>
+    <image wx:if="{{posterPreview}}" class="poster-preview" src="{{posterPreview}}" mode="widthFix" bindlongpress="savePoster"></image>
+    <view class="poster-note">海报上会写清：这是干嘛的小程序、积分能换什么、怎么多拿分。生成后可点保存，也可长按上方图片保存。</view>
   </view>
 
   <view class="card stats" wx:if="{{code}}">
@@ -29,10 +33,11 @@
   </view>
 
   <view class="card rule" wx:if="{{code}}">
-    <view class="rule-title">规则说明</view>
-    <view class="rule-item">· 对方通过您的二维码/链接注册，无需手输码；</view>
-    <view class="rule-item">· 每成功邀请 1 人，您与对方免费期各延长 1 个月；</view>
-    <view class="rule-item">· 邀请人自动与被邀请人归属同一门店。</view>
+    <view class="rule-title">积分规则</view>
+    <view class="rule-item">· 对方扫您的码或点链接注册，无需手输码，邀请关系自动绑定；</view>
+    <view class="rule-item">· 注册成功您与对方各得 60 分，对方首次签到您再得 20 分；</view>
+    <view class="rule-item">· 积分 10 分抵 1 元，可换泡脚/艾灸/会员月卡，不可转让不找零；</view>
+    <view class="rule-item">· 每天签到 +5 分，转发到群 +5 分，多邀亲友攒得更快。</view>
   </view>
 
   <!-- 2026-11-15：未登录时给明确入口，不再空白 + 401 红错 -->

@@ -12,7 +12,7 @@ Page({
     // SaaS：门店名称/地址/营业时间一律从后端按当前选中门店读取，不再写死
     address: '',
     serviceHours: '',
-    storeName: '银龄时光 · 社区养老服务',
+    storeName: '银龄守望者 · 社区养老服务',
     latitude: null,
     longitude: null,
   },

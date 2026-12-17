@@ -6,7 +6,7 @@
   <!-- 品牌信息 -->
   <view class="brand-section">
     <view class="brand-icon">🏠</view>
-    <view class="brand-name">银龄时光</view>
+    <view class="brand-name">银龄守望者</view>
     <view class="brand-slogan">让每一位老人安享幸福晚年</view>
   </view>
 

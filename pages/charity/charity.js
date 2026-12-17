@@ -224,7 +224,7 @@ Page({
       prepay = await api.helpPrepay(Object.assign({}, p, {
         reqId: reqId, agreed: true, agreementVersion: this.data.agreementVersion,
       }));
-      await this.doPayAndWait(prepay, '银龄时光增辉-邻里互助发布服务费');
+      await this.doPayAndWait(prepay, '银龄守望者-邻里互助发布服务费');
       wx.showToast({ title: prepay && prepay.free ? '已免费发布，等邻居接单' : '已发布，等邻居接单', icon: 'none' });
       this.setData({ publishHelp: false, hpSubmitting: false });
       await this.loadHelpAll();
@@ -244,7 +244,7 @@ Page({
       prepay = await api.helpClaimPrepay({
         id: p.id, agreed: true, agreementVersion: this.data.agreementVersion,
       });
-      await this.doPayAndWait(prepay, '银龄时光增辉-邻里互助接单服务费');
+      await this.doPayAndWait(prepay, '银龄守望者-邻里互助接单服务费');
       wx.showToast({ title: prepay && prepay.free ? '已免费接单，做完后点完成' : '接单成功，做完后点完成', icon: 'none' });
       await this.loadHelpAll();
     } catch (e) {
@@ -321,7 +321,7 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: '银龄时光增辉·邻里互助',
+      title: '银龄守望者·邻里互助',
       path: '/pages/charity/charity',
       imageUrl: '/images/icons/xiaonuan_round.png',
     };

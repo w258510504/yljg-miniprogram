@@ -84,7 +84,7 @@
   <view class="guest-welcome" wx:if="{{role === 'guest'}}" bindtap="goLogin">
     <image class="gw-icon" src="/images/icons/m_login.png" mode="aspectFit"/>
     <view class="gw-body">
-      <view class="gw-title">欢迎使用银龄时光增辉</view>
+      <view class="gw-title">欢迎使用银龄守望者</view>
       <view class="gw-sub">选择身份登录，解锁专属服务</view>
     </view>
     <view class="gw-cta">去登录 ›</view>

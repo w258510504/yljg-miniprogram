@@ -48,8 +48,9 @@ button[disabled] { opacity: .45; }
 .tier.done { background: #FDE8E1; color: #C9462B; font-weight: 700; }
 .poster-actions { display: flex; flex-wrap: wrap; gap: 16rpx; }
 .poster-actions .primary-btn, .poster-actions .second-btn { width: calc(50% - 8rpx); }
-/* 900rpx：容纳放大后的文字与完整二维码，防止二维码被裁切 */
-.poster-canvas { width: 100%; height: 900rpx; margin-top: 24rpx; background: #FFF7ED; border-radius: 16rpx; }
+/* 1520rpx：实景照片带 + 三段说明 + 专属二维码，完整海报不裁切 */
+.poster-canvas { width: 100%; height: 1520rpx; margin-top: 24rpx; background: #FFF7ED; border-radius: 16rpx; }
+.poster-preview { width: 100%; margin-top: 16rpx; border-radius: 16rpx; }
 .empty { font-size: 36rpx; color: #9CA3AF; padding: 24rpx 0; text-align: center; }
 .share-item { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8rpx; padding: 18rpx 0; border-bottom: 2rpx solid #F3F4F6; }
 .share-title { font-size: 36rpx; color: #1B1F27; font-weight: 600; }

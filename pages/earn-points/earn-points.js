@@ -165,7 +165,7 @@ Page({
     }
     const reg = Number(this.data.inviteRegister) || 60;
     const txt = '父母签到我收到，遇事一键能求助。\n'
-      + '我在「银龄时光增辉」每天签到报平安。你点我发的小程序卡片进来注册绑手机号，咱俩各得' + reg + '分。\n'
+      + '我在「银龄守望者」每天签到报平安。你点我发的小程序卡片进来注册绑手机号，咱俩各得' + reg + '分。\n'
       + '不用手输码，链接进来自动绑定，只算这一层。';
     wx.setClipboardData({
       data: txt,

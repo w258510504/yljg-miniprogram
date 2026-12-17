@@ -212,7 +212,7 @@ Page({
           amount: d.cashDue,
           order_no: d.payOrderNo || d.orderNo,
           source: 'mall',
-          body: `银龄时光增辉-${product.name}`
+          body: `银龄守望者-${product.name}`
         });
         wx.hideLoading();
         wx.showToast({ title: '支付成功', icon: 'success' });
@@ -318,7 +318,7 @@ Page({
             // 2. 调起微信支付
             await wxPay({
               amount: actualCash,
-              body: `银龄时光增辉-${product.name}`,
+              body: `银龄守望者-${product.name}`,
               order_no: orderNo
             });
 

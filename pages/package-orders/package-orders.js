@@ -57,7 +57,7 @@ Page({
     const self = this;
     if (!no) return;
     wx.showLoading({ title: '发起支付...' });
-    wxPay({ amount: amount, order_no: no, body: '银龄时光增辉-套餐服务', source: 'saas' })
+    wxPay({ amount: amount, order_no: no, body: '银龄守望者-套餐服务', source: 'saas' })
       .then(function () {
         wx.hideLoading();
         wx.showToast({ title: '支付成功', icon: 'success' });

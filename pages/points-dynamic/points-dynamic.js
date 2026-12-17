@@ -22,7 +22,7 @@ Page({
     });
     const { storeName, storeId } = opts;
     this.setData({
-      storeName: decodeURIComponent(storeName || '银龄时光'),
+      storeName: decodeURIComponent(storeName || '银龄守望者'),
       storeId: storeId || '',
     });
     this.loadData();

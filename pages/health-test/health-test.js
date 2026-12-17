@@ -30,7 +30,7 @@ Page({
 
     // ===== 隐私弹窗 =====
     showPrivacyModal: false,
-    privacyName: '银龄时光',
+    privacyName: '银龄守望者',
   },
 
   onLoad() {
@@ -440,7 +440,7 @@ Page({
   // ===== 分享 =====
   onShareAppMessage() {
     return {
-      title: '银龄时光增辉 - 健康关怀，关爱父母',
+      title: '银龄守望者 - 健康关怀，关爱父母',
       path: '/pages/home/home',
     };
   },

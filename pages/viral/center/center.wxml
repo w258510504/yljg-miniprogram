@@ -68,15 +68,16 @@
 
     <!-- 推广二维码海报 -->
     <view class="card">
-      <view class="card-title">推广二维码海报（推荐）</view>
-      <view class="tips">生成带您专属链接的小海报，别人扫码或长按识别后注册，邀请关系自动绑定，无需手输码。保存后发朋友圈，回来点「已发圈领积分」。</view>
+      <view class="card-title">我的专属邀请海报</view>
+      <view class="tips">海报上写清了三件事：这是干嘛的小程序、积分能换什么、怎么多拿分；底部是您本人的专属小程序码，别人扫码注册自动绑定到您，无需手输邀请码。</view>
       <view class="poster-actions">
         <button class="primary-btn" bindtap="makePoster">生成专属海报</button>
         <button class="second-btn" bindtap="savePoster" disabled="{{!posterPath}}">保存海报</button>
         <button class="primary-btn" bindtap="claimMoments">已发圈领积分</button>
       </view>
       <canvas type="2d" id="posterCanvas" class="poster-canvas"></canvas>
-      <view class="tips small">今天已领朋友圈 {{shares.today.moments || 0}} 次 / 上限1次</view>
+      <image wx:if="{{posterPreview}}" class="poster-preview" src="{{posterPreview}}" mode="widthFix" bindlongpress="savePoster"></image>
+      <view class="tips small">海报已生成后，可点「保存海报」，也可长按上方图片保存。今天已领朋友圈 {{shares.today.moments || 0}} 次 / 上限1次</view>
     </view>
 
     <view class="card">

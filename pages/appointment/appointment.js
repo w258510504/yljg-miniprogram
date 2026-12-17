@@ -282,7 +282,7 @@ Page({
             amount: result.cashDue,
             order_no: result.payOrderNo,
             source: 'appointment',
-            body: '银龄时光增辉-服务预约'
+            body: '银龄守望者-服务预约'
           });
           wx.showToast({ title: '支付成功，预约完成', icon: 'success' });
           setTimeout(() => {

@@ -13,11 +13,11 @@
     <image class="hero-img" src="/images/scenes/community-hall.jpg" mode="aspectFill"/>
     <view class="hero-veil"></view>
     <view class="hero-inner">
-      <view class="hd-brand"><view class="hd-mark"></view>银龄时光增辉</view>
+      <view class="hd-brand"><view class="hd-mark"></view>银龄守望者</view>
       <view class="hd-date">{{todayText}}</view>
       <view class="hello-title" wx:if="{{isFamily}}">{{familyName}}，替爸妈挑服务</view>
       <view class="hello-title" wx:elif="{{userInfo.name && userInfo.name !== '未登录' && userInfo.name !== '加载中...'}}">{{userInfo.name}}，早上好</view>
-      <view class="hello-title" wx:else>欢迎来到银龄时光</view>
+      <view class="hello-title" wx:else>欢迎来到银龄守望者</view>
       <view class="hello-sub" wx:if="{{isFamily}}">{{familyTip}}</view>
       <view class="hello-sub" wx:else>父母签到我收到，遇事一键能求助</view>
     </view>

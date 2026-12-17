@@ -5,14 +5,14 @@
 <scroll-view class="agreement-page" scroll-y>
   <view class="container">
     <view class="header">
-      <text class="title">银龄时光增辉隐私政策</text>
+      <text class="title">银龄守望者隐私政策</text>
       <text class="subtitle">最近更新日期：2026年11月6日</text>
       <text class="subtitle">生效日期：2026年11月6日</text>
     </view>
 
     <view class="section">
       <text class="section-title">引言</text>
-      <text class="content">银龄时光增辉（运营主体：鹿邑县银龄港湾养老运营管理有限公司，以下简称"我们"）深知个人信息对您的重要性，并按照法律法规要求采取相应安全保护措施。在使用我们的服务前，请您仔细阅读并充分理解本政策，确认同意后再开始使用。</text>
+      <text class="content">银龄守望者（运营主体：鹿邑县银龄港湾养老运营管理有限公司，以下简称"我们"）深知个人信息对您的重要性，并按照法律法规要求采取相应安全保护措施。在使用我们的服务前，请您仔细阅读并充分理解本政策，确认同意后再开始使用。</text>
     </view>
 
     <view class="section">
@@ -100,7 +100,7 @@
 
     <view class="section">
       <text class="section-title">五、未成年人保护</text>
-      <text class="content">银龄时光增辉主要面向中老年人群。如您是不满 14 周岁的未成年人，请在监护人陪同下阅读本政策并使用我们的服务。我们不会主动收集未成年人的个人信息。</text>
+      <text class="content">银龄守望者主要面向中老年人群。如您是不满 14 周岁的未成年人，请在监护人陪同下阅读本政策并使用我们的服务。我们不会主动收集未成年人的个人信息。</text>
     </view>
 
     <view class="section">
@@ -117,7 +117,7 @@
     </view>
 
     <view class="footer">
-      <text class="footer-text">银龄时光增辉 · 守护您的银龄生活</text>
+      <text class="footer-text">银龄守望者 · 守护您的银龄生活</text>
     </view>
   </view>
 </scroll-view>

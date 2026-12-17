@@ -136,7 +136,7 @@ Page({
       wx.hideLoading();
       const orderNo = (res && res.orderNo) || '';
       const amount = (res && res.amount) ? Number(res.amount) : Number(d.pkg.price || 0);
-      const body = (d.pkg && d.pkg.name) || '银龄时光增辉-套餐服务';
+      const body = (d.pkg && d.pkg.name) || '银龄守望者-套餐服务';
       return wxPay({ amount: amount, order_no: orderNo, body: body, source: 'saas' })
         .then(function () {
           self.setData({ submitting: false });

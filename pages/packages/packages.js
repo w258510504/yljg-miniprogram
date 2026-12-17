@@ -170,6 +170,6 @@ Page({
   },
 
   onShareAppMessage: function () {
-    return { title: '银龄时光 · 养老服务价格公示', path: '/pages/packages/packages' };
+    return { title: '银龄守望者 · 养老服务价格公示', path: '/pages/packages/packages' };
   }
 });

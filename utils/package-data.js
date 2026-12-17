@@ -280,7 +280,7 @@ const NOTES = {
   lead: '为什么找我们？因为我们把价格做到了实处——请一位护工 5500～6000 元/月，我们的全失能照护包只要 4680 元，符合条件办理专项补助后只要 3880 元。省钱，还不减服务。',
   subsidyTitle: '关于专项服务补助',
   subsidy: '符合条件的老人，服务费可按 50% 抵扣，每月最高抵 800 元。具体能不能用、能抵多少，以当地政策为准，我们帮您办手续、跑流程，不让您多跑一趟。',
-  brand: '银龄时光 · 社区养老服务',
+  brand: '银龄守望者 · 社区养老服务',
   slogan: '专业照护 · 实在价格 · 就在您身边',
   addr: '',
   hours: '',
@@ -332,7 +332,7 @@ function resetStoreConfig() {
   ACTIVE_PACKAGES = PACKAGES.map(function (p) { return Object.assign({}, p); });
   STORE_INFO = null;
   ORDER_ENABLED = true;
-  NOTES.brand = '银龄时光 · 社区养老服务';
+  NOTES.brand = '银龄守望者 · 社区养老服务';
   NOTES.addr = '';
   NOTES.hours = '';
   NOTES.storeName = '';

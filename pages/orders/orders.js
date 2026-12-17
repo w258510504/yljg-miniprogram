@@ -24,7 +24,7 @@ Page({
       const rawList = (data && data.list) || data || [];
       const orders = rawList.map(o => ({
         id: o.id,
-        storeName: o.store_name || '银龄时光',
+        storeName: o.store_name || '银龄守望者',
         goodsName: o.product_name || o.productName || '',
         product_name: o.product_name || '',
         product_image: o.product_image || '',

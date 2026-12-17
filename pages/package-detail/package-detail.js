@@ -111,7 +111,7 @@ Page({
   onShareAppMessage: function () {
     const p = this.data.pkg;
     return {
-      title: p ? p.name + ' · 银龄时光服务价格公示' : '银龄时光 · 服务套餐',
+      title: p ? p.name + ' · 银龄守望者服务价格公示' : '银龄守望者 · 服务套餐',
       path: '/pages/package-detail/package-detail?id=' + (p ? p.id : 'p365')
     };
   }

@@ -1,6 +1,6 @@
 {
   "miniprogramRoot": "./",
-  "projectname": "银龄时光增辉",
+  "projectname": "银龄守望者",
   "setting": {
     "es6": true,
     "postcss": true,

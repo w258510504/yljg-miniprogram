@@ -7,7 +7,7 @@ const api = require('../../utils/api');
 const STATUS_MAP = {
   draft: '待发送', pending: '待签署', signed: '已签署', canceled: '已作废', expired: '已过期', deleted: '已删除',
 };
-const APP_NAME = '银龄时光增辉';
+const APP_NAME = '银龄守望者';
 
 Page({
   // 空函数：弹窗面板阻止点击冒泡到遮罩层（2026-11-28 修复弹窗误触关闭）
