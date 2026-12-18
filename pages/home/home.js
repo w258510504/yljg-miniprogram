@@ -254,8 +254,14 @@ Page({
   },
 
   // 家属身份：读 guardian_token + guardian_info，生成首页专属称呼与引导文案
+  // 2026-12-18 修复「签到报平安/小暖突然消失」：过去只要本机留有家属凭证就判家属，
+  // 长者登录后家属凭证没清，首页被切成家属版。现改为以身份中心「当前身份」为准。
   applyFamilyIdentity() {
-    const f = api.getFamilyIdentity();
+    let f = api.getFamilyIdentity();
+    if (f && identity.resolve().role === 'elder') {
+      // 当前身份明确是长者：残留的家属凭证不生效，首页保持长者版（签到报平安/小暖正常显示）
+      f = null;
+    }
     if (!f) {
       if (this.data.isFamily) {
         this.setData({ isFamily: false, familyName: '', familyTip: '', familyParents: '' });

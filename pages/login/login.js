@@ -510,6 +510,9 @@ Page({
     // 微信一键登录：点击才带 autoCreate，新用户直接自动建档（零信息极速注册），不再弹"绑手机"墙
     api.wxQuickLogin({ userType: 'elder', autoCreate: true, store_id: storeId }).then(r => {
       if (r.type === 'logged_in') {
+        // 2026-12-18：切到长者身份前清掉残留的家属凭证，防止首页被误判成家属版
+        api.clearFamilyLogin();
+        api.careLogout();
         identity.setActive('elder');
         app.globalData.userInfo = r.user;
         app.globalData.hasLogin = true;
@@ -608,6 +611,9 @@ Page({
     } else {
       api.wxQuickLogin({ userType: 'elder', autoCreate: true }).then(r => {
         if (r.type === 'logged_in') {
+          // 2026-12-18：切到长者身份前清掉残留的家属凭证，防止首页被误判成家属版
+          api.clearFamilyLogin();
+          api.careLogout();
           identity.setActive('elder');
           app.globalData.userInfo = r.user;
           app.globalData.hasLogin = true;
@@ -656,6 +662,9 @@ Page({
             store_id: loginForm.store_id || '',
           }
         }).then(data => {
+          // 2026-12-18：切到长者身份前清掉残留的家属凭证，防止首页被误判成家属版
+          api.clearFamilyLogin();
+          api.careLogout();
           wx.setStorageSync(api.TOKEN_KEY, data.token);
         identity.setActive('elder');
           wx.setStorageSync(api.USER_KEY, data.user);
@@ -757,6 +766,9 @@ Page({
       noToken: true,
     }).then(data => {
       // 登录成功，保存 token 和用户信息
+      // 2026-12-18：切到长者身份前清掉残留的家属凭证，防止首页被误判成家属版
+      api.clearFamilyLogin();
+      api.careLogout();
       wx.setStorageSync(api.TOKEN_KEY, data.token);
         identity.setActive('elder');
       wx.setStorageSync(api.USER_KEY, data.user);
