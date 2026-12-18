@@ -1,0 +1,713 @@
+// 长护险 · 员工端：我的长护服务任务 + 上门签到/签退打卡 + 服务记录单（逐项勾选 + 双方签字）
+// 数据走 /api/lcp-ops/my/tasks、/tasks/:id/checkin|checkout、/tasks/:id/record、/records/:id/onsite-sign
+// 首屏进入会自动按员工账号绑定（或建档）长护护理员，派了单就能直接看到
+const app = getApp();
+const api = require('../../utils/api');
+const photoCompress = require('../../utils/photo-compress');
+const watermark = require('../../utils/watermark');
+const authUtil = require('../../utils/authorize');
+
+const STATUS_TEXT = {
+  pending: '待派单',
+  dispatched: '待上门打卡',
+  in_progress: '服务中',
+  done: '已完成',
+  abnormal: '异常',
+  cancelled: '已取消',
+};
+
+// 服务记录单确认状态（后端 lcp_service_records.status）
+const RECORD_STATUS_TEXT = {
+  pending_confirm: '待老人/家属签字确认',
+  confirmed: '已签字确认',
+  refused: '已拒签（门店处理中）',
+};
+
+Page({
+  data: {
+    tab: 'todo',            // todo 待服务 / doing 服务中 / done 已完成
+    list: [],
+    loading: true,
+    acting: false,          // 防重复点
+    staffName: '',
+    storeName: '',
+    caregiverName: '',
+    summary: { todo: 0, doing: 0, done: 0 },
+    focusId: null,          // 刚签到成功的任务，突出显示
+    // ---- 服务记录单弹层（fill 护理员填单 / sign 现场签字 / view 只读查看） ----
+    showRec: false,
+    recMode: 'fill',
+    recTaskId: 0,
+    recRecordId: 0,
+    recInfo: {},
+    recItems: [],
+    recCatalog: [],
+    recCatalogNames: [],
+    recNote: '',
+    recDetail: null,
+    recSignerRole: 'elder',   // elder 老人本人 / family 家属
+    recSignerName: '',
+    recSignerRelation: '',
+    recRefuseReason: '',
+    relations: ['子女', '配偶', '其他'],
+    recSubmitting: false,
+    // 手写签名板（全屏横屏 · 同电子合同签名板）：护理员签名 / 现场签字
+    cgSignVisible: false,
+    cgSigned: false,
+    onSiteSignVisible: false,
+    onSiteSigned: false,
+  },
+
+  onShow() {
+    if (!api.checkStaffLogin || !api.checkStaffLogin()) {
+      // 与 staff-tasks 一致：先提示再跳登录，避免"刚登录又被踢"的错觉
+      wx.showToast({ title: '请先以员工身份登录', icon: 'none' });
+      setTimeout(() => wx.navigateTo({ url: '/pages/staff-login/staff-login?from=lcp-staff' }), 900);
+      return;
+    }
+    const info = wx.getStorageSync('staffInfo') || {};
+    this.setData({ staffName: info.name || '员工', storeName: info.storeName || '' });
+    this.load();
+  },
+
+  onPullDownRefresh() {
+    this.load().then(() => wx.stopPullDownRefresh()).catch(() => wx.stopPullDownRefresh());
+  },
+
+  switchTab(e) {
+    const tab = e.currentTarget.dataset.tab;
+    if (tab === this.data.tab) return;
+    this.setData({ tab });
+    this.renderTab();
+  },
+
+  // 拉取「我的全部长护任务」，本地按状态分组（一次请求拿全）
+  load() {
+    this.setData({ loading: true });
+    return api.lcpMyTasks()
+      .then((r) => {
+        const rows = ((r && r.list) || []).map((t) => this.mapTask(t));
+        this._all = rows;
+        const cg = (r && r.caregiver) || null;
+        this.setData({
+          loading: false,
+          caregiverName: (cg && cg.name) || '',
+          summary: {
+            todo: rows.filter((x) => x.bucket === 'todo').length,
+            doing: rows.filter((x) => x.bucket === 'doing').length,
+            done: rows.filter((x) => x.bucket === 'done').length,
+          },
+        });
+        this.renderTab();
+      })
+      .catch((err) => {
+        this.setData({ loading: false, list: [] });
+        if (err && err.code === 401) {
+          wx.showToast({ title: '登录已过期，请重新登录员工账号', icon: 'none' });
+        } else {
+          wx.showToast({ title: (err && err.message) || '加载失败，请下拉重试', icon: 'none' });
+        }
+      });
+  },
+
+  renderTab() {
+    const all = this._all || [];
+    const tab = this.data.tab;
+    this.setData({ list: all.filter((x) => x.bucket === tab) });
+  },
+
+  mapTask(t) {
+    const status = t.status || '';
+    let bucket = 'todo';
+    if (status === 'in_progress') bucket = 'doing';
+    else if (status === 'done' || status === 'abnormal') bucket = 'done';
+    else if (status === 'cancelled') bucket = 'done';
+    return Object.assign({}, t, {
+      statusText: STATUS_TEXT[status] || status,
+      bucket: bucket,
+      dateText: this.fmtDate(t.service_date),
+      planText: this.fmtTime(t.log_start_time || t.start_time),
+      endText: this.fmtTime(t.log_end_time || t.end_time),
+      durationText: t.duration_min ? (t.duration_min + ' 分钟') : '',
+      canCheckIn: status === 'dispatched' || status === 'pending',
+      canCheckOut: status === 'in_progress',
+      // 合规核验标记（门店后台 / 系统自动审核看这里）
+      locFlagText: t.location_flag === 'far' ? ('定位偏离' + (t.distance_m != null ? ' ' + t.distance_m + 'm' : '')) : '',
+      durFlagText: t.duration_flag === 'short' ? ('时长不足' + (t.duration_min ? ' ' + t.duration_min + ' 分钟' : '')) : '',
+      // 服务记录单状态（逐项勾选 + 老人/家属签字）
+      recordId: t.record_id || 0,
+      recordStatus: t.record_status || '',
+      recordStatusText: RECORD_STATUS_TEXT[t.record_status] || '',
+      recordSignerText: t.record_signer_name ? (t.record_signer_name + (t.record_signed_at ? ' ' + this.fmtTime(t.record_signed_at) : '')) : '',
+      canFillRecord: status === 'done' && !t.record_id,
+      canEditRecord: status === 'done' && t.record_status === 'pending_confirm',
+      canOnsiteSign: status === 'done' && t.record_status === 'pending_confirm',
+      hasRecord: !!t.record_id,
+    });
+  },
+
+  fmtDate(s) {
+    if (!s) return '未定日期';
+    const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? (m[1] + '-' + m[2] + '-' + m[3]) : String(s).slice(0, 10);
+  },
+
+  // ISO 串原样 new Date 解析（自动转本地时区）；非 ISO 走 replace 兜底
+  fmtTime(s) {
+    if (!s) return '';
+    const raw = String(s);
+    let d = /T/.test(raw) ? new Date(raw) : null;
+    if (!d || isNaN(d.getTime())) d = new Date(raw.replace(/-/g, '/'));
+    if (isNaN(d.getTime())) return raw.slice(0, 16);
+    const p = (n) => (n < 10 ? '0' + n : '' + n);
+    return (p(d.getMonth() + 1)) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  },
+
+  callElder(e) {
+    const phone = e.currentTarget.dataset.phone;
+    if (phone) wx.makePhoneCall({ phoneNumber: String(phone) });
+  },
+
+  copyAddr(e) {
+    const addr = e.currentTarget.dataset.addr || '';
+    if (!addr) return;
+    wx.setClipboardData({ data: addr, success: () => wx.showToast({ title: '地址已复制', icon: 'none' }) });
+  },
+
+  // ===== 签到打卡：确认 → 定位 → 现场拍照 → 提交 =====
+  onCheckIn(e) {
+    const id = Number(e.currentTarget.dataset.id);
+    if (this.data.acting) return;
+    wx.showModal({
+      title: '确认签到',
+      content: '已到达老人家中，开始长护服务？将采集定位、带水印现场照和本人人脸照作为服务留痕。',
+      confirmText: '签到',
+      success: (r) => { if (r.confirm) this._doCheckInFlow(id, false); },
+    });
+  },
+
+  _doCheckInFlow(id, retried) {
+    const task = (this._all || []).find((x) => x.id === id) || {};
+    this._curTask = task;
+    this.setData({ acting: true });
+    wx.getLocation({
+      type: 'gcj02',
+      isHighAccuracy: true,
+      success: (loc) => {
+        const gpsText = loc.latitude.toFixed(5) + ',' + loc.longitude.toFixed(5);
+        wx.showLoading({ title: '现场拍照…', mask: true });
+        this.takePhoto('签到', gpsText)
+          .then((photo) => {
+            wx.hideLoading();
+            return this.takeFacePhoto().then((face) => ({ photo: photo, face: face }));
+          })
+          .then((r) => {
+            wx.showLoading({ title: '正在签到…', mask: true });
+            // 时间由服务端生成，避免手机时区/时钟不准导致留痕时间偏差
+            return api.lcpTaskCheckIn(id, {
+              gps_lng: loc.longitude,
+              gps_lat: loc.latitude,
+              gps_addr: task.address || '',
+              photo_urls: [r.photo],
+              face_checkin: r.face,
+            });
+          })
+          .then((d) => {
+            wx.hideLoading();
+            this.setData({ acting: false, tab: 'doing', focusId: id });
+            const warns = (d && d.warnings) || [];
+            if (warns.length) {
+              wx.showModal({
+                title: '签到成功（有提醒）',
+                content: warns.join('\n'),
+                showCancel: false,
+                success: () => this.load(),
+              });
+            } else {
+              wx.showToast({ title: '签到成功', icon: 'success' });
+              this.load();
+            }
+          })
+          .catch((err) => {
+            wx.hideLoading();
+            this.setData({ acting: false });
+            const msg = (err && err.message) || '签到失败';
+            if (err && err.code === 400) {
+              wx.showModal({ title: '暂时不能签到', content: msg, showCancel: false });
+            } else {
+              wx.showToast({ title: msg, icon: 'none' });
+            }
+          });
+      },
+      fail: () => {
+        this.setData({ acting: false });
+        // 定位权限被拒走统一引导，开好后自动续跑一次
+        authUtil.ensureLocation({ interactive: true }).then((ok) => {
+          if (!ok) {
+            wx.showModal({ title: '签到失败', content: '没有拿到定位。请确认手机定位开关已打开，到门口或窗边再试一次。', showCancel: false });
+            return;
+          }
+          if (!retried) this._doCheckInFlow(id, true);
+        });
+      },
+    });
+  },
+
+  // ===== 签退打卡：确认 → 定位 → 完成照 → 提交（服务端自动算时长） =====
+  onCheckOut(e) {
+    const id = Number(e.currentTarget.dataset.id);
+    if (this.data.acting) return;
+    wx.showModal({
+      title: '确认签退',
+      content: '本次长护服务已完成？签退将采集定位、完成照和本人人脸照，并计算服务时长写入服务记录。',
+      confirmText: '签退',
+      success: (r) => { if (r.confirm) this._doCheckOutFlow(id, false); },
+    });
+  },
+
+  _doCheckOutFlow(id, retried) {
+    const task = (this._all || []).find((x) => x.id === id) || {};
+    this._curTask = task;
+    this.setData({ acting: true });
+    wx.getLocation({
+      type: 'gcj02',
+      isHighAccuracy: true,
+      success: (loc) => {
+        const gpsText = loc.latitude.toFixed(5) + ',' + loc.longitude.toFixed(5);
+        wx.showLoading({ title: '完成拍照…', mask: true });
+        this.takePhoto('签退', gpsText)
+          .then((photo) => {
+            wx.hideLoading();
+            return this.takeFacePhoto().then((face) => ({ photo: photo, face: face }));
+          })
+          .then((r) => {
+            wx.showLoading({ title: '正在签退…', mask: true });
+            return api.lcpTaskCheckOut(id, {
+              gps_lng: loc.longitude,
+              gps_lat: loc.latitude,
+              photo_urls: [r.photo],
+              face_checkout: r.face,
+            });
+          })
+          .then((d) => {
+            wx.hideLoading();
+            const mins = (d && d.duration_min) || 0;
+            const warns = (d && d.warnings) || [];
+            let content = '本次长护服务 ' + mins + ' 分钟，已写入服务留痕并回传门店后台。';
+            if (warns.length) content += '\n\n注意：\n' + warns.join('\n');
+            wx.showModal({
+              title: warns.length ? '签退完成（有提醒）' : '签退完成',
+              content: content,
+              showCancel: false,
+              success: () => { this.openRecFillById(id); },
+            });
+            this.setData({ acting: false, tab: 'done' });
+            this.load();
+          })
+          .catch((err) => {
+            wx.hideLoading();
+            this.setData({ acting: false });
+            const msg = (err && err.message) || '签退失败';
+            if (err && err.code === 400) {
+              wx.showModal({ title: '暂时不能签退', content: msg, showCancel: false });
+            } else {
+              wx.showToast({ title: msg, icon: 'none' });
+            }
+          });
+      },
+      fail: () => {
+        this.setData({ acting: false });
+        authUtil.ensureLocation({ interactive: true }).then((ok) => {
+          if (!ok) {
+            wx.showModal({ title: '签退失败', content: '没有拿到定位。请确认手机定位开关已打开后再试一次。', showCancel: false });
+            return;
+          }
+          if (!retried) this._doCheckOutFlow(id, true);
+        });
+      },
+    });
+  },
+
+  /**
+   * 拍一张现场照 → 压缩 → 叠水印（时间/地址/护理员/打卡类型）→ 转 data URL 入库
+   * @param {string} label 签到 / 签退
+   * @param {string} gpsText 经纬度文本（水印展示用）
+   */
+  takePhoto(label, gpsText) {
+    return new Promise((resolve, reject) => {
+      wx.chooseMedia({
+        count: 1,
+        mediaType: ['image'],
+        sourceType: ['camera'],
+        sizeType: ['compressed'],
+        camera: 'back',
+        success: (res) => {
+          let src = null;
+          if (res && res.tempFiles && res.tempFiles[0]) src = res.tempFiles[0].tempFilePath;
+          else if (res && res.tempFilePaths && res.tempFilePaths[0]) src = res.tempFilePaths[0];
+          if (!src) return reject({ message: '没有取到照片，请重拍' });
+          const task = this._curTask || {};
+          const lines = watermark.buildLines({
+            label: label,
+            staffName: this.data.caregiverName || this.data.staffName,
+            address: task.address || '',
+            gps: gpsText || '',
+          });
+          photoCompress.compress(src, { targetKB: 300 })
+            .then((path) => watermark.draw(path, lines))
+            .then((wmPath) => photoCompress.compressToBase64(wmPath))
+            .then(resolve)
+            .catch(() => reject({ message: '照片读取失败，请重试' }));
+        },
+        fail: (err) => {
+          const cancel = /cancel/i.test(String(err && err.errMsg));
+          reject({ message: cancel ? '已取消拍照，打卡需要现场照' : '拍照失败，请重试' });
+        },
+      });
+    });
+  },
+
+  /** 人脸照（前置摄像头）→ 压缩成 data URL，作为 face_checkin / face_checkout 证据 */
+  takeFacePhoto() {
+    return new Promise((resolve, reject) => {
+      wx.chooseMedia({
+        count: 1,
+        mediaType: ['image'],
+        sourceType: ['camera'],
+        sizeType: ['compressed'],
+        camera: 'front',
+        success: (res) => {
+          photoCompress.pickOneAndCompress(res, { targetKB: 250 })
+            .then(resolve)
+            .catch(() => reject({ message: '人脸照读取失败，请重试' }));
+        },
+        fail: (err) => {
+          const cancel = /cancel/i.test(String(err && err.errMsg));
+          reject({ message: cancel ? '已取消人脸拍照，打卡需要本人人脸照' : '人脸拍照失败，请重试' });
+        },
+      });
+    });
+  },
+
+  // ===================== 服务记录单（按次一人一单：逐项勾选实际服务项目 + 双方签字） =====================
+  noop() {},
+
+  _recInfoOf(task, d) {
+    const t = task || {};
+    const dt = (d && d.task) || {};
+    return {
+      applicant_name: t.applicant_name || dt.applicant_name || '',
+      service_date: (dt.service_date ? String(dt.service_date).slice(0, 10) : '') || t.dateText || '',
+      duration_min: t.duration_min || null,
+      caregiver_name: this.data.caregiverName || this.data.staffName || '',
+      address: t.address || dt.address || '',
+    };
+  },
+
+  // 打开填单（签退后自动进入；已完成列表里「填写/修改记录单」也走这里）
+  openRecFill(e) {
+    this.openRecFillById(Number(e.currentTarget.dataset.id));
+  },
+  openRecFillById(id) {
+    const task = (this._all || []).find((x) => x.id === id) || {};
+    wx.showLoading({ title: '加载记录单…', mask: true });
+    api.lcpTaskRecordTemplate(id)
+      .then((d) => {
+        wx.hideLoading();
+        d = d || {};
+        const items = (d.items || []).map((x) => Object.assign({}, x, {
+          checked: !!x.checked,
+          minutes: x.minutes != null ? String(x.minutes) : '',
+        }));
+        const catalog = d.catalog || [];
+        this.setData({
+          showRec: true,
+          recMode: 'fill',
+          recTaskId: id,
+          recRecordId: (d.record && d.record.id) || task.recordId || 0,
+          recInfo: this._recInfoOf(task, d),
+          recItems: items,
+          recCatalog: catalog,
+          recCatalogNames: catalog.map((c) => (c.name || '') + (c.code ? '（' + c.code + '）' : '')),
+          recNote: (d.record && d.record.service_note) || '',
+          recDetail: null,
+          recSubmitting: false,
+          cgSigned: false,
+          cgSignVisible: false,
+        });
+        this._cgSig = null;
+        const sp = this.selectComponent('#cgSign');
+        if (sp && sp.reset) sp.reset();
+      })
+      .catch((err) => {
+        wx.hideLoading();
+        wx.showToast({ title: (err && err.message) || '加载记录单失败', icon: 'none' });
+      });
+  },
+
+  closeRec() {
+    if (this.data.recSubmitting) return;
+    this.setData({ showRec: false, cgSignVisible: false, onSiteSignVisible: false });
+  },
+
+  toggleRecItem(e) {
+    const idx = Number(e.currentTarget.dataset.idx);
+    const cur = this.data.recItems[idx];
+    if (!cur) return;
+    this.setData({ ['recItems[' + idx + '].checked']: !cur.checked });
+  },
+
+  onRecItemMinutes(e) {
+    const idx = Number(e.currentTarget.dataset.idx);
+    this.setData({ ['recItems[' + idx + '].minutes']: e.detail.value });
+  },
+
+  // 从 36 项目录里补一项「计划外但实际做了」的服务
+  onAddRecItem(e) {
+    const idx = Number(e.detail.value);
+    const c = (this.data.recCatalog || [])[idx];
+    if (!c) return;
+    const items = (this.data.recItems || []).slice();
+    items.push({ code: c.code || null, name: c.name || c.code, planned: 0, checked: true, minutes: '', note: null, source: 'extra' });
+    const catalog = (this.data.recCatalog || []).filter((x, i) => i !== idx);
+    this.setData({
+      recItems: items,
+      recCatalog: catalog,
+      recCatalogNames: catalog.map((x) => (x.name || '') + (x.code ? '（' + x.code + '）' : '')),
+    });
+  },
+
+  onRecNote(e) {
+    this.setData({ recNote: e.detail.value || '' });
+  },
+
+  // ===== 手写签名板（全屏横屏 · 同电子合同已真机验证的签名板）=====
+  openCgSign() {
+    this.setData({ cgSignVisible: true });
+  },
+  onCgSignConfirm(e) {
+    const d = (e && e.detail) || null;
+    if (!d || !d.signature) return;
+    this._cgSig = d; // { signature, stroke_data, device, ink_points }
+    this.setData({ cgSignVisible: false, cgSigned: true });
+  },
+  onCgSignCancel() {
+    // 返回不丢已确认的签名；已写笔迹保留在组件里，下次打开自动重放
+    this.setData({ cgSignVisible: false, cgSigned: !!(this._cgSig && this._cgSig.signature) });
+  },
+
+  // 提交服务记录单：至少勾 1 项实际服务 + 护理员本人签名
+  submitRec() {
+    if (this.data.recSubmitting) return;
+    const list = this.data.recItems || [];
+    const items = list.map((x) => ({
+      code: x.code || null,
+      name: x.name || '',
+      planned: x.planned ? 1 : 0,
+      checked: !!x.checked,
+      minutes: x.checked && x.minutes !== '' && x.minutes != null ? Number(x.minutes) : null,
+      note: x.note || null,
+    }));
+    const checked = items.filter((x) => x.checked).length;
+    if (!checked) {
+      wx.showToast({ title: '请至少勾选一项本次实际服务项目', icon: 'none' });
+      return;
+    }
+    const sig = this._cgSig;
+    if (!sig || !sig.signature) {
+      wx.showToast({ title: '请点「手写签名」，由护理员本人签名', icon: 'none' });
+      return;
+    }
+    this.setData({ recSubmitting: true });
+    api.lcpTaskRecordSubmit(this.data.recTaskId, {
+      items: items,
+      service_note: (this.data.recNote || '').trim(),
+      caregiver_signature: sig.signature,
+      caregiver_stroke_data: sig.stroke_data || '',
+      caregiver_sign_device: sig.device || '',
+    })
+      .then(() => {
+        const sp = this.selectComponent('#cgSign');
+        if (sp && sp.reset) sp.reset();
+        this._cgSig = null;
+        this.setData({ recSubmitting: false, showRec: false, cgSigned: false, cgSignVisible: false });
+        wx.showModal({
+          title: '服务记录单已提交',
+          content: '已发送给老人/家属确认签字。如老人不会用手机，可在「已完成」里点「现场确认签字」，让老人或家属在您手机上直接手写签字。',
+          showCancel: false,
+        });
+        this.load();
+      })
+      .catch((err) => {
+        this.setData({ recSubmitting: false });
+        wx.showToast({ title: (err && err.message) || '提交失败，请重试', icon: 'none' });
+      });
+  },
+
+  // 打开现场签字（老人/家属本人在护理员手机上签）
+  openOnSiteSign(e) {
+    const id = Number(e.currentTarget.dataset.id);
+    const task = (this._all || []).find((x) => x.id === id) || {};
+    wx.showLoading({ title: '加载记录单…', mask: true });
+    api.lcpTaskRecordTemplate(id)
+      .then((d) => {
+        wx.hideLoading();
+        d = d || {};
+        const rec = d.record || null;
+        if (!rec || !rec.id) {
+          wx.showToast({ title: '请先填写服务记录单', icon: 'none' });
+          return;
+        }
+        if (rec.status !== 'pending_confirm') {
+          wx.showToast({ title: rec.status === 'confirmed' ? '该记录单已签字确认' : '该记录单已拒签，请联系门店', icon: 'none' });
+          this.load();
+          return;
+        }
+        this.setData({
+          showRec: true,
+          recMode: 'sign',
+          recTaskId: id,
+          recRecordId: rec.id,
+          recInfo: this._recInfoOf(task, d),
+          recItems: rec.items || [],
+          recNote: rec.service_note || '',
+          recSignerRole: 'elder',
+          recSignerName: '',
+          recSignerRelation: '',
+          recRefuseReason: '',
+          recSubmitting: false,
+          onSiteSigned: false,
+          onSiteSignVisible: false,
+        });
+        this._onSiteSig = null;
+        const sp = this.selectComponent('#onSiteSign');
+        if (sp && sp.reset) sp.reset();
+      })
+      .catch((err) => {
+        wx.hideLoading();
+        wx.showToast({ title: (err && err.message) || '加载记录单失败', icon: 'none' });
+      });
+  },
+
+  pickSignerRole(e) {
+    const v = e.currentTarget.dataset.v === 'family' ? 'family' : 'elder';
+    this.setData({ recSignerRole: v, recSignerRelation: '' });
+  },
+  onSignerName(e) {
+    this.setData({ recSignerName: e.detail.value || '' });
+  },
+  pickSignerRelation(e) {
+    this.setData({ recSignerRelation: e.currentTarget.dataset.v || '' });
+  },
+  onRefuseReason(e) {
+    this.setData({ recRefuseReason: e.detail.value || '' });
+  },
+  openOnSiteSignPad() {
+    this.setData({ onSiteSignVisible: true });
+  },
+  onOnSiteSignConfirm(e) {
+    const d = (e && e.detail) || null;
+    if (!d || !d.signature) return;
+    this._onSiteSig = d;
+    this.setData({ onSiteSignVisible: false, onSiteSigned: true });
+  },
+  onOnSiteSignCancel() {
+    this.setData({ onSiteSignVisible: false, onSiteSigned: !!(this._onSiteSig && this._onSiteSig.signature) });
+  },
+
+  _onsiteBase() {
+    const role = this.data.recSignerRole === 'family' ? 'family' : 'elder';
+    const name = (this.data.recSignerName || '').trim();
+    if (!name) { wx.showToast({ title: '请填写实际签字人姓名', icon: 'none' }); return null; }
+    let rel = '';
+    if (role === 'family') {
+      rel = this.data.recSignerRelation || '';
+      if (!rel) { wx.showToast({ title: '请选择与老人的关系', icon: 'none' }); return null; }
+    } else {
+      rel = '本人';
+    }
+    return { signer_role: role, signer_name: name, signer_relation: rel };
+  },
+
+  // 现场确认签字（须签字人手写签名）
+  submitOnsiteConfirm() {
+    if (this.data.recSubmitting) return;
+    const base = this._onsiteBase();
+    if (!base) return;
+    const sig = this._onSiteSig;
+    if (!sig || !sig.signature) {
+      wx.showToast({ title: '请点「手写签名」，由签字人本人签名', icon: 'none' });
+      return;
+    }
+    this.setData({ recSubmitting: true });
+    api.lcpRecordOnsiteSign(this.data.recRecordId, Object.assign({
+      action: 'confirm',
+      signature: sig.signature,
+      stroke_data: sig.stroke_data || '',
+      sign_device: sig.device || '',
+    }, base))
+      .then(() => {
+        const sp = this.selectComponent('#onSiteSign');
+        if (sp && sp.reset) sp.reset();
+        this._onSiteSig = null;
+        this.setData({ recSubmitting: false, showRec: false, onSiteSigned: false, onSiteSignVisible: false });
+        wx.showToast({ title: '已现场签字确认', icon: 'success' });
+        this.load();
+      })
+      .catch((err) => {
+        this.setData({ recSubmitting: false });
+        wx.showToast({ title: (err && err.message) || '提交失败，请重试', icon: 'none' });
+      });
+  },
+
+  // 现场拒签：填原因提交，记录单锁定并自动转门店审核
+  submitOnsiteRefuse() {
+    if (this.data.recSubmitting) return;
+    const base = this._onsiteBase();
+    if (!base) return;
+    const reason = (this.data.recRefuseReason || '').trim();
+    if (!reason) {
+      wx.showToast({ title: '拒签请在下方填写原因', icon: 'none' });
+      return;
+    }
+    wx.showModal({
+      title: '确认拒签',
+      content: '拒签后记录单将锁定并转门店处理，确定提交吗？',
+      confirmText: '确认拒签',
+      success: (r) => {
+        if (!r.confirm) return;
+        this.setData({ recSubmitting: true });
+        api.lcpRecordOnsiteSign(this.data.recRecordId, Object.assign({ action: 'refuse', reason: reason }, base))
+          .then(() => {
+            this.setData({ recSubmitting: false, showRec: false });
+            wx.showToast({ title: '已记录拒签，门店将跟进', icon: 'none' });
+            this.load();
+          })
+          .catch((err) => {
+            this.setData({ recSubmitting: false });
+            wx.showToast({ title: (err && err.message) || '提交失败，请重试', icon: 'none' });
+          });
+      },
+    });
+  },
+
+  // 只读查看服务记录单（含双方签字图）
+  openRecView(e) {
+    const rid = Number(e.currentTarget.dataset.rid);
+    if (!rid) return;
+    wx.showLoading({ title: '加载记录单…', mask: true });
+    api.lcpRecordDetail(rid)
+      .then((d) => {
+        wx.hideLoading();
+        const rec = (d && d.record) || null;
+        if (!rec) { wx.showToast({ title: '记录单不存在', icon: 'none' }); return; }
+        rec.signed_at_text = rec.signed_at ? this.fmtTime(rec.signed_at) : '';
+        rec.service_date = rec.service_date ? String(rec.service_date).slice(0, 10) : '';
+        this.setData({ showRec: true, recMode: 'view', recRecordId: rid, recDetail: rec, recSubmitting: false });
+      })
+      .catch((err) => {
+        wx.hideLoading();
+        wx.showToast({ title: (err && err.message) || '加载失败', icon: 'none' });
+      });
+  },
+});

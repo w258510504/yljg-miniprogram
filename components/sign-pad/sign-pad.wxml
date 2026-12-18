@@ -1,0 +1,23 @@
+<!-- 全屏横屏手写签名遮罩（与电子合同签署页同款） -->
+<view class="sign-mask" wx:if="{{visible}}" catchtouchmove="noop">
+  <view class="sign-mask-head">
+    <text class="sign-mask-back" bindtap="goBack" hover-class="sign-mask-back-hover">‹ 返回</text>
+    <text class="sign-mask-title">{{title}}</text>
+    <text class="sign-mask-spacer"></text>
+  </view>
+  <view class="sign-mask-body">
+    <view class="sign-mask-canvas-wrap">
+      <canvas id="signCanvas" type="2d" class="sign-mask-canvas"
+        disable-scroll="true"
+        catchtouchstart="onTouchStart" catchtouchmove="onTouchMove"
+        catchtouchend="onTouchEnd" catchtouchcancel="onTouchEnd"></canvas>
+    </view>
+    <view class="sign-mask-side">
+      <view class="sign-mask-tip">{{tip}}</view>
+      <view class="sign-mask-btns">
+        <button class="btn-clear2" bindtap="clearSignature">清除重写</button>
+        <button class="btn-submit2" bindtap="submitSign" disabled="{{exporting || !hasSignature}}">{{exporting ? '导出中...' : '确认签名'}}</button>
+      </view>
+    </view>
+  </view>
+</view>

@@ -877,6 +877,68 @@ function staffDispatchBatchCheckIn(payload) {
   return request({ url: '/api/service-checkin/dispatch/batch-check-in', method: 'POST', data: payload || {}, staffToken: true });
 }
 
+// ===== 长护险 · 员工端（2026-12-18）：我的长护任务 + 签到/签退打卡 =====
+// 后端 /api/lcp-ops/my/tasks 会按员工账号自动绑定（或自动建档）长护护理员
+function lcpMyTasks(status) {
+  var url = '/api/lcp-ops/my/tasks' + (status ? '?status=' + encodeURIComponent(status) : '');
+  return request({ url: url, staffToken: true });
+}
+function lcpTaskCheckIn(id, payload) {
+  return request({ url: `/api/lcp-ops/tasks/${id}/checkin`, method: 'POST', data: payload || {}, staffToken: true });
+}
+function lcpTaskCheckOut(id, payload) {
+  return request({ url: `/api/lcp-ops/tasks/${id}/checkout`, method: 'POST', data: payload || {}, staffToken: true });
+}
+// 服务记录单（2026-12-18）：护理员签退后逐项勾选实际服务项目 + 护理员签字；老人/家属现场签字
+function lcpTaskRecordTemplate(id) {
+  return request({ url: `/api/lcp-ops/tasks/${id}/record-template`, staffToken: true });
+}
+function lcpTaskRecordSubmit(id, payload) {
+  return request({ url: `/api/lcp-ops/tasks/${id}/record`, method: 'POST', data: payload || {}, staffToken: true });
+}
+function lcpRecordDetail(id) {
+  return request({ url: `/api/lcp-ops/records/${id}`, staffToken: true });
+}
+function lcpRecordOnsiteSign(recordId, payload) {
+  return request({ url: `/api/lcp-ops/records/${recordId}/onsite-sign`, method: 'POST', data: payload || {}, staffToken: true });
+}
+
+// 长护险 · C 端（长者/家属）「我的长护」：档案 + 计划 + 服务记录、评价、投诉
+// token 口径：长者走默认 TOKEN_KEY；家属走 careToken（careInfo.user_type=child），无 careToken 时回落 guardian_token
+function cLcpRequest(opts) {
+  const care = wx.getStorageSync('careInfo') || {};
+  const hasCare = !!wx.getStorageSync(CARE_TOKEN_KEY);
+  if (hasCare && (care.user_type === 'child' || care.user_type === 'elder')) {
+    return request(Object.assign({}, opts, { careToken: true }));
+  }
+  if (wx.getStorageSync(TOKEN_KEY)) return request(opts);
+  if (hasCare) return request(Object.assign({}, opts, { careToken: true }));
+  if (wx.getStorageSync(GUARDIAN_TOKEN_KEY)) return request(Object.assign({}, opts, { guardianToken: true }));
+  return request(opts);
+}
+function lcpMyElder() {
+  return cLcpRequest({ url: '/api/lcp-ops/my/elder', method: 'GET' });
+}
+function lcpMyEvaluate(payload) {
+  return cLcpRequest({ url: '/api/lcp-ops/my/evaluations', method: 'POST', data: payload || {} });
+}
+function lcpMyComplaint(payload) {
+  return cLcpRequest({ url: '/api/lcp-ops/my/complaints', method: 'POST', data: payload || {} });
+}
+// C 端服务记录单：查看详情 / 确认签字 / 拒签（签字人身份由登录账号推导）
+function lcpMyRecords() {
+  return cLcpRequest({ url: '/api/lcp-ops/my/records', method: 'GET' });
+}
+function lcpMyRecordDetail(id) {
+  return cLcpRequest({ url: `/api/lcp-ops/my/records/${id}`, method: 'GET' });
+}
+function lcpMyRecordConfirm(id, payload) {
+  return cLcpRequest({ url: `/api/lcp-ops/records/${id}/confirm`, method: 'POST', data: payload || {} });
+}
+function lcpMyRecordRefuse(id, payload) {
+  return cLcpRequest({ url: `/api/lcp-ops/records/${id}/refuse`, method: 'POST', data: payload || {} });
+}
+
 function nearbyStores(params = {}) {
   const { lat, lng, keyword, category, page = 1, pageSize = 20 } = params;
   let url = '/api/store/nearby?page=' + page + '&pageSize=' + pageSize;
@@ -1364,6 +1426,22 @@ module.exports = {
   staffDispatchCheckIn,
   staffDispatchCheckOut,
   staffDispatchBatchCheckIn,
+
+  // 长护险 · 员工端
+  lcpMyTasks,
+  lcpTaskCheckIn,
+  lcpTaskCheckOut,
+  lcpTaskRecordTemplate,
+  lcpTaskRecordSubmit,
+  lcpRecordDetail,
+  lcpRecordOnsiteSign,
+  lcpMyElder,
+  lcpMyEvaluate,
+  lcpMyComplaint,
+  lcpMyRecords,
+  lcpMyRecordDetail,
+  lcpMyRecordConfirm,
+  lcpMyRecordRefuse,
 
   // 守望者账号 API
   guardianLogin,

@@ -81,6 +81,11 @@
         <view class="cn-sub">随手打卡 · 接送 · 巡查</view>
       </view>
     </view>
+    <!-- 长护险服务打卡（2026-12-18）：我的长护任务 + 签到/签退（定位+现场照） -->
+    <view class="cn-item cn-main" style="margin-top:14rpx;" bindtap="goLcp">
+      <view class="cn-title">🏥 长护险服务打卡</view>
+      <view class="cn-sub">长护险上门任务 · 签到/签退 · 自动算时长</view>
+    </view>
   </view>
 
   <!-- 今日工单（只内嵌 3 单直接打卡，避免列表过长；更多点「查看全部」） -->

@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "我的长护险",
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "pageOrientation": "auto",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav",
+    "sign-pad": "/components/sign-pad/sign-pad"
+  }
+}

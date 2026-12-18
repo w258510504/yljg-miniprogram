@@ -1,0 +1,176 @@
+<page-nav title="我的长护险"></page-nav>
+
+<view class="page">
+  <!-- 未登录 -->
+  <view class="empty" wx:if="{{!loggedIn}}">
+    <view class="empty-icon">🏥</view>
+    <view class="empty-title">登录后查看我的长护险</view>
+    <view class="empty-sub">长护险服务档案、护理计划和服务记录，只有本人或绑定的家属可以查看。</view>
+    <button class="btn primary login-btn" bindtap="goLogin">去登录</button>
+  </view>
+
+  <view class="loading" wx:elif="{{loading}}">加载中…</view>
+
+  <!-- 未建档 -->
+  <view class="empty" wx:elif="{{!applicant}}">
+    <view class="empty-icon">🏥</view>
+    <view class="empty-title">还没有长护险服务档案</view>
+    <view class="empty-sub">请联系所在门店办理长护险服务登记，办好后这里会自动显示您的护理计划和服务记录。</view>
+  </view>
+
+  <block wx:else>
+    <!-- 档案卡 -->
+    <view class="hero">
+      <view class="hero-name">{{applicant.name}}</view>
+      <view class="hero-tags">
+        <text class="hero-tag">{{applicant.levelText}}</text>
+        <text class="hero-tag" wx:if="{{applicant.benefitText}}">{{applicant.benefitText}}待遇</text>
+        <text class="hero-tag">{{applicant.statusText}}</text>
+      </view>
+      <view class="hero-line" wx:if="{{applicant.effectText}}">待遇有效期：{{applicant.effectText}}</view>
+      <view class="hero-line" wx:if="{{raterRole === 'family'}}">当前查看的是您绑定的长辈</view>
+    </view>
+
+    <!-- 护理计划 -->
+    <view class="sec-title">护理计划</view>
+    <view class="card" wx:if="{{!plans.length}}">
+      <view class="muted">门店还没制定护理计划，制定后会在这里显示。</view>
+    </view>
+    <view class="card" wx:for="{{plans}}" wx:key="id">
+      <view class="card-top">
+        <view class="card-name">{{item.plan_no || ('护理计划 #' + item.id)}}</view>
+        <text class="status s-{{item.status}}">{{item.statusText}}</text>
+      </view>
+      <view class="chips" wx:if="{{item.itemNames.length}}">
+        <text class="chip" wx:for="{{item.itemNames}}" wx:for-item="nm" wx:key="*this">{{nm}}</text>
+      </view>
+      <view class="row"><text class="k">服务方式</text><text class="v">{{item.modeText || '—'}}</text></view>
+      <view class="row"><text class="k">服务频次</text><text class="v">{{item.frequency || '—'}}</text></view>
+      <view class="row"><text class="k">月度时长</text><text class="v">{{item.total_hours ? item.total_hours + ' 小时' : '—'}}</text></view>
+      <view class="row" wx:if="{{item.rangeText}}"><text class="k">起止日期</text><text class="v">{{item.rangeText}}</text></view>
+    </view>
+
+    <!-- 服务记录 -->
+    <view class="sec-title">服务记录</view>
+    <view class="card" wx:if="{{!tasks.length}}">
+      <view class="muted">还没有服务记录。护理员上门服务并打卡后，这里会自动出现记录。</view>
+    </view>
+    <view class="card" wx:for="{{tasks}}" wx:key="id">
+      <view class="card-top">
+        <view class="card-name">{{item.item_name || item.item_code || '长护服务'}}</view>
+        <text class="status s-{{item.status}}">{{item.statusText}}</text>
+      </view>
+      <view class="row"><text class="k">服务日期</text><text class="v">{{item.dateText || '—'}}</text></view>
+      <view class="row" wx:if="{{item.caregiver_name}}"><text class="k">护理员</text><text class="v">{{item.caregiver_name}}</text></view>
+      <view class="row" wx:if="{{item.durationText}}"><text class="k">服务时长</text><text class="v strong">{{item.durationText}}</text></view>
+      <view class="row" wx:if="{{item.address}}"><text class="k">服务地址</text><text class="v">{{item.address}}</text></view>
+
+      <!-- 服务记录单：待核对签字 / 已确认 / 已拒签 / 未提交 -->
+      <view class="rec-bar" wx:if="{{item.needRecordSign}}">
+        <view class="rec-bar-tip">服务记录单已填好，请核对实际服务项目并签字</view>
+        <button class="btn primary sm" data-id="{{item.recordId}}" bindtap="openRecord">查看并认可签字</button>
+      </view>
+      <view class="rec-bar ok" wx:elif="{{item.recordConfirmed}}">
+        <text class="rec-bar-tip">服务记录单已签字确认{{item.recordSignerName ? '（' + item.recordSignerName + '）' : ''}}</text>
+      </view>
+      <view class="rec-bar no" wx:elif="{{item.recordRefused}}">
+        <text class="rec-bar-tip">服务记录单已拒签，门店将联系您核实处理</text>
+      </view>
+      <view class="rec-bar wait" wx:elif="{{item.noRecordYet}}">
+        <text class="rec-bar-tip">护理员尚未提交服务记录单，提交后这里会出现「认可签字」按钮</text>
+      </view>
+
+      <view class="eval-box" wx:if="{{item.evaluated}}">
+        <text class="stars-read">{{item.starText}}</text>
+        <text class="eval-text" wx:if="{{item.eval_content}}">{{item.eval_content}}</text>
+      </view>
+      <view class="acts" wx:elif="{{item.status === 'done'}}">
+        <button class="btn ghost" data-id="{{item.id}}" bindtap="openEval">评价这次服务</button>
+      </view>
+    </view>
+
+    <view class="complaint-link" bindtap="openComplaint">对服务不满意？点这里投诉与建议 ›</view>
+    <view class="foot-tip">以上信息由所在门店维护，如有疑问请联系门店。</view>
+  </block>
+</view>
+
+<!-- 评价弹层 -->
+<view class="mask" wx:if="{{showEval}}" bindtap="closeEval">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-title">评价这次服务</view>
+    <view class="sheet-sub">{{evalTask.item_name || '长护服务'}} · {{evalTask.dateText || ''}}</view>
+    <view class="stars-pick">
+      <view class="star {{s <= evalScore ? 'on' : ''}}" wx:for="{{evalStars}}" wx:for-item="s" wx:key="*this" data-v="{{s}}" bindtap="tapStar">★</view>
+      <text class="score-text">{{evalScore}} 星</text>
+    </view>
+    <textarea class="ta" placeholder="说说这次服务怎么样（选填）" value="{{evalContent}}" bindinput="onEvalInput" maxlength="300"></textarea>
+    <view class="sheet-acts">
+      <button class="btn ghost" bindtap="closeEval">取消</button>
+      <button class="btn primary" loading="{{submitting}}" bindtap="submitEval">提交评价</button>
+    </view>
+  </view>
+</view>
+
+<!-- 投诉弹层 -->
+<view class="mask" wx:if="{{showComplaint}}" bindtap="closeComplaint">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-title">投诉与建议</view>
+    <view class="sheet-sub">提交后由门店处理并回访，请写清具体问题</view>
+    <view class="chips">
+      <text class="chip {{compType === t ? 'chip-on' : ''}}" wx:for="{{compTypes}}" wx:for-item="t" wx:key="*this" data-v="{{t}}" bindtap="pickCompType">{{t}}</text>
+    </view>
+    <textarea class="ta" placeholder="请描述具体问题（必填）" value="{{compContent}}" bindinput="onCompInput" maxlength="500"></textarea>
+    <view class="sheet-acts">
+      <button class="btn ghost" bindtap="closeComplaint">取消</button>
+      <button class="btn primary" loading="{{submitting}}" bindtap="submitComplaint">提交投诉</button>
+    </view>
+  </view>
+</view>
+
+<!-- 服务记录单：确认签字 / 有异议 -->
+<view class="mask" wx:if="{{showRecord}}" bindtap="closeRecord">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-title">长护险服务记录单</view>
+    <view class="sheet-sub">{{rec.service_date ? rec.service_date : ''}}{{rec.duration_min ? ' · ' + rec.duration_min + ' 分钟' : ''}}{{rec.caregiver_name ? ' · 护理员 ' + rec.caregiver_name : ''}}</view>
+    <scroll-view scroll-y class="rec-scroll">
+      <view class="rec-item {{it.checked ? 'on' : ''}}" wx:for="{{recItems}}" wx:key="index">
+        <view class="rec-check">{{it.checked ? '✓' : '—'}}</view>
+        <view class="rec-item-main">
+          <view class="rec-item-name">{{it.name}}<text class="rec-tag" wx:if="{{!it.checked}}">未执行</text></view>
+        </view>
+        <text class="rec-min-txt" wx:if="{{it.minutes}}">{{it.minutes}} 分钟</text>
+      </view>
+      <view class="rec-note" wx:if="{{rec.service_note}}">护理员备注：{{rec.service_note}}</view>
+      <view class="rec-tip">请核对以上服务项目与实际情况是否一致。确认无误请签字；如有异议，点左下角「有异议」说明情况。</view>
+
+      <view class="rec-label">签字人：{{signerRole === 'family' ? '家属（代长辈确认）' : '老人本人'}}</view>
+      <view class="rec-label">签字人姓名 *</view>
+      <input class="inp" value="{{signerName}}" bindinput="onSignerName" placeholder="请填写实际签字人姓名" maxlength="20" />
+      <block wx:if="{{signerRole === 'family'}}">
+        <view class="rec-label">与老人的关系 *</view>
+        <view class="chips">
+          <text class="chip {{signerRelation === r ? 'chip-on' : ''}}" wx:for="{{relations}}" wx:for-item="r" wx:key="*this" data-v="{{r}}" bindtap="pickRelation">{{r}}</text>
+        </view>
+      </block>
+
+      <block wx:if="{{!refuseMode}}">
+        <view class="rec-label">请本人手写签名 *</view>
+        <button class="btn ghost sig-btn" bindtap="openMySign">{{mySigned ? '✓ 已签名（点击重新签名）' : '手写签名'}}</button>
+        <view class="rec-sign-hint">点击后横屏整屏手写，笔迹与设备信息随签名留痕（同电子合同签名板）</view>
+      </block>
+      <block wx:else>
+        <view class="rec-label">对哪些服务有异议？*</view>
+        <textarea class="ta" placeholder="请写明实际情况（例如：某项没做、时长不对、态度问题等），门店会联系您核实处理" value="{{refuseReason}}" bindinput="onRefuseReason" maxlength="300"></textarea>
+      </block>
+    </scroll-view>
+    <view class="sheet-acts">
+      <button class="btn ghost" wx:if="{{!refuseMode}}" bindtap="switchRefuse">有异议</button>
+      <button class="btn ghost" wx:if="{{refuseMode}}" bindtap="cancelRefuse">返回确认</button>
+      <button class="btn primary" wx:if="{{!refuseMode}}" loading="{{recSubmitting}}" bindtap="submitConfirm">确认无误 · 签字</button>
+      <button class="btn danger" wx:if="{{refuseMode}}" loading="{{recSubmitting}}" bindtap="submitRefuse">提交异议</button>
+    </view>
+  </view>
+</view>
+
+<!-- 手写签名板（全屏横屏 · 与电子合同签署页同款已验证实现） -->
+<sign-pad id="mySign" visible="{{mySignVisible}}" title="请签名人本人手写签名" tip="请写真实姓名，笔画清晰，将作为服务记录单存档" bind:confirm="onMySignConfirm" bind:cancel="onMySignCancel" />

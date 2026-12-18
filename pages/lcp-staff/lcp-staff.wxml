@@ -1,0 +1,208 @@
+<page-nav title="长护险服务"></page-nav>
+
+<view class="page">
+  <!-- 顶部概览 -->
+  <view class="head">
+    <view class="head-store">{{storeName || '本店'}} · {{staffName}}</view>
+    <view class="head-tip">这里是你名下的长护险上门服务任务。到老人家中点「签到打卡」（定位 + 带水印现场照 + 本人人脸照），服务完成后点「签退打卡」，系统自动计算服务时长并写入服务留痕。</view>
+    <view class="head-who">护理员档案：{{caregiverName || staffName}}{{caregiverName ? '（已绑定）' : ''}}　谁打卡谁留痕，记录记在你名下</view>
+  </view>
+
+  <!-- 状态页签 -->
+  <view class="tabs">
+    <view class="tab {{tab === 'todo' ? 'on' : ''}}" data-tab="todo" bindtap="switchTab">
+      待服务<text class="badge" wx:if="{{summary.todo}}">{{summary.todo}}</text>
+    </view>
+    <view class="tab {{tab === 'doing' ? 'on' : ''}}" data-tab="doing" bindtap="switchTab">
+      服务中<text class="badge" wx:if="{{summary.doing}}">{{summary.doing}}</text>
+    </view>
+    <view class="tab {{tab === 'done' ? 'on' : ''}}" data-tab="done" bindtap="switchTab">
+      已完成<text class="badge" wx:if="{{summary.done}}">{{summary.done}}</text>
+    </view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <view class="empty" wx:elif="{{!list.length}}">
+    <view class="empty-icon">🏥</view>
+    <view class="empty-title">{{tab === 'todo' ? '现在没有待上门的长护任务' : tab === 'doing' ? '没有正在服务的任务' : '还没有完成的长护服务记录'}}</view>
+    <view class="empty-sub">门店在后台「长护服务 - 服务任务」里派单给你后，这里会马上出现，直接打卡即可。</view>
+  </view>
+
+  <!-- 任务卡片 -->
+  <view class="card {{focusId === item.id ? 'card-focus' : ''}}" wx:for="{{list}}" wx:key="id">
+    <view class="card-top">
+      <view class="elder">{{item.applicant_name || '未填服务对象'}}</view>
+      <view class="status s-{{item.status}}">{{item.statusText}}</view>
+    </view>
+
+    <view class="row"><text class="k">服务项目</text><text class="v strong">{{item.item_name || item.item_code || '按护理计划执行'}}</text></view>
+    <view class="row"><text class="k">服务日期</text><text class="v">{{item.dateText}}</text></view>
+    <view class="row" wx:if="{{item.address}}" bindtap="copyAddr" data-addr="{{item.address}}">
+      <text class="k">服务地址</text><text class="v addr">{{item.address}} <text class="map">复制 ›</text></text>
+    </view>
+    <view class="row" wx:if="{{item.remark}}"><text class="k">备注</text><text class="v">{{item.remark}}</text></view>
+    <view class="row" wx:if="{{item.planText}}"><text class="k">签到时间</text><text class="v">{{item.planText}}</text></view>
+    <view class="row" wx:if="{{item.endText}}"><text class="k">签退时间</text><text class="v">{{item.endText}}</text></view>
+    <view class="row" wx:if="{{item.durationText}}"><text class="k">服务时长</text><text class="v strong">{{item.durationText}}</text></view>
+
+    <!-- 合规核验标记：定位偏离 / 时长不足（系统自动转门店审核） -->
+    <view class="flags" wx:if="{{item.locFlagText || item.durFlagText}}">
+      <text class="flag red" wx:if="{{item.locFlagText}}">{{item.locFlagText}}</text>
+      <text class="flag orange" wx:if="{{item.durFlagText}}">{{item.durFlagText}}</text>
+    </view>
+
+    <view class="acts">
+      <button class="btn ghost" wx:if="{{item.applicant_phone}}" bindtap="callElder" data-phone="{{item.applicant_phone}}">打电话</button>
+      <button class="btn primary" wx:if="{{item.canCheckIn}}" bindtap="onCheckIn" data-id="{{item.id}}">到达老人家中 · 签到打卡（定位+水印照+人脸）</button>
+      <button class="btn warn" wx:if="{{item.canCheckOut}}" bindtap="onCheckOut" data-id="{{item.id}}">服务完成 · 签退打卡（定位+水印照+人脸）</button>
+    </view>
+
+    <!-- 服务记录单：签退后逐项勾选本次实际服务项目 + 护理员签字 → 交老人/家属确认签字 -->
+    <view class="rec-state" wx:if="{{item.canFillRecord}}">
+      <view class="rec-state-tip">已签退，请填写《长护险服务记录单》：逐项勾选本次实际做的服务项目，护理员签名后交老人/家属确认。</view>
+      <view class="acts">
+        <button class="btn primary" data-id="{{item.id}}" bindtap="openRecFill">填写服务记录单</button>
+      </view>
+    </view>
+    <view class="rec-state" wx:if="{{item.hasRecord}}">
+      <view class="rec-state-line">
+        <text class="flag {{item.recordStatus === 'confirmed' ? 'green' : (item.recordStatus === 'refused' ? 'red' : 'orange')}}">记录单：{{item.recordStatusText}}</text>
+        <text class="rec-state-who" wx:if="{{item.recordSignerText}}">{{item.recordSignerText}} 已签</text>
+      </view>
+      <view class="acts">
+        <button class="btn ghost" wx:if="{{item.canEditRecord}}" data-id="{{item.id}}" bindtap="openRecFill">修改记录单</button>
+        <button class="btn warn" wx:if="{{item.canOnsiteSign}}" data-id="{{item.id}}" bindtap="openOnSiteSign">现场确认签字</button>
+        <button class="btn ghost" data-rid="{{item.recordId}}" bindtap="openRecView">查看记录单</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="foot-tip">打卡记录写入长护险服务留痕（GPS 定位 + 带水印现场照 + 人脸照 + 时长）；服务记录单由护理员与老人/家属双方签字，门店后台「长护服务」可查</view>
+</view>
+
+<!-- 服务记录单弹层：fill 护理员填单 / sign 现场签字 / view 只读查看 -->
+<view class="mask" wx:if="{{showRec}}" bindtap="closeRec">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-head">
+      <text class="sheet-title">{{recMode === 'sign' ? '现场确认签字' : '长护险服务记录单'}}</text>
+      <text class="sheet-close" bindtap="closeRec">✕</text>
+    </view>
+    <scroll-view scroll-y class="sheet-body">
+      <view class="rec-head">
+        <view class="rec-elder">{{recInfo.applicant_name || '服务对象'}}</view>
+        <view class="rec-meta">服务日期 {{recInfo.service_date || '—'}}{{recInfo.duration_min ? '　时长 ' + recInfo.duration_min + ' 分钟' : ''}}</view>
+        <view class="rec-meta">护理员：{{recInfo.caregiver_name || staffName}}</view>
+      </view>
+
+      <!-- ① 护理员填单：逐项勾选 -->
+      <block wx:if="{{recMode === 'fill'}}">
+        <view class="rec-tip">请逐项勾选本次<text class="rec-strong">实际做了</text>的服务项目（没做的不要勾）；计划外实际做了的，可在下方点「添加其他实际服务项目」。</view>
+        <view class="rec-item {{it.checked ? 'on' : ''}}" wx:for="{{recItems}}" wx:key="index">
+          <view class="rec-check" data-idx="{{index}}" bindtap="toggleRecItem">{{it.checked ? '✓' : ''}}</view>
+          <view class="rec-item-main" data-idx="{{index}}" bindtap="toggleRecItem">
+            <view class="rec-item-name">{{it.name}}
+              <text class="rec-tag" wx:if="{{it.planned}}">{{it.source === 'task' ? '派单项目' : '计划内'}}</text>
+              <text class="rec-tag extra" wx:else>计划外</text>
+            </view>
+            <view class="rec-item-sub" wx:if="{{!it.checked}}">未勾选 = 本次未执行（如实记录）</view>
+          </view>
+          <input wx:if="{{it.checked}}" class="rec-min" type="number" placeholder="分钟" value="{{it.minutes}}" data-idx="{{index}}" bindinput="onRecItemMinutes" />
+        </view>
+        <view class="rec-add" wx:if="{{recCatalogNames.length}}">
+          <picker mode="selector" range="{{recCatalogNames}}" bindchange="onAddRecItem">
+            <view class="rec-add-btn">＋ 添加其他实际服务项目</view>
+          </picker>
+        </view>
+        <view class="rec-field">
+          <view class="rec-label">服务备注（选填）</view>
+          <textarea class="ta" placeholder="如：老人精神状态、特殊照护情况等" value="{{recNote}}" bindinput="onRecNote" maxlength="300"></textarea>
+        </view>
+        <view class="rec-label">护理员签字（本人手写）</view>
+        <button class="btn ghost sig-btn" bindtap="openCgSign">{{cgSigned ? '✓ 已签名（点击重签）' : '手写签名'}}</button>
+        <view class="rec-sign-hint">点击后横屏整屏手写，笔迹与设备信息随签名留痕（同电子合同签名板）</view>
+      </block>
+
+      <!-- ② 现场签字：老人/家属本人在护理员手机上签 -->
+      <block wx:if="{{recMode === 'sign'}}">
+        <view class="rec-ro-list">
+          <view class="rec-item ro {{it.checked ? 'on' : ''}}" wx:for="{{recItems}}" wx:key="index">
+            <view class="rec-check">{{it.checked ? '✓' : '—'}}</view>
+            <view class="rec-item-main">
+              <view class="rec-item-name">{{it.name}}<text class="rec-tag extra" wx:if="{{!it.checked}}">未执行</text></view>
+            </view>
+            <text class="rec-min-txt" wx:if="{{it.minutes}}">{{it.minutes}} 分钟</text>
+          </view>
+        </view>
+        <view class="rec-tip">请老人本人或家属核对上面的服务项目与实际是否一致，由<text class="rec-strong">本人亲自</text>在下方手写签名（护理员不得代签）。</view>
+        <view class="rec-label">签字人身份 *</view>
+        <view class="chips">
+          <text class="chip {{recSignerRole === 'elder' ? 'chip-on' : ''}}" data-v="elder" bindtap="pickSignerRole">老人本人签字</text>
+          <text class="chip {{recSignerRole === 'family' ? 'chip-on' : ''}}" data-v="family" bindtap="pickSignerRole">家属签字</text>
+        </view>
+        <view class="rec-field">
+          <view class="rec-label">实际签字人姓名 *</view>
+          <input class="inp" value="{{recSignerName}}" bindinput="onSignerName" placeholder="请填写实际签字人姓名" maxlength="20" />
+        </view>
+        <block wx:if="{{recSignerRole === 'family'}}">
+          <view class="rec-label">与老人的关系 *</view>
+          <view class="chips">
+            <text class="chip {{recSignerRelation === r ? 'chip-on' : ''}}" wx:for="{{relations}}" wx:for-item="r" wx:key="*this" data-v="{{r}}" bindtap="pickSignerRelation">{{r}}</text>
+          </view>
+        </block>
+        <view class="rec-label">签字人手写签名</view>
+        <button class="btn ghost sig-btn" bindtap="openOnSiteSignPad">{{onSiteSigned ? '✓ 已签名（点击重签）' : '手写签名'}}</button>
+        <view class="rec-sign-hint">请把手机递给老人或家属本人，点击后横屏整屏手写（护理员不得代签）</view>
+        <view class="rec-field">
+          <view class="rec-label">如对服务有异议（填原因后点「拒签」）</view>
+          <textarea class="ta" placeholder="选填。填写后点下方「拒签」，记录单锁定并转门店跟进处理" value="{{recRefuseReason}}" bindinput="onRefuseReason" maxlength="300"></textarea>
+        </view>
+      </block>
+
+      <!-- ③ 只读查看 -->
+      <block wx:if="{{recMode === 'view' && recDetail}}">
+        <view class="rec-item ro {{it.checked ? 'on' : ''}}" wx:for="{{recDetail.items}}" wx:key="index">
+          <view class="rec-check">{{it.checked ? '✓' : '—'}}</view>
+          <view class="rec-item-main">
+            <view class="rec-item-name">{{it.name}}<text class="rec-tag extra" wx:if="{{!it.checked}}">未执行</text></view>
+          </view>
+          <text class="rec-min-txt" wx:if="{{it.minutes}}">{{it.minutes}} 分钟</text>
+        </view>
+        <view class="rec-field" wx:if="{{recDetail.service_note}}">
+          <view class="rec-label">服务备注</view>
+          <view class="rec-val">{{recDetail.service_note}}</view>
+        </view>
+        <view class="rec-sign-row">
+          <view class="rec-sign-box">
+            <view class="rec-label">护理员签字</view>
+            <image class="rec-sign-img" wx:if="{{recDetail.caregiver_signature}}" src="{{recDetail.caregiver_signature}}" mode="aspectFit" />
+            <view wx:else class="rec-val">未签字</view>
+          </view>
+          <view class="rec-sign-box">
+            <view class="rec-label">{{recDetail.signer_role_text || '服务对象'}}签字</view>
+            <image class="rec-sign-img" wx:if="{{recDetail.signature}}" src="{{recDetail.signature}}" mode="aspectFit" />
+            <view wx:else class="rec-val">{{recDetail.status === 'refused' ? '拒签' : '未签字'}}</view>
+          </view>
+        </view>
+        <view class="rec-val" wx:if="{{recDetail.signer_name}}">{{recDetail.signer_name}}（{{recDetail.signer_relation}}）· {{recDetail.sign_channel_text}}{{recDetail.signed_at_text ? ' · ' + recDetail.signed_at_text : ''}}</view>
+        <view class="rec-val red" wx:if="{{recDetail.refuse_reason}}">拒签原因：{{recDetail.refuse_reason}}</view>
+      </block>
+    </scroll-view>
+
+    <view class="sheet-foot" wx:if="{{recMode === 'fill'}}">
+      <button class="btn ghost" bindtap="closeRec">稍后填写</button>
+      <button class="btn primary" loading="{{recSubmitting}}" bindtap="submitRec">提交服务记录单</button>
+    </view>
+    <view class="sheet-foot" wx:if="{{recMode === 'sign'}}">
+      <button class="btn ghost" loading="{{recSubmitting}}" bindtap="submitOnsiteRefuse">拒签</button>
+      <button class="btn primary" loading="{{recSubmitting}}" bindtap="submitOnsiteConfirm">确认签字</button>
+    </view>
+    <view class="sheet-foot" wx:if="{{recMode === 'view'}}">
+      <button class="btn primary" bindtap="closeRec">关闭</button>
+    </view>
+  </view>
+</view>
+
+<!-- 手写签名板（全屏横屏 · 与电子合同签署页同款已验证实现）：护理员签名 / 现场签字 -->
+<sign-pad id="cgSign" visible="{{cgSignVisible}}" title="请护理员本人手写签名" tip="请写真实姓名，笔画清晰，将作为服务记录单存档" bind:confirm="onCgSignConfirm" bind:cancel="onCgSignCancel" />
+<sign-pad id="onSiteSign" visible="{{onSiteSignVisible}}" title="请老人/家属本人手写签名" tip="请签字人本人书写真实姓名，护理员不得代签" bind:confirm="onOnSiteSignConfirm" bind:cancel="onOnSiteSignCancel" />
