@@ -88,6 +88,26 @@
       {
         "value": "**/*.svg",
         "type": "glob"
+      },
+      {
+        "value": "pages/store/nearby",
+        "type": "folder"
+      },
+      {
+        "value": "images/project.config.json",
+        "type": "file"
+      },
+      {
+        "value": "images/project.private.config.json",
+        "type": "file"
+      },
+      {
+        "value": "images/icons/m_storefront.png",
+        "type": "file"
+      },
+      {
+        "value": "images/icons/m_market.png",
+        "type": "file"
       }
     ],
     "include": []

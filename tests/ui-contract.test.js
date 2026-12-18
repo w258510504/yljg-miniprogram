@@ -11,7 +11,7 @@ const path = require('path')
 const ROOT = path.resolve(__dirname, '..')
 const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8')
 const appJson = JSON.parse(read('app.json'))
-const routes = appJson.pages
+const routes = appJson.pages.concat((appJson.subpackages || appJson.subPackages || []).reduce((a, s) => a.concat((s.pages || []).map(p => s.root.replace(/\/$/, '') + '/' + p)), []))
 
 let fail = 0
 function ok(cond, label) {

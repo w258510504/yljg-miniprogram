@@ -129,7 +129,7 @@ function menuGroups(role, ctx) {
     case ROLE.ELDER:
       return [
         G('我的服务', [
-          I('lcp', '我的长护险', '长护护理计划与服务记录、评价', '/images/icons/m_contract.png', 'page', '/pages/lcp-my/lcp-my'),
+          I('lcp', '我的长护险', '长护护理计划与服务记录、评价', '/images/icons/m_contract.png', 'page', '/pkg-lcp/lcp-my/lcp-my'),
           I('timebank', '时间存折', '时间积分明细与兑换记录', '/images/icons/m_timebank.png', 'page', '/pages/time-passbook/time-passbook'),
           I('orders', '我的订单', '服务订单、套餐订单', '/images/icons/m_orderlist.png', 'page', '/pages/my-orders/my-orders'),
           I('escort', '我的陪诊订单', '陪诊、代办、上门陪伴', '/images/icons/m_escort.png', 'page', '/pages/guardian-my-orders/guardian-my-orders'),
@@ -170,7 +170,7 @@ function menuGroups(role, ctx) {
           I('invite', '邀请家人', '把家属入口分享给兄弟姐妹', '/images/icons/m_partner.png', 'page', '/pages/family/invite/invite'),
         ]),
         G('家属服务', [
-          I('lcp', '父母的长护险', '长护护理计划、服务记录与评价', '/images/icons/m_contract.png', 'page', '/pages/lcp-my/lcp-my'),
+          I('lcp', '父母的长护险', '长护护理计划、服务记录与评价', '/images/icons/m_contract.png', 'page', '/pkg-lcp/lcp-my/lcp-my'),
           I('escort', '陪诊 / 代办订单', '陪同就医、代买代办', '/images/icons/m_escort.png', 'page', '/pages/guardian-my-orders/guardian-my-orders'),
           I('healtharchive', '父母健康档案', '查看绑定长辈的一人一档（只读）', '/images/icons/m_device.png', 'page', '/pages/health-archive/health-archive'),
         ]),

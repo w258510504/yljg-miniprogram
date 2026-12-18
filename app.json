@@ -37,8 +37,6 @@
     "pages/staff-login/staff-login",
     "pages/staff-home/staff-home",
     "pages/staff-tasks/staff-tasks",
-    "pages/lcp-staff/lcp-staff",
-    "pages/lcp-my/lcp-my",
     "pages/daycare-checkin/daycare-checkin",
     "pages/staff-scan/staff-scan",
     "pages/staff-orders/staff-orders",
@@ -148,5 +146,14 @@
     "onLocationChange"
   ],
   "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "subpackages": [
+    {
+      "root": "pkg-lcp",
+      "pages": [
+        "lcp-staff/lcp-staff",
+        "lcp-my/lcp-my"
+      ]
+    }
+  ]
 }

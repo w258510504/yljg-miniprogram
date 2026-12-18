@@ -9,7 +9,7 @@ const path = require('path')
 const { loadPage } = require('./page-harness.js')
 const ROOT = path.resolve(__dirname, '..')
 const appJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8'))
-const routes = appJson.pages
+const routes = appJson.pages.concat((appJson.subpackages || appJson.subPackages || []).reduce((a, s) => a.concat((s.pages || []).map(p => s.root.replace(/\/$/, '') + '/' + p)), []))
 const wait = ms => new Promise(r => setTimeout(r, ms))
 
 let fail = 0

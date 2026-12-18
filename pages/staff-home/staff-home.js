@@ -399,7 +399,7 @@ Page({
 
   // 长护险服务打卡（2026-12-18）：我的长护任务 → 上门签到/签退
   goLcp() {
-    wx.navigateTo({ url: '/pages/lcp-staff/lcp-staff' });
+    wx.navigateTo({ url: '/pkg-lcp/lcp-staff/lcp-staff' });
   },
 
   // 部门工作台（P0-A）：选部门 → 看本部门长者 → 逐户五步打卡
