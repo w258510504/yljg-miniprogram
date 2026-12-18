@@ -90,7 +90,61 @@ page { background: #e4edfc; }
 }
 
 /* 内容压在纹理之上 */
-.sos-hero, .contacts-section, .quick-calls { position: relative; z-index: 1; }
+.sos-hero, .contacts-section, .quick-calls, .urgent-strip, .store-empty-tip { position: relative; z-index: 1; }
+
+/* ===== 紧急情况直拨条（2026-12-19 置顶最显眼；本页只提供生活帮助） ===== */
+.urgent-strip {
+  margin: 0 8rpx 24rpx;
+  padding: 24rpx 24rpx 22rpx;
+  background: linear-gradient(180deg, #fff3ef 0%, #ffffff 100%);
+  border: 2rpx solid #f2b6aa;
+  border-radius: 26rpx;
+  box-shadow: 0 8rpx 24rpx rgba(192, 57, 43, 0.10);
+}
+.urgent-title {
+  display: block;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #a5281b;
+  letter-spacing: 2rpx;
+}
+.urgent-btns { display: flex; gap: 16rpx; margin-top: 18rpx; }
+.urgent-btn {
+  flex: 1;
+  min-height: 116rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #c0392b;
+  border-radius: 20rpx;
+  padding: 14rpx 0;
+  box-shadow: 0 6rpx 16rpx rgba(192, 57, 43, 0.30);
+  box-sizing: border-box;
+}
+.urgent-num {
+  font-size: 54rpx;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.1;
+  letter-spacing: 2rpx;
+}
+.urgent-label {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #ffe9e4;
+  margin-top: 4rpx;
+}
+.urgent-note {
+  display: block;
+  text-align: center;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #9a5047;
+  line-height: 1.5;
+  margin-top: 16rpx;
+}
 
 /* ===== 顶部提示（大字加粗，深蓝主色） ===== */
 .sos-hero {
@@ -234,7 +288,58 @@ page { background: #e4edfc; }
   padding: 28rpx 16rpx;
   text-align: center;
 }
-.store-call { flex: 1 1 100%; min-width: 100%; background: rgba(255, 255, 255, 0.65); }
+/* 门店电话卡（2026-12-19）：本人绑定门店 + 附近公开电话的门店，左信息右拨打按钮 */
+.store-call {
+  flex: 1 1 100%;
+  min-width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  padding: 24rpx 24rpx;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1rpx solid #dfe7f5;
+  border-radius: 24rpx;
+  box-shadow: 0 6rpx 20rpx rgba(60, 90, 150, 0.07);
+  box-sizing: border-box;
+}
+.store-call-icon { font-size: 44rpx; margin-right: 18rpx; flex: 0 0 auto; }
+.store-call-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.store-call-name {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.store-call-sub {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #7a8aa8;
+  margin-top: 4rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.store-call-phone { font-size: 40rpx; font-weight: 800; color: #c0392b; margin-top: 6rpx; letter-spacing: 1rpx; }
+.store-call-btn {
+  flex: 0 0 auto;
+  margin-left: 16rpx;
+  padding: 14rpx 28rpx;
+  border-radius: 999rpx;
+  background: #c0392b;
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 800;
+}
+.store-empty-tip {
+  text-align: center;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #8a94aa;
+  line-height: 1.6;
+  padding: 20rpx 16rpx;
+}
 .card-hover { transform: scale(0.97); }
 .quick-icon { font-size: 52rpx; display: block; }
 .quick-label { font-size: 26rpx; font-weight: 700; color: #7a8aa8; display: block; margin-top: 10rpx; }

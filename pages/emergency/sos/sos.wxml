@@ -5,7 +5,7 @@
     <view class="back-bar"></view>
     <text class="back-arrow">‹</text>
   </view>
-  <text class="nav-title">紧急求助</text>
+  <text class="nav-title">生活帮助求助</text>
   <view class="nav-right"></view>
 </view>
 
@@ -15,15 +15,35 @@
 
   <!-- 顶部提示（大字加粗） -->
   <view class="sos-hero">
-    <text class="sos-hero-title">遇到紧急情况</text>
-    <text class="sos-hero-sub">长按下方红色按钮 3 秒</text>
-    <text class="sos-hero-sub2">系统将自动发送您的位置给紧急联系人和附近门店</text>
+    <text class="sos-hero-title">生活帮助求助</text>
+    <text class="sos-hero-sub">遇到困难，长按下方红色按钮 3 秒</text>
+    <text class="sos-hero-sub2">向家人和门店发送求助信息，也可直接拨打门店电话</text>
+  </view>
+
+  <!-- 紧急情况直拨条（2026-12-19 置顶最显眼）：本页只是生活帮助，急救报警请直接拨打 -->
+  <view class="urgent-strip">
+    <text class="urgent-title">紧急情况请直接拨打</text>
+    <view class="urgent-btns">
+      <view class="urgent-btn" bindtap="callContact" data-phone="120" hover-class="card-hover">
+        <text class="urgent-num">120</text>
+        <text class="urgent-label">急救</text>
+      </view>
+      <view class="urgent-btn" bindtap="callContact" data-phone="110" hover-class="card-hover">
+        <text class="urgent-num">110</text>
+        <text class="urgent-label">报警</text>
+      </view>
+      <view class="urgent-btn" bindtap="callContact" data-phone="119" hover-class="card-hover">
+        <text class="urgent-num">119</text>
+        <text class="urgent-label">火警</text>
+      </view>
+    </view>
+    <text class="urgent-note">本功能为生活帮助，不替代急救报警，不保证一定有人接听</text>
   </view>
 
   <!-- 免责提示条：仅未读过声明时显示，看过即隐藏，不再每次打开都出现 -->
   <view wx:if="{{!disclaimerRead}}" class="sos-notice" bindtap="goSosAgreement">
     <text class="sos-notice-icon">⚠️</text>
-    <text class="sos-notice-text">紧急呼叫不保证一定有人应答，请先绑定家属与紧急联系人。点此查看《紧急呼叫免责声明》</text>
+    <text class="sos-notice-text">求助是生活帮助，不保证一定有人应答；紧急情况请直接拨打 110 / 120 / 119。点此查看《紧急呼叫免责声明》</text>
   </view>
 
   <!-- 紧急联系人 -->
@@ -57,34 +77,32 @@
 
     <view class="empty-contacts" wx:else>
       <text class="empty-text">暂无紧急联系人</text>
-      <text class="empty-tip">添加联系人后，求助时会自动通知他们</text>
+      <text class="empty-tip">添加联系人后，求助时可同步通知他们</text>
     </view>
   </view>
 
-  <!-- 快捷电话 -->
-  <view class="quick-calls">
-    <view class="quick-call-item" bindtap="callContact" data-phone="120" hover-class="card-hover">
-      <text class="quick-icon">🏥</text>
-      <text class="quick-label">急救中心</text>
-      <text class="quick-number">120</text>
-    </view>
-    <view class="quick-call-item" bindtap="callContact" data-phone="110" hover-class="card-hover">
-      <text class="quick-icon">🚓</text>
-      <text class="quick-label">报警电话</text>
-      <text class="quick-number">110</text>
-    </view>
-    <view class="quick-call-item" bindtap="callContact" data-phone="119" hover-class="card-hover">
-      <text class="quick-icon">🚒</text>
-      <text class="quick-label">消防电话</text>
-      <text class="quick-number">119</text>
-    </view>
-    <!-- 绑定门店时显示值班电话：SOS 之外多一条能直接打通的求助路径 -->
+  <!-- 门店电话（2026-12-19）：本人绑定门店 + 附近已公开电话的门店，点一下直接拨打 -->
+  <view class="quick-calls" wx:if="{{storePhone || nearbyStores.length}}">
     <view wx:if="{{storePhone}}" class="quick-call-item store-call" bindtap="callContact" data-phone="{{storePhone}}" hover-class="card-hover">
-      <text class="quick-icon">🏠</text>
-      <text class="quick-label">{{storeName || '社区门店'}}</text>
-      <text class="quick-number quick-number-phone">{{storePhone}}</text>
+      <text class="store-call-icon">🏠</text>
+      <view class="store-call-main">
+        <text class="store-call-name">{{storeName || '我的社区门店'}}</text>
+        <text class="store-call-sub">已绑定门店 · 点此直接拨打</text>
+        <text class="store-call-phone">{{storePhone}}</text>
+      </view>
+      <text class="store-call-btn">拨打</text>
+    </view>
+    <view wx:for="{{nearbyStores}}" wx:key="id" class="quick-call-item store-call" bindtap="callContact" data-phone="{{item.phone}}" hover-class="card-hover">
+      <text class="store-call-icon">📍</text>
+      <view class="store-call-main">
+        <text class="store-call-name">{{item.name}}</text>
+        <text class="store-call-sub">{{item.distanceText ? item.distanceText + ' · ' : ''}}{{item.address || '附近门店'}}</text>
+        <text class="store-call-phone">{{item.phone}}</text>
+      </view>
+      <text class="store-call-btn">拨打</text>
     </view>
   </view>
+  <view wx:else class="store-empty-tip">附近暂无公开电话的门店；急事请直接拨打上方 110 / 120 / 119</view>
 
   <!-- 底部居中悬浮 SOS 大圆钮（方便大拇指） -->
   <view class="sos-float">
@@ -113,7 +131,7 @@
         </block>
       </view>
     </view>
-    <text class="sos-float-hint">长按 3 秒 · 自动通知家人和门店</text>
+    <text class="sos-float-hint">长按 3 秒 · 向家人和门店求助</text>
   </view>
 
   <!-- 声明全文长期可查：低调文字入口，不弹窗、不打扰 -->

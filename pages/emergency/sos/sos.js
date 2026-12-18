@@ -24,6 +24,7 @@ Page({
     disclaimerRead: false,   // 声明已看过则隐藏常驻提示条
     storePhone: '',          // 绑定门店值班电话（SOS「呼叫门店」按钮）
     storeName: '',
+    nearbyStores: [],        // 附近已公开电话的门店（2026-12-19，门店后台开关控制）
   },
 
   onLoad() {
@@ -34,6 +35,7 @@ Page({
     });
     this.loadContacts();
     this.loadStorePhone();
+    this.loadNearbyStores();
     // 不在进页面时抢定位授权 / 订阅授权：会和免责声明弹层叠在一起，页面会失控。
     // 定位改由 getLocationWithTimeout() 在真正发起求助时获取。
   },
@@ -71,10 +73,30 @@ Page({
   async loadStorePhone() {
     try {
       const res = await api.getEmergencyStorePhone();
-      const d = (res && res.data) || {};
+      // request() 已解包 data；兼容旧返回带一层 data 的情况（2026-12-19 修复：原来只读 res.data 导致按钮永远不显示）
+      const d = (res && (res.data || res)) || {};
       this.setData({ storePhone: d.phone || '', storeName: d.storeName || '' });
     } catch (e) {
       console.error('加载门店值班电话失败:', e);
+    }
+  },
+
+  // 附近已公开电话的门店（2026-12-19）：不传坐标时后端用本人绑定门店坐标作参照，不弹定位授权
+  async loadNearbyStores(lat, lng) {
+    try {
+      const q = (lat != null && lng != null) ? `?lat=${lat}&lng=${lng}` : '';
+      const res = await api.request({ url: '/api/emergency/store-phones' + q });
+      const d = (res && (res.list ? res : (res.data || res))) || {};
+      const list = (d.list || []).map((s) => {
+        let distanceText = '';
+        if (s.distance != null && s.distance >= 0) {
+          distanceText = s.distance < 1000 ? (s.distance + 'm') : ((s.distance / 1000).toFixed(1) + 'km');
+        }
+        return Object.assign({}, s, { distanceText });
+      });
+      this.setData({ nearbyStores: list });
+    } catch (e) {
+      console.error('加载附近门店电话失败:', e);
     }
   },
 
@@ -105,7 +127,7 @@ Page({
 
       wx.showModal({
         title: '开启紧急提醒',
-        content: '您的紧急提醒次数已用完。续订后，遇险时系统才能通知到家属和附近门店。',
+        content: '您的紧急提醒次数已用完。续订后，求助时才能通过微信提醒家属和门店；也可直接拨打门店电话。',
         confirmText: '立即续订',
         cancelText: '暂不',
         success: async (r) => {
@@ -309,7 +331,7 @@ Page({
         const firstContact = (this.data.contacts || []).find((c) => c && c.phone);
         wx.showModal({
           title: '求助没发出去',
-          content: '原因：' + reason + '\n点「重试发送」再试一次；已绑定紧急联系人的可直接呼叫家属。情况紧急请拨打120。',
+          content: '原因：' + reason + '\n点「重试发送」再试一次；已绑定紧急联系人的可直接呼叫家属。紧急情况请直接拨打 120 / 110 / 119。',
           confirmText: '重试发送',
           cancelText: firstContact ? '呼叫家属' : '拨打120',
           success: (res) => {
