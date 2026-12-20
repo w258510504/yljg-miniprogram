@@ -150,6 +150,22 @@
         "lcp-my/lcp-my",
         "card-tap/card-tap"
       ]
+    },
+    {
+      "root": "pkg-ai",
+      "pages": [],
+      "independent": true
     }
-  ]
+  ],
+  "agent": {
+    "skills": [
+      {
+        "name": "elderService",
+        "description": "银龄守望者生活服务：查询养老服务、附近门店、积分和预约，引导用户进小程序办理预约等具体业务",
+        "path": "pkg-ai/elder-service"
+      }
+    ],
+    "instruction": "pkg-ai/AGENTS.md",
+    "pageMetadata": "pkg-ai/page-meta.json"
+  }
 }

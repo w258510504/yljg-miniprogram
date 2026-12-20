@@ -1,0 +1,57 @@
+{
+  "pages": [
+    {
+      "path": "pages/home/home",
+      "name": "首页",
+      "description": "银龄守望者首页，提供服务预约、签到报平安、积分和社区服务的入口"
+    },
+    {
+      "path": "pages/service/recommend/recommend",
+      "name": "颐养到家服务",
+      "description": "浏览和挑选居家养老服务，如保洁、陪诊、助浴、钟点工"
+    },
+    {
+      "path": "pages/service-detail/service-detail",
+      "name": "服务详情",
+      "description": "查看某项养老服务的详细介绍、价格并预约",
+      "query": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "服务的唯一编号" }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "path": "pages/stores/stores",
+      "name": "附近门店",
+      "description": "查看附近养老门店的地址、距离、营业时间和公开电话"
+    },
+    {
+      "path": "pages/points-dynamic/points-dynamic",
+      "name": "我的积分",
+      "description": "查看积分余额、积分明细和积分规则"
+    },
+    {
+      "path": "pages/appointment/appointment",
+      "name": "服务预约",
+      "description": "选择服务、日期和时间进行预约，费用现场结算",
+      "query": {
+        "type": "object",
+        "properties": {
+          "serviceId": { "type": "string", "description": "要预约的服务编号" }
+        }
+      }
+    },
+    {
+      "path": "pages/my-orders/my-orders",
+      "name": "我的预约和订单",
+      "description": "查看已提交的预约和订单记录"
+    },
+    {
+      "path": "pages/peace-signin/peace-signin",
+      "name": "签到报平安",
+      "description": "每日签到报平安，领取积分"
+    }
+  ]
+}
