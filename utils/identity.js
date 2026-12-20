@@ -146,7 +146,6 @@ function menuGroups(role, ctx) {
           I('neighbor', '邀请街坊', '喊街坊来同一家门店，各得积分', '/images/icons/m_partner.png', 'page', '/pages/referral/neighbor'),
           I('charity', '邻里互助', '把积分帮给需要帮助的人', '/images/icons/m_care.png', 'page', '/pages/charity/charity'),
           I('mood', '我的心情记录', '看看这些天聊完后的心情', '/images/icons/m_care.png', 'page', '/pages/whisper-mood/mood'),
-          I('partner', '服务合作', '社区服务合作与推广', '/images/icons/m_partner.png', 'action', 'goDistributor'),
         ]),
         G('账号', [
           I('profile', '个人资料', '修改姓名与手机号', '/images/icons/m_profile.png', 'action', 'startEdit'),

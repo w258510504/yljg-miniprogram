@@ -250,11 +250,6 @@ Page({
     } catch (err) { console.error('加载店铺信息失败:', err); }
   },
 
-  goDistributor() {
-    if (!this.data.hasLogin) { this.goLogin(); return; }
-    wx.navigateTo({ url: '/pages/distributor/distributor' });
-  },
-
   goPassword() {
     // 员工也可自助改密（2026-11-16）：从员工菜单进来带 from=staff
     if (this.data.role === 'staff') {

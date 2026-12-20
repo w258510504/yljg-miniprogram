@@ -1,7 +1,0 @@
-{
-  "navigationBarTitleText": "申请结算",
-  "usingComponents": {
-    "page-nav": "/components/page-nav/page-nav"
-  },
-  "navigationStyle": "custom"
-}

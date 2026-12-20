@@ -1,7 +1,0 @@
-{
-  "navigationBarTitleText": "服务合作",
-  "usingComponents": {
-    "page-nav": "/components/page-nav/page-nav"
-  },
-  "navigationStyle": "custom"
-}

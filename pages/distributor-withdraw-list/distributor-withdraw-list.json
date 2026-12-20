@@ -1,7 +1,0 @@
-{
-  "navigationBarTitleText": "结算记录",
-  "usingComponents": {
-    "page-nav": "/components/page-nav/page-nav"
-  },
-  "navigationStyle": "custom"
-}
