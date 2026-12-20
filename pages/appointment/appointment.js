@@ -1,6 +1,8 @@
 // pages/appointment/appointment.js
 const { getStoreDetail, getServiceDetail, createAppointment, getMyAppointments, getPointsBalance } = require('../../utils/api');
-const { wxPay } = require('../../utils/payment');
+// 2026-12-19 移除线上预支付：微信位置服务「在线预约」类型禁止预付款，
+// 费用改为到店/上门现场结算，不再引入 wxPay。
+const { currentStoreId, loadStores } = require('../../utils/package-store');
 const app = getApp();
 
 Page({
@@ -56,6 +58,18 @@ Page({
       this.loadServiceDetail(serviceId);
     } else if (caregiverId) {
       this.setData({ preferredCaregiverId: caregiverId });
+    } else {
+      // 2026-12-19 审核兜底：无参裸打开时按「统一门店口径」解析，绝不写死任何一家。
+      // 位置服务扫码进来会带 storeId 走上面的分支；只有审核员直接预览服务定义才会落到这里。
+      // 用项目统一的 currentStoreId()：位置服务浏览态 > 用户归属门店 > 台账子门店，各店各显示自己模板。
+      const sid = currentStoreId();
+      if (sid) {
+        this.setData({ storeId: String(sid) });
+        this.loadStoreInfo(sid, '');
+      } else {
+        // 连门店上下文都没有：拉门店列表让用户选，而不是硬塞某一家
+        this.pickStore();
+      }
     }
     // 获取用户积分：先用缓存秒显，再拉实时值覆盖（缓存积分可能过期，影响组合支付抵扣）
     const userInfo = wx.getStorageSync('userInfo') || {};
@@ -220,46 +234,33 @@ Page({
   // 提交预约
   // 2026-11-23 修复：提交锁。onSubmit→showModal(异步)→doSubmit 链路上
   // 连点会弹出多个确认框、进而重复建单/重复扣积分（资损）。锁直到 doSubmit 结束才释放。
+  // 2026-12-19 改为纯预约：不拉微信支付，费用到店/上门现场结算（微信位置服务审核要求）。
   async onSubmit() {
     if (this._submitting) return;
-    const { storeId, selectedService, selectedDate, selectedTime, totalPoints, pointsDeduct, cashDue } = this.data;
+    const { selectedService } = this.data;
     // 进入提交前按最新 userPoints 重算一次，防止缓存积分与本次抵扣不一致
     this.calculateCost();
     const cost = this.data;
-
-    // 现金+积分组合支付：积分够→纯积分；不够→积分全抵+现金补差（10积分=1元）
-    if (cost.cashDue > 0) {
-      wx.showModal({
-        title: '积分 + 现金支付',
-        content: `预约「${selectedService.name}」需 ${cost.totalPoints} 积分（约¥${cost.totalCash}）\n` +
-          `积分抵扣：${cost.pointsDeduct} 分（¥${(cost.pointsDeduct / 10).toFixed(2)}）\n` +
-          `现金补差：¥${cost.cashDue}\n\n确认后拉起微信支付`,
-        confirmText: '去支付',
-        cancelText: '取消',
-        success: (res) => {
-          if (res.confirm) this.doSubmit({ payCash: true });
-        }
-      });
-      return;
-    }
-
+    const settleTip = cost.cashDue > 0
+      ? `预约时抵扣 ${cost.pointsDeduct} 积分，余 ¥${cost.cashDue} 到店/上门后现场结算`
+      : `将消耗 ${cost.totalPoints} 积分（全额抵扣，无需现金）`;
     wx.showModal({
       title: '确认预约',
-      content: `确认预约「${selectedService.name}」吗？\n将消耗 ${cost.totalPoints} 积分（全部积分抵扣，无需现金）`,
+      content: `确认预约「${selectedService.name}」吗？\n${settleTip}`,
+      confirmText: '确认预约',
+      cancelText: '取消',
       success: (res) => {
-        if (res.confirm) {
-          this.doSubmit({});
-        }
+        if (res.confirm) this.doSubmit({});
       }
     });
   },
 
   // 执行提交
-  async doSubmit(opts) {
+  // 2026-12-19 纯预约：不传 pay_cash、不拉微信支付，后端返回 confirmed + 现场应付金额。
+  async doSubmit() {
     if (this._submitting) return; // 双重保险：直接调 doSubmit 也被锁拦住
     this._submitting = true;
     const { storeId, selectedService, selectedDate, selectedTime, durationHours, remark } = this.data;
-    const payCash = opts && opts.payCash;
 
     wx.showLoading({ title: '提交中...', mask: true }); // mask 防止 loading 期间继续点击底层按钮
     try {
@@ -270,50 +271,58 @@ Page({
         serviceDate: selectedDate,
         serviceTime: selectedTime,
         duration: durationHours,
-        remark,
-        pay_cash: payCash ? 1 : 0
+        remark
       });
 
-      // 混合支付：后端返回待支付单，拉起微信支付现金补差部分
-      if (result && result.status === 'pending_pay') {
-        wx.hideLoading();
-        try {
-          await wxPay({
-            amount: result.cashDue,
-            order_no: result.payOrderNo,
-            source: 'appointment',
-            body: '银龄守望者-服务预约'
-          });
-          wx.showToast({ title: '支付成功，预约完成', icon: 'success' });
-          setTimeout(() => {
-            wx.navigateTo({ url: '/pages/orders/orders' });
-          }, 1500);
-        } catch (payErr) {
-          // 用户取消/支付失败：预约单保留待支付，可重新发起
-          wx.showModal({
-            title: '未完成支付',
-            content: (payErr && payErr.message || '支付未完成') + '\n预约已保留，可重新发起预约完成支付',
-            showCancel: false,
-            confirmText: '知道了'
-          });
-        }
-        return;
-      }
-
-      // 纯积分路径：走到这里即预约成功
       wx.hideLoading();
-      wx.showToast({ title: '预约成功', icon: 'success' });
-      setTimeout(() => {
-        wx.navigateTo({ url: '/pages/orders/orders' });
-      }, 1500);
+      // 现场结算：现金部分到店/上门后支付，页面不出现任何线上预支付动作
+      const cashTip = (result && result.cashDue > 0)
+        ? `，余 ¥${result.cashDue} 到店/上门后现场结算`
+        : '';
+      wx.showModal({
+        title: '预约成功',
+        content: `门店会尽快与您确认服务时间${cashTip}。`,
+        showCancel: false,
+        confirmText: '知道了',
+        success: () => {
+          wx.navigateTo({ url: '/pages/orders/orders' });
+        }
+      });
     } catch (err) {
       wx.hideLoading();
       console.error('预约失败:', err);
       wx.showToast({ title: (err && err.message) || '预约失败，请重试', icon: 'none' });
     } finally {
-      // 所有路径（含 pending_pay 分支的 return）都释放锁，避免一次提交后永久卡死
       wx.hideLoading();
       this._submitting = false;
+    }
+  },
+
+  // 无门店上下文时拉门店列表让用户自选（不写死任何一家），选中后加载该店服务
+  async pickStore() {
+    wx.showLoading({ title: '加载门店...', mask: true });
+    try {
+      const stores = await loadStores();
+      wx.hideLoading();
+      const list = (stores || []).filter(s => s && s.id && s.name).slice(0, 6);
+      if (!list.length) {
+        wx.showToast({ title: '暂无可选门店', icon: 'none' });
+        return;
+      }
+      wx.showActionSheet({
+        itemList: list.map(s => s.name),
+        success: (res) => {
+          const picked = list[res.tapIndex];
+          if (picked && picked.id) {
+            this.setData({ storeId: String(picked.id) });
+            this.loadStoreInfo(picked.id, '');
+          }
+        },
+        fail: () => {}
+      });
+    } catch (e) {
+      wx.hideLoading();
+      console.warn('门店列表加载失败:', e);
     }
   },
 

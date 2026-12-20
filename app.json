@@ -152,7 +152,8 @@
       "root": "pkg-lcp",
       "pages": [
         "lcp-staff/lcp-staff",
-        "lcp-my/lcp-my"
+        "lcp-my/lcp-my",
+        "card-tap/card-tap"
       ]
     }
   ]

@@ -902,6 +902,17 @@ function lcpRecordDetail(id) {
 function lcpRecordOnsiteSign(recordId, payload) {
   return request({ url: `/api/lcp-ops/records/${recordId}/onsite-sign`, method: 'POST', data: payload || {}, staffToken: true });
 }
+// 2026-12-19 服务中过程记录（第一期）：边做边点 + 项目时间戳 + 可选过程照；签退后自动带入记录单
+function lcpTaskProcess(id) {
+  return request({ url: `/api/lcp-ops/tasks/${id}/process`, staffToken: true });
+}
+function lcpTaskProcessSave(id, payload) {
+  return request({ url: `/api/lcp-ops/tasks/${id}/process`, method: 'POST', data: payload || {}, staffToken: true });
+}
+// 入户服务卡碰卡 → 员工端识别该老人派单任务（staffToken）
+function lcpCardTap(token) {
+  return request({ url: `/api/lcp-ops/card-tap?token=${encodeURIComponent(token || '')}`, staffToken: true });
+}
 
 // 长护险 · C 端（长者/家属）「我的长护」：档案 + 计划 + 服务记录、评价、投诉
 // token 口径：长者走默认 TOKEN_KEY；家属走 careToken（careInfo.user_type=child），无 careToken 时回落 guardian_token
@@ -1064,21 +1075,34 @@ function peaceCardTap(token) {
   return request({ url: `/api/peace-card/tap?token=${encodeURIComponent(token || '')}`, noToken: true });
 }
 
-// 长者每日一键报平安 → 得积分 → 商城兑换；连续N天未签到触发失联预警
+// 2026-12-19 平安卡家庭共用：任何已登录角色（老人/家属/员工）碰卡都能为绑定老人报平安，按实际持有的 token 发请求
+function peaceAuthOpts(opts) {
+  if (wx.getStorageSync(TOKEN_KEY)) return opts;
+  if (wx.getStorageSync(GUARDIAN_TOKEN_KEY)) return Object.assign({}, opts, { guardianToken: true });
+  if (wx.getStorageSync(CARE_TOKEN_KEY)) return Object.assign({}, opts, { careToken: true });
+  if (wx.getStorageSync(STAFF_TOKEN_KEY)) return Object.assign({}, opts, { staffToken: true });
+  return opts;
+}
+function cardQuery(token) {
+  return token ? ('?card_token=' + encodeURIComponent(token)) : '';
+}
+
+// 每日一键报平安 → 得积分 → 商城兑换；连续N天未签到触发失联预警
+// data.card_token：平安卡 token（碰卡/扫码代报，为卡片绑定的老人签到并发积分）
 function peaceSignin(data) {
-  return request({ url: '/api/peace-signin/signin', method: 'POST', data: data || {} });
+  return request(peaceAuthOpts({ url: '/api/peace-signin/signin', method: 'POST', data: data || {} }));
 }
 
-function getPeaceSigninStatus() {
-  return request({ url: '/api/peace-signin/status' });
+function getPeaceSigninStatus(cardToken) {
+  return request(peaceAuthOpts({ url: '/api/peace-signin/status' + cardQuery(cardToken) }));
 }
 
-function getPeaceSigninCalendar(days = 7) {
-  return request({ url: `/api/peace-signin/calendar?days=${days}` });
+function getPeaceSigninCalendar(days = 7, cardToken) {
+  return request(peaceAuthOpts({ url: `/api/peace-signin/calendar?days=${days}` + (cardToken ? ('&card_token=' + encodeURIComponent(cardToken)) : '') }));
 }
 
-function getPeaceSigninStats() {
-  return request({ url: '/api/peace-signin/stats' });
+function getPeaceSigninStats(cardToken) {
+  return request(peaceAuthOpts({ url: '/api/peace-signin/stats' + cardQuery(cardToken) }));
 }
 
 // ============================================================
@@ -1435,6 +1459,9 @@ module.exports = {
   lcpTaskRecordSubmit,
   lcpRecordDetail,
   lcpRecordOnsiteSign,
+  lcpTaskProcess,
+  lcpTaskProcessSave,
+  lcpCardTap,
   lcpMyElder,
   lcpMyEvaluate,
   lcpMyComplaint,

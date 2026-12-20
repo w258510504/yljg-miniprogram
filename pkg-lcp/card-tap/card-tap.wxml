@@ -1,0 +1,80 @@
+<page-nav title="碰一碰"></page-nav>
+
+<view class="ct-page">
+  <view class="ct-loading" wx:if="{{loading}}">正在识别卡片…</view>
+
+  <view class="ct-err" wx:elif="{{errMsg}}">
+    <view class="ct-err-title">卡片识别失败</view>
+    <view class="ct-err-sub">{{errMsg}}</view>
+  </view>
+
+  <block wx:else>
+    <!-- 卡片身份卡：一张卡通用（绑定谁决定能做什么） -->
+    <view class="ct-card {{roleMode === 'service' ? 'service' : 'peace'}}">
+      <view class="ct-card-no">卡号 {{card.cardNo}}</view>
+      <view class="ct-type">{{canPeace && canService ? '碰碰卡 · 报平安 + 护理员打卡' : (canService ? '入户服务卡 · 护理员打卡' : '平安卡 · 全家报平安')}}</view>
+      <view class="ct-name" wx:if="{{elderName}}">{{elderName}}</view>
+      <view class="ct-sub" wx:if="{{community}}">{{community}}</view>
+    </view>
+
+    <!-- 模式一：报平安（全家人碰卡，为老人报平安领积分，积分记入老人账户） -->
+    <block wx:if="{{roleMode === 'peace'}}">
+      <view class="ct-panel" wx:if="{{canPeace}}">
+        <view class="ct-state {{signedToday ? 'done' : ''}}">{{signedToday ? '今天已报平安' : '今天还没报平安'}}{{signedAtText ? ' · ' + signedAtText : ''}}</view>
+        <view class="ct-tip">全家人谁碰这张卡都能为 {{elderName || '老人'}} 报平安，每天一次 +5 积分，积分记入老人账户。</view>
+        <button class="ct-btn primary {{signedToday ? 'dim' : ''}}" loading="{{signing}}" bindtap="onPeaceSignin">{{signedToday ? '今天已报平安' : '一键报平安 · +5积分'}}</button>
+      </view>
+
+      <view class="ct-panel" wx:else>
+        <view class="ct-tip">这张卡还没绑定平安老人（报平安用）。请门店在后台绑定后，全家人就能碰卡为 {{elderName || '老人'}} 报平安。</view>
+        <view class="ct-note">如已绑定参保老人，护理员登录员工账号后碰卡即可打卡。</view>
+      </view>
+
+      <view class="ct-switch" wx:if="{{canService}}" data-mode="service" bindtap="switchRole">护理员打卡入口 →</view>
+    </block>
+
+    <!-- 模式二：护理员碰卡 → 识别该老人派单 → 确认开始服务 / 服务中记录 / 签退 -->
+    <block wx:elif="{{roleMode === 'service'}}">
+      <block wx:if="{{isStaff}}">
+        <view class="ct-panel">
+          <view class="ct-staff-who">护理员：{{caregiverName || '已登录员工'}}<text wx:if="{{applicant && applicant.name}}">　服务对象：{{applicant.name}}</text></view>
+          <view class="ct-tip" wx:if="{{applicant && applicant.address}}">服务地址：{{applicant.address}}</view>
+
+          <view class="ct-loading" wx:if="{{staffLoading}}">正在匹配该老人的派单…</view>
+          <view class="ct-err-sub" wx:elif="{{staffErr}}">{{staffErr}}</view>
+
+          <block wx:elif="{{tasks.length}}">
+            <view class="ct-tip">{{todayCount ? '今天有 ' + tasks.length + ' 条待办任务，确认后进入打卡（定位 + 带水印现场照 + 人脸照）。' : '今天没有该老人的待办任务，以下是最近未完成任务。'}}</view>
+            <view class="ct-task {{t.status}}" wx:for="{{tasks}}" wx:for-item="t" wx:key="id">
+              <view class="ct-task-top">
+                <text class="ct-task-name">{{t.item_name || t.item_code || '长护服务'}}</text>
+                <text class="ct-task-status">{{t.status_text}}</text>
+              </view>
+              <view class="ct-task-sub">服务日期 {{t.date_text || '—'}}{{t.is_today ? '（今天）' : ''}}</view>
+              <view class="ct-task-acts">
+                <button class="ct-btn primary" wx:if="{{t.status === 'dispatched' || t.status === 'pending'}}" data-id="{{t.id}}" data-action="checkin" bindtap="goStaffTask">确认开始服务（签到）</button>
+                <block wx:elif="{{t.status === 'in_progress'}}">
+                  <button class="ct-btn primary" data-id="{{t.id}}" data-action="process" bindtap="goStaffTask">服务中记录</button>
+                  <button class="ct-btn warn" data-id="{{t.id}}" data-action="checkout" bindtap="goStaffTask">服务完成 · 签退</button>
+                </block>
+              </view>
+            </view>
+          </block>
+
+          <view class="ct-empty" wx:else>{{applicant && applicant.name ? applicant.name : '该老人'}} 今天没有你的待办任务</view>
+        </view>
+      </block>
+
+      <block wx:else>
+        <view class="ct-panel">
+          <view class="ct-tip">护理员打卡：请用员工账号登录后再碰卡或扫码，系统会自动识别老人（{{elderName || '—'}}）和你的待办任务，确认开始服务。</view>
+          <button class="ct-btn primary" bindtap="goStaffLogin">我是护理员，去登录</button>
+        </view>
+      </block>
+
+      <view class="ct-switch" wx:if="{{canPeace}}" data-mode="peace" bindtap="switchRole">← 切换到为老人报平安领积分</view>
+    </block>
+
+    <view class="ct-foot" bindtap="onCopyCardNo">点此复制卡号</view>
+  </block>
+</view>

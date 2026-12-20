@@ -98,11 +98,11 @@
         <text class="cost-value deduct">-{{pointsDeduct}} 积分（¥{{pointsDeductCashText}}）</text>
       </view>
       <view class="cost-row total">
-        <text class="cost-label">{{cashDue > 0 ? '现金补差' : '实付积分'}}</text>
-        <text class="cost-value">{{cashDue > 0 ? '¥' + cashDueText : totalPoints + ' 积分'}}</text>
+        <text class="cost-label">{{cashDue > 0 ? '现场应付' : '实付积分'}}</text>
+        <text class="cost-value">{{cashDue > 0 ? '¥' + cashDueText + '（到店付）' : totalPoints + ' 积分'}}</text>
       </view>
     </view>
-    <view class="pay-hint" wx:if="{{cashDue > 0}}">积分不够的部分用现金补齐，10积分抵1元</view>
+    <view class="pay-hint" wx:if="{{cashDue > 0}}">现金部分到店/上门后现场结算，不在网上预付，10积分抵1元</view>
   </view>
 
   <!-- 底部提交栏 -->
@@ -110,7 +110,7 @@
     <view class="points-info">
       <text class="points-label">我的积分：</text>
       <text class="points-value">{{userPoints}} 积分</text>
-      <text class="ver-tag">v1.1.75</text>
+      <text class="ver-tag">v1.1.76</text>
     </view>
     <button class="submit-btn" bindtap="onSubmit" disabled="{{!canSubmit}}">
       提交预约

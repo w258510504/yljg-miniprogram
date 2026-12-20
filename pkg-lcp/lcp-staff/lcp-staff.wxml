@@ -4,7 +4,7 @@
   <!-- 顶部概览 -->
   <view class="head">
     <view class="head-store">{{storeName || '本店'}} · {{staffName}}</view>
-    <view class="head-tip">这里是你名下的长护险上门服务任务。到老人家中点「签到打卡」（定位 + 带水印现场照 + 本人人脸照），服务完成后点「签退打卡」，系统自动计算服务时长并写入服务留痕。</view>
+    <view class="head-tip">这里是你名下的长护险上门服务任务。到老人家中点「签到打卡」（定位 + 带水印现场照 + 本人人脸照）；服务中每做完一项点「完成」记时间（可拍过程照），签退自动带入记录单；完成后点「签退打卡」，系统自动计算服务时长并写入留痕。</view>
     <view class="head-who">护理员档案：{{caregiverName || staffName}}{{caregiverName ? '（已绑定）' : ''}}　谁打卡谁留痕，记录记在你名下</view>
   </view>
 
@@ -45,6 +45,26 @@
     <view class="row" wx:if="{{item.planText}}"><text class="k">签到时间</text><text class="v">{{item.planText}}</text></view>
     <view class="row" wx:if="{{item.endText}}"><text class="k">签退时间</text><text class="v">{{item.endText}}</text></view>
     <view class="row" wx:if="{{item.durationText}}"><text class="k">服务时长</text><text class="v strong">{{item.durationText}}</text></view>
+
+    <!-- 2026-12-19 第一期：服务中过程记录（边做边点，每项记时间戳 + 选拍过程水印照；签退自动带入记录单） -->
+    <view class="proc-box" wx:if="{{item.status === 'in_progress' && item.proc}}">
+      <view class="proc-head">
+        <text class="proc-title">服务中记录</text>
+        <text class="proc-sum">已完成 {{item.proc.doneCount}}/{{item.proc.total}} 项</text>
+      </view>
+      <view class="proc-tip">每做完一项点一下「完成」，系统自动记录时间；签退时自动带入服务记录单，不用再重复勾选。可点「拍过程照」留一张带水印现场照（选拍）。</view>
+      <view class="proc-item {{pi.done ? 'on' : ''}}" wx:for="{{item.proc.items}}" wx:for-item="pi" wx:key="key">
+        <view class="proc-main" data-id="{{item.id}}" data-key="{{pi.key}}" bindtap="onToggleProc">
+          <view class="proc-dot">{{pi.done ? '✓' : ''}}</view>
+          <view class="proc-info">
+            <view class="proc-name">{{pi.name}}<text class="proc-tag" wx:if="{{pi.planned}}">计划内</text></view>
+            <view class="proc-sub">{{pi.done ? (pi.doneTimeText + ' 已完成') : '点此标记完成'}}</view>
+          </view>
+        </view>
+        <view class="proc-photo {{pi.hasPhoto ? 'shot' : ''}}" data-id="{{item.id}}" data-key="{{pi.key}}" catchtap="onProcPhoto">{{pi.hasPhoto ? '已拍过程照' : '拍过程照'}}</view>
+      </view>
+      <view class="proc-note" wx:if="{{item.proc.readOnly}}">任务已签退，过程记录只读</view>
+    </view>
 
     <!-- 合规核验标记：定位偏离 / 时长不足（系统自动转门店审核） -->
     <view class="flags" wx:if="{{item.locFlagText || item.durFlagText}}">
@@ -95,19 +115,21 @@
         <view class="rec-meta">护理员：{{recInfo.caregiver_name || staffName}}</view>
       </view>
 
-      <!-- ① 护理员填单：逐项勾选 -->
+      <!-- ① 护理员填单：逐项勾选（已勾选置顶，计划外可删） -->
       <block wx:if="{{recMode === 'fill'}}">
-        <view class="rec-tip">请逐项勾选本次<text class="rec-strong">实际做了</text>的服务项目（没做的不要勾）；计划外实际做了的，可在下方点「添加其他实际服务项目」。</view>
-        <view class="rec-item {{it.checked ? 'on' : ''}}" wx:for="{{recItems}}" wx:key="index">
-          <view class="rec-check" data-idx="{{index}}" bindtap="toggleRecItem">{{it.checked ? '✓' : ''}}</view>
-          <view class="rec-item-main" data-idx="{{index}}" bindtap="toggleRecItem">
+        <view class="rec-tip">请逐项勾选本次<text class="rec-strong">实际做了</text>的服务项目（没做的不要勾）；计划外实际做了的，可在下方点「添加其他实际服务项目」，加错了点该行右侧「删除」。</view>
+        <view class="rec-sum">已勾选 <text class="rec-sum-n">{{recCheckedCount}}</text> / {{recItems.length}} 项</view>
+        <view class="rec-item {{it.checked ? 'on' : ''}}" wx:for="{{recItems}}" wx:key="key">
+          <view class="rec-check" data-key="{{item.key}}" bindtap="toggleRecItem">{{it.checked ? '✓' : ''}}</view>
+          <view class="rec-item-main" data-key="{{item.key}}" bindtap="toggleRecItem">
             <view class="rec-item-name">{{it.name}}
               <text class="rec-tag" wx:if="{{it.planned}}">{{it.source === 'task' ? '派单项目' : '计划内'}}</text>
               <text class="rec-tag extra" wx:else>计划外</text>
             </view>
             <view class="rec-item-sub" wx:if="{{!it.checked}}">未勾选 = 本次未执行（如实记录）</view>
           </view>
-          <input wx:if="{{it.checked}}" class="rec-min" type="number" placeholder="分钟" value="{{it.minutes}}" data-idx="{{index}}" bindinput="onRecItemMinutes" />
+          <input wx:if="{{it.checked}}" class="rec-min" type="number" placeholder="分钟" value="{{it.minutes}}" data-key="{{item.key}}" bindinput="onRecItemMinutes" />
+          <view class="rec-del" wx:if="{{!it.planned}}" data-key="{{item.key}}" catchtap="onRemoveRecItem">删除</view>
         </view>
         <view class="rec-add" wx:if="{{recCatalogNames.length}}">
           <picker mode="selector" range="{{recCatalogNames}}" bindchange="onAddRecItem">

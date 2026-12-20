@@ -26,41 +26,57 @@ Page({
     srDays: 0,
     srAlready: false,
     // 2026-12-07 平安卡碰一碰/扫码落地：卡片校验结果提示
-    cardTip: ''
+    cardTip: '',
+    // 2026-12-19 碰卡代报：卡 token + 绑定老人姓名（全家人可用，签到/积分记入老人账户）
+    cardToken: '',
+    cardElderName: ''
   },
 
   // 平安卡碰一碰（NFC Scheme query=token）或扫码（小程序码 scene=token）进页
+  // 2026-12-19 合一兼容：旧平安卡写的是本页路径；若当前是已登录员工、且这张卡同时绑了参保老人 → 跳统一落地页走护理员打卡
   onLoad(options) {
-    const raw = (options && (options.token || options.scene)) || '';
+    const raw = (options && (options.card || options.token || options.scene)) || '';
     let token = '';
     try { token = decodeURIComponent(raw); } catch (e) { token = raw; }
     if (!token) return;
+    this._cardToken = token;
+    this.setData({ cardToken: token });
     api.peaceCardTap(token).then((card) => {
       if (!card || !card.cardNo) return;
+      if (card.canService && wx.getStorageSync('staffToken')) {
+        this._redirecting = true;
+        wx.redirectTo({ url: '/pkg-lcp/card-tap/card-tap?card=' + encodeURIComponent(token) });
+        return;
+      }
       const who = card.userName ? (' · ' + card.userName) : '';
       const where = card.community ? (' · ' + card.community) : '';
       this.setData({
-        cardTip: '平安卡 ' + card.cardNo + who + where + (card.bound ? ' · 已绑定' : ' · 待绑定老人')
+        cardElderName: card.userName || '',
+        cardTip: '碰碰卡 ' + card.cardNo + who + where + (card.bound ? ' · 全家人可碰卡为 TA 报平安，积分记入老人账户' : ' · 待绑定老人')
       });
     }).catch(() => { /* 卡片校验失败不阻断报平安主流程 */ });
   },
 
   onShow() {
+    if (this._redirecting) return; // 已跳转护理员打卡页，不再拉报平安状态
     this.loadStatus();
   },
 
   async loadStatus() {
     this.setData({ loading: true });
     try {
+      const ct = this._cardToken || '';
       const [status, cal, today] = await Promise.all([
-        api.getPeaceSigninStatus(),
-        api.getPeaceSigninCalendar(7),
-        dailyCheckin.getTodayStatus()
+        api.getPeaceSigninStatus(ct || undefined),
+        api.getPeaceSigninCalendar(7, ct || undefined),
+        ct ? Promise.resolve({ signed: false, source: 'card' }) : dailyCheckin.getTodayStatus()
       ]);
       this.setData({
         // 2026-11-05 签到收敛：两个入口共用同一个「今日已签到」事实
+        // 2026-12-19 碰卡代报：带卡 token 时，状态是卡片绑定老人的状态
         signedToday: today.signed || !!status.signedToday,
-        signedSource: today.source || '',
+        signedSource: today.source || (ct ? 'card' : ''),
+        cardElderName: status.elderName || this.data.cardElderName || '',
         continuousDays: status.continuousDays || 0,
         points: status.points || 0,
         totalPoints: status.totalPoints || 0,
@@ -106,14 +122,24 @@ Page({
     }
     if (this.data.signing) return;
     this.setData({ signing: true });
+    const ct = this._cardToken || '';
     try {
       // 2026-11-05 收敛：提交前复查，防止页面停留期间在「时间存折」已签过
-      const today = await dailyCheckin.getTodayStatus();
-      if (today.signed) {
-        this.setData({ signedToday: true, signedSource: today.source, showSignResult: true, srAlready: true, srTotal: Number(this.data.totalPoints) || 0, srDays: Number(this.data.continuousDays) || 0 });
-        return;
+      // 2026-12-19 碰卡代报：复查卡片绑定老人的今日状态；提交带 card_token，签到/积分记入老人账户
+      if (ct) {
+        const st = await api.getPeaceSigninStatus(ct);
+        if (st && st.signedToday) {
+          this.setData({ signedToday: true, signedSource: 'card', showSignResult: true, srAlready: true, srTotal: Number(st.totalPoints) || 0, srDays: Number(st.continuousDays) || 0 });
+          return;
+        }
+      } else {
+        const today = await dailyCheckin.getTodayStatus();
+        if (today.signed) {
+          this.setData({ signedToday: true, signedSource: today.source, showSignResult: true, srAlready: true, srTotal: Number(this.data.totalPoints) || 0, srDays: Number(this.data.continuousDays) || 0 });
+          return;
+        }
       }
-      const res = await api.peaceSignin({});
+      const res = await api.peaceSignin(ct ? { card_token: ct } : {});
       // 2026-12-04 埋点：被邀请人首次签到 = 邀请激活
       analytics.track('invite_first_signin', {});
       const got = Number((res && res.points) || 5);

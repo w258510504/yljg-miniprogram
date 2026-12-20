@@ -41,6 +41,7 @@ Page({
     recRecordId: 0,
     recInfo: {},
     recItems: [],
+    recCheckedCount: 0,
     recCatalog: [],
     recCatalogNames: [],
     recNote: '',
@@ -56,6 +57,11 @@ Page({
     cgSigned: false,
     onSiteSignVisible: false,
     onSiteSigned: false,
+  },
+
+  // 2026-12-19：入户服务卡碰卡落地/记录单页面可带 taskId + action 直接进入对应操作
+  onLoad(options) {
+    this._entry = options || {};
   },
 
   onShow() {
@@ -98,7 +104,11 @@ Page({
             done: rows.filter((x) => x.bucket === 'done').length,
           },
         });
-        this.renderTab();
+        // 2026-12-19：服务中任务加载过程记录（边做边点），再渲染当前页签
+        return this._refreshProcess(rows).then(() => {
+          this.renderTab();
+          this._handleEntry();
+        });
       })
       .catch((err) => {
         this.setData({ loading: false, list: [] });
@@ -113,7 +123,149 @@ Page({
   renderTab() {
     const all = this._all || [];
     const tab = this.data.tab;
-    this.setData({ list: all.filter((x) => x.bucket === tab) });
+    const pm = this._procMap || {};
+    this.setData({
+      list: all.filter((x) => x.bucket === tab).map((x) => Object.assign({}, x, { proc: pm[x.id] || null })),
+    });
+  },
+
+  // ===== 2026-12-19 第一期：服务中过程记录 + 入户服务卡落地直达 =====
+  _refreshProcess(rows) {
+    const doing = (rows || []).filter((x) => x.bucket === 'doing');
+    if (!doing.length) return Promise.resolve();
+    if (!this._procMap) this._procMap = {};
+    return Promise.all(doing.map((t) => api.lcpTaskProcess(t.id)
+      .then((d) => { this._procMap[t.id] = this._mapProc(d, t); })
+      .catch(() => { /* 过程记录读取失败不阻断任务列表 */ })));
+  },
+
+  _mapProc(d, task) {
+    d = d || {};
+    const items = (d.items || []).map((x) => Object.assign({}, x, {
+      done: !!x.done,
+      doneTimeText: x.done ? this.fmtClock(x.done_at) : '',
+      key: String(x.key || x.code || x.name || ''),
+    }));
+    return {
+      taskId: task ? task.id : d.taskId,
+      readOnly: !!d.readOnly,
+      items: items,
+      doneCount: Number(d.doneCount) || items.filter((x) => x.done).length,
+      total: Number(d.total) || items.length,
+    };
+  },
+
+  fmtClock(s) {
+    if (!s) return '';
+    const raw = String(s);
+    let d = /T/.test(raw) ? new Date(raw) : null;
+    if (!d || isNaN(d.getTime())) d = new Date(raw.replace(/-/g, '/'));
+    if (isNaN(d.getTime())) return '';
+    const p = (n) => (n < 10 ? '0' + n : '' + n);
+    return p(d.getHours()) + ':' + p(d.getMinutes());
+  },
+
+  // 碰卡落地带参（taskId + action）：自动切页签并弹出确认签到/签退
+  _handleEntry() {
+    const en = this._entry;
+    if (!en || !en.taskId) return;
+    this._entry = null;
+    const id = Number(en.taskId);
+    const action = en.action || '';
+    const task = (this._all || []).find((x) => x.id === id);
+    if (!task) {
+      wx.showToast({ title: '未找到该任务，可能已派给其他护理员', icon: 'none' });
+      return;
+    }
+    const tab = task.canCheckIn ? 'todo' : (task.canCheckOut ? 'doing' : task.bucket);
+    this.setData({ tab: tab }, () => {
+      this.renderTab();
+      if (action === 'checkin' && task.canCheckIn) {
+        this.onCheckIn({ currentTarget: { dataset: { id: id } } });
+      } else if (action === 'checkout' && task.canCheckOut) {
+        this.onCheckOut({ currentTarget: { dataset: { id: id } } });
+      }
+    });
+  },
+
+  // 点一下：标记该服务项目「已完成」（服务端记时间戳）/ 再点撤销
+  onToggleProc(e) {
+    const id = Number(e.currentTarget.dataset.id);
+    const key = e.currentTarget.dataset.key;
+    if (this._procBusy) return;
+    const task = (this._all || []).find((x) => x.id === id);
+    const proc = (this._procMap || {})[id];
+    if (!task || !proc || proc.readOnly) return;
+    const it = (proc.items || []).find((x) => x.key === key);
+    if (!it) return;
+    this._procBusy = true;
+    api.lcpTaskProcessSave(id, {
+      key: it.key, code: it.code || null, name: it.name || '', planned: it.planned ? 1 : 0, done: !it.done,
+    })
+      .then((d) => {
+        this._procBusy = false;
+        this._procMap[id] = this._mapProc(d, task);
+        this.renderTab();
+        wx.showToast({ title: it.done ? '已撤销完成' : '已记录完成时间', icon: 'none' });
+      })
+      .catch((err) => {
+        this._procBusy = false;
+        wx.showToast({ title: (err && err.message) || '保存失败，请重试', icon: 'none' });
+      });
+  },
+
+  // 拍过程水印照（选拍）：定位 + 带水印现场照，同时把该项目标记完成
+  onProcPhoto(e) {
+    const id = Number(e.currentTarget.dataset.id);
+    const key = e.currentTarget.dataset.key;
+    if (this._procBusy) return;
+    const task = (this._all || []).find((x) => x.id === id);
+    const proc = (this._procMap || {})[id];
+    if (!task || !proc || proc.readOnly) return;
+    const it = (proc.items || []).find((x) => x.key === key);
+    if (!it) return;
+    this._curTask = task;
+    this._procBusy = true;
+    wx.showLoading({ title: '定位中…', mask: true });
+    const onLoc = (loc) => {
+      const gpsText = loc.latitude.toFixed(5) + ',' + loc.longitude.toFixed(5);
+      wx.showLoading({ title: '拍过程照…', mask: true });
+      this.takePhoto('服务过程·' + it.name, gpsText)
+        .then((photo) => {
+          wx.showLoading({ title: '保存过程照…', mask: true });
+          return api.lcpTaskProcessSave(id, {
+            key: it.key, code: it.code || null, name: it.name || '', planned: it.planned ? 1 : 0, done: true, photo: photo,
+          });
+        })
+        .then((d) => {
+          wx.hideLoading();
+          this._procBusy = false;
+          this._procMap[id] = this._mapProc(d, task);
+          this.renderTab();
+          wx.showToast({ title: '过程照已保存', icon: 'success' });
+        })
+        .catch((err) => {
+          wx.hideLoading();
+          this._procBusy = false;
+          wx.showToast({ title: (err && err.message) || '过程照保存失败', icon: 'none' });
+        });
+    };
+    wx.getLocation({
+      type: 'gcj02',
+      isHighAccuracy: true,
+      success: onLoc,
+      fail: () => {
+        wx.hideLoading();
+        authUtil.ensureLocation({ interactive: true }).then((ok) => {
+          if (!ok) {
+            this._procBusy = false;
+            wx.showModal({ title: '拍不了过程照', content: '没有拿到定位。请打开手机定位后再试一次。', showCancel: false });
+            return;
+          }
+          wx.getLocation({ type: 'gcj02', isHighAccuracy: true, success: onLoc, fail: () => { this._procBusy = false; wx.showToast({ title: '定位失败，请重试', icon: 'none' }); } });
+        });
+      },
+    });
   },
 
   mapTask(t) {
@@ -415,7 +567,8 @@ Page({
       .then((d) => {
         wx.hideLoading();
         d = d || {};
-        const items = (d.items || []).map((x) => Object.assign({}, x, {
+        const items = (d.items || []).map((x, i) => Object.assign({}, x, {
+          key: String(x.code || x.name || ('it_' + i)),
           checked: !!x.checked,
           minutes: x.minutes != null ? String(x.minutes) : '',
         }));
@@ -426,7 +579,8 @@ Page({
           recTaskId: id,
           recRecordId: (d.record && d.record.id) || task.recordId || 0,
           recInfo: this._recInfoOf(task, d),
-          recItems: items,
+          recItems: this._sortRecItems(items),
+          recCheckedCount: items.filter((x) => x.checked).length,
           recCatalog: catalog,
           recCatalogNames: catalog.map((c) => (c.name || '') + (c.code ? '（' + c.code + '）' : '')),
           recNote: (d.record && d.record.service_note) || '',
@@ -445,20 +599,42 @@ Page({
       });
   },
 
+  // 已勾选的排前面，计划内在前、计划外在后（稳定排序）
+  _sortRecItems(items) {
+    const arr = (items || []).slice();
+    arr.sort((a, b) => {
+      const ca = a.checked ? 0 : 1;
+      const cb = b.checked ? 0 : 1;
+      if (ca !== cb) return ca - cb;
+      const pa = a.planned ? 0 : 1;
+      const pb = b.planned ? 0 : 1;
+      return pa - pb;
+    });
+    return arr;
+  },
+
   closeRec() {
     if (this.data.recSubmitting) return;
     this.setData({ showRec: false, cgSignVisible: false, onSiteSignVisible: false });
   },
 
   toggleRecItem(e) {
-    const idx = Number(e.currentTarget.dataset.idx);
+    const key = e.currentTarget.dataset.key;
+    const idx = (this.data.recItems || []).findIndex((x) => x.key === key);
     const cur = this.data.recItems[idx];
     if (!cur) return;
-    this.setData({ ['recItems[' + idx + '].checked']: !cur.checked });
+    const items = this.data.recItems.slice();
+    items[idx] = Object.assign({}, cur, { checked: !cur.checked });
+    this.setData({
+      recItems: this._sortRecItems(items),
+      recCheckedCount: items.filter((x) => x.checked).length,
+    });
   },
 
   onRecItemMinutes(e) {
-    const idx = Number(e.currentTarget.dataset.idx);
+    const key = e.currentTarget.dataset.key;
+    const idx = (this.data.recItems || []).findIndex((x) => x.key === key);
+    if (idx < 0) return;
     this.setData({ ['recItems[' + idx + '].minutes']: e.detail.value });
   },
 
@@ -467,13 +643,34 @@ Page({
     const idx = Number(e.detail.value);
     const c = (this.data.recCatalog || [])[idx];
     if (!c) return;
+    const key = String(c.code || c.name || ('extra_' + idx));
+    // 已在列表里的不重复添加
+    if ((this.data.recItems || []).some((x) => x.key === key)) {
+      wx.showToast({ title: '该项目已在列表中，直接勾选即可', icon: 'none' });
+      return;
+    }
     const items = (this.data.recItems || []).slice();
-    items.push({ code: c.code || null, name: c.name || c.code, planned: 0, checked: true, minutes: '', note: null, source: 'extra' });
+    items.push({ key: key, code: c.code || null, name: c.name || c.code, planned: 0, checked: true, minutes: '', note: null, source: 'extra' });
     const catalog = (this.data.recCatalog || []).filter((x, i) => i !== idx);
     this.setData({
-      recItems: items,
+      recItems: this._sortRecItems(items),
+      recCheckedCount: items.filter((x) => x.checked).length,
       recCatalog: catalog,
       recCatalogNames: catalog.map((x) => (x.name || '') + (x.code ? '（' + x.code + '）' : '')),
+    });
+  },
+
+  // 删除误添加的「计划外」项目（计划内/派单项目不可删，只能取消勾选）
+  onRemoveRecItem(e) {
+    const key = e.currentTarget.dataset.key;
+    const idx = (this.data.recItems || []).findIndex((x) => x.key === key);
+    const cur = this.data.recItems[idx];
+    if (!cur || cur.planned) return;
+    const items = (this.data.recItems || []).slice();
+    items.splice(idx, 1);
+    this.setData({
+      recItems: items,
+      recCheckedCount: items.filter((x) => x.checked).length,
     });
   },
 
@@ -508,7 +705,16 @@ Page({
       minutes: x.checked && x.minutes !== '' && x.minutes != null ? Number(x.minutes) : null,
       note: x.note || null,
     }));
-    const checked = items.filter((x) => x.checked).length;
+    // 同名项目去重（防止重复添加后导出合规表出现重复行）
+    const seen = {};
+    const dedup = [];
+    items.forEach((x) => {
+      const k = String(x.code || x.name || '').toLowerCase();
+      if (!k || seen[k]) return;
+      seen[k] = 1;
+      dedup.push(x);
+    });
+    const checked = dedup.filter((x) => x.checked).length;
     if (!checked) {
       wx.showToast({ title: '请至少勾选一项本次实际服务项目', icon: 'none' });
       return;
@@ -520,7 +726,7 @@ Page({
     }
     this.setData({ recSubmitting: true });
     api.lcpTaskRecordSubmit(this.data.recTaskId, {
-      items: items,
+      items: dedup,
       service_note: (this.data.recNote || '').trim(),
       caregiver_signature: sig.signature,
       caregiver_stroke_data: sig.stroke_data || '',

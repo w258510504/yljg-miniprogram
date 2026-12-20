@@ -1,6 +1,12 @@
 <!-- pages/nfc-write/nfc-write.wxml -->
 <view class="nw-page">
-  <page-nav title="平安卡写入" />
+  <page-nav title="碰碰卡写入" />
+
+  <!-- 2026-12-19 写卡硬提示：仅安卓手机可写 -->
+  <view class="nw-android-tip">
+    <view class="nw-android-t">写卡必须用安卓手机登录</view>
+    <view class="nw-android-d">仅安卓微信支持 NFC 写卡：请用安卓手机登录门店店长/社区管理员账号 → 本页选卡、选写入信息、贴卡写入。iPhone 不能写卡，可复制链接用电脑写卡器，或用卡片小程序码兜底；碰卡验证也请用安卓手机。</view>
+  </view>
 
   <!-- 设备状态提示 -->
   <view wx:if="{{deviceTip}}" class="nw-device-tip">
@@ -11,7 +17,7 @@
 
   <!-- 步骤1：搜卡 -->
   <view class="nw-card nw-step">
-    <view class="nw-step-hd"><text class="nw-step-no">1</text><text class="nw-step-title">选择要写入的平安卡</text></view>
+    <view class="nw-step-hd"><text class="nw-step-no">1</text><text class="nw-step-title">选择要写入的碰碰卡</text></view>
     <view class="nw-search">
       <input class="nw-input" placeholder="输入卡号搜索" value="{{keyword}}" bindinput="onKeywordInput" bindconfirm="onSearch" />
       <view class="nw-search-btn" bindtap="onSearch">搜索</view>
@@ -32,7 +38,26 @@
 
   <!-- 步骤2：写卡内容 -->
   <view wx:if="{{cardId}}" class="nw-card nw-step">
-    <view class="nw-step-hd"><text class="nw-step-no">2</text><text class="nw-step-title">写入内容 · {{cardNo}}</text></view>
+    <view class="nw-step-hd"><text class="nw-step-no">2</text><text class="nw-step-title">选择写入信息 · {{cardNo}}</text></view>
+    <!-- 2026-12-19 写入信息选项（通用 / 仅报平安 / 仅护理员打卡） -->
+    <view class="nw-modes">
+      <view class="nw-mode {{writeMode === 'universal' ? 'on' : ''}}" data-mode="universal" bindtap="onWriteMode">
+        <view class="nw-mode-t">通用（推荐）</view>
+        <view class="nw-mode-d">报平安 + 护理员打卡</view>
+      </view>
+      <view class="nw-mode {{writeMode === 'peace' ? 'on' : ''}}" data-mode="peace" bindtap="onWriteMode">
+        <view class="nw-mode-t">仅报平安</view>
+        <view class="nw-mode-d">家人碰卡 +5 积分</view>
+      </view>
+      <view class="nw-mode {{writeMode === 'service' ? 'on' : ''}}" data-mode="service" bindtap="onWriteMode">
+        <view class="nw-mode-t">仅护理员打卡</view>
+        <view class="nw-mode-d">员工碰卡签到/签退</view>
+      </view>
+    </view>
+    <view class="nw-mode-tip">{{writeModeTip}}</view>
+    <view wx:if="{{writeModeWarn}}" class="nw-warn">{{writeModeWarn}}</view>
+    <view class="nw-bind-line">当前绑定：平安老人 {{canPeace ? '已绑 ✓' : '未绑'}}　·　参保老人 {{canService ? '已绑 ✓' : '未绑'}}</view>
+
     <view wx:if="{{schemeText}}" class="nw-scheme">
       <view class="nw-scheme-label">{{schemeMode === 'encrypted' ? '官方加密链接（安卓+iOS）' : '明文链接（仅 iOS 可跳）'}}</view>
       <view class="nw-scheme-text">{{schemeText}}</view>
@@ -41,11 +66,12 @@
     <view wx:if="{{schemeNote}}" class="nw-note">{{schemeNote}}</view>
 
     <view class="nw-guide">
-      <view class="nw-guide-t">写入方法</view>
+      <view class="nw-guide-t">写入方法（安卓手机）</view>
       <view class="nw-guide-li">1. 用 NTAG213/215 空白卡，容量够、最便宜</view>
-      <view class="nw-guide-li">2. 点下方按钮后，把卡贴到手机背面 NFC 区</view>
+      <view class="nw-guide-li">2. 先在系统设置打开 NFC，点下方按钮后把卡贴到手机背面 NFC 区</view>
       <view class="nw-guide-li">3. 写入两条记录：小程序链接 + 微信包名，自动完成</view>
-      <view class="nw-guide-li">4. iPhone 写不了，可复制链接到电脑写卡器，或扫卡上小程序码绑定</view>
+      <view class="nw-guide-li">4. iPhone 写不了：请换安卓手机登录写卡，或复制链接到电脑写卡器，或扫卡片小程序码</view>
+      <view class="nw-guide-li">5. 写完用安卓微信碰卡验证：家人碰 → 报平安；员工登录后碰 → 识别老人打卡</view>
     </view>
   </view>
 
@@ -81,5 +107,5 @@
     </view>
   </view>
 
-  <view class="nw-footer">银龄守望者 · 平安卡 NFC 写入</view>
+  <view class="nw-footer">银龄守望者 · 碰碰卡 NFC 写入（仅安卓手机）</view>
 </view>

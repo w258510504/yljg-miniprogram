@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "碰一碰",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/page-nav"
+  }
+}

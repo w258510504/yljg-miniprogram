@@ -41,6 +41,13 @@ Page({
     schemeText: '',       // 展示用（截断）
     schemeFull: '',       // 完整 scheme，写卡用
     schemeNote: '',
+    // 2026-12-19 写入信息选项：universal 通用 / peace 仅报平安 / service 仅护理员打卡
+    writeMode: 'universal',
+    writeModeTip: '写入后：家人/老人碰卡 → 报平安 +5 积分；护理员登录员工账号碰卡 → 识别老人与待办任务，确认签到/签退。',
+    writeModeWarn: '',
+    canPeace: false,
+    canService: false,
+    isIos: false,
     // 设备状态
     nfcSupported: false,
     nfcEnabled: false,
@@ -65,21 +72,25 @@ Page({
     const id = identity.resolve();
     const isStaff = id.role === 'staff';
     const isCommunity = id.role === 'community';
+    const isIos = String((sys && sys.platform) || '').toLowerCase() === 'ios';
     // 店长/社区可写；其余身份拦截
     if (!isStaff && !isCommunity) {
       wx.showModal({
         title: '无访问权限',
-        content: '平安卡写入仅对门店店长和社区工作人员开放。',
+        content: '碰碰卡写入仅对门店店长和社区管理员开放，请用安卓手机登录店长/管理员账号后再写卡。',
         showCancel: false,
         success: () => identity.safeBack(),
       });
       return;
     }
-    this.setData({
+    const initData = {
       statusBarHeight: sys.statusBarHeight || 20,
       role: isStaff ? 'staff' : 'community',
+      isIos: isIos,
       canWrite: true,
-    });
+    };
+    if (isIos) initData.deviceTip = 'iPhone 不支持 NFC 写卡！请换安卓手机登录门店店长/管理员账号写入；或复制链接到电脑写卡器写入，或用卡片小程序码兜底。';
+    this.setData(initData);
     this._checkNfc();
     this.loadCards();
   },
@@ -94,11 +105,19 @@ Page({
 
   // ---------- NFC 能力检测 ----------
   _checkNfc() {
+    // 2026-12-19 iOS 直接给明确提示：写卡必须用安卓手机
+    if (this.data.isIos) {
+      this.setData({
+        nfcSupported: false,
+        deviceTip: 'iPhone 不支持 NFC 写卡！请换安卓手机登录门店店长/管理员账号写入；或复制链接到电脑写卡器写入，或用卡片小程序码兜底。',
+      });
+      return;
+    }
     // getNFCAdapter 在 iOS / 旧基础库上不存在
     if (typeof wx.getNFCAdapter !== 'function') {
       this.setData({
         nfcSupported: false,
-        deviceTip: '当前微信版本或手机不支持 NFC 写入（iPhone 不支持）。请用安卓手机操作，或扫卡片上的小程序码绑定。',
+        deviceTip: '当前微信版本或手机不支持 NFC 写入。写卡请用支持 NFC 的安卓手机登录门店店长/管理员账号；iPhone 不支持写卡，可用小程序码兜底。',
       });
       return;
     }
@@ -178,25 +197,47 @@ Page({
       writeInfo: null,
       writeResult: '',
       writeMsg: '',
+      writeModeWarn: '',
     });
-    this.loadWriteInfo(id);
+    this.loadWriteInfo(id, this.data.writeMode);
   },
 
-  loadWriteInfo(cardId) {
+  // 2026-12-19 切换写入信息：通用 / 仅报平安 / 仅护理员打卡 → 重新取对应 Scheme
+  onWriteMode(e) {
+    if (this.data.writing) return;
+    const mode = (e.currentTarget.dataset.mode) || 'universal';
+    if (mode === this.data.writeMode) return;
+    this.setData({ writeMode: mode, writeResult: '', writeMsg: '', writeModeWarn: '' });
+    if (this.data.cardId) this.loadWriteInfo(this.data.cardId, mode);
+  },
+
+  loadWriteInfo(cardId, writeMode) {
     if (!cardId) return;
+    const mode = writeMode || this.data.writeMode || 'universal';
     wx.showLoading({ title: '生成写卡内容', mask: true });
     return api.request(Object.assign({
-      url: '/api/peace-card/cards/' + cardId + '/nfc-write',
+      url: '/api/peace-card/cards/' + cardId + '/nfc-write?mode=' + encodeURIComponent(mode),
     }, api.pickToken()))
       .then((res) => {
         wx.hideLoading();
         const scheme = (res && res.scheme) || '';
+        const wm = (res && res.writeMode) || mode;
+        const tipMap = {
+          universal: '写入后：家人/老人碰卡 → 报平安 +5 积分（记入老人账户）；护理员登录员工账号碰卡 → 识别该老人与待办任务，确认签到/签退。',
+          peace: '写入后：任何人碰卡都进入报平安，为老人报平安 +5 积分（记入老人账户，每天一次）。',
+          service: '写入后：碰卡进入护理员打卡（未登录员工会提示先员工登录），识别该老人与待办任务，确认签到/签退。',
+        };
         this.setData({
           writeInfo: res || null,
           schemeMode: (res && res.mode) || '',
           schemeText: scheme.length > 60 ? scheme.slice(0, 60) + '…' : scheme,
           schemeFull: scheme,
           schemeNote: (res && res.note) || '',
+          writeMode: wm,
+          writeModeTip: tipMap[wm] || tipMap.universal,
+          writeModeWarn: (res && res.warning) || '',
+          canPeace: !!(res && res.canPeace),
+          canService: !!(res && res.canService),
         });
         if (!scheme) {
           wx.showToast({ title: '生成链接失败，检查后台 model_id', icon: 'none' });
@@ -362,7 +403,7 @@ Page({
       writing: false,
       writeResult: 'success',
       writeStep: '',
-      writeMsg: '写入成功！这张卡已被烧录为「' + this.data.cardNo + '」，碰一下即可打开报平安。',
+      writeMsg: '写入成功！「' + this.data.cardNo + '」已写入：' + (this.data.writeMode === 'peace' ? '仅报平安' : (this.data.writeMode === 'service' ? '仅护理员打卡' : '通用（报平安 + 护理员打卡）')) + '。碰一下即可使用。',
       lastUid: uid || this.data.lastUid,
     });
     wx.showToast({ title: '写卡成功', icon: 'success' });

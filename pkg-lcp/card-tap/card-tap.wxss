@@ -1,0 +1,40 @@
+/* 碰碰卡统一落地页（平安卡 / 入户服务卡） */
+.ct-page { min-height: 100vh; padding: 24rpx 24rpx 60rpx; box-sizing: border-box; background: #f5f7fa; }
+.ct-loading { text-align: center; padding: 80rpx 0; font-size: 28rpx; color: #7b8b9c; }
+.ct-err { text-align: center; padding: 80rpx 30rpx; }
+.ct-err-title { font-size: 34rpx; font-weight: 700; color: #1f2d3d; }
+.ct-err-sub { margin-top: 14rpx; font-size: 26rpx; line-height: 1.6; color: #8a97a5; }
+
+.ct-card { background: #fff; border-radius: 22rpx; padding: 28rpx 26rpx; box-shadow: 0 6rpx 20rpx rgba(20, 40, 70, .08); border-left: 10rpx solid #ff8a4c; }
+.ct-card.service { border-left-color: #1668b3; }
+.ct-card-no { font-size: 24rpx; color: #8a97a5; letter-spacing: 1rpx; }
+.ct-type { margin-top: 8rpx; font-size: 30rpx; font-weight: 700; color: #b7502c; }
+.ct-card.service .ct-type { color: #1668b3; }
+.ct-name { margin-top: 14rpx; font-size: 44rpx; font-weight: 700; color: #1f2d3d; }
+.ct-sub { margin-top: 6rpx; font-size: 25rpx; color: #7b8b9c; }
+
+.ct-panel { margin-top: 22rpx; background: #fff; border-radius: 22rpx; padding: 26rpx 24rpx; box-shadow: 0 4rpx 16rpx rgba(20, 40, 70, .05); }
+.ct-state { font-size: 32rpx; font-weight: 700; color: #b9770e; margin-bottom: 14rpx; }
+.ct-state.done { color: #0b6e4f; }
+.ct-tip { font-size: 26rpx; line-height: 1.7; color: #5b6b7c; margin-bottom: 18rpx; }
+.ct-note { margin-top: 16rpx; font-size: 23rpx; line-height: 1.6; color: #8a97a5; }
+.ct-staff-who { font-size: 28rpx; font-weight: 600; color: #1f2d3d; margin-bottom: 12rpx; }
+
+.ct-btn { margin-top: 6rpx; height: 96rpx; line-height: 96rpx; border-radius: 18rpx; font-size: 32rpx; font-weight: 700; border: none; padding: 0 24rpx; }
+.ct-btn::after { border: none; }
+.ct-btn.primary { background: #1668b3; color: #fff; }
+.ct-btn.warn { background: #b23c17; color: #fff; }
+.ct-btn.dim { background: #cfd8e3; color: #5b6b7c; }
+.ct-task-acts .ct-btn + .ct-btn { margin-top: 14rpx; }
+
+.ct-task { border: 1rpx solid #e3eaf2; border-radius: 16rpx; padding: 18rpx; margin-bottom: 16rpx; background: #fbfdff; }
+.ct-task.in_progress { border-color: #a9d8bb; background: #f6fcf8; }
+.ct-task-top { display: flex; align-items: center; justify-content: space-between; }
+.ct-task-name { font-size: 30rpx; font-weight: 700; color: #1f2d3d; }
+.ct-task-status { font-size: 23rpx; padding: 4rpx 14rpx; border-radius: 20rpx; background: #eef4fb; color: #1e5a94; }
+.ct-task.in_progress .ct-task-status { background: #e6f4ea; color: #0b6e4f; }
+.ct-task-sub { margin: 8rpx 0 14rpx; font-size: 24rpx; color: #7b8b9c; }
+.ct-empty { text-align: center; padding: 30rpx 0; font-size: 27rpx; color: #8a97a5; }
+.ct-foot { text-align: center; margin-top: 26rpx; font-size: 24rpx; color: #9aa8b6; padding: 16rpx 0; }
+/* 2026-12-19 合一：角色切换入口（报平安 ↔ 护理员打卡） */
+.ct-switch { text-align: center; margin-top: 6rpx; padding: 20rpx 0; font-size: 27rpx; font-weight: 600; color: #1668b3; }
