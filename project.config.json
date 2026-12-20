@@ -62,14 +62,6 @@
         "type": "file"
       },
       {
-        "value": "**/*.md",
-        "type": "glob"
-      },
-      {
-        "value": "**/*.txt",
-        "type": "glob"
-      },
-      {
         "value": "**/*.bak_*",
         "type": "glob"
       },
