@@ -145,3 +145,27 @@
   box-shadow: 0 4rpx 16rpx rgba(255, 107, 53, 0.3);
 }
 .submit-btn::after { border: none; }
+
+/* 2026-12-21 人性化：照上一笔再记 */
+.last-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff8ef;
+  border: 1rpx solid #ffe0bf;
+  border-radius: 20rpx;
+  padding: 24rpx 28rpx;
+  margin-bottom: 20rpx;
+}
+.last-info { flex: 1; min-width: 0; padding-right: 20rpx; }
+.last-title { font-size: 28rpx; font-weight: 600; color: #6b4a1f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.last-sub { font-size: 23rpx; color: #a08a6a; margin-top: 8rpx; }
+.last-btn {
+  flex: none;
+  background: #ff7a2f;
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 600;
+  padding: 14rpx 30rpx;
+  border-radius: 30rpx;
+}

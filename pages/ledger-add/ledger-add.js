@@ -12,6 +12,7 @@ Page({
     note: '',
     submitting: false,
     todayDate: '',
+    lastExpense: null,   // 2026-12-21 人性化：上一笔记录，供「照上一笔再记」一键填入
   },
 
   onLoad() {
@@ -21,6 +22,40 @@ Page({
       categories: ledgerDB.getCategories(),
       todayDate: ledgerDB.getToday(),
     });
+    this.loadLastExpense();
+  },
+
+  // 取最近一笔，展示「上一笔」快捷卡；没有记录时不显示
+  loadLastExpense() {
+    var that = this;
+    ledgerDB.getRecentExpenses(1).then(function(list) {
+      var last = list && list[0];
+      if (!last) return;
+      var amt = Number(last.amount) || 0;
+      if (amt <= 0) return;
+      that.setData({ lastExpense: {
+        category: last.category || '其他',
+        amountText: (Math.round(amt * 100) / 100).toString(),
+        items: last.items || '',
+        note: last.note || ''
+      } });
+    }).catch(function() {});
+  },
+
+  // 照上一笔填好分类/金额/明细/备注（凭证和日期不照抄），改个金额就能存
+  useLast() {
+    var last = this.data.lastExpense;
+    if (!last) return;
+    var cats = this.data.categories || [];
+    var ci = cats.indexOf(last.category);
+    var patch = {
+      amount: last.amountText || '',
+      items: last.items || '',
+      note: last.note || ''
+    };
+    if (ci >= 0) patch.categoryIndex = ci;
+    this.setData(patch);
+    wx.showToast({ title: '已照上一笔填好，核对后保存', icon: 'none' });
   },
 
   onCategoryChange(e) {

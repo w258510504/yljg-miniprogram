@@ -55,6 +55,9 @@ Page({
     editingPickup: false,
     editBatch: { type: 'pickup', no: 1, label: '', time_from: '', time_to: '', planned_count: '', elderIds: [], remark: '' },
     editSelected: {},      // recordId -> true
+    // 2026-12-21 人性化：上一天可沿用的批次提示（当天没有接送批次时出现）
+    carryTip: null,        // { source_date, source_label, batch_count, elder_count, summary }
+    carryLoading: false,
 
     // === 批次签到编辑 ===
     checkinBatchId: '',
@@ -160,8 +163,30 @@ Page({
         const patrol = all.filter(b => b.batch_type === 'patrol');
         this.setData({ batches: all, pickupBatches: pickup, checkinBatches: checkin, patrolBatches: patrol });
         this.loadFlowStats(this.data.list);
+        this.loadCarryTip(pickup);
       })
       .catch(() => {});
+  },
+
+  // 2026-12-21 人性化：当天还没建接送批次时，查上一有批次的日期能不能一键沿用
+  loadCarryTip(pickup) {
+    if (pickup && pickup.length) {
+      if (this.data.carryTip) this.setData({ carryTip: null });
+      return;
+    }
+    api.request({ url: '/api/daycare-batches/carry-preview', data: { service_date: this.data.serviceDate } })
+      .then(d => {
+        if (d && d.batch_count) {
+          const sd = String(d.source_date || '');
+          const label = sd && sd.length >= 10 ? (Number(sd.slice(5, 7)) + '月' + Number(sd.slice(8, 10)) + '日') : '';
+          this.setData({ carryTip: {
+            source_date: sd, source_label: label || '上一天',
+            batch_count: d.batch_count, elder_count: d.elder_count || 0, summary: d.summary || ''
+          } });
+        } else {
+          this.setData({ carryTip: null });
+        }
+      }).catch(() => {});
   },
 
   loadList(cb) {
@@ -342,11 +367,46 @@ Page({
 
   // ==================== 接送批次 ====================
   newPickup() {
+    // 2026-12-21 人性化：当天还没批次、上一天有批次 → 先问要不要沿用，省去重新录时段和名单
+    if (!this.data.pickupBatches.length && this.data.carryTip) {
+      const tip = this.data.carryTip;
+      wx.showModal({
+        title: '沿用上一天的批次？',
+        content: (tip.source_label || '上一天') + '有 ' + tip.batch_count + ' 个接送批次、共 ' + tip.elder_count + ' 人' +
+          (tip.summary ? '（' + tip.summary + '）' : '') + '。沿用后名单直接带过来，不用重新录。',
+        confirmText: '一键沿用',
+        cancelText: '手动新建',
+        success: r => { if (r.confirm) this.carryOver(); else this.openPickupEditor(); }
+      });
+      return;
+    }
+    this.openPickupEditor();
+  },
+  openPickupEditor() {
     const no = this.data.pickupBatches.length + 1;
     this.setData({
       editingPickup: true,
       editBatch: { type: 'pickup', no: no, label: '第' + no + '批', time_from: '', time_to: '', planned_count: '', elderIds: [], remark: '' },
       editSelected: {}
+    });
+  },
+  // 一键沿用上一天（或最近一次）的接送批次；后端自动把老人名单映射到当天记录，缺记录的自动补建
+  carryOver() {
+    if (this.data.carryLoading) return;
+    this.setData({ carryLoading: true });
+    wx.showLoading({ title: '沿用中', mask: true });
+    api.request({
+      url: '/api/daycare-batches/carry-over', method: 'POST',
+      data: { service_date: this.data.serviceDate, source_date: (this.data.carryTip || {}).source_date || '' }
+    }).then(d => {
+      wx.hideLoading();
+      this.setData({ carryLoading: false, carryTip: null });
+      wx.showToast({ title: '已沿用 ' + ((d && d.created_batches) || 0) + ' 个批次', icon: 'success' });
+      this.loadRoster(); this.loadBatches(); this.loadList();
+    }).catch(e => {
+      wx.hideLoading();
+      this.setData({ carryLoading: false });
+      wx.showToast({ title: (e && e.message) || '沿用失败', icon: 'none' });
     });
   },
   editPickup(e) {

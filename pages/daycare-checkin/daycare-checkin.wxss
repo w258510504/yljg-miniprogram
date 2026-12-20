@@ -17,6 +17,15 @@
 .mini-btn { font-size: 24rpx; padding: 12rpx 24rpx; border-radius: 10rpx; background: #F0F2F5; color: #5A6573; }
 .mini-btn.primary { background: #FF7A45; color: #fff; font-weight: 600; }
 
+/* 2026-12-21 沿用上一天批次提示卡 */
+.carry-card { background: #F2FBF6; border: 2rpx solid #BFE8D2; border-radius: 18rpx; padding: 24rpx; margin-bottom: 20rpx; }
+.carry-title { font-size: 28rpx; font-weight: 700; color: #1B7A4B; }
+.carry-sub { font-size: 24rpx; color: #4F8A6D; margin-top: 8rpx; line-height: 1.5; }
+.carry-ops { display: flex; align-items: center; gap: 24rpx; margin-top: 18rpx; }
+.carry-ops .mini-btn.primary { background: #1B9A5B; }
+.carry-manual { font-size: 24rpx; color: #7B8B9C; }
+.empty-btn { display: inline-block; margin-top: 24rpx; }
+
 /* 批次编辑卡 */
 .editor-card { background: #FFF9F4; border: 2rpx solid #FFDCC2; border-radius: 18rpx; padding: 24rpx; margin-bottom: 20rpx; }
 .editor-card-title { font-size: 30rpx; font-weight: 700; color: #D96A20; margin-bottom: 18rpx; }

@@ -74,6 +74,16 @@
         <view class="mini-btn primary" bindtap="newPickup">+ 新建批次</view>
       </view>
 
+      <!-- 2026-12-21 人性化：一键沿用上一天批次 -->
+      <view class="carry-card" wx:if="{{!editingPickup && !pickupBatches.length && carryTip}}">
+        <view class="carry-title">上一天（{{carryTip.source_label}}）有 {{carryTip.batch_count}} 个批次、{{carryTip.elder_count}} 人</view>
+        <view class="carry-sub">{{carryTip.summary}}</view>
+        <view class="carry-ops">
+          <view class="mini-btn primary" bindtap="carryOver">一键沿用</view>
+          <text class="carry-manual" bindtap="openPickupEditor">不用，手动新建</text>
+        </view>
+      </view>
+
       <!-- 批次编辑 -->
       <view class="editor-card" wx:if="{{editingPickup}}">
         <view class="editor-card-title">{{editBatch.no <= pickupBatches.length ? '编辑第' + editBatch.no + '批' : '新建接送批次'}}</view>
@@ -121,7 +131,7 @@
       </view>
       <view class="empty" wx:if="{{!editingPickup && !pickupBatches.length}}">
         <view>还没有接送批次</view>
-        <view class="empty-tip">点「新建批次」，录入时间段并勾选老人</view>
+        <view class="empty-tip">点「新建批次」录入时间段并勾选老人；上一天建过批次的，点「新建批次」可直接一键沿用</view>
       </view>
     </view>
 
@@ -141,7 +151,8 @@
       </view>
       <view class="empty" wx:if="{{!checkinBatches.length}}">
         <view>还没有签到批次</view>
-        <view class="empty-tip">先在「接送批次」建好名单，建批次时同步生成签到批次</view>
+        <view class="empty-tip">先在「接送批次」建好名单（上一天建过批次的可一键沿用），建批次时同步生成签到批次</view>
+        <view class="mini-btn primary empty-btn" wx:if="{{carryTip}}" data-seg="pickup" bindtap="switchSeg">去接送批次一键沿用（{{carryTip.batch_count}}个批次）</view>
       </view>
 
       <!-- 签到编辑弹层 -->

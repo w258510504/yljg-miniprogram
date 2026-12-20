@@ -246,6 +246,15 @@ function getAllExpenses() {
   }).then(data => withCatClass(data.list || []));
 }
 
+// 2026-12-21 人性化：取最近几笔（记账页「照上一笔再记」用）；失败静默返回空数组，不打扰记账
+function getRecentExpenses(limit) {
+  const sub = getCurrentSubStoreName();
+  return api.request({
+    url: '/api/ledger/expenses?pageSize=' + (limit || 3) + (sub ? '&subStore=' + encodeURIComponent(sub) : ''),
+    ...api.pickToken(),
+  }).then(data => withCatClass(data.list || [])).catch(() => []);
+}
+
 // ===== 数据导出 =====
 
 function exportMonthLedger(yearMonth) {
@@ -305,6 +314,7 @@ module.exports = {
   deleteExpense: deleteExpense,
   getExpenseById: getExpenseById,
   getAllExpenses: getAllExpenses,
+  getRecentExpenses: getRecentExpenses,
   exportMonthLedger: exportMonthLedger,
   getCategories: getCategories,
   recognizeReceipt: recognizeReceipt,

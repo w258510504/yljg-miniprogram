@@ -3,6 +3,15 @@
 
 <view class="container" style="padding-top:16rpx;">
 
+  <!-- 2026-12-21 人性化：照上一笔再记 -->
+  <view class="last-card" wx:if="{{lastExpense}}">
+    <view class="last-info">
+      <view class="last-title">上一笔：{{lastExpense.category}} ¥{{lastExpense.amountText}}{{lastExpense.items ? ' · ' + lastExpense.items : ''}}</view>
+      <view class="last-sub">常买的东西一样？点一下照填，改个金额就能存</view>
+    </view>
+    <view class="last-btn" bindtap="useLast">照着填</view>
+  </view>
+
   <view class="section">
     <view class="section-title">✏️ 录入一笔支出</view>
 
