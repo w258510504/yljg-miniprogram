@@ -110,7 +110,15 @@ function pickToken() {
  */
 function uploadFile(options) {
   return new Promise((resolve, reject) => {
-    const token = wx.getStorageSync('token') || '';
+    // 2026-12-20 修复：原实现只读 'token'（长者令牌）且 Authorization 没带 Bearer 前缀
+    // → 服务端 express-jwt 一律 401「请先登录」，员工端/长者端所有上传都失败。
+    // 改为与 request() 同一套令牌选择，并在缺省令牌为空时兜底员工/关爱端令牌。
+    let token = '';
+    if (options.staffToken) token = wx.getStorageSync(STAFF_TOKEN_KEY) || '';
+    else if (options.guardianToken) token = wx.getStorageSync(GUARDIAN_TOKEN_KEY) || '';
+    else if (options.careToken) token = wx.getStorageSync(CARE_TOKEN_KEY) || '';
+    else token = wx.getStorageSync(TOKEN_KEY) || '';
+    if (!token) token = wx.getStorageSync(STAFF_TOKEN_KEY) || wx.getStorageSync(GUARDIAN_TOKEN_KEY) || wx.getStorageSync(CARE_TOKEN_KEY) || '';
     // 2026-11-26 上传前复查：wx.uploadFile 只认完整 https 地址，所有 /api/... 必须补 API_BASE
     const rawUrl = options.url || '';
     const fullUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : API_BASE + rawUrl;
@@ -128,7 +136,7 @@ function uploadFile(options) {
         filePath: finalPath,
         header: {
           ...(options.header || {}),
-          'Authorization': token
+          'Authorization': token ? ('Bearer ' + token) : ''
         },
         success: (res) => {
           if (res.statusCode >= 200 && res.statusCode < 300) {

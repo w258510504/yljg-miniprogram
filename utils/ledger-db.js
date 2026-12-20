@@ -29,14 +29,33 @@ function toCatClass(category) {
   return CAT_CLASS_MAP[category] || 'other';
 }
 
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+// 2026-12-20 修复：后端 /api/ledger/expenses 返回蛇形字段（photo_path/expense_date/created_at），
+// 页面按驼峰取值（photoPath/date/createTime）→ 原来照片、时间、点按日期全为空。
+// 在这里统一补齐，并把 /uploads 相对路径补成完整 URL。
+function normalizeExpense(item) {
+  if (!item || typeof item !== 'object') return item;
+  item.catClass = toCatClass(item.category);
+  if (item.photoPath === undefined) {
+    item.photoPath = item.photo_path ? (/^wxfile:/.test(String(item.photo_path)) ? '' : toFullPhotoUrl(item.photo_path)) : '';
+  }
+  const ed = item.expense_date || item.date || '';
+  if (!item.date) {
+    if (ed instanceof Date) item.date = ed.getFullYear() + '-' + pad2(ed.getMonth() + 1) + '-' + pad2(ed.getDate());
+    else item.date = String(ed).slice(0, 10);
+  }
+  if (!item.createTime && item.created_at) {
+    const d = new Date(item.created_at);
+    if (!isNaN(d.getTime())) item.createTime = pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    else item.createTime = String(item.created_at).slice(11, 16);
+  }
+  return item;
+}
+
 function withCatClass(list) {
   if (!Array.isArray(list)) return list || [];
-  return list.map(function(item) {
-    if (item && typeof item === 'object') {
-      item.catClass = toCatClass(item.category);
-    }
-    return item;
-  });
+  return list.map(normalizeExpense);
 }
 
 function getToday() {
@@ -100,6 +119,34 @@ function deleteStore(name) {
     url: '/api/ledger/sub-stores/' + encodeURIComponent(name || ''),
     method: 'DELETE',
     ...api.pickToken(),
+  });
+}
+
+// ===== 照片上传（2026-12-20 新增）=====
+// 原来记账把拍照得到的 wxfile:// 临时路径直接写进 photo_path：
+// 只在本机当次有效，换设备/清缓存/后台导出全是死路径。现在先传服务器，存可访问的完整 URL。
+function toFullPhotoUrl(u) {
+  if (!u) return '';
+  if (/^https?:\/\//i.test(u)) return u;
+  return (api.baseUrl || 'https://api.ysjbj.cn') + u;
+}
+
+function uploadPhoto(localPath) {
+  if (!localPath) return Promise.resolve('');
+  // 已经是服务器地址 / 历史完整 URL：直接规整后返回，不重复上传
+  if (/^https?:\/\//i.test(localPath) || localPath.indexOf('/uploads/') === 0) {
+    return Promise.resolve(toFullPhotoUrl(localPath));
+  }
+  return api.uploadFile({
+    url: '/api/upload/image',
+    filePath: localPath,
+    name: 'file',
+    forceImage: true,
+    ...api.pickToken(),
+  }).then(function (d) {
+    const u = (d && (d.url || (d.data && d.data.url))) || '';
+    if (!u) throw { message: '照片上传失败' };
+    return toFullPhotoUrl(u);
   });
 }
 
@@ -249,6 +296,8 @@ module.exports = {
   addStore: addStore,
   deleteStore: deleteStore,
   addExpense: addExpense,
+  uploadPhoto: uploadPhoto,
+  toFullPhotoUrl: toFullPhotoUrl,
   getExpensesByDate: getExpensesByDate,
   getExpensesByMonth: getExpensesByMonth,
   getTodayStats: getTodayStats,

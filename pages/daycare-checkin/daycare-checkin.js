@@ -656,7 +656,7 @@ Page({
         if (!file) { wx.showToast({ title: '必须拍照', icon: 'none' }); return; }
         wx.showLoading({ title: '压缩上传中' });
         // 2026-11-27：先 hideLoading 再 toast（loading 会把 toast 顶掉，错误提示一闪而过），并强制走压缩
-        api.uploadFile({ url: '/api/upload/image', filePath: file, name: 'file', forceImage: true })
+        api.uploadFile({ url: '/api/upload/image', filePath: file, name: 'file', forceImage: true, staffToken: true })
           .then(up => { wx.hideLoading(); return this.post('temp-out', { id, kind, photo: (up && (up.url || up.fileUrl)) || '', reason: kind === 'out' ? '临时外出' : '' }, kind === 'out' ? '已记外出' : '已记返回'); })
           .catch(err => { wx.hideLoading(); wx.showToast({ title: (err && (err.message || err.errMsg)) || '失败', icon: 'none', duration: 2500 }); });
       }
@@ -671,7 +671,7 @@ Page({
         if (!file) { wx.showToast({ title: '必须拍照', icon: 'none' }); return; }
         wx.showLoading({ title: '压缩上传中' });
         // 2026-11-27：同 tempOut——强制压缩 + 先关 loading 再弹错误提示
-        api.uploadFile({ url: '/api/upload/image', filePath: file, name: 'file', forceImage: true })
+        api.uploadFile({ url: '/api/upload/image', filePath: file, name: 'file', forceImage: true, staffToken: true })
           .then(up => { wx.hideLoading(); return this.post('send-home', { id, photo: (up && (up.url || up.fileUrl)) || '', guardian_confirm: 0 }, '已送回家'); })
           .catch(err => { wx.hideLoading(); wx.showToast({ title: (err && (err.message || err.errMsg)) || '失败', icon: 'none', duration: 2500 }); });
       }

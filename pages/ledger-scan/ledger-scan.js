@@ -304,13 +304,15 @@ Page({
       }
     }
 
-    ledgerDB.addExpense({
-      category: category,
-      amount: total,
-      items: itemNames.join('，'),
-      date: that.data.expenseDate || undefined,  // 归属到所选月份（补录往月小票）
-      photoPath: that.data.photoPath,
-      note: that.data.note,
+    ledgerDB.uploadPhoto(that.data.photoPath).then(function (photoUrl) {
+      return ledgerDB.addExpense({
+        category: category,
+        amount: total,
+        items: itemNames.join('，'),
+        date: that.data.expenseDate || undefined,  // 归属到所选月份（补录往月小票）
+        photoPath: photoUrl,
+        note: that.data.note,
+      });
     }).then(function() {
       wx.showToast({ title: '记账成功', icon: 'success', duration: 1500 });
       setTimeout(function() {
@@ -321,9 +323,9 @@ Page({
         }
         wx.navigateBack();
       }, 1200);
-    }).catch(function() {
+    }).catch(function (err) {
       that.setData({ submitting: false });
-      wx.showToast({ title: '记账失败，请检查网络', icon: 'none' });
+      wx.showToast({ title: (err && err.message) || '记账失败，请检查网络', icon: 'none' });
     });
   },
 

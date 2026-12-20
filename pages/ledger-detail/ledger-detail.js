@@ -27,6 +27,8 @@ Page({
       var total = 0;
       for (var i = 0; i < list.length; i++) {
         total += Number(list[i].amount) || 0;
+        // 后端存的是 /uploads/... 相对路径，补域名小程序 image 才能显示
+        if (list[i].photoPath) list[i].photoPath = ledgerDB.toFullPhotoUrl(list[i].photoPath);
       }
       that.setData({
         list: list || [],

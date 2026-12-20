@@ -88,12 +88,14 @@ Page({
     var categories = that.data.categories;
     var category = categories[that.data.categoryIndex] || '其他';
 
-    ledgerDB.addExpense({
-      category: category,
-      amount: amount,
-      items: that.data.items,
-      photoPath: that.data.photoPath,
-      note: that.data.note,
+    ledgerDB.uploadPhoto(that.data.photoPath).then(function (photoUrl) {
+      return ledgerDB.addExpense({
+        category: category,
+        amount: amount,
+        items: that.data.items,
+        photoPath: photoUrl,
+        note: that.data.note,
+      });
     }).then(function() {
       wx.showToast({ title: '记账成功', icon: 'success', duration: 1500 });
       setTimeout(function() {
@@ -104,9 +106,9 @@ Page({
         }
         wx.navigateBack();
       }, 1200);
-    }).catch(function() {
+    }).catch(function (err) {
       that.setData({ submitting: false });
-      wx.showToast({ title: '记账失败，请检查网络', icon: 'none' });
+      wx.showToast({ title: (err && err.message) || '记账失败，请检查网络', icon: 'none' });
     });
   },
 });
