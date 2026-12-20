@@ -154,7 +154,7 @@ Page({
     if (!path) { wx.showToast({ title: '请先生成海报', icon: 'none' }); return; }
     if (this.data.saving) return;
     this.setData({ saving: true });
-    const auth = require('../../utils/authorize');
+    const auth = require('../../../utils/authorize');
     auth.ensureAlbum({ interactive: true }).then((ok) => {
       if (!ok) {
         this.setData({ saving: false });
@@ -181,7 +181,7 @@ Page({
     if (this.data.saving) return;
     this.setData({ saving: true });
     // 2026-11-28 改走统一授权工具：被拒过会四级引导（弹窗→设置页→手机系统设置），开完自动续存
-    const auth = require('../../utils/authorize');
+    const auth = require('../../../utils/authorize');
     auth.ensureAlbum({ interactive: true }).then((ok) => {
       if (!ok) { this.setData({ saving: false }); return; }
       try {

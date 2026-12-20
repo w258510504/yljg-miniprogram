@@ -182,7 +182,7 @@ Page({
     if (!path) { wx.showToast({ title: '请先生成海报', icon: 'none' }); return; }
     if (this.data.saving) return;
     this.setData({ saving: true });
-    const auth = require('../../utils/authorize');
+    const auth = require('../../../utils/authorize');
     auth.ensureAlbum({ interactive: true }).then((ok) => {
       if (!ok) {
         this.setData({ saving: false });
