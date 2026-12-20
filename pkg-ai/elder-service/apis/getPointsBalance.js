@@ -23,7 +23,7 @@ async function getPointsBalance() {
         text: `当前积分余额为 ${points} 分。请如实告知用户，并引导其点击小程序卡片进入积分页查看明细和可用范围。禁止编造积分数值或兑换比例。`
       }],
       structuredContent: { points: points },
-      handoff: { query: '', payload: { points: points } }
+      handoff: () => ({ query: '', payload: { points: points } })
     };
   } catch (e) {
     if (e && e.code === 401) {

@@ -20,7 +20,7 @@ async function getMyAppointments({ status } = {}) {
           text: '当前没有查询到预约记录。请如实告知用户暂无预约，并引导其点击小程序卡片进入预约页，挑选服务后预约。禁止编造预约信息。'
         }],
         structuredContent: { appointments: [], total: 0 },
-        handoff: { query: '', payload: {} }
+        handoff: () => ({ query: '', payload: {} })
       };
     }
 
@@ -41,7 +41,7 @@ async function getMyAppointments({ status } = {}) {
         text: `已查到 ${list.length} 条预约记录。请用简短的话概括，并引导用户点击下方小程序卡片进入预约页查看完整信息或管理预约。禁止用纯文本逐条罗列预约详情，禁止在本接口里执行取消或改约。`
       }],
       structuredContent: { appointments: appts, total: list.length },
-      handoff: { query: '', payload: { appointments: appts } }
+      handoff: () => ({ query: '', payload: { appointments: appts } })
     };
   } catch (e) {
     if (e && e.code === 401) {

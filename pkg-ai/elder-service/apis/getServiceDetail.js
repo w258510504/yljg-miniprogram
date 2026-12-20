@@ -28,10 +28,10 @@ async function getServiceDetail({ serviceId } = {}) {
         text: `已查到「${detail.name}」的详情。请用一句话引导用户点击下方小程序卡片进入服务详情页，查看完整介绍并预约。禁止用纯文本展开详情全文，预约动作请在小程序页面内完成。`
       }],
       structuredContent: detail,
-      handoff: {
+      handoff: () => ({
         query: 'id=' + encodeURIComponent(String(detail.serviceId)),
         payload: detail
-      }
+      })
     };
   } catch (e) {
     if (e && e.code === 401) {

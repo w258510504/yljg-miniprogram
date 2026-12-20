@@ -45,7 +45,7 @@ async function getPointsRules({ topic } = {}) {
         text: `已查到积分规则。请基于下面的规则用简短的话回答用户，并引导其点击小程序卡片进入积分页查看最新规则。禁止自行编造规则以外的分值或活动。`
       }],
       structuredContent: { rules: rules, total: rules.length },
-      handoff: { query: '', payload: { rules: rules } }
+      handoff: () => ({ query: '', payload: { rules: rules } })
     };
   } catch (e) {
     return err('查询积分规则失败：' + (e && e.message || '未知错误') + '。请引导用户稍后重试或点击小程序卡片进入积分页。禁止反复调用本接口。');

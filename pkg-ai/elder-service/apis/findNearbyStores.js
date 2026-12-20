@@ -20,7 +20,7 @@ async function findNearbyStores({ latitude, longitude } = {}) {
         text: '当前没有拿到您的位置，无法确定"附近"。请点击下方小程序卡片进入门店地图，开启定位后即可查看离您最近的门店。禁止编造门店名称、地址或距离。'
       }],
       structuredContent: { stores: [], needLocation: true },
-      handoff: { query: '', payload: { needLocation: true } }
+      handoff: () => ({ query: '', payload: { needLocation: true } })
     };
   }
 
@@ -50,7 +50,7 @@ async function findNearbyStores({ latitude, longitude } = {}) {
         text: `已查到您附近 ${list.length} 家门店。请用一句话引导用户点击下方小程序卡片，在门店地图里查看路线和详情。禁止用纯文本逐条罗列门店电话和地址。`
       }],
       structuredContent: { stores: stores, total: list.length },
-      handoff: { query: '', payload: { stores: stores } }
+      handoff: () => ({ query: '', payload: { stores: stores } })
     };
   } catch (e) {
     return err('查询附近门店失败：' + (e && e.message || '未知错误') + '。请引导用户点击小程序卡片进入门店地图查看。禁止反复调用本接口。');
