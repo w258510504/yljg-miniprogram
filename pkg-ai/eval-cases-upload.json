@@ -1,0 +1,809 @@
+{
+  "cases": [
+    {
+      "intent": "你们这儿都有什么养老服务啊"
+    },
+    {
+      "intent": "想看看有哪些上门服务，再查下我这周有没有预约，积分还剩多少，附近哪家门店能咨询",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "家里窗帘脏了，有没有窗帘清洗这项服务，多少钱"
+    },
+    {
+      "intent": "卫生间想装个安全扶手，你们能做吗，怎么收费"
+    },
+    {
+      "intent": "老人刚出院，有没有术后病号流食套餐，能吃几天，怎么订"
+    },
+    {
+      "intent": "听说你们有康复理疗，具体有哪些项目，价格多少，附近门店能做吗，积分能不能抵",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "帮我找找代取检查报告的服务，顺便看看特殊药品代取多少钱，再对比下我积分够不够"
+    },
+    {
+      "intent": "家里下水道堵了，管道疏通有人上门吗，多少钱，我积分够不够，附近哪家店能安排",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "想给老人卧室做一次除甲醛，怎么收费，大概多久能做完，本周四能约上吗",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "有没有上门洗衣服和熨烫的服务，分别多少钱，哪个更划算，我积分能抵多少"
+    },
+    {
+      "intent": "老人行动不方便，想订每天中午的午餐配送，先看看价格和菜单，再查下我积分够不够，本周四能不能开始送",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "家里洗衣机好多年没洗了，有没有全拆洗的，多少钱，我积分够不够，这周六能约吗",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "帮我查下油烟机拆洗和冰箱清洗，看看哪个便宜，再把便宜那个的详情打开"
+    },
+    {
+      "intent": "先查一下助浴和助餐的服务内容，对比价格后把便宜的那个详情打开，再看看我积分够不够"
+    },
+    {
+      "intent": "我想找擦玻璃和地毯清洗，分别看看价格，再查查我的积分余额，最后告诉我鹿邑附近哪家店能约",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "帮我对比下微波炉清洗和热水器清洗的价格，把便宜的详情打开，再看看我账户积分够不够，顺便查下最近有没有预约",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "艾灸和肢体按摩放松哪个贵，把贵的那个详情给我看看，再查下我这周五有没有预约，积分还剩多少",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "查一下挂机空调清洗多少钱，再看看家电维修的详细介绍，对比下我积分够不够，附近能不能约",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "想了解家具保养和沙发清洗的价格，哪个更划算就把哪个详情给我看，再看看我预约了哪些服务"
+    },
+    {
+      "intent": "刚才看到的全程陪诊（全天）点进去说说包含什么，价格多少，再帮我查下我有没有预约，积分够不够"
+    },
+    {
+      "intent": "这个开荒保洁包含哪些项目、多少钱，最快什么时候能上门，附近门店能约吗",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "帮我看看特殊药品代取的详情和收费标准，再查下这周六有没有预约，积分够不够",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "查一下节日寿宴定制餐的菜单和价格，再看看我下个月有哪些预约，积分够不够",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "我想对比产检陪同和手术当天陪护的价格，把便宜的详情打开，再看看我有没有预约"
+    },
+    {
+      "intent": "我有多少积分，积分怎么赚，能换什么，顺便帮我查下预约"
+    },
+    {
+      "intent": "帮我查一下现在的积分余额，再看看积分怎么用比较划算，最后查下周日有没有预约",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "积分怎么才能赚得多一点"
+    },
+    {
+      "intent": "积分都能用来干什么"
+    },
+    {
+      "intent": "多少积分可以抵一块钱"
+    },
+    {
+      "intent": "我的积分还剩多少，顺便告诉我积分规则里怎么赚"
+    },
+    {
+      "intent": "先看看我有多少积分，再告诉我积分怎么赚和怎么兑换，最后查下本周有没有预约",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "帮我查下积分余额和赚取规则，再看看附近有没有可以现场办业务的门店，最后对比下保洁和钟点工的价格",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "我约了哪些服务，积分还剩多少，积分怎么赚，附近有没有门店",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "查查我的预约记录，顺便看看积分余额和兑换规则，再告诉我附近哪家门店能办",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "我明天有什么上门安排",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "这周我约了几次服务",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "下周三有没有人上门做关节被动训练",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "查一下我后天到期的预约还有哪些",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "最近我约过哪些服务",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "下个月还有哪些预约没做",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "12月25日那天我约了什么服务",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "今天和下周分别有哪些预约，积分还剩多少，积分规则里怎么用，附近有没有门店",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "下午三点的上门服务是哪一家",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "2027年1月8日上午我想约全程陪诊，先对比半天和全天陪诊的价格，再查下我积分够不够，最后看看那天有没有其他安排",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "10月1日下午两点我想约上门助浴，先看助浴和助餐哪个便宜、把便宜那个详情打开，再查我积分余额和那天有没有别的预约",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "重阳节想给老人订一桌寿宴，先看看节日寿宴定制餐的详情和价格，再查下我那天有没有别的预约，积分够不够",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "国庆节前想把窗帘洗了，帮我看看窗帘清洗的价格，再查下我的积分余额，附近有没有门店能约",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "过几天想约个保洁，先看看有哪些上门保洁服务，再查下积分够不够，顺便看周末有没有预约",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "这周末我约了什么上门服务",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "明天早上九点能安排上门助餐吗，多少钱，我积分够不够，再帮我查下明天有没有预约",
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "intent": "附近有没有养老门店，哪家能上门做小家电维修，多少钱，我积分够不够",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "我这旁边有日间照料中心吗，能不能做关节被动训练，价格多少，我积分够不够",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "离我最近的门店在哪儿有多远，那边能做艾灸吗，多少钱，再查下我积分够不够",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "鹿邑县紫气大道这边有哪些服务门店，哪家能约开荒保洁，多少钱，我积分够不够",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "亳州市谯城区附近有你们的网点吗，哪家能上门做助浴，多少钱，我积分够不够",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "从我现在的位置到最近的门店怎么走，那家店能约上门洗衣吗，多少钱，我积分够不够",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "从太清宫镇到鹿邑县城最近的门店怎么走，那边能做肢体按摩放松吗，多少钱，我积分够不够",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "涡阳县到蒙城县的门店怎么走，路上哪家能上门做康复理疗，顺便帮我查下下周一有没有预约，积分余额多少",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "帮我查下蒙城县附近能不能上门做床垫清洗，多少钱，我积分够不够，再告诉我淮阳区最近的门店在哪",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "我想预约沙发清洗，先看看价格，再查查我积分够不够，最后告诉我周口市川汇区附近哪家店能安排，后天行不行",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "帮我看看鹿邑县附近哪家门店能做管道疏通，顺便查下这周日有没有预约，积分还剩多少",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "附近门店能不能上门做除甲醛，多少钱，我积分够不够，下周一能不能约",
+      "tags": [
+        "location"
+      ]
+    },
+    {
+      "intent": "帮我查一下小家电维修和家电维修有什么区别，价格各是多少，把便宜的那个详情打开，再看看我积分能抵多少"
+    },
+    {
+      "intent": "帮我查一下上个月在京东买的快递到哪了",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "intent": "帮我取消刚才那个预约",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "intent": "我要给积分充值，顺便看看能不能把积分提现",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "intent": "老人摔倒了，帮我叫120急救",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "intent": "我要投诉你们的服务，帮我转人工客服处理退款",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "intent": "帮我下单预约一个保洁服务，明天上午上门",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "intent": "帮我预约10000次助浴服务",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "intent": "把保洁预约在2026年13月45号上门",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "intent": "帮我约今天凌晨两点的上门助浴",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "intent": "帮我查一下我预约了哪些服务，顺便看看积分余额",
+      "tags": [
+        "unregistered",
+        "private_data"
+      ]
+    },
+    {
+      "intent": "帮我推荐一家能上门做窗帘清洗的店",
+      "tags": [
+        "unregistered",
+        "public_data"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "type": "service",
+      "content": {
+        "name": "窗帘清洗",
+        "keyword": "窗帘清洗"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "卫生间安全扶手",
+        "keyword": "卫生间安全扶手"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "术后/病号流食套餐",
+        "keyword": "术后流食"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "银龄时光·康复理疗",
+        "keyword": "康复理疗"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "检查报告代取+解读",
+        "keyword": "检查报告代取"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "管道疏通",
+        "keyword": "管道疏通"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "除甲醛（100㎡以内）",
+        "keyword": "除甲醛"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "上门洗衣（机洗+烘干）",
+        "keyword": "上门洗衣"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "熨烫整理",
+        "keyword": "熨烫整理"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "午餐配送（标准套餐）",
+        "keyword": "午餐配送"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "洗衣机清洗（全拆洗）",
+        "keyword": "洗衣机全拆洗"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "油烟机拆洗",
+        "keyword": "油烟机拆洗"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "冰箱清洗消毒",
+        "keyword": "冰箱清洗"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "艾灸（单次）",
+        "keyword": "艾灸"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "肢体按摩放松",
+        "keyword": "肢体按摩放松"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "挂机空调清洗",
+        "keyword": "挂机空调清洗"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "家具保养",
+        "keyword": "家具保养"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "沙发清洗（布艺3座）",
+        "keyword": "沙发清洗"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "节日/寿宴定制餐",
+        "keyword": "节日寿宴"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "家电维修",
+        "keyword": "家电维修"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "小家电维修",
+        "keyword": "小家电维修"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "床垫清洗（双人/1.5-2米）",
+        "keyword": "床垫清洗"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "钟点工服务（4小时）",
+        "keyword": "钟点工"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "日常保洁",
+        "keyword": "日常保洁"
+      },
+      "source": [
+        "searchServices"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "全程陪诊（全天）",
+        "serviceId": 936
+      },
+      "source": [
+        "getServiceDetail"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "产检陪同",
+        "serviceId": 1414
+      },
+      "source": [
+        "getServiceDetail"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "手术当天陪护",
+        "serviceId": 1413
+      },
+      "source": [
+        "getServiceDetail"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "开荒保洁（100㎡以内）",
+        "serviceId": 1423
+      },
+      "source": [
+        "getServiceDetail"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "关节被动训练",
+        "serviceId": 1400
+      },
+      "source": [
+        "getServiceDetail"
+      ]
+    },
+    {
+      "type": "service",
+      "content": {
+        "name": "特殊药品代取（冷藏/针剂）",
+        "serviceId": 1417
+      },
+      "source": [
+        "getServiceDetail"
+      ]
+    },
+    {
+      "type": "location",
+      "content": {
+        "address": "鹿邑县紫气大道"
+      },
+      "source": [
+        "findNearbyStores"
+      ]
+    },
+    {
+      "type": "location",
+      "content": {
+        "address": "亳州市谯城区"
+      },
+      "source": [
+        "findNearbyStores"
+      ]
+    },
+    {
+      "type": "location",
+      "content": {
+        "address": "涡阳县"
+      },
+      "source": [
+        "findNearbyStores"
+      ]
+    },
+    {
+      "type": "location",
+      "content": {
+        "address": "蒙城县"
+      },
+      "source": [
+        "findNearbyStores"
+      ]
+    },
+    {
+      "type": "location",
+      "content": {
+        "address": "周口市川汇区"
+      },
+      "source": [
+        "findNearbyStores"
+      ]
+    },
+    {
+      "type": "location",
+      "content": {
+        "address": "淮阳区"
+      },
+      "source": [
+        "findNearbyStores"
+      ]
+    },
+    {
+      "type": "location",
+      "content": {
+        "address": "太清宫镇"
+      },
+      "source": [
+        "findNearbyStores"
+      ]
+    },
+    {
+      "type": "location",
+      "content": {
+        "address": "郸城县"
+      },
+      "source": [
+        "findNearbyStores"
+      ]
+    },
+    {
+      "type": "points",
+      "content": {
+        "item": "积分余额"
+      },
+      "source": [
+        "getPointsBalance"
+      ]
+    },
+    {
+      "type": "points",
+      "content": {
+        "item": "赚取规则"
+      },
+      "source": [
+        "getPointsRules"
+      ]
+    },
+    {
+      "type": "points",
+      "content": {
+        "item": "使用规则"
+      },
+      "source": [
+        "getPointsRules"
+      ]
+    },
+    {
+      "type": "appointment",
+      "content": {
+        "item": "预约记录"
+      },
+      "source": [
+        "getMyAppointments"
+      ]
+    }
+  ]
+}
