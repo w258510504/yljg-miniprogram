@@ -31,7 +31,7 @@ function dedupeByName(list) {
 async function fetchAllServices() {
   const pageSize = 200;
   const MAX_PAGE = 6;
-  const fetchPage = (page) => apiGet('/api/service/list?page=' + page + '&pageSize=' + pageSize)
+  const fetchPage = (page) => apiGet('/api/service/list?page=' + page + '&pageSize=' + pageSize, { noToken: true })
     .then(data => Array.isArray(data)
       ? data
       : ((data && (data.list || data.items || data.services)) || []))

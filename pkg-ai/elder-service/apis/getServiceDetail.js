@@ -7,7 +7,7 @@ async function getServiceDetail({ serviceId } = {}) {
     return err('缺少服务编号。请先调用 searchServices 拿到具体服务的 serviceId，禁止编造编号。');
   }
   try {
-    const s = await apiGet('/api/service/detail/' + encodeURIComponent(serviceId));
+    const s = await apiGet('/api/service/detail/' + encodeURIComponent(serviceId), { noToken: true });
 
     if (!s || (!s.name && !s.title)) {
       return err(`没有查到编号为 ${serviceId} 的服务。禁止编造服务详情或换号重试。正确出口：先调用 searchServices 重新检索，拿到真实 serviceId 后再看详情。`);
