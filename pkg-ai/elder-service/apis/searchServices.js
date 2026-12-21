@@ -8,13 +8,29 @@ function norm(v) {
   return (v == null ? '' : String(v)).toLowerCase();
 }
 
+// 分页拉取全部上架服务（公开接口，免登录）。单页 200 条，最多 10 页兜底。
+async function fetchAllServices() {
+  const result = [];
+  const pageSize = 200;
+  for (let page = 1; page <= 10; page++) {
+    const data = await apiGet('/api/service/list?page=' + page + '&pageSize=' + pageSize);
+    const batch = Array.isArray(data)
+      ? data
+      : ((data && (data.list || data.items || data.services)) || []);
+    result.push.apply(result, batch);
+    if (batch.length < pageSize) break;
+  }
+  return result;
+}
+
 async function searchServices({ keyword } = {}) {
   try {
     const kw = (keyword && typeof keyword === 'string') ? keyword.trim() : '';
-    const data = await apiGet('/api/service/list?page=1&pageSize=100');
-    const all = Array.isArray(data)
-      ? data
-      : ((data && (data.list || data.items || data.services)) || []);
+
+    // 2026-12-21 修复：服务库有 1200+ 条，按时间倒序。只拉第一页 100 条会漏掉
+    // 「助餐/午餐配送」等老服务（id 692/708/709 排在后头）→ 用户问助餐搜不到。
+    // 这里分页拉全量（上限 2000 条兜底），再本地按关键词筛；公开接口免登录。
+    const all = await fetchAllServices();
 
     const active = all.filter(function (s) {
       return s && (s.status == null || Number(s.status) === 1);

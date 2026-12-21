@@ -34,14 +34,32 @@ Page({
     });
   },
 
+  // 分页拉取全部服务（公开接口免登录，单页 200 条，最多 10 页）
+  async fetchAllServices() {
+    const all = [];
+    for (let page = 1; page <= 10; page++) {
+      const res = await api.request({
+        url: '/api/service/list',
+        data: { page: page, pageSize: 200 },
+        noToken: true,
+      });
+      const batch = Array.isArray(res) ? res : ((res && (res.list || res.items || res.data)) || []);
+      all.push.apply(all, batch);
+      if (batch.length < 200) break;
+    }
+    return all;
+  },
+
   // 加载数据
   async loadData() {
     this.setData({ loading: true });
     try {
       // 并行加载分类和服务列表
+      // 2026-12-21：服务库 1200+ 条按时间倒序，只取第一页会漏掉助餐等老服务，
+      // 这里分页拉全量（上限 10 页兜底）再按关键词筛，人工点进来也看得到。
       const [typesRes, listRes] = await Promise.allSettled([
         api.request({ url: '/api/service/types', noToken: true }),
-        api.request({ url: '/api/service/list', data: { page: 1, limit: 100 }, noToken: true }),
+        this.fetchAllServices(),
       ]);
 
       // 处理分类数据
