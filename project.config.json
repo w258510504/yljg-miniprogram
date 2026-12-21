@@ -58,6 +58,14 @@
         "type": "file"
       },
       {
+        "value": "VERSION",
+        "type": "file"
+      },
+      {
+        "value": "upload-version.js",
+        "type": "file"
+      },
+      {
         "value": "privacy.html",
         "type": "file"
       },
