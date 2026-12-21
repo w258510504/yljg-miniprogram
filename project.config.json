@@ -108,11 +108,16 @@
       {
         "value": "images/icons/m_market.png",
         "type": "file"
+      },
+      {
+        "type": "folder",
+        "value": "/minitest"
       }
     ],
     "include": []
   },
   "appid": "wxb240f8921bdaa7de",
   "editorSetting": {},
-  "libVersion": "3.15.2"
+  "libVersion": "3.15.2",
+  "testRoot": "minitest/"
 }

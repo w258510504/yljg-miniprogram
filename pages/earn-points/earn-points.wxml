@@ -26,11 +26,8 @@
       <view class="ih-title">喊街坊一起来，你我都得积分</view>
       <view class="ih-sub">父母签到我收到，遇事一键能求助 · 点链接或扫码自动绑定</view>
     </view>
-    <view class="ih-code-row">
-      <view class="ih-code-box">
-        <view class="ih-code-label">我的专属分享链接</view>
-        <view class="ih-code">已生成，好友点卡片或扫码即可</view>
-      </view>
+    <view class="ih-code-tip">分享链接已生成 · 点「转发」发给好友，或点「海报」让好友扫码</view>
+    <view class="ih-actions">
       <view class="ih-btn-copy" bindtap="copyInvite">文案</view>
       <view class="ih-btn-copy" bindtap="goPoster">海报</view>
       <button class="ih-btn-share" open-type="share">转发</button>

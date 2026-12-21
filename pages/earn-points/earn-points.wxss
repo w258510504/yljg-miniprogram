@@ -193,12 +193,10 @@
 .ih-head { margin-bottom: 16rpx; }
 .ih-title { font-size: 34rpx; font-weight: 800; color: #b44708; line-height: 1.35; }
 .ih-sub { font-size: 24rpx; color: #8a5a2b; margin-top: 6rpx; line-height: 1.5; }
-.ih-code-row { display: flex; align-items: center; gap: 12rpx; }
-.ih-code-box { flex: 1; background: #fff; border: 2rpx dashed #ffb877; border-radius: 14rpx; padding: 10rpx 16rpx; min-width: 0; }
-.ih-code-label { font-size: 21rpx; color: #a8845c; }
-.ih-code { font-size: 40rpx; font-weight: 800; color: #b44708; letter-spacing: 3rpx; line-height: 1.25; word-break: break-all; }
-.ih-btn-copy { flex-shrink: 0; background: #fff; border: 2rpx solid #ff7a45; color: #ff7a45; font-size: 26rpx; font-weight: 700; padding: 0 22rpx; height: 76rpx; line-height: 72rpx; border-radius: 38rpx; }
-.ih-btn-share { flex-shrink: 0; background: #ff7a45; color: #fff; font-size: 26rpx; font-weight: 700; padding: 0 24rpx; height: 76rpx; line-height: 76rpx; border-radius: 38rpx; border: 0; }
+.ih-code-tip { background: #fff; border: 2rpx dashed #ffb877; border-radius: 14rpx; padding: 14rpx 18rpx; font-size: 24rpx; color: #b44708; line-height: 1.5; }
+.ih-actions { display: flex; gap: 12rpx; margin-top: 14rpx; }
+.ih-btn-copy { flex: 1; background: #fff; border: 2rpx solid #ff7a45; color: #ff7a45; font-size: 26rpx; font-weight: 700; padding: 0 12rpx; height: 76rpx; line-height: 72rpx; border-radius: 38rpx; }
+.ih-btn-share { flex: 1; background: #ff7a45; color: #fff; font-size: 26rpx; font-weight: 700; padding: 0 12rpx; height: 76rpx; line-height: 76rpx; border-radius: 38rpx; border: 0; }
 .ih-btn-share::after { border: 0; }
 .ih-reward { display: flex; gap: 10rpx; margin-top: 18rpx; }
 .ih-rw { flex: 1; background: rgba(255, 255, 255, .78); border-radius: 12rpx; padding: 12rpx 8rpx; text-align: center; }
