@@ -8,7 +8,13 @@
     {
       "path": "pages/service/recommend/recommend",
       "name": "颐养到家服务",
-      "description": "浏览和挑选居家养老服务，如保洁、陪诊、助浴、钟点工"
+      "description": "浏览和挑选居家养老服务，如保洁、陪诊、助浴、钟点工",
+      "query": {
+        "type": "object",
+        "properties": {
+          "keyword": { "type": "string", "description": "用户想找的服务关键词，如保洁、陪诊、助浴、钟点工" }
+        }
+      }
     },
     {
       "path": "pages/service-detail/service-detail",

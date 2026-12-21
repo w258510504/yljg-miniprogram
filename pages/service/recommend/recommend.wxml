@@ -38,8 +38,13 @@
 
     <!-- 服务列表 -->
     <view class="service-section">
+      <!-- AI 接力关键词提示：让落地页和对话内容对得上 -->
+      <view class="keyword-bar" wx:if="{{keyword}}">
+        <text class="keyword-label">「{{keyword}}」相关服务</text>
+        <text class="keyword-clear" bindtap="clearKeyword">查看全部 ×</text>
+      </view>
       <view class="section-title">
-        {{selectedCategoryId ? '该分类下的服务' : '全部服务'}}
+        {{keyword ? '为你找到的服务' : (selectedCategoryId ? '该分类下的服务' : '全部服务')}}
         <text class="service-count">({{services.length}}项)</text>
       </view>
       
@@ -77,8 +82,9 @@
       <!-- 空状态 -->
       <view class="empty-box" wx:else>
         <text class="empty-icon">📭</text>
-        <text class="empty-text">暂无可用服务</text>
-        <text class="empty-tip">下拉刷新试试</text>
+        <text class="empty-text">{{keyword ? '暂时没有找到「' + keyword + '」相关服务' : '暂无可用服务'}}</text>
+        <text class="empty-tip" wx:if="{{keyword}}">点上方「查看全部」浏览其他服务</text>
+        <text class="empty-tip" wx:else>下拉刷新试试</text>
       </view>
     </view>
   </view>

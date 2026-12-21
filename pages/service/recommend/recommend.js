@@ -6,14 +6,20 @@ Page({
   data: {
     statusBarHeight: 20,
     categories: [],        // 8个服务分类
-    services: [],          // 服务列表
+    services: [],          // 服务列表（按关键词筛选后的结果）
+    allServices: [],       // 全量服务（分类切换用）
     loading: false,
     selectedCategoryId: null,  // 当前选中的分类ID
+    keyword: '',           // AI 卡片接力带来的搜索关键词
   },
 
-  onLoad() {
+  onLoad(options) {
     const systemInfo = wx.getSystemInfoSync();
     this.setData({ statusBarHeight: (systemInfo.statusInfo && systemInfo.statusBarHeight) || systemInfo.statusBarHeight || 20 });
+    // 2026-12-21 评测扣分修复：AI 卡片 query 带 keyword=陪诊 进来，落地页必须按关键词筛选，
+    // 否则「问陪诊、开页全是服务项目」→ 文字和页面关联性差（35 条扣分主因）。
+    const kw = (options && options.keyword) ? decodeURIComponent(options.keyword) : '';
+    this.setData({ keyword: kw });
     this.loadData();
   },
 
@@ -52,13 +58,24 @@ Page({
         services = Array.isArray(data) ? data : (data.data || data.list || []);
       }
 
+      // 有关键词时按名称/描述/分类筛选，与 AI 原子接口的口径一致
+      const kw = (this.data.keyword || '').trim().toLowerCase();
+      const matched = kw
+        ? services.filter(function (s) {
+            const text = [s.name, s.title, s.description, s.desc, s.category, s.categoryName]
+              .filter(Boolean).join(' ').toLowerCase();
+            return text.indexOf(kw) >= 0;
+          })
+        : services;
+
       this.setData({
         categories,
-        services,
+        allServices: services,
+        services: matched,
         loading: false,
       });
 
-      console.log('[颐养到家] 加载完成: 分类', categories.length, '个, 服务', services.length, '条');
+      console.log('[颐养到家] 加载完成: 分类', categories.length, '个, 服务', services.length, '条, 关键词', kw, '命中', matched.length, '条');
 
     } catch (err) {
       console.error('[颐养到家] 加载失败:', err);
@@ -67,7 +84,7 @@ Page({
     }
   },
 
-  // 选择分类
+  // 选择分类（在当前关键词结果里再筛）
   selectCategory(e) {
     const categoryId = e.currentTarget.dataset.id;
     this.setData({ selectedCategoryId: categoryId });
@@ -76,6 +93,11 @@ Page({
   // 显示全部
   showAll() {
     this.setData({ selectedCategoryId: null });
+  },
+
+  // 清除 AI 带来的关键词，回到全部服务
+  clearKeyword() {
+    this.setData({ keyword: '', selectedCategoryId: null, services: this.data.allServices || [] });
   },
 
   // 跳转到服务详情
