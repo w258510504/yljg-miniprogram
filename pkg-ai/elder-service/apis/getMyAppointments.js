@@ -1,12 +1,13 @@
-// 原子接口：查询我的预约（需登录）
+// 原子接口：查询我的预约（私有数据，需登录）
 // 只做查询，取消/改约请在小程序页面内完成。
-const { apiGet, err } = require('./_request.js');
+// 未登录时由 apiGetPrivate 走官方隐私授权卡片 + 手机号确认卡片完成登录后重试。
+const { apiGetPrivate, err } = require('./_request.js');
 
 async function getMyAppointments({ status } = {}) {
   try {
     let url = '/api/appointments?page=1&pageSize=10';
     if (status) url += '&status=' + encodeURIComponent(status);
-    const data = await apiGet(url);
+    const data = await apiGetPrivate(url);
 
     const list = Array.isArray(data)
       ? data
@@ -44,6 +45,7 @@ async function getMyAppointments({ status } = {}) {
       handoff: () => ({ query: '', payload: { appointments: appts } })
     };
   } catch (e) {
+    if (e && e.authText) return err(e.authText);
     if (e && e.code === 401) {
       return err('查询预约需要先登录。请引导用户点击小程序卡片进入小程序，登录后即可查看预约。禁止反复调用本接口。');
     }

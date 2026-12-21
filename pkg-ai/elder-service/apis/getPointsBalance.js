@@ -1,9 +1,10 @@
-// 原子接口：查询我的积分余额（需登录）
-const { apiGet, err } = require('./_request.js');
+// 原子接口：查询我的积分余额（私有数据，需登录）
+// 未登录时由 apiGetPrivate 走官方隐私授权卡片 + 手机号确认卡片完成登录后重试。
+const { apiGetPrivate, err } = require('./_request.js');
 
 async function getPointsBalance() {
   try {
-    const data = await apiGet('/api/points/balance');
+    const data = await apiGetPrivate('/api/points/balance');
 
     // 兼容 {points:...} / {balance:...} / {points:...} 扁平结构
     let points = null;
@@ -26,6 +27,7 @@ async function getPointsBalance() {
       handoff: () => ({ query: '', payload: { points: points } })
     };
   } catch (e) {
+    if (e && e.authText) return err(e.authText);
     if (e && e.code === 401) {
       return err('查询积分需要先登录。请引导用户点击小程序卡片进入小程序，登录后即可查看积分余额。禁止反复调用本接口。');
     }

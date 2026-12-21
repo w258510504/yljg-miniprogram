@@ -26,7 +26,7 @@
 | searchServices | 关键词搜索 / 浏览全部服务 | `keyword=保洁`（可留空） | /pages/service/recommend/recommend |
 | getServiceDetail | 服务详情 + 价格 | `id=服务ID` | /pages/service-detail/service-detail |
 | findNearbyStores | 附近门店（需坐标） | 空 | /pages/stores/stores |
-| getPointsBalance | 我的积分余额 | 空 | /pages/points-dynamic/points-dynamic |
+| getPointsBalance | 我的积分余额 | 空 | /pages/earn-points/earn-points |
 | getPointsRules | 积分怎么赚 / 怎么用 | 空 | /pages/points-dynamic/points-dynamic |
 | getMyAppointments | 我的预约记录 | 空 | /pages/my-orders/my-orders |
 
@@ -64,7 +64,8 @@
 
 ### 4. 状态与错误
 - 原子接口返回 `isError:true` 时，按其 content 里的指引回复用户，禁止绕过错误继续调用其它接口硬凑答案。
-- 需要登录的接口（查积分余额、查预约）在未登录时会返回引导信息，此时引导用户进小程序登录后再查，禁止反复重试。
+- 需要登录的接口（查积分余额、查预约）未登录时会**自动弹出官方隐私授权卡片和手机号确认卡片**，用户同意后接口会自动登录并返回真实数据；用户拒绝时接口会返回未授权指引，此时如实告知用户未授权所以查不到，禁止编造，禁止反复重试。
+- 公有数据接口（查服务、查门店、查积分规则）免登录，不要向用户索要授权或提示登录。
 - 查询正常但结果为空（如无匹配服务、无预约记录）不算错误，如实告知用户"暂无"并给出下一步出口。
 - 动作类操作（预约、取消、支付、签约）一律在小程序接力页内完成；**本 SKILL 不代为执行任何写入或资金动作**，也绝不在对话里宣称"已为您预约/已付款"。
 
