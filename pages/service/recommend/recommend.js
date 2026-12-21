@@ -34,6 +34,21 @@ Page({
     });
   },
 
+  // 多门店同款去重：同名只留一条（保留价格最低），避免窗帘清洗出现19条一样的
+  dedupeByName(list) {
+    const map = new Map();
+    list.forEach(function (s) {
+      const key = String(s.name || s.title || '').trim();
+      if (!key) return;
+      const price = s.price != null && !isNaN(Number(s.price)) ? Number(s.price) : Infinity;
+      const prev = map.get(key);
+      if (!prev) { map.set(key, s); return; }
+      const prevPrice = prev.price != null && !isNaN(Number(prev.price)) ? Number(prev.price) : Infinity;
+      if (price < prevPrice) map.set(key, s);
+    });
+    return Array.from(map.values());
+  },
+
   // 分页拉取全部服务（公开接口免登录，单页 200 条，最多 10 页）
   async fetchAllServices() {
     const all = [];
@@ -86,10 +101,14 @@ Page({
           })
         : services;
 
+      // 多门店同款服务去重（窗帘清洗19条→1条），AI 与落地页口径一致
+      const deduped = this.dedupeByName(matched);
+      const dedupedAll = this.dedupeByName(services);
+
       this.setData({
         categories,
-        allServices: services,
-        services: matched,
+        allServices: dedupedAll,
+        services: deduped,
         loading: false,
       });
 

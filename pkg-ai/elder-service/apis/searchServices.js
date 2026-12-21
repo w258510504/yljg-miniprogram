@@ -8,6 +8,22 @@ function norm(v) {
   return (v == null ? '' : String(v)).toLowerCase();
 }
 
+// 2026-12-21：服务库是多门店结构，同一服务在每个门店各复制一条（如窗帘清洗19条、深度保洁30条）。
+// C 端展示必须按服务名去重，同名只留一条（保留价格最低的），否则用户看到一堆一模一样的卡片。
+function dedupeByName(list) {
+  const map = new Map();
+  list.forEach(function (s) {
+    const key = String(s.name || s.title || '').trim();
+    if (!key) return;
+    const price = s.price != null && !isNaN(Number(s.price)) ? Number(s.price) : Infinity;
+    const prev = map.get(key);
+    if (!prev) { map.set(key, s); return; }
+    const prevPrice = prev.price != null && !isNaN(Number(prev.price)) ? Number(prev.price) : Infinity;
+    if (price < prevPrice) map.set(key, s);
+  });
+  return Array.from(map.values());
+}
+
 // 分页拉取全部上架服务（公开接口，免登录）。单页 200 条，最多 10 页兜底。
 async function fetchAllServices() {
   const result = [];
@@ -32,9 +48,11 @@ async function searchServices({ keyword } = {}) {
     // 这里分页拉全量（上限 2000 条兜底），再本地按关键词筛；公开接口免登录。
     const all = await fetchAllServices();
 
-    const active = all.filter(function (s) {
+    const activeRaw = all.filter(function (s) {
       return s && (s.status == null || Number(s.status) === 1);
     });
+    // 多门店同款服务去重：同名只留一条，避免窗帘清洗出现19条
+    const active = dedupeByName(activeRaw);
 
     let list = active;
     if (kw) {
