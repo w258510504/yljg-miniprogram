@@ -27,7 +27,7 @@
 | getServiceDetail | 服务详情 + 价格 | `id=服务ID` | /pages/service-detail/service-detail |
 | findNearbyStores | 附近门店（需坐标） | 空 | /pages/stores/stores |
 | getPointsBalance | 我的积分余额 | 空 | /pages/earn-points/earn-points |
-| getPointsRules | 积分怎么赚 / 怎么用 | 空 | /pages/points-dynamic/points-dynamic |
+| getPointsRules | 积分怎么赚 / 怎么用 | 空 | /pages/earn-points/earn-points |
 | getMyAppointments | 我的预约记录 | 空 | /pages/my-orders/my-orders |
 
 ## 用户意图分流

@@ -24,15 +24,28 @@ function dedupeByName(list) {
   return Array.from(map.values());
 }
 
-// 分页拉取全部上架服务（公开接口，免登录）。单页 200 条，最多 10 页兜底。
+// 分页拉取全部上架服务（公开接口，免登录）。单页 200 条。
+// 2026-12-21 性能优化：并发拉取替代串行，响应耗时从 N 个 RTT 压到 1 个 RTT。
+// 具体：先拉第 1 页判断规模，再并发拉 2~6 页（1200 条上限足够覆盖 945 条服务库），
+// 任一页不满即停；失败页当空不阻断。全库搜索靠 pageSize=200 × 6 页兜底。
 async function fetchAllServices() {
-  const result = [];
   const pageSize = 200;
-  for (let page = 1; page <= 10; page++) {
-    const data = await apiGet('/api/service/list?page=' + page + '&pageSize=' + pageSize);
-    const batch = Array.isArray(data)
+  const MAX_PAGE = 6;
+  const fetchPage = (page) => apiGet('/api/service/list?page=' + page + '&pageSize=' + pageSize)
+    .then(data => Array.isArray(data)
       ? data
-      : ((data && (data.list || data.items || data.services)) || []);
+      : ((data && (data.list || data.items || data.services)) || []))
+    .catch(() => []);
+
+  const first = await fetchPage(1);
+  const result = first.slice();
+  if (first.length < pageSize) return result;
+
+  // 并发拉剩余页；按页序合并，遇到不满页说明到尾，丢弃后续
+  const rest = await Promise.all(
+    Array.from({ length: MAX_PAGE - 1 }, (_, i) => fetchPage(i + 2))
+  );
+  for (const batch of rest) {
     result.push.apply(result, batch);
     if (batch.length < pageSize) break;
   }

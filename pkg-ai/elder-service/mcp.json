@@ -145,7 +145,7 @@
           "total": { "type": "number", "description": "规则条数" }
         }
       },
-      "_meta": { "ui": { "pagePath": "/pages/points-dynamic/points-dynamic" } }
+      "_meta": { "ui": { "pagePath": "/pages/earn-points/earn-points" } }
     },
     {
       "name": "getMyAppointments",

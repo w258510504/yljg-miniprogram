@@ -49,18 +49,25 @@ Page({
     return Array.from(map.values());
   },
 
-  // 分页拉取全部服务（公开接口免登录，单页 200 条，最多 10 页）
+  // 分页拉取全部服务（公开接口免登录，单页 200 条，最多 6 页 = 1200 条上限）
+  // 2026-12-21 性能：并发拉第2~6页替代串行，响应从 N 个 RTT 压到 1 个
   async fetchAllServices() {
-    const all = [];
-    for (let page = 1; page <= 10; page++) {
-      const res = await api.request({
-        url: '/api/service/list',
-        data: { page: page, pageSize: 200 },
-        noToken: true,
-      });
-      const batch = Array.isArray(res) ? res : ((res && (res.list || res.items || res.data)) || []);
+    const pageSize = 200;
+    const fetchPage = (page) => api.request({
+      url: '/api/service/list',
+      data: { page: page, pageSize: pageSize },
+      noToken: true,
+    }).then(res => Array.isArray(res) ? res : ((res && (res.list || res.items || res.data)) || []))
+      .catch(() => []);
+
+    const first = await fetchPage(1);
+    const all = first.slice();
+    if (first.length < pageSize) return all;
+
+    const rest = await Promise.all([2, 3, 4, 5, 6].map(fetchPage));
+    for (const batch of rest) {
       all.push.apply(all, batch);
-      if (batch.length < 200) break;
+      if (batch.length < pageSize) break;
     }
     return all;
   },

@@ -34,9 +34,9 @@
       "description": "查看附近养老门店的地址、距离、营业时间和公开电话"
     },
     {
-      "path": "pages/points-dynamic/points-dynamic",
-      "name": "我的积分",
-      "description": "查看积分余额、积分明细和积分规则"
+      "path": "pages/earn-points/earn-points",
+      "name": "我的积分与积分规则",
+      "description": "查看我的积分余额、积分规则（怎么赚、怎么用、多少分抵一块钱）、签到和获取积分方式"
     },
     {
       "path": "pages/appointment/appointment",
