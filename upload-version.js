@@ -113,10 +113,13 @@ try {
       GIT_SSH_COMMAND: `ssh -i "${gitKey}" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15`
     })
   });
-  git(['add', 'VERSION', 'pages/appointment/appointment.wxml']);
+  // 2026-12-21 修复：原来只提交 VERSION + 水印，业务代码改动会漏提交（本地已上传、GitHub 却没有）
+  // 统一先暂存所有已跟踪文件的改动，并纳入 pkg-ai 新增原子接口文件（排除 .bak 备份）
+  git(['add', '-u']);
+  git(['add', '-A', '--', 'pkg-ai']);
   git(['commit', '-m', `chore(release): v${ver} — ${desc}`]);
   if (opts.push) git(['push', 'origin', 'master']);
-  console.log(`[git] 已提交${opts.push ? '并推送' : ''} v${ver}（VERSION + 预约页水印）`);
+  console.log(`[git] 已提交${opts.push ? '并推送' : ''} v${ver}（VERSION + 预约页水印 + 本次全部已跟踪改动）`);
 } catch (e) {
   console.warn('[git] 版本文件提交/推送失败（不影响已上传的版本，请手动处理）:', e.message);
 }
