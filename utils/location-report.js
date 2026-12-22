@@ -79,8 +79,15 @@ function report(lat, lng) {
   if (currentType !== 'elder') {
     api.reportRescuerLocation(lat, lng, currentType).catch(() => {});
   }
-  // 同步上报到社区大屏实时位置层 / 无活动监测（位置心跳即「最后活跃时间」）
-  api.request({ url: '/api/location/heartbeat', method: 'POST', data: { lat, lng, publicPhone } }).catch(() => {});
+  /* 2026-12-22 修复：员工头像不显示根因之一。
+     原 heartbeat 调用没带身份 token，request() 默认读长者 token('token')；
+     员工端只有 staffToken、志愿者/社区只有 careToken → 该请求 401 失败，
+     realtime_locations 救援角色表实测为空 → 大屏地图看不到员工头像。
+     按当前角色带对应 token，确保心跳写入 realtime_locations。 */
+  var tokenOpt = {};
+  if (currentType === 'staff') tokenOpt.staffToken = true;
+  else if (currentType === 'volunteer' || currentType === 'community' || currentType === 'guardian') tokenOpt.careToken = true;
+  api.request(Object.assign({ url: '/api/location/heartbeat', method: 'POST', data: { lat, lng, publicPhone } }, tokenOpt)).catch(() => {});
 }
 
 function getLocationAndReport() {
