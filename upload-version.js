@@ -86,13 +86,19 @@ if (!fs.existsSync(opts.cli)) {
 }
 console.log(`[上传] 调开发者工具 CLI 上传 v${ver} ...`);
 const cmd = `"${opts.cli}" upload --project "${ROOT}" -v ${ver} -d "${desc}"`;
+// 坑（2026-12-22）：CLI 上传失败时退出码仍是 0（如 IDE 占用 23993 致 backend exitCode=5），
+// 只看 execSync 是否抛错会误报"成功"。必须捕获输出，出现失败标记一律判失败。
 let uploadOk = false;
+let cliOut = '';
 try {
-  execSync(cmd, { stdio: 'inherit', cwd: path.dirname(opts.cli), timeout: 300000 });
+  cliOut = String(execSync(cmd, { encoding: 'utf8', cwd: path.dirname(opts.cli), timeout: 300000 }) || '');
   uploadOk = true;
 } catch (e) {
   uploadOk = false;
+  cliOut = String((e && e.stdout) || '') + String((e && e.stderr) || '');
 }
+if (cliOut) process.stdout.write(cliOut);
+if (/×\s*Upload|\[error\]|backend stopped before ready/i.test(cliOut)) uploadOk = false;
 if (!uploadOk) {
   // 上传失败：版本号回滚，避免版本空跳
   fs.writeFileSync(VERSION_FILE, oldVer + '\n');
