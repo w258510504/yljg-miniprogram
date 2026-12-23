@@ -202,27 +202,67 @@ Page({
   startEdit() {
     if (this.data.role !== 'elder') { this.showStaffInfo(); return; }
     const u = this.data.userInfo || {};
-    this.setData({ editMode: true, editForm: { name: u.name || '', phone: u.phone || '', password: '' } });
+    this.setData({ editMode: true, editForm: { name: u.name || '', phone: u.phone || '', avatar: u.avatar || '', password: '' } });
   },
   cancelEdit() { this.setData({ editMode: false }); },
   onInputChange(e) { this.setData({ [`editForm.${e.currentTarget.dataset.field}`]: e.detail.value }); },
   onNickname(e) { if (e.detail && e.detail.nickname) this.setData({ 'editForm.name': e.detail.nickname }); },
+  // 微信官方「头像昵称填写能力」：chooseAvatar 返回临时路径，先上传服务器换成可访问 URL
+  async onChooseAvatar(e) {
+    const tmp = e && e.detail && e.detail.avatarUrl;
+    if (!tmp) return;
+    wx.showLoading({ title: '上传头像中', mask: true });
+    try {
+      const up = await api.uploadFile({ url: '/api/upload/image', filePath: tmp, name: 'file', forceImage: true });
+      const url = up && up.data && up.data.url;
+      if (!url) throw new Error('未返回头像地址');
+      this.setData({ 'editForm.avatar': url });
+    } catch (err) {
+      wx.showToast({ title: (err && err.message) || '头像上传失败', icon: 'none' });
+    } finally {
+      wx.hideLoading();
+    }
+  },
 
   async saveEdit() {
-    const { name, phone } = this.data.editForm;
+    const { name, phone, avatar } = this.data.editForm;
     if (!name.trim()) { wx.showToast({ title: '请输入姓名', icon: 'none' }); return; }
     if (phone && !/^1[3-9]\d{9}$/.test(phone)) { wx.showToast({ title: '手机号格式不正确', icon: 'none' }); return; }
     this.setData({ saving: true });
     try {
-      await api.request({ url: '/api/user/profile', method: 'PUT', data: { name, phone: phone || undefined } });
-      const userInfo = Object.assign({}, this.data.userInfo, { name, phone });
-      this.setData({ userInfo, editMode: false, saving: false });
+      const payload = { name, phone: phone || undefined, avatar: avatar || undefined };
+      await api.request({ url: '/api/user/profile', method: 'PUT', data: payload });
+      const userInfo = Object.assign({}, this.data.userInfo, { name, phone, avatar: avatar || this.data.userInfo.avatar });
+      this.setData({ userInfo, displayName: name, editMode: false, saving: false });
       wx.setStorageSync(api.USER_KEY, userInfo);
       app.globalData.userInfo = userInfo;
       wx.showToast({ title: '保存成功', icon: 'success' });
     } catch (err) {
       this.setData({ saving: false });
       wx.showToast({ title: err.message || '保存失败', icon: 'none' });
+    }
+  },
+
+  // 一键续订运营通知：授权订阅消息模板并上报，补充管理员微信推送次数
+  async onSubscribeOps() {
+    this.setData({ subscribing: true });
+    try {
+      const tpls = await api.getWxTemplates().catch(() => ({ list: [] }));
+      // 微信 requestSubscribeMessage 单次最多 3 个模板，取前 3 个（SOS/设备/动态）
+      const ids = (tpls.list || []).map(t => t.templateId).filter(Boolean).slice(0, 3);
+      if (!ids.length) throw new Error('暂无可订阅模板');
+      const res = await api.subscribeMessage(ids);
+      const accepted = ids.filter(id => res[id] === 'accept');
+      if (!accepted.length) {
+        wx.showToast({ title: '未授权通知，可在微信设置里允许', icon: 'none' });
+        return;
+      }
+      await api.reportSubscribe(accepted);
+      wx.showToast({ title: '已续订 ' + accepted.length + ' 项通知', icon: 'success' });
+    } catch (err) {
+      wx.showToast({ title: (err && err.message) || '订阅失败', icon: 'none' });
+    } finally {
+      this.setData({ subscribing: false });
     }
   },
 

@@ -5,7 +5,8 @@
   <!-- 身份卡：永远显示「我是谁」，不再冒充长者 -->
   <view class="user-header role-{{role}}">
     <view class="user-info">
-      <image wx:if="{{roleIcon}}" class="user-avatar-img" src="{{roleIcon}}" mode="aspectFit"/>
+      <image wx:if="{{userInfo && userInfo.avatar}}" class="user-avatar-img" src="{{userInfo.avatar}}" mode="aspectFill"/>
+      <image wx:elif="{{roleIcon}}" class="user-avatar-img" src="{{roleIcon}}" mode="aspectFit"/>
       <view wx:else class="user-avatar">👤</view>
       <view class="user-details">
         <view class="user-name">
@@ -113,6 +114,12 @@
     </view>
   </block>
 
+  <!-- 一键续订运营通知（管理员/长者）：补充微信订阅次数，保证告警能推送到手机 -->
+  <view wx:if="{{role === 'elder'}}" class="logout-section" style="margin-bottom:12px;">
+    <button class="logout-btn" style="background:#7c3aed;color:#fff;" bindtap="onSubscribeOps" loading="{{subscribing}}">🔔 一键续订运营通知</button>
+    <view style="font-size:11px;color:#9aa1ad;text-align:center;margin-top:6px;">授权后可接收申请/审核/求助/店铺异常等提醒（一次性订阅，用尽可再点）</view>
+  </view>
+
   <!-- 退出：只退当前身份，回落到访客界面 -->
   <view wx:if="{{role !== 'guest'}}" class="logout-section">
     <button class="logout-btn" bindtap="logout">退出{{roleLabel}}登录</button>
@@ -122,6 +129,14 @@
   <view class="modal-mask" wx:if="{{editMode}}" bindtap="cancelEdit">
     <view class="edit-modal" catchtap="noop">
       <view class="edit-title">编辑个人信息</view>
+      <view class="form-group avatar-group">
+        <text class="form-label">头像</text>
+        <button class="avatar-choose-btn" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+          <image wx:if="{{editForm.avatar}}" class="avatar-choose-img" src="{{editForm.avatar}}" mode="aspectFill"/>
+          <view wx:else class="avatar-choose-ph">👤</view>
+          <text class="avatar-choose-tip">点此选用微信头像</text>
+        </button>
+      </view>
       <view class="form-group">
         <text class="form-label">姓名</text>
         <input class="form-input" type="nickname" placeholder="点此快速填入微信昵称" value="{{editForm.name}}" bindinput="onInputChange" bind:nickname="onNickname" data-field="name" />
