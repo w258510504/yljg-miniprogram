@@ -52,7 +52,8 @@
   <!-- 选择时间 -->
   <view class="section">
     <view class="section-title">选择服务时间</view>
-    <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
+    <view class="prefill-tip" wx:if="{{datePrefilled || timePrefilled}}">已按智能助手给的时间填好，需要改动点下面两行即可</view>
+    <picker mode="date" value="{{selectedDate}}" start="{{today}}" bindchange="onDateChange">
       <view class="picker-row">
         <text class="picker-label">服务日期</text>
         <text class="picker-value">{{selectedDate || '请选择日期'}}</text>
@@ -110,7 +111,7 @@
     <view class="points-info">
       <text class="points-label">我的积分：</text>
       <text class="points-value">{{userPoints}} 积分</text>
-      <text class="ver-tag">v2.1.9</text>
+      <text class="ver-tag">v2.1.10</text>
     </view>
     <button class="submit-btn" bindtap="onSubmit" disabled="{{!canSubmit}}">
       提交预约

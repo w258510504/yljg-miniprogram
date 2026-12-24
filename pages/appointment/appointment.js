@@ -18,6 +18,9 @@ Page({
     showServiceTip: false,   // 2026-07-16: 是否显示服务说明浮条
     selectedDate: '',
     selectedTime: '',
+    today: '',          // 2026-12-22：picker 最小可选日期
+    datePrefilled: false,
+    timePrefilled: false,
     remark: '',
     // 2026-12-10 修正：服务按「次/套/半天/张」计价，不是按小时。
     // 原来默认 2 小时 → 200元服务被算成 400元（资损+误导），改为默认 1 份。
@@ -48,7 +51,11 @@ Page({
     this.setData({
       statusBarHeight: systemInfo.statusBarHeight || 20
     });
-    const { storeId, serviceId, caregiverId } = options;
+    const { storeId, serviceId, caregiverId, date, time } = options || {};
+    // 2026-12-22：AI 助手 handoff 带 date/time 预填（getServiceAvailability 的 query）
+    // 只认严格格式，非法值直接忽略，回落默认（明天 09:00）
+    this._preDate = /^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date : '';
+    this._preTime = /^\d{2}:\d{2}$/.test(time || '') ? time : '';
     if (storeId) {
       this.setData({ storeId, preferredCaregiverId: caregiverId || '' });
       this.loadStoreInfo(storeId, serviceId);
@@ -98,12 +105,25 @@ Page({
   },
 
   // 设置默认日期与时间（2026-12-10：默认补齐时间，避免按钮灰着却不知道卡在哪）
+  // 2026-12-22：有 AI 助手预填的 date/time 时优先用预填值；早于今天的日期回落到今天
   setDefaultDate() {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const dateStr = tomorrow.toISOString().split('T')[0];
-    // 默认服务时间 09:00，用户可在下方 picker 改成任意时间
-    this.setData({ selectedDate: dateStr, selectedTime: '09:00' }, () => {
+    const pad = (n) => (n < 10 ? '0' + n : String(n));
+    const fmt = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const now = new Date();
+    const today = fmt(now);
+    const tomorrow = new Date(now.getTime() + 24 * 3600 * 1000);
+    let dateStr = fmt(tomorrow);
+    if (this._preDate) {
+      dateStr = this._preDate < today ? today : this._preDate;
+    }
+    const timeStr = this._preTime || '09:00';
+    this.setData({
+      today,
+      selectedDate: dateStr,
+      selectedTime: timeStr,
+      datePrefilled: !!this._preDate,
+      timePrefilled: !!this._preTime,
+    }, () => {
       this.checkCanSubmit();
     });
   },

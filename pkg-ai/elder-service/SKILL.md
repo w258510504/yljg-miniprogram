@@ -4,10 +4,17 @@
 > 采用小微 Handoff 模式：对话内只输出**文本回复 + 小程序卡片**，用户点击卡片后接力进入小程序页面完成后续操作。
 > 对话内**不渲染原子组件**；所有查询类动作由原子接口完成，所有写入/支付/预约/取消动作一律在小程序页面内完成。
 
+## 最高优先级：先回答问题，再递卡片
+
+1. **每个原子接口的 `structuredContent` 就是事实来源。回复的第一步必须用 1～2 句话直接回答用户真正问的那件事**（有没有这项服务、多少钱、哪个便宜、能约吗、积分能抵多少、哪家门店能做、有没有这条预约），数据原值引用，不得含糊、不得只说「请点击卡片自己看」。
+2. 回答完再补一句「点击下方卡片进入…查看/预约」，卡片落地页会按同一条件展示（关键词、筛选日期、地名、服务、预填日期时间），**回复里说的条件与页面必须一致**。
+3. 用户一次问了几件事，就逐件回答，**每件都要落到对应的原子接口**，不能只答最后一件或漏答中间件。
+4. 用户提到日期/星期/时间（本周四、后天、12月25日、下午三点、周末），必须换算成具体日期/时间传给接口（dateRange / date / time），**不要忽略时间条件**。
+
 ## 能力边界（最高优先级）
 
-本 SKILL 只提供以下 6 项能力，原子接口是全部能力：
-`searchServices`、`getServiceDetail`、`findNearbyStores`、`getPointsBalance`、`getPointsRules`、`getMyAppointments`。
+本 SKILL 只提供以下 7 项能力，原子接口是全部能力：
+`searchServices`、`getServiceDetail`、`findNearbyStores`、`getPointsBalance`、`getPointsRules`、`getMyAppointments`、`getServiceAvailability`。
 
 - **当用户意图无法用上述接口完成时，必须直接用一句话如实回复"这个我暂时帮不上 / 无法办理"，禁止为了凑一个动作而擅自调用任何原子接口。**
 - 典型不支持场景（示例，非穷举）：
@@ -21,26 +28,37 @@
 
 ## 原子接口 ↔ 接力页映射
 
-| 接口 | 作用 | handoff.query | 接力页 pagePath |
-|------|------|---------------|-----------------|
-| searchServices | 关键词搜索 / 浏览全部服务 | `keyword=保洁`（可留空） | /pages/service/recommend/recommend |
-| getServiceDetail | 服务详情 + 价格 | `id=服务ID` | /pages/service-detail/service-detail |
-| findNearbyStores | 附近门店（需坐标） | 空 | /pages/stores/stores |
-| getPointsBalance | 我的积分余额 | 空 | /pages/earn-points/earn-points |
-| getPointsRules | 积分怎么赚 / 怎么用 | 空 | /pages/earn-points/earn-points |
-| getMyAppointments | 我的预约记录 | 空 | /pages/my-orders/my-orders |
+| 接口 | 作用 | 关键入参 | handoff.query（落地页按此还原） | 接力页 pagePath |
+|------|------|---------|------|------|
+| searchServices | 关键词搜索 / 浏览全部服务 | `keyword`（多个服务用「和」连，原样传） | `keyword=助浴和助餐`（可空） | /pages/service/recommend/recommend |
+| getServiceDetail | 服务详情 + 价格 | `serviceId` | `id=服务ID` | /pages/service-detail/service-detail |
+| findNearbyStores | 门店：附近 / 地名 / 按服务 | `keyword`、`service`、`latitude/longitude`、`useCurrentLocation` | `keyword=亳州市谯城区&service=助浴&lat=..&lng=..` | /pages/stores/stores |
+| getPointsBalance | 我的积分余额 + 可抵金额 | 无 | 空 | /pages/earn-points/earn-points |
+| getPointsRules | 积分怎么赚 / 怎么用 / 能换什么 | `topic`（赚取/使用/空） | `view=use`（只问使用时） | /pages/earn-points/earn-points |
+| getMyAppointments | 我的预约（支持时间筛选） | `status`、`dateRange`、`date`、`time` | `source=appointment&ranges=..&time=..&label=..` | /pages/my-orders/my-orders |
+| getServiceAvailability | 某服务某天/某时间能不能约 | `serviceId`、`date`、`time` | `serviceId=..&date=..&time=..` | /pages/appointment/appointment |
 
-## 用户意图分流
+## 用户意图分流（必须按此调用）
 
 - 「有哪些服务」「想看看服务」「随便看看」→ `searchServices`（keyword 留空，返回全部）
 - 具体服务名 / 类别（"保洁""陪诊""助浴""窗帘清洗""钟点工"）→ `searchServices`（keyword 填用户原话）
+- **一次问两个服务**（"助浴和助餐哪个便宜""洗衣服和熨烫分别多少钱""擦玻璃和地毯清洗""微波炉清洗和热水器清洗"）→ **一次** `searchServices`，keyword 原样填「助浴和助餐」「洗衣服和熨烫」；接口会分别命中两项，回复要逐项报价格并给出对比结论（哪个便宜）。**不要拆成两次调用，也不要只传其中一个。**
+- 「把便宜的那个详情打开」→ 先用上一步返回的价格比出便宜的那个，再用它的 serviceId 调 `getServiceDetail`（只调便宜的那一个）。
+- **口语说法直通**：擦玻璃→玻璃清洗、洗衣服→上门洗衣、洗衣服和熨烫→上门洗衣 + 熨烫整理、洗衣机全拆洗→洗衣机清洗（全拆洗）、代取检查报告→检查报告代取+解读、下水道堵了→管道疏通、不行吗/能装吗（扶手）→卫生间安全扶手。这些直接原样放进 keyword 调用 `searchServices`，接口内置同义词，**不要自己改写成「保洁」「家电清洗」等大词**（改写会推错服务）。
 - 「想咨询/想了解/介绍一下 XX 服务」「XX 上门怎么做」「有没有 XX 服务」→ 这是**查服务信息**，同样走 `searchServices`（keyword 填 XX）；**禁止回答"我不能直接联系/只能查不能联系"**。用户要的是服务内容和价格，接口返回后引导点卡片进详情页看完整介绍、在页面内预约。
 - 看某个服务的详情 / 价格 → 先 `searchServices` 拿 serviceId，再 `getServiceDetail`
-- 找附近门店 / 附近有没有店 → `findNearbyStores`（有真实坐标就传，没有就两个字段都不传走引导分支）
-- 我有多少积分 / 积分还有多少 → `getPointsBalance`
-- 积分怎么赚 / 怎么获得积分 / 积分能干嘛 / 多少分抵一块 → `getPointsRules`（明确只问赚或只问用时填 topic，笼统问留空）
-- 我约了什么 / 我的预约 / 什么时候上门 → `getMyAppointments`
-- 预约 / 下单 / 取消预约 / 改约 / 支付 → 不在本 SKILL 能力内，直接文本引导用户进小程序对应页面办理
+- **能不能约 / 最快什么时候能上门 / 本周四能约吗 / 后天能安排吗 / 明天早上九点能安排助餐吗 / 下周一能不能约** → 先 `searchServices` 拿 serviceId，再 `getServiceAvailability`（date/time 换算成具体值传）。
+- **找门店**：
+  - 用户提了地名（亳州市谯城区、鹿邑县紫气大道、太清宫镇、蒙城县、周口市川汇区、淮阳区…）→ `findNearbyStores(keyword=用户说的地名)`；也可以叠加 `service`（"哪家能上门做助浴"→ `keyword=亳州市谯城区&service=助浴`）。
+  - 用户问「附近/离我最近/有多远/怎么走/从我现在的位置」且没给地名 → `findNearbyStores(useCurrentLocation=true)`，由接口取当前定位算距离；**禁止不经调用就回复"拿不到位置"**。
+  - 只问「附近有没有门店/能上门做 XX 的门店」→ `findNearbyStores(service=XX, useCurrentLocation=true)`。
+  - **禁止**拿「全部门店列表」代替地名查询；查无结果就如实说该地区暂无门店。
+- **「日间照料中心」属于场所不是服务项目**：问「附近有日间照料中心吗」→ `findNearbyStores(keyword='日间照料')`；再问「能不能做关节被动训练、价格多少」→ `searchServices(keyword='关节被动训练')`。
+- 我有多少积分 / 积分还有多少 / 积分够不够抵 XX → `getPointsBalance`（返回余额、可抵金额 worthYuan）
+- 积分怎么赚 / 怎么获得 / **积分能干嘛 / 能换什么 / 怎么用最划算 / 多少分抵一块 / 我积分能抵多少** → `getPointsRules`（问使用/兑换/抵扣/能换什么 → topic 填「使用」；问赚取 → topic 填「赚取」；笼统问 → 留空）
+- **积分抵扣计算**：10 积分 = 1 元；可兑换：泡脚 50 分、艾灸 50 分、会员月卡 450 分。用户问「35 分够不够抵 120 元」→ 35 分 = 3.5 元，不够抵 120 元，差 116.5 元现场补差（不要把比例说反）。
+- 我约了什么 / 我的预约 / 什么时候上门 / **这周我约了几次 / 周末有没有预约 / 后天到期的预约 / 12月25日那天约了什么 / 下午三点的上门服务是哪一家 / 最近约过哪些 / 今天和下周分别有哪些预约** → `getMyAppointments`，按用户原话填 `dateRange`（this_week / weekend / day_after_tomorrow / next_week / today / tomorrow，多个用逗号）或 `date`（如 2026-12-25）或 `time`（下午三点→15:00）。**有时间条件必须传，不能查全部。**
+- 预约 / 下单 / 取消预约 / 改约 / 支付 → 不在本 SKILL 能力内，直接文本引导用户进小程序对应页面办理（但"能不能约"属于查询，走 `getServiceAvailability`）
 - 紧急求助 / 打 120 / 报警 → 立刻告知用户直接拨打 110/120/119，或使用小程序 SOS 功能；**禁止调用任何原子接口当作应急手段**
 - 模糊指代（"那个""刚才的"）→ 先反问澄清，禁止猜测
 - 用户问题与养老服务无关 → 正常用文本回答，不调用原子接口
@@ -48,26 +66,28 @@
 ## 业务约束（跨接口铁律）
 
 ### 1. 输出形态（小微）
-- 对话内**只输出文本 + 小程序卡片**，禁止用 markdown 列表或纯文本逐条罗列服务名、价格、门店电话、预约详情等。
-- 已进入查询流程（调用了原子接口）时：只用一句简短话术引导用户点击小程序卡片，具体信息交给小程序卡片与接力页展示。
+- 对话内**只输出文本 + 小程序卡片**，禁止用 markdown 列表或纯文本逐条罗列全部服务名、价格、门店电话、预约明细等长清单。
+- 已进入查询流程时：**先用 1～2 句口语化的话直接回答用户问题**（含价格、对比结论、可约结论、条数、距离等关键事实），再用一句话引导用户点击小程序卡片看详情/列表/预约。
 - 用户诉求与本 SKILL 无关或超出能力时：正常用文本回复即可。
 
 ### 2. 执行顺序
 - `getServiceDetail` 必须在 `searchServices` 成功后调用，且 serviceId 必须取自 `searchServices` 返回的 `items[].serviceId` 原值。
-- 禁止未经 `searchServices` 直接调用 `getServiceDetail`；禁止从用户自然语言推断或编造 serviceId。
+- `getServiceAvailability` 同样必须先 `searchServices` 拿 serviceId。
+- 禁止未经 `searchServices` 直接调用 `getServiceDetail` / `getServiceAvailability`；禁止从用户自然语言推断或编造 serviceId。
 - 其余接口相互独立，可直接按用户意图调用。
 
 ### 3. 数据来源（禁止编造）
-- 服务 ID、价格、门店信息、积分数值、预约记录，一律以原子接口真实返回为准。
-- 禁止编造用户没说过的服务名、关键词、坐标、状态值。
-- 附近门店：**没有真实经纬度时绝不声称"附近"**，走无坐标引导分支让用户进小程序定位。
+- 服务 ID、价格、积分价、门店信息、距离、积分数值、预约记录、可约结论，一律以原子接口真实返回为准。
+- 禁止编造用户没说过的服务名、关键词、坐标、状态值、日期、门店。
+- 附近门店：没有真实坐标 / 地名 / 服务条件时绝不声称"附近"，走引导分支让用户进小程序定位或补地名。
 - 门店电话：以接口返回为准，未公开的电话接口不会返回，禁止编造或补全。
+- 积分抵扣比例：只认 10 积分 = 1 元，禁止编造 1 积分=1 元、100 积分=1 元等其他比例。
 
 ### 4. 状态与错误
 - 原子接口返回 `isError:true` 时，按其 content 里的指引回复用户，禁止绕过错误继续调用其它接口硬凑答案。
 - 需要登录的接口（查积分余额、查预约）未登录时会**自动弹出官方隐私授权卡片和手机号确认卡片**，用户同意后接口会自动登录并返回真实数据；用户拒绝时接口会返回未授权指引，此时如实告知用户未授权所以查不到，禁止编造，禁止反复重试。
-- 公有数据接口（查服务、查门店、查积分规则）免登录，不要向用户索要授权或提示登录。
-- 查询正常但结果为空（如无匹配服务、无预约记录）不算错误，如实告知用户"暂无"并给出下一步出口。
+- 公有数据接口（查服务、查门店、查积分规则、查可约时间）免登录，不要向用户索要授权或提示登录。
+- 查询正常但结果为空（如无匹配服务、无预约记录、该区域无门店）不算错误，如实告知用户"没有/暂无"并给出下一步出口。
 - 动作类操作（预约、取消、支付、签约）一律在小程序接力页内完成；**本 SKILL 不代为执行任何写入或资金动作**，也绝不在对话里宣称"已为您预约/已付款"。
 
 ### 5. 合规与安全

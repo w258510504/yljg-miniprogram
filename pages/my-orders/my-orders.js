@@ -8,6 +8,12 @@ Page({
     viewMode: 'orders',
     progressList: [],
     progressLoading: false,
+    // 2026-12-25 AI 接力：source=appointment 时进入「我的预约」视图，并按 query 条件筛选
+    // （AI 回复里说「本周有 1 条预约」，落地页就必须只显示本周的预约，不能列全部历史订单）
+    apptMode: false,
+    appts: [],
+    apptFilterLabel: '',
+    apptLoading: false,
     currentTab: 'all',
     tabs: [
       { key: 'all', label: '全部' },
@@ -19,19 +25,92 @@ Page({
     loading: true,
   },
 
-  onLoad() {
-    this.loadOrders();
+  onLoad(options) {
+    const opts = options || {};
+    const safeDecode = (v) => {
+      if (!v) return '';
+      try { return decodeURIComponent(v); } catch (e) { return v; }
+    };
+    this._apptQuery = {
+      source: opts.source || '',
+      ranges: safeDecode(opts.ranges),
+      time: safeDecode(opts.time),
+      status: safeDecode(opts.status),
+      label: safeDecode(opts.label)
+    };
+    if (this._apptQuery.source === 'appointment') {
+      this.setData({
+        apptMode: true,
+        apptFilterLabel: this._apptQuery.label || '全部预约',
+        loading: false,
+        apptLoading: true
+      });
+      this.loadAppointments();
+    } else {
+      this.loadOrders();
+    }
   },
 
   onShow() {
-    this.loadOrders();
+    if (this.data.apptMode) this.loadAppointments();
+    else this.loadOrders();
   },
 
   onPullDownRefresh() {
-    const done = this.data.viewMode === 'progress' ? this.loadProgress() : this.loadOrders();
+    let done;
+    if (this.data.apptMode) done = this.loadAppointments();
+    else if (this.data.viewMode === 'progress') done = this.loadProgress();
+    else done = this.loadOrders();
     Promise.resolve(done).then(() => {
       wx.stopPullDownRefresh();
     });
+  },
+
+  // ===== AI 接力：按条件加载「我的预约」（与 getMyAppointments 同源同条件） =====
+  async loadAppointments() {
+    const q = this._apptQuery || {};
+    this.setData({ apptLoading: true });
+    try {
+      // ranges 形如 2026-12-22:2026-12-28,2026-12-29:2027-01-04；为空则查全部预约
+      const rangeList = String(q.ranges || '').split(',').map(s => s.trim()).filter(Boolean);
+      const queries = rangeList.length ? rangeList : [''];
+      const seen = {};
+      let all = [];
+      for (let i = 0; i < queries.length; i++) {
+        const [from, to] = queries[i] ? queries[i].split(':') : ['', ''];
+        let url = '/api/appointments?page=1&pageSize=50';
+        if (from && to) url += `&date_from=${from}&date_to=${to}`;
+        if (q.time) url += `&time_from=${encodeURIComponent(q.time)}&time_to=${encodeURIComponent(q.time)}`;
+        if (q.status) url += `&status=${encodeURIComponent(q.status)}`;
+        const res = await api.request({ url, method: 'GET' });
+        const list = (res && (res.list || res.appointments)) || (Array.isArray(res) ? res : []);
+        list.forEach((a) => {
+          if (!a || seen[a.id]) return;
+          seen[a.id] = true;
+          all.push({
+            id: a.id,
+            serviceName: a.service_name || a.serviceName || '养老服务',
+            date: String(a.service_date || a.date || '').slice(0, 10),
+            time: String(a.service_time || a.time || '').slice(0, 5),
+            storeName: a.store_name || a.storeName || '',
+            status: a.status || '',
+            statusText: a.statusText || ({ pending: '待确认', confirmed: '已确认', completed: '已完成', cancelled: '已取消' }[a.status] || a.status || '')
+          });
+        });
+      }
+      // 按日期时间倒序，和接口一致
+      all.sort((x, y) => (String(y.date) + String(y.time)).localeCompare(String(x.date) + String(x.time)));
+      this.setData({ appts: all, apptLoading: false });
+      if (!q.label) {
+        const label = rangeList.length
+          ? rangeList.map(r => r.replace(':', ' 至 ')).join('、') : '全部预约';
+        this.setData({ apptFilterLabel: label });
+      }
+    } catch (err) {
+      console.error('加载预约失败:', err);
+      this.setData({ appts: [], apptLoading: false });
+      wx.showToast({ title: '预约加载失败，请稍后重试', icon: 'none' });
+    }
   },
 
   // ===== 加载订单列表 =====

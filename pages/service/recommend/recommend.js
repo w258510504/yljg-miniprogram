@@ -98,19 +98,31 @@ Page({
         services = Array.isArray(data) ? data : (data.data || data.list || []);
       }
 
-      // 有关键词时按名称/描述/分类筛选，与 AI 原子接口的口径一致
-      const kw = (this.data.keyword || '').trim().toLowerCase();
-      const matched = kw
-        ? services.filter(function (s) {
+      // 多门店同款服务去重（窗帘清洗19条→1条），AI 与落地页口径一致
+      const dedupedAll = this.dedupeByName(services);
+      const kw = (this.data.keyword || '').trim();
+      let deduped = dedupedAll;
+
+      // 2026-12-25 AI 评测修复：带关键词进来时改走后端 /api/service/match（同义词+词序模糊+多词分别命中），
+      // 与 AI 原子接口 searchServices 用同一套匹配结果，杜绝「AI 说查到了、页面却空的/推错」；
+      // 请求失败时退回原来的本地子串筛选。
+      if (kw) {
+        try {
+          const m = await api.request({
+            url: '/api/service/match?keyword=' + encodeURIComponent(kw) + '&limit=60',
+            noToken: true
+          });
+          const list = (m && m.list) || [];
+          deduped = this.dedupeByName(list);
+        } catch (e) {
+          const key = kw.toLowerCase();
+          deduped = this.dedupeByName(services.filter(function (s) {
             const text = [s.name, s.title, s.description, s.desc, s.category, s.categoryName]
               .filter(Boolean).join(' ').toLowerCase();
-            return text.indexOf(kw) >= 0;
-          })
-        : services;
-
-      // 多门店同款服务去重（窗帘清洗19条→1条），AI 与落地页口径一致
-      const deduped = this.dedupeByName(matched);
-      const dedupedAll = this.dedupeByName(services);
+            return text.indexOf(key) >= 0;
+          }));
+        }
+      }
 
       this.setData({
         categories,
@@ -119,7 +131,7 @@ Page({
         loading: false,
       });
 
-      console.log('[颐养到家] 加载完成: 分类', categories.length, '个, 服务', services.length, '条, 关键词', kw, '命中', matched.length, '条');
+      console.log('[颐养到家] 加载完成: 分类', categories.length, '个, 服务', services.length, '条, 关键词', kw, '命中', deduped.length, '条');
 
     } catch (err) {
       console.error('[颐养到家] 加载失败:', err);

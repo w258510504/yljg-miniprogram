@@ -2,13 +2,13 @@
   "apis": [
     {
       "name": "searchServices",
-      "description": "搜索养老服务（业务对象：养老服务列表）。\n【关键词有值】按服务名或类别检索，如「保洁」「陪诊」「助浴」「窗帘清洗」「钟点工」「做饭」。\n【关键词留空】返回全部服务，用于用户「有哪些服务」「想看看服务」「随便看看」等模糊意图。\n【咨询也算查询】用户说「想咨询/想了解 XX 服务」「XX 上门怎么做」「有没有 XX 服务」时，这是查服务信息，必须调用本接口，禁止回答「我不能直接联系」。\n【取值约束】关键词必须来自用户原话，禁止编造用户没提过的服务名；用户没给具体词时留空走全部，不要瞎猜。\n【后续动作】返回后出小程序卡片，用一句话引导用户点击卡片进列表挑选；卡片落地页会按本关键词筛选，禁止用纯文本逐条罗列服务详情。",
+      "description": "搜索养老服务（业务对象：养老服务列表）。\n【关键词有值】把用户需求里的服务词原样放进 keyword：单个服务填「洗衣机全拆洗」「擦玻璃」「代取检查报告」等；一次问两个服务就用「和/、」连起来原样填（如「助浴和助餐」「洗衣服和熨烫」「擦玻璃和地毯清洗」），后端会自动拆词并分别命中，**不要只传其中一个**。\n【关键词留空】返回全部服务，用于「有哪些服务」「想看看服务」「随便看看」等模糊意图。\n【咨询也算查询】用户说「想咨询/想了解 XX 服务」「XX 上门怎么做」「有没有 XX 服务」时，这是查服务信息，必须调用本接口，禁止回答「我不能直接联系」。\n【取值约束】关键词必须来自用户原话，禁止编造用户没提过的服务名；用户没给具体词时留空走全部，不要瞎猜。\n【后续动作】返回后出小程序卡片。回复必须先用 1-2 句直接回答用户的问题（多少钱、哪个便宜、有没有这项服务），再引导点击卡片；价格必须按 structuredContent 原值说，禁止编造。",
       "inputSchema": {
         "type": "object",
         "properties": {
           "keyword": {
             "type": "string",
-            "description": "（选填）服务名或类别关键词，取自用户原话。用户说了具体服务（如保洁、陪诊、助浴）时填写；用户只是想浏览全部或表达模糊意图时留空。禁止编造用户没说过的服务名。"
+            "description": "（选填）服务名或类别关键词，取自用户原话。说了具体服务（保洁、陪诊、助浴、洗衣机全拆洗、擦玻璃…）就填；一次问多个服务时用「和」连起来原样填；只是想浏览全部时留空。禁止编造用户没说过的服务名。"
           }
         }
       },
@@ -21,23 +21,56 @@
             "items": {
               "type": "object",
               "properties": {
-                "serviceId": { "type": "number", "description": "服务唯一 ID" },
-                "name": { "type": "string", "description": "服务名称" },
-                "price": { "type": "number", "description": "服务价格（元）" },
-                "categoryName": { "type": "string", "description": "服务分类名" },
-                "description": { "type": "string", "description": "服务简介" }
+                "serviceId": {
+                  "type": "number",
+                  "description": "服务唯一 ID"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "服务名称"
+                },
+                "price": {
+                  "type": "number",
+                  "description": "服务价格（元）"
+                },
+                "pricePoints": {
+                  "type": "number",
+                  "description": "积分价（分）"
+                },
+                "categoryName": {
+                  "type": "string",
+                  "description": "服务分类名"
+                },
+                "unit": {
+                  "type": "string",
+                  "description": "计价单位（次/台/㎡/小时…）"
+                },
+                "description": {
+                  "type": "string",
+                  "description": "服务简介"
+                }
               }
             }
           },
-          "total": { "type": "number", "description": "匹配总数" },
-          "keyword": { "type": "string", "description": "本次搜索关键词" }
+          "total": {
+            "type": "number",
+            "description": "匹配总数"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "本次搜索关键词（无关键词时为空字符串）"
+          }
         }
       },
-      "_meta": { "ui": { "pagePath": "/pages/service/recommend/recommend" } }
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/service/recommend/recommend"
+        }
+      }
     },
     {
       "name": "getServiceDetail",
-      "description": "查看某项养老服务的详情和价格（业务对象：服务详情卡片）。\n【调用前置】必须先调用 searchServices 拿到真实的 serviceId；禁止从用户自然语言推断或编造 serviceId。\n【后续动作】返回后出小程序卡片，用一句话引导用户点击卡片进详情页查看完整介绍并预约；预约动作在小程序页面内完成，本接口不执行预约。",
+      "description": "查看某项养老服务的详情和价格（业务对象：服务详情卡片）。\n【调用前置】必须先调用 searchServices 拿到真实的 serviceId；禁止从用户自然语言推断或编造 serviceId。用户要求「把便宜的那个详情打开」时，先用 searchServices 返回的价格比出便宜的那个，再用它的 serviceId 调用本接口。\n【后续动作】返回后出小程序卡片，用一句话引导用户点击卡片进详情页查看完整介绍并预约；回复里要直接报出价格（元/单位）与积分价（10积分=1元）；预约动作在小程序页面内完成，本接口不执行预约。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -46,33 +79,82 @@
             "description": "服务唯一标识，必须来自上游 searchServices 返回的 items[].serviceId 原值。禁止从用户自然语言（如「那个保洁」）推断，禁止使用示例值。上下文中无可用 serviceId 时，应先调 searchServices。"
           }
         },
-        "required": ["serviceId"]
+        "required": [
+          "serviceId"
+        ]
       },
       "outputSchema": {
         "type": "object",
         "properties": {
-          "serviceId": { "type": "number", "description": "服务 ID" },
-          "name": { "type": "string", "description": "服务名称" },
-          "price": { "type": "number", "description": "服务价格（元）" },
-          "categoryName": { "type": "string", "description": "分类名" },
-          "description": { "type": "string", "description": "服务简介" }
+          "serviceId": {
+            "type": "number",
+            "description": "服务 ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "服务名称"
+          },
+          "price": {
+            "type": "number",
+            "description": "服务价格（元）"
+          },
+          "priceCash": {
+            "type": "number",
+            "description": "现金价（元）"
+          },
+          "pricePoints": {
+            "type": "number",
+            "description": "积分价（分）"
+          },
+          "categoryName": {
+            "type": "string",
+            "description": "分类名"
+          },
+          "description": {
+            "type": "string",
+            "description": "服务简介"
+          },
+          "unit": {
+            "type": "string",
+            "description": "计价单位"
+          },
+          "duration": {
+            "type": "string",
+            "description": "服务时长"
+          }
         }
       },
-      "_meta": { "ui": { "pagePath": "/pages/service-detail/service-detail" } }
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/service-detail/service-detail"
+        }
+      }
     },
     {
       "name": "findNearbyStores",
-      "description": "查找附近的养老门店（业务对象：门店列表）。\n【有经纬度】查询用户当前位置附近的门店，返回门店名、地址、距离和公开电话。\n【无经纬度】返回引导信息，让用户点击小程序卡片进门店地图自行定位；禁止编造「附近」门店。\n【取值约束】latitude/longitude 必须是真实坐标；用户没提供或无法获取时两个字段都不传，走无坐标分支。",
+      "description": "查找养老门店：附近门店、按地名查网点、按服务查哪家能做（业务对象：门店列表）。\n【按地名查】用户提到城市/区县/镇/路名（亳州市谯城区、鹿邑县紫气大道、太清宫镇、蒙城县、周口市川汇区…）→ 填 keyword=用户说的地方名；**不要因为没定位就说查不到**，也绝不要改用全部门店列表代替。\n【按服务查】用户问「附近哪家能约开荒保洁/助浴/除甲醛/管道疏通」→ 填 service=那项服务；同时有地名就两个都填，如 keyword=亳州市谯城区 + service=助浴。\n【附近/多远/路线】用户问「离我最近的门店在哪儿/有多远/怎么走/从我现在的位置」且没有给坐标时，填 useCurrentLocation=true，接口会自动取当前定位并算距离；不要直接回复「拿不到你的位置」。\n【有经纬度】用户明确给出坐标时填 latitude/longitude。\n【后续动作】返回后出小程序卡片（落地页会按同样的地名/服务/坐标显示门店、距离与导航）。回复要直接说出查到几家、最近/匹配的门店名与距离（米/公里）或能提供该服务的门店名，禁止编造 distance 或门店未提供的服务；查无结果就如实说没有并给替代建议。",
       "inputSchema": {
         "type": "object",
         "properties": {
+          "keyword": {
+            "type": "string",
+            "description": "（选填）地名/区域/门店名关键词，取自用户原话，如「亳州市谯城区」「鹿邑县紫气大道」「周口市川汇区」。用户问「附近」但没提地名时不要编造地名。"
+          },
+          "service": {
+            "type": "string",
+            "description": "（选填）服务关键词，取自用户原话，如「助浴」「开荒保洁」「除甲醛」「管道疏通」；用户问「哪家能做 XX」时填写。"
+          },
           "latitude": {
             "type": "number",
-            "description": "纬度，范围 -90 到 90。仅当用户明确提供或从定位能力取得真实值时填写；无真实值时不要填。"
+            "description": "（选填）纬度，范围 -90 到 90。仅当用户明确提供或上下文有真实坐标时填写。"
           },
           "longitude": {
             "type": "number",
-            "description": "经度，范围 -180 到 180。仅当用户明确提供或从定位能力取得真实值时填写；无真实值时不要填。"
+            "description": "（选填）经度，范围 -180 到 180。仅当用户明确提供或上下文有真实坐标时填写。"
+          },
+          "useCurrentLocation": {
+            "type": "boolean",
+            "description": "（选填）用户问「附近/离我最近/有多远/怎么走/从我现在的位置」且没给地名或坐标时填 true，接口会自动取当前定位并计算距离。"
           }
         }
       },
@@ -81,27 +163,87 @@
         "properties": {
           "stores": {
             "type": "array",
-            "description": "附近门店列表",
+            "description": "匹配的门店列表",
             "items": {
               "type": "object",
               "properties": {
-                "storeId": { "type": "number", "description": "门店 ID" },
-                "name": { "type": "string", "description": "门店名称" },
-                "address": { "type": "string", "description": "门店地址" },
-                "distance": { "type": "number", "description": "距离（米）" },
-                "phone": { "type": "string", "description": "门店公开电话，未公开时为空" }
+                "storeId": {
+                  "type": "number",
+                  "description": "门店 ID"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "门店名称"
+                },
+                "address": {
+                  "type": "string",
+                  "description": "门店地址"
+                },
+                "phone": {
+                  "type": "string",
+                  "description": "门店公开电话，未公开时为空"
+                },
+                "city": {
+                  "type": "string",
+                  "description": "城市"
+                },
+                "province": {
+                  "type": "string",
+                  "description": "省份"
+                },
+                "distance": {
+                  "type": "number",
+                  "description": "距离（米），无坐标时无此字段"
+                },
+                "latitude": {
+                  "type": "number",
+                  "description": "门店纬度"
+                },
+                "longitude": {
+                  "type": "number",
+                  "description": "门店经度"
+                },
+                "businessHours": {
+                  "type": "string",
+                  "description": "营业时间"
+                },
+                "services": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "该门店可提供的服务名称（按服务筛选时为命中的服务）"
+                }
               }
             }
           },
-          "total": { "type": "number", "description": "门店总数" },
-          "needLocation": { "type": "boolean", "description": "是否需要用户开启定位" }
+          "total": {
+            "type": "number",
+            "description": "门店总数"
+          },
+          "needLocation": {
+            "type": "boolean",
+            "description": "是否需要用户开启定位/提供地名"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "本次地名关键词"
+          },
+          "service": {
+            "type": "string",
+            "description": "本次服务关键词"
+          }
         }
       },
-      "_meta": { "ui": { "pagePath": "/pages/stores/stores" } }
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/stores/stores"
+        }
+      }
     },
     {
       "name": "getPointsBalance",
-      "description": "查询我的会员积分余额（业务对象：积分余额）。\n【适用场景】用户问「我有多少积分」「积分还剩多少」「我的会员积分有多少」。\n【登录授权】未登录时接口会自动弹出官方隐私授权卡片和手机号确认卡片，用户同意后自动登录并返回真实余额；用户拒绝时按返回的指引如实告知未授权查不到，禁止编造积分数，禁止反复调用本接口。\n【后续动作】如实告知余额后，引导用户点击小程序卡片进积分页查看明细和可兑换内容。",
+      "description": "查询我的会员积分余额（业务对象：积分余额）。\n【适用场景】用户问「我有多少积分」「积分还剩多少」「我的会员积分有多少」「积分够不够抵 XX」。\n【登录授权】未登录时接口会自动弹出官方隐私授权卡片和手机号确认卡片，用户同意后自动登录并返回真实余额；用户拒绝时按返回的指引如实告知未授权查不到，禁止编造积分数，禁止反复调用本接口。\n【后续动作】如实告知余额与可抵金额（10积分=1元），并引导用户点击小程序卡片进积分页查看明细和可兑换内容。",
       "inputSchema": {
         "type": "object",
         "properties": {}
@@ -109,20 +251,35 @@
       "outputSchema": {
         "type": "object",
         "properties": {
-          "points": { "type": "number", "description": "当前积分余额" }
+          "points": {
+            "type": "number",
+            "description": "当前积分余额"
+          },
+          "pointsPerYuan": {
+            "type": "number",
+            "description": "多少积分抵1元"
+          },
+          "worthYuan": {
+            "type": "number",
+            "description": "可抵现金额（元）"
+          }
         }
       },
-      "_meta": { "ui": { "pagePath": "/pages/earn-points/earn-points" } }
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/earn-points/earn-points"
+        }
+      }
     },
     {
       "name": "getPointsRules",
-      "description": "查询积分规则：积分怎么赚、怎么用（业务对象：积分规则列表）。\n【适用场景】用户问「积分怎么获得」「怎么赚积分」「积分能干嘛」「多少分抵一块钱」。\n【取值来源】规则来自平台唯一配置，禁止自行编造分值或活动。\n【topic 选填】用户明确只问赚积分或只问用积分时填；笼统问时不填，返回全部规则。",
+      "description": "查询积分规则：积分怎么赚、怎么用/能换什么/能抵多少钱（业务对象：积分规则与使用口径）。\n【适用场景】用户问「积分怎么获得」「怎么赚积分」「积分能干嘛」「积分能换什么」「多少分抵一块钱」「积分怎么用最划算」「我积分能抵多少」。\n【取值来源】规则来自平台唯一配置（10积分=1元；可兑换：泡脚50分、艾灸50分、会员月卡450分），禁止自行编造分值或活动。\n【topic 选填】只问赚取填「赚取」；只问使用/兑换/抵扣/能换什么填「使用」；笼统问积分规则时留空返回全部。\n【回答要求】回复要直接说出用户问的那类规则（能换什么、怎么抵、抵多少钱），再引导点卡片。",
       "inputSchema": {
         "type": "object",
         "properties": {
           "topic": {
             "type": "string",
-            "description": "（选填）规则方向。用户问「怎么赚/获得积分」填「赚取」；问「积分怎么用/兑换」填「使用」；笼统问「积分规则」时留空返回全部。枚举示例：'赚取'、'使用'。不要传用户没表达过的内容。"
+            "description": "（选填）规则方向：问「怎么赚/获得积分」填「赚取」；问「怎么用/兑换/能换什么/抵多少」填「使用」；笼统问「积分规则」时留空返回全部。"
           }
         }
       },
@@ -131,31 +288,83 @@
         "properties": {
           "rules": {
             "type": "array",
-            "description": "积分规则列表",
+            "description": "赚取积分规则列表",
             "items": {
               "type": "object",
               "properties": {
-                "name": { "type": "string", "description": "规则名称" },
-                "points": { "type": "number", "description": "分值与比例" },
-                "unit": { "type": "string", "description": "单位" },
-                "description": { "type": "string", "description": "规则说明" }
+                "name": {
+                  "type": "string"
+                },
+                "points": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
               }
             }
           },
-          "total": { "type": "number", "description": "规则条数" }
+          "usage": {
+            "type": "array",
+            "description": "积分使用/兑换口径列表",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "points": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "pointsPerYuan": {
+            "type": "number",
+            "description": "多少积分抵1元"
+          },
+          "total": {
+            "type": "number",
+            "description": "规则条数"
+          }
         }
       },
-      "_meta": { "ui": { "pagePath": "/pages/earn-points/earn-points" } }
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/earn-points/earn-points"
+        }
+      }
     },
     {
       "name": "getMyAppointments",
-      "description": "查询我的预约记录（业务对象：预约列表）。\n【适用场景】用户问「我约了什么」「我的预约」「什么时候上门」。\n【登录授权】未登录时接口会自动弹出官方隐私授权卡片和手机号确认卡片，用户同意后自动登录并返回真实预约；用户拒绝时按返回的指引如实告知未授权查不到，禁止编造预约，禁止反复调用本接口。\n【只读】本接口只查询，取消或改约请在小程序页面内完成。",
+      "description": "查询我的预约记录（业务对象：预约列表）。\n【适用场景】用户问「我约了什么」「我的预约」「什么时候上门」，以及带时间条件的「这周/本周/周末/后天/12月25日/下午三点/今天/下周/最近有没有预约」。\n【必须带时间条件】用户说了时间条件，就必须填 dateRange（today/tomorrow/day_after_tomorrow/this_week/weekend/next_week，多个用英文逗号，如「今天和下周」填 \"today,next_week\"）或 date（YYYY-MM-DD 具体日子）或 time（HH:MM，下午三点=15:00）；**不要忽略条件查全部**。落地的「我的预约」页会按同一条件过滤，回复与页面必须一致。\n【登录授权】未登录时接口会自动弹出官方隐私授权卡片和手机号确认卡片，用户同意后自动登录并返回真实预约；用户拒绝时按返回的指引如实告知未授权查不到，禁止编造预约，禁止反复调用本接口。\n【只读】本接口只查询，取消或改约请在小程序页面内完成。",
       "inputSchema": {
         "type": "object",
         "properties": {
           "status": {
             "type": "string",
-            "description": "（选填）预约状态筛选。用户明确说「待服务/已完成/已取消」时可填对应状态值；一般情况留空查全部。不要编造状态值。"
+            "description": "（选填）预约状态：pending 待确认 / confirmed 已确认 / completed 已完成 / cancelled 已取消；一般留空。"
+          },
+          "dateRange": {
+            "type": "string",
+            "description": "（选填）时间范围：today 今天 / tomorrow 明天 / day_after_tomorrow 后天 / this_week 本周(周一至周日) / weekend 本周末 / next_week 下周。多个用英文逗号，如 \"today,next_week\"。用户说「这周/本周」填 this_week，「周末」填 weekend。"
+          },
+          "date": {
+            "type": "string",
+            "description": "（选填）具体日期 YYYY-MM-DD，如 2026-12-25（用户说「12月25日那天」时填）。"
+          },
+          "time": {
+            "type": "string",
+            "description": "（选填）具体时间 HH:MM（24小时制），如下午三点填 15:00，早上九点填 09:00。"
           }
         }
       },
@@ -168,18 +377,128 @@
             "items": {
               "type": "object",
               "properties": {
-                "appointmentId": { "type": "number", "description": "预约 ID" },
-                "serviceName": { "type": "string", "description": "服务名称" },
-                "date": { "type": "string", "description": "预约日期" },
-                "time": { "type": "string", "description": "预约时间" },
-                "status": { "type": "string", "description": "预约状态" }
+                "appointmentId": {
+                  "type": "number",
+                  "description": "预约 ID"
+                },
+                "serviceName": {
+                  "type": "string",
+                  "description": "服务名称"
+                },
+                "date": {
+                  "type": "string",
+                  "description": "预约日期 YYYY-MM-DD"
+                },
+                "time": {
+                  "type": "string",
+                  "description": "预约时间 HH:MM"
+                },
+                "status": {
+                  "type": "string",
+                  "description": "状态值"
+                },
+                "statusText": {
+                  "type": "string",
+                  "description": "状态中文"
+                },
+                "storeName": {
+                  "type": "string",
+                  "description": "门店名称"
+                }
               }
             }
           },
-          "total": { "type": "number", "description": "预约总数" }
+          "total": {
+            "type": "number",
+            "description": "预约条数"
+          },
+          "filter": {
+            "type": "object",
+            "description": "本次筛选条件",
+            "properties": {
+              "dateRange": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          }
         }
       },
-      "_meta": { "ui": { "pagePath": "/pages/my-orders/my-orders" } }
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/my-orders/my-orders"
+        }
+      }
+    },
+    {
+      "name": "getServiceAvailability",
+      "description": "查询某项服务在指定日期/时间能不能约、最快什么时候能上门（只读，不创建预约）。\n【适用场景】用户问「本周四能约上吗」「最快什么时候能上门」「后天能安排沙发清洗吗」「明天早上九点能安排上门助餐吗」「下周一能不能约」「大概多久能做完」。\n【调用方式】先用 searchServices 拿到 serviceId；再把用户说的日期转成 date（YYYY-MM-DD）、时间转成 time（HH:MM，下午三点=15:00）一起传。没指定具体时间时只传 date；都没指定时只传 serviceId 问最早可约时间。\n【回答要求】直接回答「能约 / 不能约」+ 最早可约日期 + 用户问的那天时间，再引导点击卡片进预约页（已预填日期时间）。禁止说「查不到可约时间，你自己去小程序选」。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceId": {
+            "type": "number",
+            "description": "服务 ID，必须来自 searchServices 的 items[].serviceId 原值。"
+          },
+          "serviceName": {
+            "type": "string",
+            "description": "（选填）服务名称，仅在暂无 serviceId 时辅助说明，不替代 serviceId。"
+          },
+          "date": {
+            "type": "string",
+            "description": "（选填）想预约的日期 YYYY-MM-DD；用户说本周四/后天/12月25日时换算成具体日期。"
+          },
+          "time": {
+            "type": "string",
+            "description": "（选填）想预约的时间 HH:MM（24小时制），如下午三点填 15:00、早上九点填 09:00。"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceId": {
+            "type": "number"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "bookable": {
+            "type": "boolean",
+            "description": "是否可以预约"
+          },
+          "earliestDate": {
+            "type": "string",
+            "description": "最早可预约日期 YYYY-MM-DD"
+          },
+          "note": {
+            "type": "string",
+            "description": "可预约性说明"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/appointment/appointment"
+        }
+      }
     }
   ]
 }

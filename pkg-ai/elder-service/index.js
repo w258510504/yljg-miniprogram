@@ -6,6 +6,7 @@ const findNearbyStores = require('./apis/findNearbyStores.js');
 const getPointsBalance = require('./apis/getPointsBalance.js');
 const getPointsRules = require('./apis/getPointsRules.js');
 const getMyAppointments = require('./apis/getMyAppointments.js');
+const getServiceAvailability = require('./apis/getServiceAvailability.js');
 
 const skill = wx.modelContext.createSkill('pkg-ai/elder-service');
 
@@ -15,5 +16,6 @@ skill.registerAPI('findNearbyStores', findNearbyStores);
 skill.registerAPI('getPointsBalance', getPointsBalance);
 skill.registerAPI('getPointsRules', getPointsRules);
 skill.registerAPI('getMyAppointments', getMyAppointments);
+skill.registerAPI('getServiceAvailability', getServiceAvailability);
 
-console.log('[elder-service] 6 个原子接口已注册');
+console.log('[elder-service] 7 个原子接口已注册');

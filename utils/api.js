@@ -959,11 +959,13 @@ function lcpMyRecordRefuse(id, payload) {
 }
 
 function nearbyStores(params = {}) {
-  const { lat, lng, keyword, category, page = 1, pageSize = 20 } = params;
+  // 2026-12-25：支持 service（按服务筛门店），keyword 编码后传（地名含中文）
+  const { lat, lng, keyword, service, category, page = 1, pageSize = 20 } = params;
   let url = '/api/store/nearby?page=' + page + '&pageSize=' + pageSize;
-  if (lat && lng) url += '&lat=' + lat + '&lng=' + lng;
-  if (keyword) url += '&keyword=' + keyword;
-  if (category) url += '&category=' + category;
+  if (lat && lng) url += '&lat=' + encodeURIComponent(lat) + '&lng=' + encodeURIComponent(lng);
+  if (keyword) url += '&keyword=' + encodeURIComponent(keyword);
+  if (service) url += '&service=' + encodeURIComponent(service);
+  if (category) url += '&category=' + encodeURIComponent(category);
   return request({ url, noToken: true });
 }
 

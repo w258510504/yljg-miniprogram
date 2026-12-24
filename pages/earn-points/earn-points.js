@@ -83,9 +83,19 @@ Page({
     srTotal: 0,
     srDays: 0,
     srAlready: false,
+
+    // 2026-12-22：AI 助手「积分怎么用」handoff 进来（query: view=use）
+    // 页面顶部直接给使用/兑换口径，数据来自 /api/points/reward-config（唯一事实源）
+    useView: false,
+    usageLoaded: false,
+    pointsPerYuan: 10,
+    redeem: { footbath: 50, moxa: 50, member_month: 450 },
+    usage: [],
   },
 
-  onLoad() {
+  onLoad(options) {
+    const useView = !!(options && options.view === 'use');
+    if (useView) this.setData({ useView: true });
     this.loadAll();
   },
 
@@ -102,7 +112,23 @@ Page({
       this.loadActivities(),
       this.loadBadge(),
       this.loadInvite(),
+      this.loadUsage(),
     ]);
+  },
+
+  // 积分怎么用 / 能兑换什么（口径唯一来源：/api/points/reward-config）
+  loadUsage() {
+    return api.request({ url: '/api/points/reward-config', noToken: true }).then((cfg) => {
+      const perYuan = Number(cfg && cfg.point_per_yuan) || 10;
+      const redeem = (cfg && cfg.redeem) || { footbath: 50, moxa: 50, member_month: 450 };
+      const usage = [];
+      if (Number(redeem.footbath) > 0) usage.push({ key: 'footbath', name: '泡脚（足浴）', points: Number(redeem.footbath), unit: '次' });
+      if (Number(redeem.moxa) > 0) usage.push({ key: 'moxa', name: '艾灸', points: Number(redeem.moxa), unit: '次' });
+      if (Number(redeem.member_month) > 0) usage.push({ key: 'member_month', name: '会员月卡', points: Number(redeem.member_month), unit: '月' });
+      this.setData({ pointsPerYuan: perYuan, redeem, usage, usageLoaded: true });
+    }).catch(() => {
+      this.setData({ usageLoaded: true });
+    });
   },
 
   // 我的积分 + 签到状态
@@ -425,5 +451,10 @@ Page({
 
   goCharity() {
     wx.navigateTo({ url: '/pages/charity/charity' });
+  },
+
+  // 2026-12-22：积分怎么用视图的「去积分商城」——商城是 tabBar 页，必须 switchTab
+  goMarket() {
+    wx.switchTab({ url: '/pages/market/market' });
   },
 });

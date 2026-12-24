@@ -207,3 +207,16 @@
 /* 暖居细节 · 积分主数值区 */
 .top-main { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
 .top-label { letter-spacing: 1rpx; }
+
+/* 2026-12-22：积分怎么用（view=use） */
+.use-card { background: #fff; border-radius: 20rpx; padding: 28rpx 26rpx; margin: 20rpx 0 8rpx; border: 2rpx solid #f3d9a4; }
+.use-head { font-size: 34rpx; font-weight: 700; color: #8a4b12; }
+.use-rate { margin-top: 10rpx; font-size: 28rpx; color: #c05621; font-weight: 600; }
+.use-sub { margin-top: 22rpx; font-size: 26rpx; color: #8a6a3a; font-weight: 600; }
+.use-list { margin-top: 10rpx; }
+.use-row { display: flex; justify-content: space-between; align-items: center; padding: 14rpx 0; border-bottom: 1rpx dashed #f0e0c4; font-size: 28rpx; color: #3a2a12; }
+.use-row:last-child { border-bottom: none; }
+.use-name { color: #3a2a12; }
+.use-pt { color: #c05621; font-weight: 600; }
+.use-note { margin-top: 10rpx; font-size: 26rpx; color: #6b5a44; line-height: 1.6; }
+.use-btn { margin-top: 22rpx; background: #e07a2f; color: #fff; border-radius: 44rpx; font-size: 30rpx; line-height: 80rpx; height: 80rpx; }

@@ -388,3 +388,24 @@
 .progress-list { display: flex; flex-direction: column; gap: 16rpx; }
 .pg-no { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pg-staff { padding: 2rpx 10rpx; border-radius: 999rpx; background: var(--brand-light); color: var(--brand-deep); font-size: 22rpx; }
+
+/* 2026-12-25 AI 接力：我的预约筛选条 */
+.appt-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  padding: 22rpx 26rpx;
+  margin-bottom: 20rpx;
+  border-radius: 18rpx;
+  background: #fff6ec;
+  border: 1rpx solid #ffd9b3;
+}
+.appt-banner-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #5a3a17;
+}
+.appt-banner-filter {
+  font-size: 26rpx;
+  color: #a45a12;
+}

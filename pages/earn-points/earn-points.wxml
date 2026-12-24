@@ -3,7 +3,7 @@
      首页「欢享晚年」主卡「获取积分」点进来就是这里。把「参加社区活动赚积分」提到第一屏：
      可参加的活动 + 对应积分 + 获得条件 + 报名入口，四样一次看清。
      规则口径来自《两方案融合分阶段执行规划》《积分机制与裂变分享需求说明书》，分值走 points_rules 后台可调。 -->
-<page-nav title="获取积分"></page-nav>
+<page-nav title="{{useView ? '积分怎么用' : '获取积分'}}"></page-nav>
 
 <view class="container">
 
@@ -20,8 +20,28 @@
     <view class="top-badge" wx:if="{{isOrganizer}}">🏅 {{organizerLabel}}</view>
   </view>
 
+  <!-- 2026-12-22：AI 助手「积分怎么用」落地（query: view=use）——先给使用/兑换口径 -->
+  <view class="use-card" wx:if="{{useView}}">
+    <view class="use-head">积分怎么用</view>
+    <view class="use-rate">{{pointsPerYuan}} 积分 = 1 元 · 您现在有 {{points}} 分，约抵 {{worthYuan}} 元</view>
+    <view class="use-sub">可以直接兑换</view>
+    <view class="use-list" wx:if="{{usage.length}}">
+      <view class="use-row" wx:for="{{usage}}" wx:key="key">
+        <text class="use-name">{{item.name}}</text>
+        <text class="use-pt">{{item.points}} 积分 / {{item.unit}}</text>
+      </view>
+    </view>
+    <view class="use-row" wx:else>
+      <text class="use-name">正在读取兑换口径...</text>
+    </view>
+    <view class="use-sub">抵服务费</view>
+    <view class="use-note">预约服务时，{{pointsPerYuan}} 积分抵 1 元；积分不够的部分，到店/上门现场补现金。</view>
+    <view class="use-note">积分不提现、不转让，仅用于互助和服务兑换。</view>
+    <button class="use-btn" bindtap="goMarket">去积分商城换好物</button>
+  </view>
+
   <!-- 2026-12-04 邀请入口前置：只给分享链接和二维码海报，不再让用户填数字邀请码 -->
-  <view class="invite-hero" wx:if="{{inviteLogged}}">
+  <view class="invite-hero" wx:if="{{inviteLogged && !useView}}">
     <view class="ih-head">
       <view class="ih-title">喊街坊一起来，你我都得积分</view>
       <view class="ih-sub">父母签到我收到，遇事一键能求助 · 点链接或扫码自动绑定</view>

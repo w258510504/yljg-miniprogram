@@ -148,3 +148,54 @@
 .store-card.active .action-btn.primary {
   display: none;
 }
+
+
+/* 2026-12-25 AI 评测修复：距离 / 最近标记 / 服务标签 / 导航按钮 */
+.nearest-tag {
+  display: inline-block;
+  margin-left: 8rpx;
+  padding: 2rpx 12rpx;
+  font-size: 22rpx;
+  color: #fff;
+  background: #ff7a1a;
+  border-radius: 20rpx;
+}
+.store-distance {
+  margin-top: 6rpx;
+  font-size: 26rpx;
+  color: #c05621;
+  font-weight: 600;
+}
+.store-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-top: 10rpx;
+}
+.svc-tag {
+  padding: 2rpx 12rpx;
+  font-size: 22rpx;
+  color: #7a4a1c;
+  background: #fff3e3;
+  border-radius: 8rpx;
+}
+.svc-more {
+  font-size: 22rpx;
+  color: #999;
+  align-self: center;
+}
+.store-service-empty {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #bbb;
+}
+.store-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  justify-content: flex-end;
+}
+.action-btn.nav-btn {
+  background: #e8f3ff;
+  color: #1668dc;
+}

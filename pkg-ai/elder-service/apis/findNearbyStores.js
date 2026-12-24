@@ -1,5 +1,12 @@
-// 原子接口：查找附近的养老门店
-// 有经纬度则查真实附近门店；无坐标则引导进小程序门店地图页自行定位，绝不编造"附近"。
+// 原子接口：查找养老门店（附近 / 按地名 / 按服务）
+// 2026-12-25 AI 评测修复：
+//   1) 支持 keyword（地名/区域，如 亳州市谯城区、鹿邑县紫气大道）→ 按地名筛门店，
+//      解决「问亳州网点、落地页列全国门店」；
+//   2) 支持 service（如 助浴、开荒保洁、除甲醛）→ 只返回能提供该服务的门店，
+//      解决「附近哪家能约 XX」答不上；
+//   3) 支持 useCurrentLocation=true → 原子接口内调用 wx.getLocation 取当前定位再算距离，
+//      解决「离我最近的门店有多远/怎么走」拿不到坐标的问题；
+//   4) 返回门店经纬度 + services，落地页可显示距离、导航路线与可提供服务。
 // 注意：接口返回的电话已由后端按门店"公开电话"开关过滤，未公开的不会出现。
 const { apiGet, err } = require('./_request.js');
 
@@ -8,52 +15,128 @@ function validCoord(v, min, max) {
   return isFinite(n) && n >= min && n <= max;
 }
 
-async function findNearbyStores({ latitude, longitude } = {}) {
-  const hasCoord = validCoord(latitude, -90, 90) && validCoord(longitude, -180, 180);
+function getLocation() {
+  return new Promise(function (resolve) {
+    if (typeof wx === 'undefined' || typeof wx.getLocation !== 'function') return resolve(null);
+    let settled = false;
+    const timer = setTimeout(function () { if (!settled) { settled = true; resolve(null); } }, 6000);
+    try {
+      wx.getLocation({
+        type: 'gcj02',
+        success: function (res) {
+          if (settled) return;
+          settled = true; clearTimeout(timer);
+          if (res && validCoord(res.latitude, -90, 90) && validCoord(res.longitude, -180, 180)) {
+            resolve({ latitude: Number(res.latitude), longitude: Number(res.longitude) });
+          } else resolve(null);
+        },
+        fail: function () { if (!settled) { settled = true; clearTimeout(timer); resolve(null); } }
+      });
+    } catch (e) {
+      if (!settled) { settled = true; clearTimeout(timer); resolve(null); }
+    }
+  });
+}
 
-  if (!hasCoord) {
-    // 无坐标：不要假装"附近"，引导进小程序门店页，由小程序定位
+async function findNearbyStores({ latitude, longitude, keyword, service, useCurrentLocation } = {}) {
+  const kw = (keyword && typeof keyword === 'string') ? keyword.trim() : '';
+  const svc = (service && typeof service === 'string') ? service.trim() : '';
+  let lat = latitude;
+  let lng = longitude;
+  let hasCoord = validCoord(lat, -90, 90) && validCoord(lng, -180, 180);
+
+  // 用户问「附近/离我最近/怎么走」但没给坐标：原子接口主动取一次当前定位（会触发系统授权，失败不阻塞）
+  if (!hasCoord && useCurrentLocation) {
+    const loc = await getLocation();
+    if (loc) { lat = loc.latitude; lng = loc.longitude; hasCoord = true; }
+  }
+
+  const buildQuery = function () {
+    const qs = [];
+    if (kw) qs.push('keyword=' + encodeURIComponent(kw));
+    if (svc) qs.push('service=' + encodeURIComponent(svc));
+    if (hasCoord) qs.push('lat=' + encodeURIComponent(String(lat)) + '&lng=' + encodeURIComponent(String(lng)));
+    return qs.join('&');
+  };
+  const buildHandoff = (stores) => () => ({
+    query: buildQuery(),
+    payload: { stores: stores, keyword: kw, service: svc }
+  });
+
+  // 既没有定位、也没有地名/服务条件：不假装“附近”，引导进门店页自行定位
+  if (!buildQuery()) {
     return {
       isError: false,
       content: [{
         type: 'text',
-        text: '当前没有拿到您的位置，无法确定"附近"。请点击下方小程序卡片进入门店地图，开启定位后即可查看离您最近的门店。禁止编造门店名称、地址或距离。'
+        text: '当前没有拿到您的位置，也没有说具体地名或要找的服务，无法确定"附近"。请点击下方小程序卡片进入门店地图，开启定位后即可查看离您最近的门店；也可以告诉助手您所在的城市或区县（如亳州市谯城区）再查。禁止编造门店名称、地址或距离。'
       }],
-      structuredContent: { stores: [], needLocation: true },
+      structuredContent: { stores: [], total: 0, needLocation: true, keyword: '', service: '' },
       handoff: () => ({ query: '', payload: { needLocation: true } })
     };
   }
 
   try {
-    const data = await apiGet('/api/store/nearby?lat=' + latitude + '&lng=' + longitude, { noToken: true });
+    const data = await apiGet('/api/store/nearby?' + buildQuery(), { noToken: true });
     const list = Array.isArray(data) ? data : ((data && (data.list || data.stores)) || []);
 
     if (!list.length) {
-      return err('该位置附近暂时没有已登记的门店。请引导用户点击小程序卡片进入门店地图查看，或换个位置查询。禁止编造门店信息。');
+      let who = '';
+      if (kw && svc) who = `「${kw}」能提供「${svc}」的门店`;
+      else if (kw) who = `「${kw}」附近的门店`;
+      else if (svc) who = `能提供「${svc}」的门店`;
+      else who = '您附近的门店';
+      return {
+        isError: false,
+        content: [{
+          type: 'text',
+          text: `暂未查到${who}。请如实告知用户当前没有符合条件的门店（禁止编造门店或距离）；可建议换个附近区县或服务名称再查，或点击下方小程序卡片进入门店列表/服务列表查看。`
+        }],
+        structuredContent: { stores: [], total: 0, keyword: kw, service: svc },
+        handoff: buildHandoff([])
+      };
     }
 
     const stores = list.slice(0, 10).map(function (s) {
-      return {
-        storeId: s.id,
-        name: s.name || '',
-        address: s.address || '',
-        distance: s.distance != null ? s.distance : null,
-        phone: s.phone || '',
-        businessHours: s.business_hours || ''
+      const item = {
+        storeId: Number(s.id),
+        name: String(s.name || ''),
+        address: String(s.address || ''),
+        phone: String(s.phone || ''),
+        city: String(s.city || ''),
+        province: String(s.province || ''),
+        services: Array.isArray(s.services) ? s.services.slice(0, 20) : []
       };
+      if (s.distance != null && isFinite(Number(s.distance))) item.distance = Math.round(Number(s.distance));
+      if (validCoord(s.latitude, -90, 90)) item.latitude = Number(s.latitude);
+      if (validCoord(s.longitude, -180, 180)) item.longitude = Number(s.longitude);
+      if (s.business_hours) item.businessHours = String(s.business_hours);
+      return item;
     });
+
+    const first = stores[0];
+    let summary = '';
+    if (stores.length === 1) {
+      summary = `${first.name}（${first.address}）`;
+      if (first.distance != null) summary += `，距您约 ${first.distance} 米`;
+    } else {
+      summary = `${stores.length} 家门店，最近的是 ${first.name}` + (first.distance != null ? `（约 ${first.distance} 米）` : '');
+    }
+    const svcLine = svc ? `，均提供「${svc}」服务` : '';
 
     return {
       isError: false,
       content: [{
         type: 'text',
-        text: `已查到您附近 ${list.length} 家门店。请用一句话引导用户点击下方小程序卡片，在门店地图里查看路线和详情。禁止用纯文本逐条罗列门店电话和地址。`
+        text: `已查到 ${summary}${svcLine}。请先用 1～2 句话直接回答用户（有哪些门店、距离多远、能不能做该服务、地址/电话以 structuredContent 为准），再引导用户点击下方小程序卡片在门店页查看地图、导航路线与可提供服务。禁止编造 distance 或门店未提供的服务。`
       }],
-      structuredContent: { stores: stores, total: list.length },
-      handoff: () => ({ query: '', payload: { stores: stores } })
+      structuredContent: { stores: stores, total: Number(data && data.total) || list.length, keyword: kw, service: svc },
+      handoff: buildHandoff(stores)
     };
   } catch (e) {
-    return err('查询附近门店失败：' + (e && e.message || '未知错误') + '。请引导用户点击小程序卡片进入门店地图查看。禁止反复调用本接口。');
+    return Object.assign(err('查询门店失败：' + (e && e.message || '未知错误') + '。请引导用户稍后重试或点击小程序卡片进入门店页查看。禁止反复调用本接口。'), {
+      handoff: buildHandoff([])
+    });
   }
 }
 
