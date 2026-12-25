@@ -14,7 +14,7 @@ async function donateCharity({ projectId, projectName, points, remark } = {}) {
       try {
         const pj = await apiGet('/api/charity/projects', { noToken: true });
         projects = (Array.isArray(pj) ? pj : ((pj && (pj.list || pj.projects)) || [])).slice(0, 20).map(function (p) {
-          return { projectId: Number(p.id), name: String(p.name || ''), subtitle: String(p.subtitle || ''), minPoints: Number(p.min_points || 0), maxPoints: Number(p.max_points || 0), suggestPoints: Number(p.suggest_points || 0) };
+          return { projectId: Number(p.id), name: String(p.name || ''), subtitle: String(p.subtitle || ''), minPoints: Number(p.minPoints != null ? p.minPoints : (p.min_points || 0)), maxPoints: Number(p.maxPoints != null ? p.maxPoints : (p.max_points || 0)), suggestPoints: Number(p.suggestPoints != null ? p.suggestPoints : (p.suggest_points || 0)) };
         });
         if (names) {
           const hit = projects.find(function (p) { return p.name.indexOf(names) >= 0 || names.indexOf(p.name) >= 0 || (p.subtitle && p.subtitle.indexOf(names) >= 0); });

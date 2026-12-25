@@ -10,9 +10,10 @@ function nowStr() {
 }
 
 async function submitExtraCheckinTask({ personName, elderName, serviceType, remark, checkAt } = {}) {
-  const name = String(personName || '').trim();
+  let si = {}; try { si = wx.getStorageSync('staffInfo') || {}; } catch (e) {}
+  const name = String(personName || si.name || '').trim();
   if (!name) {
-    return err('缺少打卡人员姓名（personName）。请向用户确认是谁完成的打卡任务，禁止编造人员。');
+    return err('缺少打卡人员姓名（personName）。请向用户确认是谁完成的打卡任务，或引导用员工账号登录后再提交；禁止编造人员。');
   }
   const type = String(serviceType || '').trim() || '其他';
   const body = {

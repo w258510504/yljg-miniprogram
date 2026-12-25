@@ -4,8 +4,8 @@
 // 说明：悄悄话按平台规则 1 元=3 分钟（新用户有免费额度）；危机词只做关怀引导，绝不外呼。
 const { apiPostPrivate, err } = require('./_request.js');
 
-async function submitWhisperMessage({ content, sessionNo } = {}) {
-  const msg = String(content || '').trim();
+async function submitWhisperMessage({ content, message, sessionNo } = {}) {
+  const msg = String(content || message || '').trim();
   if (!msg) {
     return err('缺少要提交的心声内容（content）。请向用户确认想说的话或建议，再提交；禁止编造留言内容。');
   }

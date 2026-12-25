@@ -8,7 +8,8 @@ const STATUS_TEXT = { draft: '待发送', pending: '待签署', signed: '已签�
 async function getMyContracts() {
   try {
     const data = await apiFamilyGet('/api/contracts/my');
-    const raw = Array.isArray(data) ? data : ((data && (data.list || data.contracts)) || []);
+    let raw = Array.isArray(data) ? data : ((data && (data.list || data.contracts)) || []);
+    if ((!raw || !raw.length) && data && !Array.isArray(data)) { raw = [].concat(Array.isArray(data.pending) ? data.pending : [], Array.isArray(data.signed) ? data.signed : [], Array.isArray(data.others) ? data.others : []); }
     const contracts = (Array.isArray(raw) ? raw : []).slice(0, 30).map(function (c) {
       const s = String(c.status || '');
       return {

@@ -6,19 +6,20 @@ const { apiPostPrivate, err } = require('./_request.js');
 
 const PACKAGE_KEYS = { p365: 1, p599: 1, p1399: 1, p1999: 1, p4680: 1 };
 
-async function createPackageOrder({ packageId, storeId, contactName, contactPhone, serviceDate, serviceTime, quantity = 1, remark } = {}) {
-  const key = String(packageId || '').trim().toLowerCase();
+async function createPackageOrder({ packageKey, packageId, storeId, contactName, contactPhone, serviceDate, serviceTime, quantity = 1, remark } = {}) {
+  const key = String(packageKey || packageId || '').trim().toLowerCase();
   if (!PACKAGE_KEYS[key]) {
     return err('缺少或无效的套餐编号 packageId（可选 p365 / p599 / p1399 / p1999 / p4680）。请先调用 listServicePackages 选定套餐，禁止编造。');
   }
-  const name = String(contactName || '').trim();
-  const phone = String(contactPhone || '').trim();
+  let ui = {}; try { ui = wx.getStorageSync('userInfo') || {}; } catch (e) {}
+  const name = String(contactName || ui.name || ui.nickName || '').trim();
+  const phone = String(contactPhone || ui.phone || '').trim();
   if (!name) return err('提交套餐订单需要联系人姓名（contactName），请向用户确认后再提交。');
   if (!/^1[3-9]\d{9}$/.test(phone)) return err('提交套餐订单需要 11 位手机号（contactPhone），请向用户确认后再提交，禁止编造。');
   const sid = Number(storeId) || 2; // 默认东关日间照料中心（套餐所属门店）
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(serviceDate || '')) ? String(serviceDate) : '';
   const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(serviceTime || '')) ? String(serviceTime) : '';
-  if (!date || !time) return err('提交套餐订单需要期望上门日期与服务时间（serviceDate YYYY-MM-DD、serviceTime HH:MM），请向用户确认后再提交。');
+  if (!date || !time) { /* 未指定日期时间：按待定提交，由门店后续确认，不阻断下单 */ }
   try {
     const data = (await apiPostPrivate('/api/saas/orders', {
       storeId: sid, packageKey: key, quantity: Math.max(1, Math.min(12, Number(quantity) || 1)),
@@ -32,7 +33,7 @@ async function createPackageOrder({ packageId, storeId, contactName, contactPhon
       storeName: String(data.storeName || ''),
       amount: Number(data.amount || 0),
       status: 'pending',
-      statusText: '订单已创建，待支付'
+      statusText: date && time ? '订单已创建，待支付' : '订单已创建，待支付（服务日期时间待门店确认）'
     };
     return {
       isError: false,

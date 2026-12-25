@@ -19,7 +19,7 @@ async function getStoreDetail({ storeId } = {}) {
       storeId: id,
       name: String(s.name || s.store_name || ''),
       address: String(s.address || ''),
-      phone: String(s.phone || s.contact_phone || ''),
+      phone: (s.phone_public === 0 || s.phonePublic === 0) ? '' : String(s.phone || s.contact_phone || ''),
       businessHours: String(s.business_hours || s.businessHours || ''),
       province: String(s.province || ''),
       city: String(s.city || ''),
@@ -27,7 +27,7 @@ async function getStoreDetail({ storeId } = {}) {
     };
     if (s.latitude != null && isFinite(Number(s.latitude))) detail.latitude = Number(s.latitude);
     if (s.longitude != null && isFinite(Number(s.longitude))) detail.longitude = Number(s.longitude);
-    if (Array.isArray(s.services)) detail.services = s.services.slice(0, 20);
+    if (Array.isArray(s.services)) detail.services = s.services.map(function (x) { return typeof x === 'string' ? x : String((x && (x.name || x.service_name || x.title)) || ''); }).filter(Boolean).slice(0, 20);
     const svcLine = detail.services && detail.services.length ? `，可提供：${detail.services.slice(0, 6).join('、')}` : '';
     return {
       isError: false,
