@@ -3,6 +3,10 @@
 // 事实源：/api/daycare-batches/* → 联动回写 daycare_daily_records / daycare_patrol_records，导出国标表可带出
 const api = require('../../utils/api');
 const app = getApp();
+// 2026-12-25 修复：员工登录后只存 staffToken、长者 token 为空；原本页所有 api.request 默认走长者 token
+// → Authorization 空 → 后端 401 → 各 .catch(()=>{}) 静默吞掉 → 老人名册/批次/签到全空。
+// 统一按 activeRole 选当前真实持有的令牌（与 ledger-db.js 同口径），员工端/店长端均正常。
+function req(options) { return api.request(Object.assign({}, options, api.pickToken())); }
 
 const MEALS = ['none', 'eaten', 'self', 'delivered'];
 const MEAL_IDX = { none: 0, eaten: 1, self: 2, delivered: 3 };
@@ -133,7 +137,7 @@ Page({
   },
 
   loadTemplates() {
-    api.request({ url: '/api/daycare-batches/templates' })
+    req({ url: '/api/daycare-batches/templates' })
       .then(t => {
         const items = (t && t.patrol_items) || [];
         const results = {};
@@ -144,7 +148,7 @@ Page({
   },
 
   loadRoster() {
-    api.request({ url: '/api/daycare-batches/roster', data: { service_date: this.data.serviceDate } })
+    req({ url: '/api/daycare-batches/roster', data: { service_date: this.data.serviceDate } })
       .then(d => {
         const roster = (d && d.roster) || [];
         const map = {};
@@ -155,7 +159,7 @@ Page({
   },
 
   loadBatches() {
-    api.request({ url: '/api/daycare-batches/list', data: { service_date: this.data.serviceDate } })
+    req({ url: '/api/daycare-batches/list', data: { service_date: this.data.serviceDate } })
       .then(d => {
         const all = (d && d.batches) || [];
         const pickup = all.filter(b => b.batch_type === 'pickup');
@@ -174,7 +178,7 @@ Page({
       if (this.data.carryTip) this.setData({ carryTip: null });
       return;
     }
-    api.request({ url: '/api/daycare-batches/carry-preview', data: { service_date: this.data.serviceDate } })
+    req({ url: '/api/daycare-batches/carry-preview', data: { service_date: this.data.serviceDate } })
       .then(d => {
         if (d && d.batch_count) {
           const sd = String(d.source_date || '');
@@ -190,7 +194,7 @@ Page({
   },
 
   loadList(cb) {
-    api.request({ url: '/api/daycare/list', data: { service_date: this.data.serviceDate } })
+    req({ url: '/api/daycare/list', data: { service_date: this.data.serviceDate } })
       .then(d => {
         const list = (d && d.list) || [];
         if (!list.length && !this.data._autoTried) {
@@ -240,7 +244,7 @@ Page({
   finalizeCheck() {
     if (this.data.finalizeSaving) return;
     this.setData({ finalizeSaving: true });
-    api.request({
+    req({
       url: '/api/daycare-batches/finalize', method: 'POST',
       data: { service_date: this.data.serviceDate }
     }).then(d => {
@@ -298,7 +302,7 @@ Page({
   closeSignoffs() { this.setData({ signoffPanel: false }); },
   loadSignoffs() {
     this.setData({ signoffLoading: true });
-    api.request({ url: '/api/daycare-batches/signoffs', data: { service_date: this.data.serviceDate } })
+    req({ url: '/api/daycare-batches/signoffs', data: { service_date: this.data.serviceDate } })
       .then(d => this.setData({ signoffs: (d && d.list) || [], signoffLoading: false }))
       .catch(() => this.setData({ signoffs: [], signoffLoading: false }));
   },
@@ -312,7 +316,7 @@ Page({
   closeBackfills() { this.setData({ backfillPanel: false }); },
   loadBackfills() {
     this.setData({ backfillLoading: true });
-    api.request({ url: '/api/daycare-batches/backfills', data: { service_date: this.data.serviceDate } })
+    req({ url: '/api/daycare-batches/backfills', data: { service_date: this.data.serviceDate } })
       .then(d => this.setData({ backfills: (d && d.list) || [], backfillLoading: false }))
       .catch(() => this.setData({ backfills: [], backfillLoading: false }));
   },
@@ -332,7 +336,7 @@ Page({
     const f = this.data.backfillForm;
     if (!f.record_id) { wx.showToast({ title: '请选择老人', icon: 'none' }); return; }
     if (!String(f.reason || '').trim()) { wx.showToast({ title: '请填写补录原因', icon: 'none' }); return; }
-    api.request({ url: '/api/daycare-batches/backfill/apply', method: 'POST', data: {
+    req({ url: '/api/daycare-batches/backfill/apply', method: 'POST', data: {
       service_date: this.data.serviceDate, record_id: f.record_id,
       node: f.node, reason: f.reason, proposed_value: f.proposed_value || ''
     } }).then(() => {
@@ -343,7 +347,7 @@ Page({
   },
   approveBackfill(e) {
     const { id, decision } = e.currentTarget.dataset;
-    api.request({ url: '/api/daycare-batches/backfill/approve', method: 'POST', data: { id, decision } })
+    req({ url: '/api/daycare-batches/backfill/approve', method: 'POST', data: { id, decision } })
       .then(() => { wx.showToast({ title: decision === 'approved' ? '已批准' : '已驳回', icon: 'success' }); this.loadBackfills(); this.loadList(); })
       .catch(e => wx.showToast({ title: (e && e.message) || '审批失败', icon: 'none' }));
   },
@@ -351,7 +355,7 @@ Page({
   genRoster(silent) {
     if (this.data.genning) return;
     this.setData({ genning: true });
-    api.request({ url: '/api/daycare/roster-from-dispatch', method: 'POST', data: { service_date: this.data.serviceDate } })
+    req({ url: '/api/daycare/roster-from-dispatch', method: 'POST', data: { service_date: this.data.serviceDate } })
       .then(d => {
         const created = (d && d.created) || 0, updated = (d && d.updated) || 0;
         if (!silent) wx.showToast({ title: created + updated ? '名册已生成' : '名册已是最新', icon: created + updated ? 'success' : 'none' });
@@ -395,7 +399,7 @@ Page({
     if (this.data.carryLoading) return;
     this.setData({ carryLoading: true });
     wx.showLoading({ title: '沿用中', mask: true });
-    api.request({
+    req({
       url: '/api/daycare-batches/carry-over', method: 'POST',
       data: { service_date: this.data.serviceDate, source_date: (this.data.carryTip || {}).source_date || '' }
     }).then(d => {
@@ -444,7 +448,7 @@ Page({
     const elderIds = this.data.roster.filter(r => this.data.editSelected[r.id]).map(r => r.id);
     if (!elderIds.length) { wx.showToast({ title: '请勾选老人名单', icon: 'none' }); return; }
     wx.showLoading({ title: '保存中', mask: true });
-    api.request({
+    req({
       url: '/api/daycare-batches/save', method: 'POST',
       data: {
         service_date: this.data.serviceDate, batch_type: 'pickup',
@@ -466,7 +470,7 @@ Page({
       title: '删除批次', content: '确认删除这个未提交批次？',
       success: r => {
         if (!r.confirm) return;
-        api.request({ url: '/api/daycare-batches/delete', method: 'POST', data: { batch_id: id } })
+        req({ url: '/api/daycare-batches/delete', method: 'POST', data: { batch_id: id } })
           .then(() => { wx.showToast({ title: '已删除' }); this.loadBatches(); })
           .catch(e => wx.showToast({ title: (e && e.message) || '删除失败', icon: 'none' }));
       }
@@ -512,7 +516,7 @@ Page({
     if (this.data.checkinSaving) return;
     if (!this.data.checkinMembers.length) { wx.showToast({ title: '没有签到成员', icon: 'none' }); return; }
     this.setData({ checkinSaving: true });
-    api.request({
+    req({
       url: '/api/daycare-batches/checkin', method: 'POST',
       data: {
         batch_id: this.data.checkinBatchId, service_date: this.data.serviceDate,
@@ -645,7 +649,7 @@ Page({
       const tpl = this.data.patrolItemsTpl.find(x => x.code === code) || {};
       return { code, name: tpl.name || code, result: v.result || 'normal', remark: v.remark || '' };
     });
-    api.request({
+    req({
       url: '/api/daycare-batches/patrol', method: 'POST',
       data: {
         service_date: this.data.serviceDate, slot: this.data.patrolSlot,
@@ -671,7 +675,7 @@ Page({
   toggleExpand(e) { const idx = Number(e.currentTarget.dataset.idx); this.setData({ expanded: this.data.expanded === idx ? -1 : idx }); },
   noop() {},
   post(path, data, successMsg) {
-    return api.request({ url: '/api/daycare/' + path, method: 'POST', data })
+    return req({ url: '/api/daycare/' + path, method: 'POST', data })
       .then(d => { wx.showToast({ title: successMsg || '已保存', icon: 'success' }); this.loadList(); return d; })
       .catch(e => { wx.showToast({ title: (e && e.message) || '操作失败', icon: 'none' }); throw e; });
   },

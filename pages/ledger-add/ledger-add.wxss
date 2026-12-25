@@ -47,6 +47,20 @@
 .picker-text { font-size: 28rpx; color: #333; }
 .picker-arrow { font-size: 28rpx; color: #ccc; }
 
+.month-hint {
+
+  font-size: 23rpx;
+
+  color: #8a8a8a;
+
+  padding: 0 0 18rpx 0;
+
+  margin-top: -8rpx;
+
+}
+
+
+
 /* 金额特殊行 */
 .amount-row {
   padding: 28rpx 0;

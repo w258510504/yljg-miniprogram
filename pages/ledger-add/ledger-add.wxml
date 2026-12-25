@@ -15,11 +15,17 @@
   <view class="section">
     <view class="section-title">✏️ 录入一笔支出</view>
 
-    <!-- 日期 -->
+    <!-- 归属月份（支持补录往月账） -->
     <view class="form-row">
-      <text class="form-label">日期</text>
-      <text class="form-value">{{todayDate}}</text>
+      <text class="form-label">归属月份</text>
+      <picker mode="selector" range="{{monthList}}" value="{{monthIndex}}" bindchange="onMonthChange">
+        <view class="picker-wrap">
+          <text class="picker-text">{{monthList[monthIndex]}} 月</text>
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
     </view>
+    <view class="month-hint">往月账现在补记？选对应月份，账就记到那个月</view>
 
     <!-- 分类 -->
     <view class="form-row">

@@ -1,6 +1,34 @@
 const ledgerDB = require('../../utils/ledger-db');
 const cameraPerm = require('../../utils/camera-permission');
 
+// 生成近 N 个月份列表 ['YYYY-MM', ...]，含当月，最新在前（与 ledger-scan 同口径）
+function buildMonthList(n) {
+  var list = [];
+  var now = new Date();
+  for (var i = 0; i < n; i++) {
+    var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    var y = d.getFullYear();
+    var m = (d.getMonth() + 1) < 10 ? '0' + (d.getMonth() + 1) : '' + (d.getMonth() + 1);
+    list.push(y + '-' + m);
+  }
+  return list;
+}
+
+// 某月的默认归属日期：当月取今天，往月取该月最后一天
+function defaultDateForMonth(ym) {
+  if (!ym) return '';
+  var parts = ym.split('-');
+  var y = Number(parts[0]);
+  var m = Number(parts[1]);
+  var now = new Date();
+  if (y === now.getFullYear() && m === (now.getMonth() + 1)) {
+    var dd = now.getDate() < 10 ? '0' + now.getDate() : '' + now.getDate();
+    return ym + '-' + dd;
+  }
+  var lastDay = new Date(y, m, 0).getDate();
+  return ym + '-' + (lastDay < 10 ? '0' + lastDay : '' + lastDay);
+}
+
 Page({
   data: {
     statusBarHeight: 20,
@@ -12,17 +40,38 @@ Page({
     note: '',
     submitting: false,
     todayDate: '',
+    monthList: [],         // 可选月份（近12个月，含当月）
+    monthIndex: 0,         // 默认当前月
+    expenseDate: '',       // 记账归属日期 YYYY-MM-DD
     lastExpense: null,   // 2026-12-21 人性化：上一笔记录，供「照上一笔再记」一键填入
   },
 
-  onLoad() {
+  onLoad(options) {
     var systemInfo = wx.getSystemInfoSync();
+    var months = buildMonthList(12);
+    var idx = 0;
+    if (options && options.yearMonth) {
+      var found = months.indexOf(options.yearMonth);
+      if (found >= 0) idx = found;
+    }
     this.setData({
       statusBarHeight: systemInfo.statusBarHeight || 20,
       categories: ledgerDB.getCategories(),
       todayDate: ledgerDB.getToday(),
+      monthList: months,
+      monthIndex: idx,
+      expenseDate: defaultDateForMonth(months[idx]),
     });
     this.loadLastExpense();
+  },
+
+  // 切换归属月份
+  onMonthChange(e) {
+    var idx = Number(e.detail.value);
+    this.setData({
+      monthIndex: idx,
+      expenseDate: defaultDateForMonth(this.data.monthList[idx]),
+    });
   },
 
   // 取最近一笔，展示「上一笔」快捷卡；没有记录时不显示
@@ -130,6 +179,7 @@ Page({
         items: that.data.items,
         photoPath: photoUrl,
         note: that.data.note,
+        date: that.data.expenseDate || undefined,
       });
     }).then(function() {
       wx.showToast({ title: '记账成功', icon: 'success', duration: 1500 });
