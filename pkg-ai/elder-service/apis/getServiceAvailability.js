@@ -53,6 +53,7 @@ async function getServiceAvailability({ serviceId, date, time, serviceName } = {
 
   const dateOut = dateOk ? dateStr : '';
   const timeOut = timeOk ? timeStr : '';
+  const durationOut = svc && svc.duration ? String(svc.duration) : '';
   const handoffQuery = ['serviceId=' + (sid != null ? sid : '')];
   if (dateOut) handoffQuery.push('date=' + encodeURIComponent(dateOut));
   if (timeOut) handoffQuery.push('time=' + encodeURIComponent(timeOut));
@@ -61,7 +62,7 @@ async function getServiceAvailability({ serviceId, date, time, serviceName } = {
     isError: false,
     content: [{
       type: 'text',
-      text: `「${name}」${dateOk ? dateStr + (timeOk ? ' ' + timeStr : '') + ' ' : ''}${bookable ? '可以预约' : '不能预约'}（${note}）。请直接用一句话明确回答「${bookable ? '可以约' : '不可以'}」与最早可约时间（${todayStr} 起），再引导用户点击下方小程序卡片进入预约页（已预填${dateOut ? '日期 ' + dateOut : '服务'}${timeOut ? ' 和时间 ' + timeOut : ''}）提交确认。禁止编造其他可约时段或承诺上门成功。`
+      text: `「${name}」${dateOk ? dateStr + (timeOk ? ' ' + timeStr : '') + ' ' : ''}${bookable ? '可以预约' : '不能预约'}（${note}）。${durationOut ? `该服务预计时长约 ${durationOut}。` : ''}请直接用一句话明确回答「${bookable ? '可以约' : '不可以'}」与最早可约时间（${todayStr} 起）${durationOut ? '，用户问做多久时要一起说时长' : ''}，再引导用户点击下方小程序卡片进入预约页（已预填${dateOut ? '日期 ' + dateOut : '服务'}${timeOut ? ' 和时间 ' + timeOut : ''}）提交确认。禁止编造其他可约时段或承诺上门成功。`
     }],
     structuredContent: {
       serviceId: sid != null ? sid : 0,
@@ -70,6 +71,7 @@ async function getServiceAvailability({ serviceId, date, time, serviceName } = {
       time: timeOut,
       bookable: bookable,
       earliestDate: todayStr,
+      duration: durationOut,
       note: note
     },
     handoff: () => ({ query: handoffQuery.join('&'), payload: { serviceId: sid, name: name, date: dateOut, time: timeOut, bookable: bookable } })

@@ -118,17 +118,23 @@ async function findNearbyStores({ latitude, longitude, keyword, service, useCurr
     let summary = '';
     if (stores.length === 1) {
       summary = `${first.name}（${first.address}）`;
-      if (first.distance != null) summary += `，距您约 ${first.distance} 米`;
+      if (first.distance != null) summary += hasCoord ? `，距你约 ${first.distance} 米` : `，按默认站点测算约 ${first.distance} 米`;
+    } else if (first.distance != null) {
+      summary = `${stores.length} 家门店，${hasCoord ? '离你最近的' : '排在首位的是'} ${first.name}（约 ${first.distance} 米）`;
     } else {
-      summary = `${stores.length} 家门店，最近的是 ${first.name}` + (first.distance != null ? `（约 ${first.distance} 米）` : '');
+      summary = `${stores.length} 家门店，其中 ${first.name}`;
     }
     const svcLine = svc ? `，均提供「${svc}」服务` : '';
+    const basis = hasCoord ? '根据你的定位' : (kw ? `按地名「${kw}」` : '');
+    if (basis && first.distance != null && !hasCoord && kw) {
+      // 有地名但无坐标时，后端不会返回距离；这里不编造
+    }
 
     return {
       isError: false,
       content: [{
         type: 'text',
-        text: `已查到 ${summary}${svcLine}。请先用 1～2 句话直接回答用户（有哪些门店、距离多远、能不能做该服务、地址/电话以 structuredContent 为准），再引导用户点击下方小程序卡片在门店页查看地图、导航路线与可提供服务。禁止编造 distance 或门店未提供的服务。`
+        text: `${basis ? basis + '，' : ''}已查到 ${summary}${svcLine}。请先用 1～2 句话直接回答用户（有哪些门店、距离多远、能不能做该服务；回答「附近」时必须说明依据的是定位还是地名，没拿到定位就不要说「离你最近」，地址/电话以 structuredContent 为准），再引导用户点击下方小程序卡片在门店页查看地图、导航路线与可提供服务。禁止编造 distance 或门店未提供的服务。`
       }],
       structuredContent: { stores: stores, total: Number(data && data.total) || list.length, keyword: kw, service: svc },
       handoff: buildHandoff(stores)

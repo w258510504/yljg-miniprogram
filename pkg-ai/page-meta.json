@@ -132,6 +132,186 @@
       "path": "pages/peace-signin/peace-signin",
       "name": "签到报平安",
       "description": "每日签到报平安，领取积分"
+    },
+    {
+      "path": "pages/store-detail/store-detail",
+      "name": "门店详情",
+      "description": "查看门店地址、电话、营业时间、可提供服务与地图导航",
+      "query": {
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "description": "门店编号"
+          }
+        }
+      }
+    },
+    {
+      "path": "pages/emergency/status/status",
+      "name": "紧急求助进度",
+      "description": "查看一键紧急求助的受理与处理进度、处理门店与处理人",
+      "query": {
+        "type": "object",
+        "properties": {
+          "alertId": {
+            "type": "string",
+            "description": "求助记录编号"
+          }
+        }
+      }
+    },
+    {
+      "path": "pages/staff-tasks/staff-tasks",
+      "name": "员工服务工单",
+      "description": "服务人员查看待办助老服务任务并现场签到/签退"
+    },
+    {
+      "path": "pages/staff-contracts/staff-contracts",
+      "name": "员工合同管理",
+      "description": "工作人员查看待签与名下的养老服务合同"
+    },
+    {
+      "path": "pages/staff-contracts/on-site-sign/on-site-sign",
+      "name": "现场签署合同",
+      "description": "工作人员打开指定合同进行现场签署（核对信息、生成一次性凭证、本人手写签名）",
+      "query": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "合同编号"
+          }
+        }
+      }
+    },
+    {
+      "path": "pages/staff-scan/staff-scan",
+      "name": "扫码核销服务凭证",
+      "description": "工作人员扫码或输入核销码识别服务对象与服务项目并登记服务"
+    },
+    {
+      "path": "pages/checkin-workbench/checkin-workbench",
+      "name": "服务打卡工作台",
+      "description": "员工服务任务打卡与服务台账记录查看"
+    },
+    {
+      "path": "pages/checkin-extra/checkin-extra",
+      "name": "附加打卡任务",
+      "description": "员工/志愿者提交附加打卡任务记录，累计服务时长与积分"
+    },
+    {
+      "path": "pages/profile/profile",
+      "name": "个人中心",
+      "description": "查看老人档案、服务记录、积分与个人资料"
+    },
+    {
+      "path": "pages/market/market",
+      "name": "积分商城",
+      "description": "浏览积分商城适老商品，查看所需积分并提交兑换",
+      "query": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "description": "商品名称关键词"
+          }
+        }
+      }
+    },
+    {
+      "path": "pages/product-detail/product-detail",
+      "name": "商品详情",
+      "description": "查看积分商品详情并提交积分兑换订单",
+      "query": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "商品编号"
+          },
+          "productId": {
+            "type": "string",
+            "description": "商品编号（兼容参数）"
+          }
+        }
+      }
+    },
+    {
+      "path": "pages/time-passbook/time-passbook",
+      "name": "时间存折",
+      "description": "查看存储服务时长余额与积分/时长收支明细"
+    },
+    {
+      "path": "pages/contracts/contracts",
+      "name": "我的合约",
+      "description": "查看我的服务合约、待签合约与可认领合约"
+    },
+    {
+      "path": "pages/packages/packages",
+      "name": "适老服务套餐",
+      "description": "查看并比较适老服务套餐档位与价格，选择套餐下单",
+      "query": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "description": "套餐关键词"
+          }
+        }
+      }
+    },
+    {
+      "path": "pages/package-order/package-order",
+      "name": "套餐下单",
+      "description": "填写联系人、手机号与服务日期时间，提交套餐购买订单",
+      "query": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "套餐编码（p365/p599/p1399/p1999/p4680）"
+          }
+        }
+      }
+    },
+    {
+      "path": "pages/package-detail/package-detail",
+      "name": "套餐详情",
+      "description": "查看单个适老服务套餐的详细服务内容",
+      "query": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "套餐编码"
+          }
+        }
+      }
+    },
+    {
+      "path": "pages/daycare-checkin/daycare-checkin",
+      "name": "日间照料打卡",
+      "description": "日托老人入托/离站打卡、巡查与封账"
+    },
+    {
+      "path": "pages/referral/neighbor",
+      "name": "邀请街坊",
+      "description": "生成邻里邀请码、查看邀请奖励与邀请记录",
+      "query": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "邀请码（被邀请人填写）"
+          }
+        }
+      }
+    },
+    {
+      "path": "pages/whisper/whisper",
+      "name": "悄悄话",
+      "description": "向悄悄话倾诉留言并获得温和回复"
     }
   ]
 }

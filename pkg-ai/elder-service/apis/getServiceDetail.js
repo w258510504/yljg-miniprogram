@@ -50,7 +50,9 @@ async function getServiceDetail({ serviceId } = {}) {
         type: 'text',
         text: `已查到「${detail.name}」的详情` + (price != null ? `，价格 ${price} 元${detail.unit ? '/' + detail.unit : ''}` : '') +
           (pricePoints != null ? `，积分价 ${pricePoints} 分（10 积分=1 元）` : '') +
-          `。请先用一句话把用户问到的价格/内容说清楚，再引导用户点击下方小程序卡片进入服务详情页查看完整介绍并预约。禁止编造未返回的信息；预约动作在小程序页面内完成。`
+          (detail.duration ? `，服务时长约 ${detail.duration}` : '') +
+          (detail.description ? `；服务内容：${String(detail.description).slice(0, 200)}` : '') +
+          `。用户问到价格、包含什么、要做多久时，必须直接按上面返回的价格/时长/内容回答（时长看 duration，没返回时长就说明以门店确认为准，不要拿预约日期代替时长）；再引导用户点击下方小程序卡片进入服务详情页查看完整介绍并预约。禁止编造未返回的信息；预约动作在小程序页面内完成。`
       }],
       structuredContent: detail,
       handoff: () => ({

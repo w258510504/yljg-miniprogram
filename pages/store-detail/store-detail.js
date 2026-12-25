@@ -16,10 +16,12 @@ Page({
     this.setData({
       statusBarHeight: systemInfo.statusBarHeight || 20
     });
-    if (options.id) {
-      this.setData({ id: options.id });
-      this.loadStoreDetail(options.id);
-      this.loadHomeSlots(options.id);
+    // 2026-12-26 AI 接力：兼容 storeId 参数（与 getStoreDetail 的 handoff 一致）
+    var sid = options.id || options.storeId || '';
+    if (sid) {
+      this.setData({ id: sid });
+      this.loadStoreDetail(sid);
+      this.loadHomeSlots(sid);
     }
   },
 

@@ -2,12 +2,12 @@
 // 只做查询，取消/改约请在小程序页面内完成。
 // 未登录时由 apiGetPrivate 走官方隐私授权卡片 + 手机号确认卡片完成登录后重试。
 //
-// 2026-12-25 AI 评测修复：
-//   1) 支持按时间条件筛选：dateRange（today/tomorrow/day_after_tomorrow/this_week/weekend/next_week，
-//      多个用英文逗号分隔，如 "today,next_week"）、date（YYYY-MM-DD 具体某天）、time（HH:MM，如下午三点=15:00）；
-//   2) 筛选条件同步写进 handoff query，落地页 my-orders 按同一条件过滤，不再出现
-//      「回复说本周 1 条、页面却列全部历史订单」的关联性扣分；
-//   3) 出参带 filter（当前筛选说明），方便模型在回复里复述条件。
+// 2026-12-26 AI 评测修复（第二轮）：
+//   1) dateRange 增加 next_month（下个月整月）与 this_month，支持多值逗号连接；
+//   2) 新增 dateFrom / dateTo（YYYY-MM-DD）自定义任意区间，解决「下个月」「1月1日到1月31日」查不了的问题；
+//   3) status 支持 unfinished（=待确认+已确认，即还没做完的预约）与逗号多值；
+//   4) 筛选条件同步写进 handoff query，落地页 my-orders 按同一条件过滤；
+//   5) 出参带 filter（筛选说明），模型回复必须复述条件，禁止说「接口不支持」。
 const { apiGetPrivate, err } = require('./_request.js');
 
 function pad2(n) { return n < 10 ? ('0' + n) : String(n); }
@@ -32,11 +32,38 @@ function resolveRange(name, today) {
       const last = new Date(t.getFullYear(), t.getMonth() + 1, 0);
       return [fmtDate(first), fmtDate(last), '本月'];
     }
+    case 'next_month': {
+      const first = new Date(t.getFullYear(), t.getMonth() + 1, 1);
+      const last = new Date(t.getFullYear(), t.getMonth() + 2, 0);
+      return [fmtDate(first), fmtDate(last), '下月'];
+    }
     default: return null;
   }
 }
 
-async function getMyAppointments({ status, dateRange, date, time } = {}) {
+const STATUS_TEXT = { pending: '待确认', confirmed: '已确认', completed: '已完成', cancelled: '已取消' };
+
+// 把用户口中的 status 归一化为后端接受的数组：unfinished → pending,confirmed
+function normalizeStatus(raw) {
+  const out = [];
+  String(raw || '').split(/[,，\s]+/).filter(Boolean).forEach(function (s) {
+    const k = String(s).toLowerCase();
+    if (k === 'unfinished' || k === 'undone' || k === '未完成') {
+      ['pending', 'confirmed'].forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); });
+    } else if (STATUS_TEXT[k] || STATUS_TEXT[s]) {
+      const v = STATUS_TEXT[s] ? s : k;
+      if (out.indexOf(v) < 0) out.push(v);
+    }
+  });
+  return out;
+}
+
+function parseDay(v) {
+  const s = String(v || '').trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+}
+
+async function getMyAppointments({ status, dateRange, date, time, dateFrom, dateTo } = {}) {
   try {
     const today = new Date();
     const ranges = []; // [{from, to, label}]
@@ -45,13 +72,23 @@ async function getMyAppointments({ status, dateRange, date, time } = {}) {
       const r = resolveRange(n, today);
       if (r) ranges.push({ from: r[0], to: r[1], label: r[2] });
     });
-    const dateStr = String(date || '').trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    const dateStr = parseDay(date);
+    if (dateStr) {
       ranges.push({ from: dateStr, to: dateStr, label: dateStr });
     }
+    // 自定义区间（dateFrom / dateTo 任一或两者都有）
+    const fromStr = parseDay(dateFrom);
+    const toStr = parseDay(dateTo);
+    if (fromStr || toStr) {
+      const f = fromStr || toStr;
+      const t = toStr || fromStr;
+      ranges.push({ from: f, to: t, label: (f === t ? f : (shortDate(f) + ' 至 ' + shortDate(t))) });
+    }
+
     const timeStr = String(time || '').trim();
     const timeOk = /^([01]\d|2[0-3]):[0-5]\d$/.test(timeStr);
-    const statusOk = ['pending', 'confirmed', 'completed', 'cancelled'].indexOf(String(status || '')) >= 0 ? String(status) : '';
+    const statusList = normalizeStatus(status);
+    const statusParam = statusList.join(',');
 
     // 未给任何时间条件：查全部预约（保持原行为）
     const queryRanges = ranges.length ? ranges : [null];
@@ -63,7 +100,7 @@ async function getMyAppointments({ status, dateRange, date, time } = {}) {
       let url = '/api/appointments?page=1&pageSize=50';
       if (r) url += '&date_from=' + r.from + '&date_to=' + r.to;
       if (timeOk) url += '&time_from=' + timeStr + '&time_to=' + timeStr;
-      if (statusOk) url += '&status=' + statusOk;
+      if (statusParam) url += '&status=' + encodeURIComponent(statusParam);
       const data = await apiGetPrivate(url);
       const list = Array.isArray(data) ? data : (data && (data.list || data.appointments || data.items)) || [];
       list.forEach(function (a) {
@@ -74,7 +111,7 @@ async function getMyAppointments({ status, dateRange, date, time } = {}) {
       });
     }
 
-    const appts = all.slice(0, 30).map(function (a) {
+    const appts = all.slice(0, 60).map(function (a) {
       const st = a.statusText || a.status_text || a.status || '';
       return {
         appointmentId: Number(a.id),
@@ -90,19 +127,24 @@ async function getMyAppointments({ status, dateRange, date, time } = {}) {
     let label = '全部预约';
     if (ranges.length) {
       label = ranges.map(function (r) {
-        return r.from === r.to ? (r.label.indexOf('-') === 0 || /^\d/.test(r.label) ? r.label : r.label + '（' + shortDate(r.from) + '）') : (r.label + '（' + shortDate(r.from) + ' 至 ' + shortDate(r.to) + '）');
+        if (r.from === r.to) return /^\d/.test(r.label) ? r.from : (r.label + '（' + shortDate(r.from) + '）');
+        return r.label + '（' + r.from + ' 至 ' + r.to + '）';
       }).join('、');
     }
     if (timeOk) label += ' ' + timeStr;
-    if (statusOk) label += '（' + ({ pending: '待确认', confirmed: '已确认', completed: '已完成', cancelled: '已取消' }[statusOk]) + '）';
+    if (statusList.length) {
+      const stLabel = statusList.map(function (s) { return STATUS_TEXT[s] || s; }).join('/');
+      if (statusList.length === 2 && statusList.indexOf('pending') >= 0 && statusList.indexOf('confirmed') >= 0) label += '（未完成：待确认+已确认）';
+      else label += '（' + stLabel + '）';
+    }
 
-    const filter = { dateRange: rangeNames.join(','), date: dateStr, time: timeOk ? timeStr : '', status: statusOk, label: label };
+    const filter = { dateRange: rangeNames.join(','), date: dateStr, dateFrom: fromStr, dateTo: toStr, time: timeOk ? timeStr : '', status: statusList.join(','), label: label };
     // 落地页 handoff：把同样的筛选条件带过去（ranges 形如 2026-12-22:2026-12-28）
     const rangeParam = ranges.map(function (r) { return r.from + ':' + r.to; }).join(',');
     const qsParts = ['source=appointment'];
     if (rangeParam) qsParts.push('ranges=' + encodeURIComponent(rangeParam));
     if (timeOk) qsParts.push('time=' + encodeURIComponent(timeStr));
-    if (statusOk) qsParts.push('status=' + encodeURIComponent(statusOk));
+    if (statusParam) qsParts.push('status=' + encodeURIComponent(statusParam));
     qsParts.push('label=' + encodeURIComponent(label));
     const handoff = () => ({ query: qsParts.join('&'), payload: { appointments: appts, total: appts.length, filter: filter } });
 
@@ -111,21 +153,21 @@ async function getMyAppointments({ status, dateRange, date, time } = {}) {
         isError: false,
         content: [{
           type: 'text',
-          text: `「${label}」没有查到预约记录。请如实告诉用户：${label}没有预约（如果用户同时还问了别的条件，按实际条件说清楚），不要编造预约记录；可引导用户点击下方小程序卡片进入预约列表查看全部预约，或换个时间范围再问。`
+          text: `已按条件「${label}」查询完毕，没有查到预约记录。请如实告诉用户：${label}没有找到相关预约（不要编造预约记录，也不要说「接口不支持」）；可引导用户点击下方小程序卡片进入预约列表查看全部预约，或换个时间范围再问。`
         }],
         structuredContent: { appointments: [], total: 0, filter: filter },
         handoff: handoff()
       };
     }
 
-    const brief = appts.slice(0, 8).map(function (x) {
+    const brief = appts.slice(0, 10).map(function (x) {
       return `${x.date} ${x.time} ${x.serviceName}${x.statusText ? '（' + x.statusText + '）' : ''}`;
     }).join('；');
     return {
       isError: false,
       content: [{
         type: 'text',
-        text: `「${label}」共查到 ${appts.length} 条预约：${brief}${appts.length > 8 ? ' 等' : ''}。请先直接用 1～2 句话把条数与关键预约告诉用户，再引导点击下方小程序卡片查看完整预约（落地页已按同样的「${label}」条件筛选）。禁止编造未返回的预约，禁止在本接口里执行取消或改约。`
+        text: `已按条件「${label}」查到 ${appts.length} 条预约：${brief}${appts.length > 10 ? ' 等' : ''}。请先用 1～2 句话把条数与关键预约（日期、时间、服务名、状态）直接告诉用户，再引导点击下方小程序卡片查看（落地页已按同样的「${label}」条件筛选）。禁止编造未返回的预约，禁止说「接口不支持按此条件查询」，禁止在本接口里执行取消或改约。`
       }],
       structuredContent: { appointments: appts, total: appts.length, filter: filter },
       handoff: handoff()

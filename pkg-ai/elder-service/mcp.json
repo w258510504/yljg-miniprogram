@@ -2,13 +2,13 @@
   "apis": [
     {
       "name": "searchServices",
-      "description": "搜索养老服务（业务对象：养老服务列表）。\n【关键词有值】把用户需求里的服务词原样放进 keyword：单个服务填「洗衣机全拆洗」「擦玻璃」「代取检查报告」等；一次问两个服务就用「和/、」连起来原样填（如「助浴和助餐」「洗衣服和熨烫」「擦玻璃和地毯清洗」），后端会自动拆词并分别命中，**不要只传其中一个**。\n【关键词留空】返回全部服务，用于「有哪些服务」「想看看服务」「随便看看」等模糊意图。\n【咨询也算查询】用户说「想咨询/想了解 XX 服务」「XX 上门怎么做」「有没有 XX 服务」时，这是查服务信息，必须调用本接口，禁止回答「我不能直接联系」。\n【取值约束】关键词必须来自用户原话，禁止编造用户没提过的服务名；用户没给具体词时留空走全部，不要瞎猜。\n【后续动作】返回后出小程序卡片。回复必须先用 1-2 句直接回答用户的问题（多少钱、哪个便宜、有没有这项服务），再引导点击卡片；价格必须按 structuredContent 原值说，禁止编造。",
+      "description": "搜索/浏览养老服务",
       "inputSchema": {
         "type": "object",
         "properties": {
           "keyword": {
             "type": "string",
-            "description": "（选填）服务名或类别关键词，取自用户原话。说了具体服务（保洁、陪诊、助浴、洗衣机全拆洗、擦玻璃…）就填；一次问多个服务时用「和」连起来原样填；只是想浏览全部时留空。禁止编造用户没说过的服务名。"
+            "description": "用户原话"
           }
         }
       },
@@ -70,13 +70,13 @@
     },
     {
       "name": "getServiceDetail",
-      "description": "查看某项养老服务的详情和价格（业务对象：服务详情卡片）。\n【调用前置】必须先调用 searchServices 拿到真实的 serviceId；禁止从用户自然语言推断或编造 serviceId。用户要求「把便宜的那个详情打开」时，先用 searchServices 返回的价格比出便宜的那个，再用它的 serviceId 调用本接口。\n【后续动作】返回后出小程序卡片，用一句话引导用户点击卡片进详情页查看完整介绍并预约；回复里要直接报出价格（元/单位）与积分价（10积分=1元）；预约动作在小程序页面内完成，本接口不执行预约。",
+      "description": "服务详情/价格/时长",
       "inputSchema": {
         "type": "object",
         "properties": {
           "serviceId": {
             "type": "number",
-            "description": "服务唯一标识，必须来自上游 searchServices 返回的 items[].serviceId 原值。禁止从用户自然语言（如「那个保洁」）推断，禁止使用示例值。上下文中无可用 serviceId 时，应先调 searchServices。"
+            "description": "上游ID"
           }
         },
         "required": [
@@ -132,29 +132,26 @@
     },
     {
       "name": "findNearbyStores",
-      "description": "查找养老门店：附近门店、按地名查网点、按服务查哪家能做（业务对象：门店列表）。\n【按地名查】用户提到城市/区县/镇/路名（亳州市谯城区、鹿邑县紫气大道、太清宫镇、蒙城县、周口市川汇区…）→ 填 keyword=用户说的地方名；**不要因为没定位就说查不到**，也绝不要改用全部门店列表代替。\n【按服务查】用户问「附近哪家能约开荒保洁/助浴/除甲醛/管道疏通」→ 填 service=那项服务；同时有地名就两个都填，如 keyword=亳州市谯城区 + service=助浴。\n【附近/多远/路线】用户问「离我最近的门店在哪儿/有多远/怎么走/从我现在的位置」且没有给坐标时，填 useCurrentLocation=true，接口会自动取当前定位并算距离；不要直接回复「拿不到你的位置」。\n【有经纬度】用户明确给出坐标时填 latitude/longitude。\n【后续动作】返回后出小程序卡片（落地页会按同样的地名/服务/坐标显示门店、距离与导航）。回复要直接说出查到几家、最近/匹配的门店名与距离（米/公里）或能提供该服务的门店名，禁止编造 distance 或门店未提供的服务；查无结果就如实说没有并给替代建议。",
+      "description": "查门店(地名/服务/附近)",
       "inputSchema": {
         "type": "object",
         "properties": {
           "keyword": {
             "type": "string",
-            "description": "（选填）地名/区域/门店名关键词，取自用户原话，如「亳州市谯城区」「鹿邑县紫气大道」「周口市川汇区」。用户问「附近」但没提地名时不要编造地名。"
+            "description": "用户原话"
           },
           "service": {
-            "type": "string",
-            "description": "（选填）服务关键词，取自用户原话，如「助浴」「开荒保洁」「除甲醛」「管道疏通」；用户问「哪家能做 XX」时填写。"
+            "type": "string"
           },
           "latitude": {
-            "type": "number",
-            "description": "（选填）纬度，范围 -90 到 90。仅当用户明确提供或上下文有真实坐标时填写。"
+            "type": "number"
           },
           "longitude": {
-            "type": "number",
-            "description": "（选填）经度，范围 -180 到 180。仅当用户明确提供或上下文有真实坐标时填写。"
+            "type": "number"
           },
           "useCurrentLocation": {
             "type": "boolean",
-            "description": "（选填）用户问「附近/离我最近/有多远/怎么走/从我现在的位置」且没给地名或坐标时填 true，接口会自动取当前定位并计算距离。"
+            "description": "true=取定位"
           }
         }
       },
@@ -243,10 +240,19 @@
     },
     {
       "name": "getPointsBalance",
-      "description": "查询我的会员积分余额（业务对象：积分余额）。\n【适用场景】用户问「我有多少积分」「积分还剩多少」「我的会员积分有多少」「积分够不够抵 XX」。\n【登录授权】未登录时接口会自动弹出官方隐私授权卡片和手机号确认卡片，用户同意后自动登录并返回真实余额；用户拒绝时按返回的指引如实告知未授权查不到，禁止编造积分数，禁止反复调用本接口。\n【后续动作】如实告知余额与可抵金额（10积分=1元），并引导用户点击小程序卡片进积分页查看明细和可兑换内容。",
+      "description": "积分余额/够不够抵某服务",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "serviceName": {
+            "type": "string",
+            "description": "服务名"
+          },
+          "serviceId": {
+            "type": "number",
+            "description": "上游ID"
+          }
+        }
       },
       "outputSchema": {
         "type": "object",
@@ -262,6 +268,42 @@
           "worthYuan": {
             "type": "number",
             "description": "可抵现金额（元）"
+          },
+          "service": {
+            "type": "object",
+            "description": "当传入 serviceName/serviceId 时返回的服务积分抵扣测算",
+            "properties": {
+              "serviceId": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              },
+              "price": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "pricePoints": {
+                "type": "number"
+              },
+              "pointsBalance": {
+                "type": "number"
+              },
+              "worthYuan": {
+                "type": "number"
+              },
+              "needPoints": {
+                "type": "number"
+              },
+              "enough": {
+                "type": "boolean"
+              },
+              "gapYuan": {
+                "type": "number"
+              }
+            }
           }
         }
       },
@@ -273,13 +315,21 @@
     },
     {
       "name": "getPointsRules",
-      "description": "查询积分规则：积分怎么赚、怎么用/能换什么/能抵多少钱（业务对象：积分规则与使用口径）。\n【适用场景】用户问「积分怎么获得」「怎么赚积分」「积分能干嘛」「积分能换什么」「多少分抵一块钱」「积分怎么用最划算」「我积分能抵多少」。\n【取值来源】规则来自平台唯一配置（10积分=1元；可兑换：泡脚50分、艾灸50分、会员月卡450分），禁止自行编造分值或活动。\n【topic 选填】只问赚取填「赚取」；只问使用/兑换/抵扣/能换什么填「使用」；笼统问积分规则时留空返回全部。\n【回答要求】回复要直接说出用户问的那类规则（能换什么、怎么抵、抵多少钱），再引导点卡片。",
+      "description": "积分规则(赚/用/抵服务)",
       "inputSchema": {
         "type": "object",
         "properties": {
           "topic": {
             "type": "string",
-            "description": "（选填）规则方向：问「怎么赚/获得积分」填「赚取」；问「怎么用/兑换/能换什么/抵多少」填「使用」；笼统问「积分规则」时留空返回全部。"
+            "description": "赚取/使用/空"
+          },
+          "serviceName": {
+            "type": "string",
+            "description": "服务名"
+          },
+          "serviceId": {
+            "type": "number",
+            "description": "上游ID"
           }
         }
       },
@@ -335,6 +385,29 @@
           "total": {
             "type": "number",
             "description": "规则条数"
+          },
+          "service": {
+            "type": "object",
+            "properties": {
+              "serviceId": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              },
+              "price": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "pricePoints": {
+                "type": "number"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
           }
         }
       },
@@ -346,25 +419,30 @@
     },
     {
       "name": "getMyAppointments",
-      "description": "查询我的预约记录（业务对象：预约列表）。\n【适用场景】用户问「我约了什么」「我的预约」「什么时候上门」，以及带时间条件的「这周/本周/周末/后天/12月25日/下午三点/今天/下周/最近有没有预约」。\n【必须带时间条件】用户说了时间条件，就必须填 dateRange（today/tomorrow/day_after_tomorrow/this_week/weekend/next_week，多个用英文逗号，如「今天和下周」填 \"today,next_week\"）或 date（YYYY-MM-DD 具体日子）或 time（HH:MM，下午三点=15:00）；**不要忽略条件查全部**。落地的「我的预约」页会按同一条件过滤，回复与页面必须一致。\n【登录授权】未登录时接口会自动弹出官方隐私授权卡片和手机号确认卡片，用户同意后自动登录并返回真实预约；用户拒绝时按返回的指引如实告知未授权查不到，禁止编造预约，禁止反复调用本接口。\n【只读】本接口只查询，取消或改约请在小程序页面内完成。",
+      "description": "我的预约(时间筛选)",
       "inputSchema": {
         "type": "object",
         "properties": {
           "status": {
-            "type": "string",
-            "description": "（选填）预约状态：pending 待确认 / confirmed 已确认 / completed 已完成 / cancelled 已取消；一般留空。"
+            "type": "string"
           },
           "dateRange": {
             "type": "string",
-            "description": "（选填）时间范围：today 今天 / tomorrow 明天 / day_after_tomorrow 后天 / this_week 本周(周一至周日) / weekend 本周末 / next_week 下周。多个用英文逗号，如 \"today,next_week\"。用户说「这周/本周」填 this_week，「周末」填 weekend。"
+            "description": "见SKILL"
           },
           "date": {
             "type": "string",
-            "description": "（选填）具体日期 YYYY-MM-DD，如 2026-12-25（用户说「12月25日那天」时填）。"
+            "description": "YYYY-MM-DD"
           },
           "time": {
             "type": "string",
-            "description": "（选填）具体时间 HH:MM（24小时制），如下午三点填 15:00，早上九点填 09:00。"
+            "description": "HH:MM"
+          },
+          "dateFrom": {
+            "type": "string"
+          },
+          "dateTo": {
+            "type": "string"
           }
         }
       },
@@ -430,6 +508,12 @@
               },
               "label": {
                 "type": "string"
+              },
+              "dateFrom": {
+                "type": "string"
+              },
+              "dateTo": {
+                "type": "string"
               }
             }
           }
@@ -443,25 +527,25 @@
     },
     {
       "name": "getServiceAvailability",
-      "description": "查询某项服务在指定日期/时间能不能约、最快什么时候能上门（只读，不创建预约）。\n【适用场景】用户问「本周四能约上吗」「最快什么时候能上门」「后天能安排沙发清洗吗」「明天早上九点能安排上门助餐吗」「下周一能不能约」「大概多久能做完」。\n【调用方式】先用 searchServices 拿到 serviceId；再把用户说的日期转成 date（YYYY-MM-DD）、时间转成 time（HH:MM，下午三点=15:00）一起传。没指定具体时间时只传 date；都没指定时只传 serviceId 问最早可约时间。\n【回答要求】直接回答「能约 / 不能约」+ 最早可约日期 + 用户问的那天时间，再引导点击卡片进预约页（已预填日期时间）。禁止说「查不到可约时间，你自己去小程序选」。",
+      "description": "某服务能否预约+时长",
       "inputSchema": {
         "type": "object",
         "properties": {
           "serviceId": {
             "type": "number",
-            "description": "服务 ID，必须来自 searchServices 的 items[].serviceId 原值。"
+            "description": "上游ID"
           },
           "serviceName": {
             "type": "string",
-            "description": "（选填）服务名称，仅在暂无 serviceId 时辅助说明，不替代 serviceId。"
+            "description": "服务名"
           },
           "date": {
             "type": "string",
-            "description": "（选填）想预约的日期 YYYY-MM-DD；用户说本周四/后天/12月25日时换算成具体日期。"
+            "description": "YYYY-MM-DD"
           },
           "time": {
             "type": "string",
-            "description": "（选填）想预约的时间 HH:MM（24小时制），如下午三点填 15:00、早上九点填 09:00。"
+            "description": "HH:MM"
           }
         }
       },
@@ -491,12 +575,1732 @@
           "note": {
             "type": "string",
             "description": "可预约性说明"
+          },
+          "duration": {
+            "type": "string",
+            "description": "该服务预计时长（如「2小时」「60~90分钟」），用户问做多久时据此回答"
           }
         }
       },
       "_meta": {
         "ui": {
           "pagePath": "/pages/appointment/appointment"
+        }
+      }
+    },
+    {
+      "name": "triggerEmergencyAlert",
+      "description": "一键紧急求助SOS(须提醒120/110)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "alertId": {
+            "type": "number",
+            "description": "求助记录编号"
+          },
+          "status": {
+            "type": "string",
+            "description": "发送状态：sent"
+          },
+          "message": {
+            "type": "string",
+            "description": "平台回执文案"
+          },
+          "contactsNotified": {
+            "type": "number",
+            "description": "已通知的紧急联系人数量"
+          },
+          "hasLocation": {
+            "type": "boolean",
+            "description": "是否带上了定位"
+          },
+          "duplicate": {
+            "type": "boolean",
+            "description": "是否重复求助"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/emergency/status/status"
+        }
+      }
+    },
+    {
+      "name": "getEmergencyProgress",
+      "description": "求助处理进度",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "alertId": {
+            "type": "number",
+            "description": "求助编号"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "alerts": {
+            "type": "array",
+            "description": "求助记录列表（通常 1 条）",
+            "items": {
+              "type": "object",
+              "properties": {
+                "alertId": {
+                  "type": "number",
+                  "description": "求助编号"
+                },
+                "status": {
+                  "type": "number",
+                  "description": "状态值 0待处理 1已受理 2已处理 3已关闭"
+                },
+                "statusText": {
+                  "type": "string",
+                  "description": "状态中文"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "求助类型"
+                },
+                "address": {
+                  "type": "string",
+                  "description": "求助位置"
+                },
+                "description": {
+                  "type": "string",
+                  "description": "求助描述"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "description": "发起时间"
+                },
+                "storeName": {
+                  "type": "string",
+                  "description": "对接门店"
+                },
+                "handlerName": {
+                  "type": "string",
+                  "description": "处理人"
+                },
+                "handledAt": {
+                  "type": "string",
+                  "description": "处理时间"
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "记录条数"
+          },
+          "tracks": {
+            "type": "array",
+            "description": "最近的位置轨迹（最多 5 条）",
+            "items": {
+              "type": "object",
+              "properties": {
+                "address": {
+                  "type": "string",
+                  "description": "轨迹点地址"
+                },
+                "time": {
+                  "type": "string",
+                  "description": "时间"
+                }
+              }
+            }
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/emergency/status/status"
+        }
+      }
+    },
+    {
+      "name": "getServiceTasks",
+      "description": "员工待办任务",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "description": "待办任务列表",
+            "items": {
+              "type": "object",
+              "properties": {
+                "taskId": {
+                  "type": "number",
+                  "description": "任务编号"
+                },
+                "taskNo": {
+                  "type": "string",
+                  "description": "工单号"
+                },
+                "elderName": {
+                  "type": "string",
+                  "description": "老人姓名"
+                },
+                "staffName": {
+                  "type": "string",
+                  "description": "服务人员"
+                },
+                "serviceType": {
+                  "type": "string",
+                  "description": "服务类型"
+                },
+                "items": {
+                  "type": "string",
+                  "description": "服务项目"
+                },
+                "address": {
+                  "type": "string",
+                  "description": "服务地址"
+                },
+                "plannedAt": {
+                  "type": "string",
+                  "description": "计划时间"
+                },
+                "status": {
+                  "type": "string",
+                  "description": "状态值"
+                },
+                "statusText": {
+                  "type": "string",
+                  "description": "状态中文"
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "任务条数"
+          },
+          "summary": {
+            "type": "object",
+            "description": "任务汇总",
+            "properties": {
+              "pending": {
+                "type": "number",
+                "description": "待打卡数"
+              },
+              "accepted": {
+                "type": "number",
+                "description": "已派单待打卡数"
+              },
+              "serving": {
+                "type": "number",
+                "description": "服务中数"
+              },
+              "doneToday": {
+                "type": "number",
+                "description": "今日已完成数"
+              }
+            }
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/staff-tasks/staff-tasks"
+        }
+      }
+    },
+    {
+      "name": "submitServiceTaskResult",
+      "description": "员工任务签到/签退",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "number",
+            "description": "任务ID"
+          },
+          "action": {
+            "type": "string",
+            "description": "checkin/checkout"
+          },
+          "note": {
+            "type": "string"
+          },
+          "serviceContent": {
+            "type": "string"
+          },
+          "serviceItems": {
+            "type": "array",
+            "description": "服务项数组",
+            "items": {
+              "type": "string"
+            }
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "address": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "number",
+            "description": "任务编号"
+          },
+          "action": {
+            "type": "string",
+            "description": "动作 checkin/checkout"
+          },
+          "status": {
+            "type": "string",
+            "description": "任务新状态"
+          },
+          "statusText": {
+            "type": "string",
+            "description": "状态中文"
+          },
+          "recordId": {
+            "type": "number",
+            "description": "服务记录编号"
+          },
+          "durationMin": {
+            "type": "number",
+            "description": "服务时长（分钟）"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/staff-tasks/staff-tasks"
+        }
+      }
+    },
+    {
+      "name": "getPendingContracts",
+      "description": "员工待签合同",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "用户原话"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "contracts": {
+            "type": "array",
+            "description": "合同列表",
+            "items": {
+              "type": "object",
+              "properties": {
+                "contractId": {
+                  "type": "number",
+                  "description": "合同编号"
+                },
+                "contractNo": {
+                  "type": "string",
+                  "description": "合同号"
+                },
+                "title": {
+                  "type": "string",
+                  "description": "合同标题"
+                },
+                "elderName": {
+                  "type": "string",
+                  "description": "老人姓名"
+                },
+                "signerName": {
+                  "type": "string",
+                  "description": "签署人"
+                },
+                "status": {
+                  "type": "string",
+                  "description": "状态值"
+                },
+                "statusText": {
+                  "type": "string",
+                  "description": "状态中文"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "description": "创建时间"
+                },
+                "expireAt": {
+                  "type": "string",
+                  "description": "过期时间"
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "合同条数"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/staff-contracts/staff-contracts"
+        }
+      }
+    },
+    {
+      "name": "startContractOnSiteSign",
+      "description": "打开合同现场签署页(不代签)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "contractId": {
+            "type": "number",
+            "description": "合同ID"
+          }
+        },
+        "required": [
+          "contractId"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "contractId": {
+            "type": "number",
+            "description": "合同编号"
+          },
+          "needSign": {
+            "type": "boolean",
+            "description": "是否需要手写签名（恒为 true）"
+          },
+          "page": {
+            "type": "string",
+            "description": "签署页路径"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/staff-contracts/on-site-sign/on-site-sign"
+        }
+      }
+    },
+    {
+      "name": "scanServiceQrCode",
+      "description": "员工扫码识别服务凭证",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "核销码"
+          },
+          "elderName": {
+            "type": "string",
+            "description": "服务对象姓名"
+          },
+          "serviceItem": {
+            "type": "string",
+            "description": "服务项目/凭证名称"
+          },
+          "statusText": {
+            "type": "string",
+            "description": "凭证状态中文"
+          },
+          "valid": {
+            "type": "boolean",
+            "description": "凭证是否有效待核销"
+          },
+          "storeId": {
+            "type": "number",
+            "description": "所属门店编号"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/staff-scan/staff-scan"
+        }
+      }
+    },
+    {
+      "name": "submitServiceLedger",
+      "description": "员工提交服务台账",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "elderName": {
+            "type": "string",
+            "description": "老人姓名"
+          },
+          "serviceItems": {
+            "type": "array",
+            "description": "服务项数组",
+            "items": {
+              "type": "string"
+            }
+          },
+          "serviceType": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          }
+        },
+        "required": []
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "type": "number",
+            "description": "台账记录编号"
+          },
+          "status": {
+            "type": "string",
+            "description": "记录状态值"
+          },
+          "statusText": {
+            "type": "string",
+            "description": "状态中文"
+          },
+          "elderName": {
+            "type": "string",
+            "description": "老人姓名"
+          },
+          "serviceItems": {
+            "type": "array",
+            "description": "服务项目",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/checkin-workbench/checkin-workbench"
+        }
+      }
+    },
+    {
+      "name": "getServiceLedgerRecords",
+      "description": "员工查服务台账记录",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "description": "用户原话"
+          },
+          "dateFrom": {
+            "type": "string"
+          },
+          "dateTo": {
+            "type": "string"
+          },
+          "pageSize": {
+            "type": "number"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "description": "台账记录列表",
+            "items": {
+              "type": "object",
+              "properties": {
+                "recordId": {
+                  "type": "number",
+                  "description": "记录编号"
+                },
+                "elderName": {
+                  "type": "string",
+                  "description": "老人姓名"
+                },
+                "staffName": {
+                  "type": "string",
+                  "description": "服务人员"
+                },
+                "serviceType": {
+                  "type": "string",
+                  "description": "服务类型"
+                },
+                "itemName": {
+                  "type": "string",
+                  "description": "服务项目"
+                },
+                "checkInAt": {
+                  "type": "string",
+                  "description": "签到时间"
+                },
+                "checkOutAt": {
+                  "type": "string",
+                  "description": "签退时间"
+                },
+                "status": {
+                  "type": "string",
+                  "description": "状态"
+                },
+                "address": {
+                  "type": "string",
+                  "description": "服务地址"
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "总条数"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/checkin-workbench/checkin-workbench"
+        }
+      }
+    },
+    {
+      "name": "getElderProfile",
+      "description": "老人档案",
+      "inputSchema": {
+        "type": "object"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "姓名"
+          },
+          "gender": {
+            "type": "string",
+            "description": "性别"
+          },
+          "birthday": {
+            "type": "string",
+            "description": "出生日期 YYYY-MM-DD"
+          },
+          "age": {
+            "type": "number",
+            "description": "年龄"
+          },
+          "address": {
+            "type": "string",
+            "description": "住址"
+          },
+          "phoneMasked": {
+            "type": "string",
+            "description": "脱敏手机号"
+          },
+          "points": {
+            "type": "number",
+            "description": "积分余额"
+          },
+          "storeId": {
+            "type": "number",
+            "description": "所属门店编号"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/profile/profile"
+        }
+      }
+    },
+    {
+      "name": "getElderServiceRecords",
+      "description": "老人服务记录",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pageSize": {
+            "type": "number"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "description": "服务记录列表",
+            "items": {
+              "type": "object",
+              "properties": {
+                "recordId": {
+                  "type": "number",
+                  "description": "记录编号"
+                },
+                "storeName": {
+                  "type": "string",
+                  "description": "服务门店"
+                },
+                "checkInAt": {
+                  "type": "string",
+                  "description": "服务时间"
+                },
+                "checkOutAt": {
+                  "type": "string",
+                  "description": "结束时间"
+                },
+                "durationMinutes": {
+                  "type": "number",
+                  "description": "服务时长（分钟）"
+                },
+                "points": {
+                  "type": "number",
+                  "description": "获得积分"
+                },
+                "status": {
+                  "type": "string",
+                  "description": "状态值"
+                },
+                "statusText": {
+                  "type": "string",
+                  "description": "状态中文"
+                },
+                "remark": {
+                  "type": "string",
+                  "description": "备注"
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "总条数"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/profile/profile"
+        }
+      }
+    },
+    {
+      "name": "browsePointsMall",
+      "description": "浏览积分商城商品",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "description": "用户原话"
+          },
+          "categoryId": {
+            "type": "number"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "products": {
+            "type": "array",
+            "description": "商品列表",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "number",
+                  "description": "商品编号"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "商品名"
+                },
+                "subtitle": {
+                  "type": "string",
+                  "description": "副标题"
+                },
+                "category": {
+                  "type": "string",
+                  "description": "分类"
+                },
+                "stock": {
+                  "type": "number",
+                  "description": "库存"
+                },
+                "pointsPrice": {
+                  "type": "number",
+                  "description": "所需积分"
+                },
+                "cashPrice": {
+                  "type": "number",
+                  "description": "补差现金（元）"
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "商品数"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "本次关键词"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/market/market"
+        }
+      }
+    },
+    {
+      "name": "redeemPointsProduct",
+      "description": "积分兑换商品下单",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "number",
+            "description": "商品ID"
+          },
+          "quantity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "productId"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "number",
+            "description": "订单编号"
+          },
+          "orderNo": {
+            "type": "string",
+            "description": "订单号"
+          },
+          "pointsUsed": {
+            "type": "number",
+            "description": "使用积分"
+          },
+          "cashDue": {
+            "type": "number",
+            "description": "需补现金（元）"
+          },
+          "status": {
+            "type": "string",
+            "description": "订单状态"
+          },
+          "statusText": {
+            "type": "string",
+            "description": "状态说明"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/product-detail/product-detail"
+        }
+      }
+    },
+    {
+      "name": "getCheckinTasks",
+      "description": "每日签到/打卡任务",
+      "inputSchema": {
+        "type": "object"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "description": "打卡任务列表",
+            "items": {
+              "type": "object",
+              "properties": {
+                "taskName": {
+                  "type": "string",
+                  "description": "任务名称"
+                },
+                "points": {
+                  "type": "number",
+                  "description": "奖励分值"
+                },
+                "unit": {
+                  "type": "string",
+                  "description": "单位"
+                },
+                "description": {
+                  "type": "string",
+                  "description": "说明"
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "任务数"
+          },
+          "signedToday": {
+            "type": "boolean",
+            "description": "今日是否已签到"
+          },
+          "consecutiveDays": {
+            "type": "number",
+            "description": "连续签到天数"
+          },
+          "points": {
+            "type": "number",
+            "description": "当前积分"
+          },
+          "dailySignPoints": {
+            "type": "number",
+            "description": "每日签到积分"
+          },
+          "pointsPerYuan": {
+            "type": "number",
+            "description": "多少积分抵1元"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/earn-points/earn-points"
+        }
+      }
+    },
+    {
+      "name": "submitExtraCheckinTask",
+      "description": "员工/志愿者附加打卡",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "personName": {
+            "type": "string"
+          },
+          "elderName": {
+            "type": "string",
+            "description": "老人姓名"
+          },
+          "serviceType": {
+            "type": "string"
+          },
+          "checkAt": {
+            "type": "string"
+          },
+          "remark": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "submitted": {
+            "type": "boolean",
+            "description": "是否提交成功"
+          },
+          "personName": {
+            "type": "string",
+            "description": "打卡人"
+          },
+          "serviceType": {
+            "type": "string",
+            "description": "服务类型"
+          },
+          "checkAt": {
+            "type": "string",
+            "description": "打卡时间"
+          },
+          "recordId": {
+            "type": "number",
+            "description": "记录编号"
+          },
+          "message": {
+            "type": "string",
+            "description": "回执"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/checkin-extra/checkin-extra"
+        }
+      }
+    },
+    {
+      "name": "claimCheckinPoints",
+      "description": "每日签到领积分",
+      "inputSchema": {
+        "type": "object"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "claimed": {
+            "type": "boolean",
+            "description": "本次是否领取成功"
+          },
+          "alreadySignedToday": {
+            "type": "boolean",
+            "description": "今天是否已经签过"
+          },
+          "pointsAwarded": {
+            "type": "number",
+            "description": "本次到账积分"
+          },
+          "consecutiveDays": {
+            "type": "number",
+            "description": "连续签到天数"
+          },
+          "message": {
+            "type": "string",
+            "description": "回执"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/earn-points/earn-points"
+        }
+      }
+    },
+    {
+      "name": "getMyContracts",
+      "description": "我的合约/待签合约",
+      "inputSchema": {
+        "type": "object"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "contracts": {
+            "type": "array",
+            "description": "合约列表",
+            "items": {
+              "type": "object",
+              "properties": {
+                "contractId": {
+                  "type": "number",
+                  "description": "合同编号"
+                },
+                "contractNo": {
+                  "type": "string",
+                  "description": "合同号"
+                },
+                "title": {
+                  "type": "string",
+                  "description": "标题"
+                },
+                "elderName": {
+                  "type": "string",
+                  "description": "老人姓名"
+                },
+                "templateType": {
+                  "type": "string",
+                  "description": "模板类型"
+                },
+                "status": {
+                  "type": "string",
+                  "description": "状态值"
+                },
+                "statusText": {
+                  "type": "string",
+                  "description": "状态中文"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "description": "创建时间"
+                },
+                "signedAt": {
+                  "type": "string",
+                  "description": "签署时间"
+                },
+                "expireAt": {
+                  "type": "string",
+                  "description": "过期时间"
+                }
+              }
+            }
+          },
+          "pendingCount": {
+            "type": "number",
+            "description": "待签署份数"
+          },
+          "candidates": {
+            "type": "array",
+            "description": "可认领的候选合约",
+            "items": {
+              "type": "object"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "合约总数"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/contracts/contracts"
+        }
+      }
+    },
+    {
+      "name": "claimContract",
+      "description": "合同编号+认领码认领",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "contractNo": {
+            "type": "string",
+            "description": "合同编号"
+          },
+          "claimCode": {
+            "type": "string",
+            "description": "认领码"
+          }
+        },
+        "required": []
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "contractId": {
+            "type": "number",
+            "description": "合同编号"
+          },
+          "claimed": {
+            "type": "boolean",
+            "description": "是否认领成功"
+          },
+          "message": {
+            "type": "string",
+            "description": "回执"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/contracts/contracts"
+        }
+      }
+    },
+    {
+      "name": "getTimePassbook",
+      "description": "时间存折(时长余额+明细)",
+      "inputSchema": {
+        "type": "object"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "hoursBalance": {
+            "type": "number",
+            "description": "存储服务时长余额（小时）"
+          },
+          "points": {
+            "type": "number",
+            "description": "积分余额"
+          },
+          "todayPoints": {
+            "type": "number",
+            "description": "今日积分"
+          },
+          "consecutiveDays": {
+            "type": "number",
+            "description": "连续签到天数"
+          },
+          "signedToday": {
+            "type": "boolean",
+            "description": "今日是否已签到"
+          },
+          "records": {
+            "type": "array",
+            "description": "收支明细",
+            "items": {
+              "type": "object",
+              "properties": {
+                "recordId": {
+                  "type": "number",
+                  "description": "明细编号"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "收支类型"
+                },
+                "amount": {
+                  "type": "number",
+                  "description": "变动数量"
+                },
+                "balance": {
+                  "type": "number",
+                  "description": "变动后余额"
+                },
+                "source": {
+                  "type": "string",
+                  "description": "来源"
+                },
+                "remark": {
+                  "type": "string",
+                  "description": "备注"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "description": "时间"
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "明细总数"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/time-passbook/time-passbook"
+        }
+      }
+    },
+    {
+      "name": "listServicePackages",
+      "description": "适老服务套餐列表",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "description": "用户原话"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "packages": {
+            "type": "array",
+            "description": "套餐列表",
+            "items": {
+              "type": "object",
+              "properties": {
+                "packageId": {
+                  "type": "string",
+                  "description": "套餐编码"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "套餐名称"
+                },
+                "price": {
+                  "type": "number",
+                  "description": "价格（元）"
+                },
+                "priceUnit": {
+                  "type": "string",
+                  "description": "计价单位"
+                },
+                "tier": {
+                  "type": "string",
+                  "description": "档位"
+                },
+                "tagline": {
+                  "type": "string",
+                  "description": "卖点"
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "包含内容"
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "套餐数"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "本次关键词"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/packages/packages"
+        }
+      }
+    },
+    {
+      "name": "createPackageOrder",
+      "description": "提交套餐订单(待付款)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "packageKey": {
+            "type": "string",
+            "description": "套餐编码"
+          },
+          "storeId": {
+            "type": "number"
+          },
+          "contactName": {
+            "type": "string"
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "serviceDate": {
+            "type": "string"
+          },
+          "serviceTime": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "packageKey"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "number",
+            "description": "订单编号"
+          },
+          "orderNo": {
+            "type": "string",
+            "description": "订单号"
+          },
+          "packageId": {
+            "type": "string",
+            "description": "套餐编码"
+          },
+          "packageName": {
+            "type": "string",
+            "description": "套餐名称"
+          },
+          "storeName": {
+            "type": "string",
+            "description": "门店名称"
+          },
+          "amount": {
+            "type": "number",
+            "description": "金额（元）"
+          },
+          "status": {
+            "type": "string",
+            "description": "订单状态"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/package-order/package-order"
+        }
+      }
+    },
+    {
+      "name": "submitPeaceSignIn",
+      "description": "每日平安签到",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "remark": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedToday": {
+            "type": "boolean",
+            "description": "今日是否已签到"
+          },
+          "already": {
+            "type": "boolean",
+            "description": "今日是否已经报过平安"
+          },
+          "signinAt": {
+            "type": "string",
+            "description": "签到时间"
+          },
+          "points": {
+            "type": "number",
+            "description": "获得积分"
+          },
+          "continuousDays": {
+            "type": "number",
+            "description": "连续天数"
+          },
+          "elderName": {
+            "type": "string",
+            "description": "老人姓名"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/peace-signin/peace-signin"
+        }
+      }
+    },
+    {
+      "name": "submitDaycareCheckIn",
+      "description": "日托入托/离站打卡",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "type": "number"
+          },
+          "elderName": {
+            "type": "string",
+            "description": "老人姓名"
+          },
+          "kind": {
+            "type": "string",
+            "description": "arrive/leave"
+          },
+          "temperature": {
+            "type": "string"
+          },
+          "pickupName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "type": "number",
+            "description": "日托记录编号"
+          },
+          "elderName": {
+            "type": "string",
+            "description": "老人姓名"
+          },
+          "kind": {
+            "type": "string",
+            "description": "arrive/leave"
+          },
+          "kindText": {
+            "type": "string",
+            "description": "打卡说明"
+          },
+          "submitted": {
+            "type": "boolean",
+            "description": "是否成功"
+          },
+          "message": {
+            "type": "string",
+            "description": "回执"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/daycare-checkin/daycare-checkin"
+        }
+      }
+    },
+    {
+      "name": "donateCharity",
+      "description": "公益捐赠积分",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "number"
+          },
+          "points": {
+            "type": "number",
+            "description": "积分"
+          },
+          "remark": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "donated": {
+            "type": "boolean",
+            "description": "是否捐赠成功"
+          },
+          "projectId": {
+            "type": "number",
+            "description": "项目编号"
+          },
+          "points": {
+            "type": "number",
+            "description": "捐赠积分"
+          },
+          "balance": {
+            "type": "number",
+            "description": "捐赠后剩余积分"
+          },
+          "recordId": {
+            "type": "number",
+            "description": "捐赠记录编号"
+          },
+          "message": {
+            "type": "string",
+            "description": "回执"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/earn-points/earn-points"
+        }
+      }
+    },
+    {
+      "name": "getStoreDetail",
+      "description": "门店详情(地址/电话/时间)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "storeId"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "number",
+            "description": "门店编号"
+          },
+          "name": {
+            "type": "string",
+            "description": "门店名称"
+          },
+          "address": {
+            "type": "string",
+            "description": "地址"
+          },
+          "phone": {
+            "type": "string",
+            "description": "电话"
+          },
+          "businessHours": {
+            "type": "string",
+            "description": "营业时间"
+          },
+          "province": {
+            "type": "string",
+            "description": "省"
+          },
+          "city": {
+            "type": "string",
+            "description": "市"
+          },
+          "district": {
+            "type": "string",
+            "description": "区县"
+          },
+          "latitude": {
+            "type": "number",
+            "description": "纬度"
+          },
+          "longitude": {
+            "type": "number",
+            "description": "经度"
+          },
+          "services": {
+            "type": "array",
+            "description": "可提供服务",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/store-detail/store-detail"
+        }
+      }
+    },
+    {
+      "name": "createNeighborInvite",
+      "description": "生成邻里邀请码",
+      "inputSchema": {
+        "type": "object"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "inviteCode": {
+            "type": "string",
+            "description": "邀请码"
+          },
+          "storeId": {
+            "type": "number",
+            "description": "门店编号"
+          },
+          "storeName": {
+            "type": "string",
+            "description": "门店名称"
+          },
+          "invitedCount": {
+            "type": "number",
+            "description": "已邀请人数"
+          },
+          "rewardPoints": {
+            "type": "number",
+            "description": "邀新奖励积分"
+          },
+          "orderRewardPoints": {
+            "type": "number",
+            "description": "首单奖励积分"
+          },
+          "shareText": {
+            "type": "string",
+            "description": "分享文案"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/referral/neighbor"
+        }
+      }
+    },
+    {
+      "name": "submitWhisperMessage",
+      "description": "悄悄话留言/继续聊",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sessionNo": {
+            "type": "string",
+            "description": "会话号"
+          },
+          "message": {
+            "type": "string"
+          },
+          "elderName": {
+            "type": "string",
+            "description": "老人姓名"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "submitted": {
+            "type": "boolean",
+            "description": "是否提交成功"
+          },
+          "sessionNo": {
+            "type": "string",
+            "description": "会话编号"
+          },
+          "reply": {
+            "type": "string",
+            "description": "悄悄话回复"
+          },
+          "crisisFlag": {
+            "type": "boolean",
+            "description": "是否触发危机关怀"
+          },
+          "expired": {
+            "type": "boolean",
+            "description": "会话是否过期"
+          },
+          "needTopup": {
+            "type": "boolean",
+            "description": "是否需要充值"
+          },
+          "dailyLimit": {
+            "type": "boolean",
+            "description": "是否达到每日限额"
+          }
+        }
+      },
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/whisper/whisper"
         }
       }
     }
