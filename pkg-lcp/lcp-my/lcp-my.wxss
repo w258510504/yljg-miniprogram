@@ -88,3 +88,11 @@
 .sig-btn { flex: none; width: 100%; margin-top: 10rpx; }
 .rec-sign-hint { font-size: 23rpx; color: #8a97a5; margin-top: 10rpx; line-height: 1.5; }
 .rec-scroll .ta { margin-top: 10rpx; }
+
+/* ---- 2026-12-27 #10 老人侧人脸确认 ---- */
+.rec-or { margin: 24rpx 0 14rpx; text-align: center; font-size: 24rpx; color: #8a8f99; }
+.rec-consent { display: flex; align-items: flex-start; margin-top: 18rpx; padding: 16rpx 18rpx; border: 1rpx solid #d9dde5; border-radius: 14rpx; background: #fafbfc; }
+.rec-consent.on { border-color: #2f7d5d; background: #f0f8f4; }
+.rec-consent-box { flex: none; width: 34rpx; height: 34rpx; line-height: 32rpx; text-align: center; margin-right: 14rpx; border: 2rpx solid #9aa3af; border-radius: 8rpx; font-size: 24rpx; color: #fff; background: #fff; }
+.rec-consent.on .rec-consent-box { background: #2f7d5d; border-color: #2f7d5d; }
+.rec-consent-txt { flex: 1; font-size: 26rpx; line-height: 1.5; color: #333; }

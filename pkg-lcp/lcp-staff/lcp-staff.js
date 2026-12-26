@@ -1101,6 +1101,96 @@ Page({
     });
   },
 
+  // ===== 2026-12-27 #10 老人侧人脸确认·代理确认（老人无智能手机：护理员代操作 + 现场照） =====
+  takeProxyPhoto() {
+    return new Promise((resolve, reject) => {
+      wx.chooseMedia({
+        count: 1,
+        mediaType: ['image'],
+        sourceType: ['camera'],
+        sizeType: ['compressed'],
+        camera: 'back',
+        success: (res) => {
+          photoCompress.pickOneAndCompress(res, { targetKB: 300 })
+            .then(resolve)
+            .catch(() => reject({ message: '现场照读取失败，请重拍' }));
+        },
+        fail: (err) => {
+          const cancel = /cancel/i.test(String(err && err.errMsg));
+          reject({ message: cancel ? '已取消拍现场照' : '现场照拍摄失败，请重试' });
+        },
+      });
+    });
+  },
+
+  /** 代理确认（老人无智能手机场景）：拍 1 张老人在现场的清晰照片 → 提交代理确认存证 */
+  onProxyConfirm(e) {
+    if (this.data.recSubmitting) return;
+    wx.showModal({
+      title: '现场照代理确认',
+      content: '适用于老人无智能手机且无法手写签名的情况。请当面确认老人同意本次服务，再拍摄 1 张老人在现场的清晰照片，提交后记录单将标注「代理确认」并留存存证。',
+      confirmText: '拍现场照',
+      success: (r) => {
+        if (!r.confirm) return;
+        this.setData({ recSubmitting: true });
+        wx.showLoading({ title: '请拍老人现场照…', mask: true });
+        this.takeProxyPhoto()
+          .then((photo) => {
+            wx.showLoading({ title: '正在提交代理确认…', mask: true });
+            return api.lcpRecordProxyConfirm(this.data.recRecordId, { action: 'confirm', photos: [photo] });
+          })
+          .then(() => {
+            wx.hideLoading();
+            this.setData({ recSubmitting: false, showRec: false });
+            wx.showToast({ title: '已代理确认（现场照留痕）', icon: 'success' });
+            this.load();
+          })
+          .catch((err) => {
+            wx.hideLoading();
+            this.setData({ recSubmitting: false });
+            const msg = (err && err.message) || '提交失败，请重试';
+            if (err && err.code === 400) wx.showModal({ title: '代理确认未完成', content: msg, showCancel: false });
+            else wx.showToast({ title: msg, icon: 'none' });
+          });
+      },
+    });
+  },
+
+  /** 代理拒签：须先在上方填写异议原因，再拍现场照提交 */
+  onProxyRefuse() {
+    if (this.data.recSubmitting) return;
+    const reason = (this.data.recRefuseReason || '').trim();
+    if (!reason) { wx.showToast({ title: '请先在上方填写拒签原因', icon: 'none' }); return; }
+    wx.showModal({
+      title: '现场照代理拒签',
+      content: '代老人提交拒签后，记录单将锁定并转门店审核处理。确认后请拍摄 1 张老人在现场的清晰照片作为存证。',
+      confirmText: '拍现场照',
+      success: (r) => {
+        if (!r.confirm) return;
+        this.setData({ recSubmitting: true });
+        wx.showLoading({ title: '请拍老人现场照…', mask: true });
+        this.takeProxyPhoto()
+          .then((photo) => {
+            wx.showLoading({ title: '正在提交代理拒签…', mask: true });
+            return api.lcpRecordProxyConfirm(this.data.recRecordId, { action: 'refuse', reason: reason, photos: [photo] });
+          })
+          .then(() => {
+            wx.hideLoading();
+            this.setData({ recSubmitting: false, showRec: false });
+            wx.showToast({ title: '已记录代理拒签，门店将跟进', icon: 'none' });
+            this.load();
+          })
+          .catch((err) => {
+            wx.hideLoading();
+            this.setData({ recSubmitting: false });
+            const msg = (err && err.message) || '提交失败，请重试';
+            if (err && err.code === 400) wx.showModal({ title: '代理拒签未完成', content: msg, showCancel: false });
+            else wx.showToast({ title: msg, icon: 'none' });
+          });
+      },
+    });
+  },
+
   // 只读查看服务记录单（含双方签字图）
   openRecView(e) {
     const rid = Number(e.currentTarget.dataset.rid);

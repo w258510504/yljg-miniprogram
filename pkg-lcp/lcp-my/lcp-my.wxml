@@ -71,7 +71,7 @@
         <button class="btn primary sm" data-id="{{item.recordId}}" bindtap="openRecord">查看并认可签字</button>
       </view>
       <view class="rec-bar ok" wx:elif="{{item.recordConfirmed}}">
-        <text class="rec-bar-tip">服务记录单已签字确认{{item.recordSignerName ? '（' + item.recordSignerName + '）' : ''}}</text>
+        <text class="rec-bar-tip">{{item.confirmMethod === 'face' ? '服务记录单已人脸确认' : (item.confirmMethod === 'proxy' ? '服务记录单已确认（护理员代理·现场照）' : '服务记录单已签字确认')}}{{item.recordSignerName ? '（' + item.recordSignerName + '）' : ''}}</text>
       </view>
       <view class="rec-bar no" wx:elif="{{item.recordRefused}}">
         <text class="rec-bar-tip">服务记录单已拒签，门店将联系您核实处理</text>
@@ -157,10 +157,16 @@
         <view class="rec-label">请本人手写签名 *</view>
         <button class="btn ghost sig-btn" bindtap="openMySign">{{mySigned ? '✓ 已签名（点击重新签名）' : '手写签名'}}</button>
         <view class="rec-sign-hint">点击后横屏整屏手写，笔迹与设备信息随签名留痕（同电子合同签名板）</view>
+
+        <view class="rec-or">或用人脸确认（免手写，同等存证）</view>
+        <button class="btn primary sig-btn" bindtap="submitFaceConfirm">本人人脸确认</button>
+        <view class="rec-sign-hint">由老人本人（或已登录的绑定家属）正对手机前置摄像头拍摄，系统自动核验并留存 SHA-256 存证；首次确认会登记为基准照，后续自动比对</view>
       </block>
       <block wx:else>
         <view class="rec-label">对哪些服务有异议？*</view>
         <textarea class="ta" placeholder="请写明实际情况（例如：某项没做、时长不对、态度问题等），门店会联系您核实处理" value="{{refuseReason}}" bindinput="onRefuseReason" maxlength="300"></textarea>
+        <button class="btn ghost sig-btn" bindtap="submitFaceRefuse">人脸确认并提交异议</button>
+        <view class="rec-sign-hint">先拍本人人脸照确认真实身份，再提交异议（同等存证）</view>
       </block>
     </scroll-view>
     <view class="sheet-acts">
@@ -168,6 +174,27 @@
       <button class="btn ghost" wx:if="{{refuseMode}}" bindtap="cancelRefuse">返回确认</button>
       <button class="btn primary" wx:if="{{!refuseMode}}" loading="{{recSubmitting}}" bindtap="submitConfirm">确认无误 · 签字</button>
       <button class="btn danger" wx:if="{{refuseMode}}" loading="{{recSubmitting}}" bindtap="submitRefuse">提交异议</button>
+    </view>
+  </view>
+</view>
+
+<!-- 人脸确认：生物识别单独同意书弹层（#10 首次人脸确认前签署） -->
+<view class="mask" wx:if="{{showFaceConsent}}" bindtap="closeFaceConsent">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-title">生物识别单独同意书</view>
+    <view class="sheet-sub">{{consentItem.version ? '版本 ' + consentItem.version : ''}}</view>
+    <scroll-view scroll-y class="rec-scroll">
+      <view class="rec-label">{{consentItem.title}}</view>
+      <view class="rec-note">{{consentItem.body}}</view>
+      <view class="rec-tip">人脸确认前需单独取得您的同意；签署记录（版本、时间、设备、IP）随服务留痕保存，可联系门店申请撤回，撤回不影响已形成的服务留痕依法留存备查。</view>
+      <view class="rec-consent {{consentChecked ? 'on' : ''}}" bindtap="toggleConsentCheck">
+        <text class="rec-consent-box">{{consentChecked ? '✓' : ''}}</text>
+        <text class="rec-consent-txt">我已阅读并同意采集本人人脸用于本次长护服务确认与核验</text>
+      </view>
+    </scroll-view>
+    <view class="sheet-acts">
+      <button class="btn ghost" bindtap="closeFaceConsent">取消</button>
+      <button class="btn primary" loading="{{consentSubmitting}}" bindtap="submitFaceConsent">同意并继续</button>
     </view>
   </view>
 </view>

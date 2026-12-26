@@ -131,3 +131,8 @@
 
 /* ---- 2026-12-27 P0 合规：单独授权提示条 ---- */
 .consent-bar { margin: 0 24rpx 16rpx; padding: 18rpx 22rpx; font-size: 26rpx; line-height: 1.5; color: #8a4b00; background: #fff6e5; border: 1rpx solid #f0cf8a; border-radius: 16rpx; }
+
+/* ---- 2026-12-27 #10 老人侧人脸确认：代理确认（现场照） ---- */
+.rec-proxy { margin-top: 28rpx; padding: 20rpx 22rpx 10rpx; border: 1rpx dashed #c9ced8; border-radius: 16rpx; background: #fafbfc; }
+.rec-proxy-title { font-size: 28rpx; font-weight: 600; color: #333; }
+.rec-proxy-tip { margin: 10rpx 0 16rpx; font-size: 24rpx; line-height: 1.55; color: #6b7280; }

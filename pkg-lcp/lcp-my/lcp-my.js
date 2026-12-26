@@ -2,7 +2,9 @@
 // 数据走 /api/lcp-ops/my/elder、/my/evaluations、/my/complaints、/my/records、/records/:id/confirm|refuse（普通用户 token）
 // 老人本人看自己的档案；家属（child）自动看绑定长辈的档案
 // 2026-12-18 新增：服务记录单确认签字（老人/家属手写签名）/ 拒签
+// 2026-12-27 #10 新增：老人/家属本人人脸确认 / 拒签（生物识别单独授权 → 前置摄像头人脸照 → 存证）
 const api = require('../../utils/api');
+const photoCompress = require('../../utils/photo-compress');
 
 const LEVEL_TEXT = { '0无': '能力完好', '1轻度': '轻度失能', '2中度': '中度失能', '3重度': '重度失能', '4极重度': '极重度失能' };
 const APPLICANT_STATUS = { pending: '评估中', active: '在享待遇', suspended: '暂停', terminated: '已终止' };
@@ -55,6 +57,13 @@ Page({
     recSubmitting: false,
     mySignVisible: false,   // 手写签名板（全屏横屏 · 同电子合同签名板）
     mySigned: false,
+    // #10 老人侧人脸确认
+    faceConsentOk: true,    // 是否已签《生物识别单独同意书》（生物识别类型）
+    showFaceConsent: false, // 人脸确认授权弹层
+    consentItem: null,      // { type,title,body,version,content_hash }
+    consentChecked: false,
+    consentSubmitting: false,
+    faceCapturing: false,
   },
 
   onShow() {
@@ -97,6 +106,7 @@ Page({
           recordId: t.record_id || 0,
           recordStatus: t.record_status || '',
           recordSignerName: t.record_signer_name || '',
+          confirmMethod: t.record_confirm_method || '',
           needRecordSign: t.record_status === 'pending_confirm',
           recordConfirmed: t.record_status === 'confirmed',
           recordRefused: t.record_status === 'refused',
@@ -234,8 +244,13 @@ Page({
           recSubmitting: false,
           mySigned: false,
           mySignVisible: false,
+          showFaceConsent: false,
+          consentChecked: false,
+          consentSubmitting: false,
+          faceCapturing: false,
         });
         this._mySig = null;
+        this.loadFaceConsent();
         const sp = this.selectComponent('#mySign');
         if (sp && sp.reset) sp.reset();
       })
@@ -271,6 +286,191 @@ Page({
   },
   onMySignCancel() {
     this.setData({ mySignVisible: false, mySigned: !!(this._mySig && this._mySig.signature) });
+  },
+
+  // ========== #10 人脸确认（老人/家属本人在自己手机上） ==========
+  /** 查询本人生物识别单独授权状态（用于判断人脸确认前是否要签同意书） */
+  loadFaceConsent() {
+    const app = this.data.applicant || {};
+    if (!app.id) { this.setData({ faceConsentOk: true }); return Promise.resolve(); }
+    return api.lcpConsentStatusC('applicant', app.id)
+      .then((st) => {
+        const ok = !!(st && st.consents && st.consents.biometric && st.consents.biometric.active);
+        this.setData({ faceConsentOk: ok });
+      })
+      .catch(() => { this.setData({ faceConsentOk: false }); });
+  },
+
+  /** 确保已签生物识别单独同意书；未签则弹授权书勾选签署（返回 Promise<boolean>） */
+  ensureFaceConsent() {
+    if (this.data.faceConsentOk) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      this._consentResolve = resolve;
+      wx.showLoading({ title: '加载授权书…', mask: true });
+      api.lcpConsentTextsC()
+        .then((d) => {
+          wx.hideLoading();
+          const items = (d && d.items) || [];
+          const bio = items.find((x) => x.type === 'biometric') || items[0] || null;
+          if (!bio) {
+            wx.showToast({ title: '授权书加载失败，请稍后重试', icon: 'none' });
+            this._consentResolve = null;
+            resolve(false);
+            return;
+          }
+          this.setData({ showFaceConsent: true, consentItem: bio, consentChecked: false });
+        })
+        .catch((err) => {
+          wx.hideLoading();
+          wx.showToast({ title: (err && err.message) || '授权书加载失败', icon: 'none' });
+          this._consentResolve = null;
+          resolve(false);
+        });
+    });
+  },
+  closeFaceConsent() {
+    if (this.data.consentSubmitting) return;
+    this.setData({ showFaceConsent: false, consentChecked: false });
+    if (this._consentResolve) { const r = this._consentResolve; this._consentResolve = null; r(false); }
+  },
+  toggleConsentCheck() {
+    this.setData({ consentChecked: !this.data.consentChecked });
+  },
+  submitFaceConsent() {
+    if (this.data.consentSubmitting) return;
+    const it = this.data.consentItem || {};
+    const app = this.data.applicant || {};
+    if (!this.data.consentChecked) { wx.showToast({ title: '请先勾选同意', icon: 'none' }); return; }
+    if (!app.id) { wx.showToast({ title: '未识别参保人档案，请联系门店', icon: 'none' }); return; }
+    let dev = '';
+    try {
+      const sys = wx.getSystemInfoSync();
+      dev = ((sys.model || '') + ' ' + (sys.platform || '') + ' ' + (sys.system || '')).trim();
+    } catch (e) { dev = ''; }
+    this.setData({ consentSubmitting: true });
+    api.lcpConsentAgreeC({
+      subject_type: 'applicant',
+      subject_id: app.id,
+      store_id: app.store_id || undefined,
+      consent_types: [it.type || 'biometric'],
+      version: it.version || undefined,
+      device: dev.slice(0, 120),
+    })
+      .then(() => {
+        this.setData({ consentSubmitting: false, showFaceConsent: false, faceConsentOk: true, consentChecked: false });
+        wx.showToast({ title: '已签署授权', icon: 'success' });
+        if (this._consentResolve) { const r = this._consentResolve; this._consentResolve = null; r(true); }
+      })
+      .catch((err) => {
+        this.setData({ consentSubmitting: false });
+        wx.showToast({ title: (err && err.message) || '签署失败，请重试', icon: 'none' });
+      });
+  },
+
+  /** 前置摄像头拍人脸照 → 压缩成 data URL */
+  captureFace() {
+    return new Promise((resolve, reject) => {
+      wx.chooseMedia({
+        count: 1,
+        mediaType: ['image'],
+        sourceType: ['camera'],
+        sizeType: ['compressed'],
+        camera: 'front',
+        success: (res) => {
+          photoCompress.pickOneAndCompress(res, { targetKB: 250 })
+            .then(resolve)
+            .catch(() => reject({ message: '人脸照读取失败，请重试' }));
+        },
+        fail: (err) => {
+          const cancel = /cancel/i.test(String(err && err.errMsg));
+          reject({ message: cancel ? '已取消人脸拍照' : '人脸拍照失败，请重试' });
+        },
+      });
+    });
+  },
+
+  // 确认无误：人脸确认（免手写，本人/绑定家属账号 + 前置摄像头）
+  submitFaceConfirm() {
+    if (this.data.recSubmitting || this.data.faceCapturing) return;
+    const rec = this.data.rec || {};
+    if (!rec.id) return;
+    const base = this._signerBase();
+    if (!base) return;
+    this.ensureFaceConsent().then((ok) => {
+      if (!ok) return;
+      this.setData({ faceCapturing: true, recSubmitting: true });
+      wx.showLoading({ title: '请正对屏幕拍摄人脸…', mask: true });
+      this.captureFace()
+        .then((image) => {
+          wx.showLoading({ title: '正在核验确认…', mask: true });
+          return api.lcpMyRecordFaceConfirm(rec.id, Object.assign({
+            action: 'confirm',
+            image: image,
+          }, base));
+        })
+        .then((d) => {
+          wx.hideLoading();
+          this.setData({ faceCapturing: false, recSubmitting: false, showRecord: false });
+          const warns = (d && d.warnings) || [];
+          wx.showModal({
+            title: '已人脸确认',
+            content: '本次服务记录已归档。' + (d && d.face_enrolled ? '本次已采集为您的确认基准照，下次将自动比对。' : '') + (warns.length ? '\n\n注意：\n' + warns.join('\n') : ''),
+            showCancel: false,
+          });
+          this.load();
+        })
+        .catch((err) => {
+          wx.hideLoading();
+          this.setData({ faceCapturing: false, recSubmitting: false });
+          const msg = (err && err.message) || '人脸确认失败，请重试';
+          if (err && err.code === 400) {
+            wx.showModal({ title: '人脸确认未完成', content: msg + '\n\n也可以改用下方「手写签名」确认。', showCancel: false });
+          } else {
+            wx.showToast({ title: msg, icon: 'none' });
+          }
+        });
+    });
+  },
+
+  // 有异议：人脸确认 + 拒签原因
+  submitFaceRefuse() {
+    if (this.data.recSubmitting || this.data.faceCapturing) return;
+    const rec = this.data.rec || {};
+    if (!rec.id) return;
+    const reason = (this.data.refuseReason || '').trim();
+    if (!reason) { wx.showToast({ title: '请写明对哪些服务有异议', icon: 'none' }); return; }
+    const base = this._signerBase();
+    if (!base) return;
+    this.ensureFaceConsent().then((ok) => {
+      if (!ok) return;
+      this.setData({ faceCapturing: true, recSubmitting: true });
+      wx.showLoading({ title: '请正对屏幕拍摄人脸…', mask: true });
+      this.captureFace()
+        .then((image) => {
+          wx.showLoading({ title: '正在提交异议…', mask: true });
+          return api.lcpMyRecordFaceConfirm(rec.id, Object.assign({
+            action: 'refuse',
+            reason: reason,
+            image: image,
+          }, base));
+        })
+        .then(() => {
+          wx.hideLoading();
+          this.setData({ faceCapturing: false, recSubmitting: false, showRecord: false });
+          wx.showModal({ title: '已提交异议', content: '已记录您的反馈，门店会尽快联系您核实处理。', showCancel: false });
+          this.load();
+        })
+        .catch((err) => {
+          wx.hideLoading();
+          this.setData({ faceCapturing: false, recSubmitting: false });
+          const msg = (err && err.message) || '提交失败，请重试';
+          if (err && err.code === 400) {
+            wx.showModal({ title: '提交未完成', content: msg, showCancel: false });
+          } else {
+            wx.showToast({ title: msg, icon: 'none' });
+          }
+        });
+    });
   },
   switchRefuse() {
     this.setData({ refuseMode: true });

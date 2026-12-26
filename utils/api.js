@@ -914,6 +914,13 @@ function lcpRecordDetail(id) {
 function lcpRecordOnsiteSign(recordId, payload) {
   return request({ url: `/api/lcp-ops/records/${recordId}/onsite-sign`, method: 'POST', data: payload || {}, staffToken: true });
 }
+// 2026-12-27 #10 老人侧人脸确认：无智能手机 → 护理员代操作 + 1–3 张现场照（代理确认/拒签）
+function lcpRecordProxyConfirm(recordId, payload) {
+  return request({ url: `/api/lcp-ops/records/${recordId}/proxy-confirm`, method: 'POST', data: payload || {}, staffToken: true });
+}
+function lcpRecordConfirmations(recordId) {
+  return request({ url: `/api/lcp-ops/records/${recordId}/confirmations`, staffToken: true });
+}
 // 2026-12-19 服务中过程记录（第一期）：边做边点 + 项目时间戳 + 可选过程照；签退后自动带入记录单
 function lcpTaskProcess(id) {
   return request({ url: `/api/lcp-ops/tasks/${id}/process`, staffToken: true });
@@ -983,6 +990,26 @@ function lcpMyRecordConfirm(id, payload) {
 }
 function lcpMyRecordRefuse(id, payload) {
   return cLcpRequest({ url: `/api/lcp-ops/records/${id}/refuse`, method: 'POST', data: payload || {} });
+}
+// 2026-12-27 #10 老人侧人脸确认：老人/家属本人在自己手机上人脸确认或拒签（action: confirm / refuse）
+function lcpMyRecordFaceConfirm(id, payload) {
+  return cLcpRequest({ url: `/api/lcp-ops/records/${id}/face-confirm`, method: 'POST', data: payload || {} });
+}
+function lcpMyRecordConfirmations(id) {
+  return cLcpRequest({ url: `/api/lcp-ops/records/${id}/confirmations`, method: 'GET' });
+}
+// C 端单独授权（参保人 applicant）：人脸确认/定位/影像单独同意书（签署用于人脸确认前的生物识别授权）
+function lcpConsentTextsC() {
+  return cLcpRequest({ url: '/api/lcp-compliance/consents/text', method: 'GET' });
+}
+function lcpConsentStatusC(subjectType, subjectId) {
+  return cLcpRequest({
+    url: `/api/lcp-compliance/consents/status?subject_type=${encodeURIComponent(subjectType || 'applicant')}&subject_id=${encodeURIComponent(subjectId || '')}`,
+    method: 'GET',
+  });
+}
+function lcpConsentAgreeC(payload) {
+  return cLcpRequest({ url: '/api/lcp-compliance/consents/agree', method: 'POST', data: payload || {} });
 }
 
 function nearbyStores(params = {}) {
@@ -1511,6 +1538,14 @@ module.exports = {
   lcpMyRecordDetail,
   lcpMyRecordConfirm,
   lcpMyRecordRefuse,
+  lcpMyRecordFaceConfirm,
+  lcpMyRecordConfirmations,
+  lcpConsentTextsC,
+  lcpConsentStatusC,
+  lcpConsentAgreeC,
+  // 长护险 · #10 代理确认
+  lcpRecordProxyConfirm,
+  lcpRecordConfirmations,
 
   // 守望者账号 API
   guardianLogin,

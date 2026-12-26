@@ -184,6 +184,12 @@
           <view class="rec-label">如对服务有异议（填原因后点「拒签」）</view>
           <textarea class="ta" placeholder="选填。填写后点下方「拒签」，记录单锁定并转门店跟进处理" value="{{recRefuseReason}}" bindinput="onRefuseReason" maxlength="300"></textarea>
         </view>
+        <view class="rec-proxy">
+          <view class="rec-proxy-title">老人无智能手机？护理员代操作（现场照留痕）</view>
+          <view class="rec-proxy-tip">当面确认老人意愿后，拍 1 张老人在现场的清晰照片提交，记录单标注「代理确认 / 代理拒签」，与签字同等存证。</view>
+          <button class="btn ghost sig-btn" bindtap="onProxyConfirm">现场照代理确认</button>
+          <button class="btn ghost sig-btn" bindtap="onProxyRefuse">现场照代理拒签（须填上方原因）</button>
+        </view>
       </block>
 
       <!-- ③ 只读查看 -->
