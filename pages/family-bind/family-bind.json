@@ -2,6 +2,7 @@
   "navigationBarTitleText": "绑定家人",
   "navigationStyle": "custom",
   "usingComponents": {
-    "page-nav": "/components/page-nav/page-nav"
+    "page-nav": "/components/page-nav/page-nav",
+    "follow-mp-guide": "/components/follow-mp-guide/follow-mp-guide"
   }
 }

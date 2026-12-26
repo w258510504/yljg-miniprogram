@@ -83,9 +83,19 @@ Page({
       // 2026-12-14 加固：一次性订阅用完后引导续订（低频、不打扰）
       // 之前家属只在绑定时订阅一次，用完再也收不到父母 SOS/预警推送
       this.checkFamilySubscribe();
+      // 2026-12-26 引导关注「银龄守望者」服务号（长期收提醒，与订阅授权分开）
+      this._showFollowGuide('family');
     } else {
       this.setData({ contractPendingCount: 0, familyAlarms: [] });
     }
+  },
+
+  // 引导关注服务号：延迟避开订阅授权原生弹窗，组件内部做已关注/去重判定
+  _showFollowGuide(role) {
+    setTimeout(() => {
+      const c = this.selectComponent('#followMpGuide');
+      if (c && c.guide) c.guide(role);
+    }, 800);
   },
 
   // 家属待签合同数 + 按绑定长者姓名刷出的「待核对」合同（api 已解包）
@@ -265,6 +275,8 @@ Page({
       await this.ensureSubscribe();
       locReporter.start(this.data.userType);
       wx.showToast({ title: '已开启待命，就近接单中', icon: 'success' });
+      // 打开待命接单时引导关注服务号，保证求助推送能触达
+      this._showFollowGuide('rescuer');
     } else {
       locReporter.stop();
       wx.showToast({ title: '已关闭待命', icon: 'none' });

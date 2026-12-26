@@ -256,4 +256,5 @@
   <!-- 退出登录 -->
   <button class="btn-logout" bindtap="onLogout">退出登录</button>
   <privacy-popup></privacy-popup>
+  <follow-mp-guide id="followMpGuide"></follow-mp-guide>
 </view>

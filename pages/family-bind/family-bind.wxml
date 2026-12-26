@@ -23,4 +23,5 @@
   <view class="success-tip" wx:if="{{bound}}">✅ 绑定成功，紧急求助将推送到您的微信</view>
 
   <view class="note">绑定即表示同意接收长者的安全提醒，可随时解绑</view>
+  <follow-mp-guide id="followMpGuide"></follow-mp-guide>
 </view>

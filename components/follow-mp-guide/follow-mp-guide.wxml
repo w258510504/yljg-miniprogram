@@ -1,0 +1,22 @@
+<!-- components/follow-mp-guide/follow-mp-guide.wxml -->
+<!-- 引导关注「银龄守望者」服务号 -->
+<view wx:if="{{show}}" class="fmg-mask" catchtouchmove="noop">
+  <view class="fmg-dialog">
+    <view class="fmg-title">{{title}}</view>
+    <view class="fmg-body">{{body}}</view>
+
+    <!-- 服务号关注二维码（公众号后台下载，本地路径），长按识别 -->
+    <view class="fmg-qr-wrap">
+      <image class="fmg-qr" src="{{qrSrc}}" mode="aspectFit" show-menu-by-longpress="true" />
+      <view class="fmg-qr-tip">长按识别二维码关注</view>
+    </view>
+
+    <!-- 说明：关注公众号＝长期收通知，与小程序订阅授权（一次性）分开 -->
+    <view class="fmg-note">关注后长期收提醒，无需反复授权</view>
+
+    <view class="fmg-btns">
+      <view class="fmg-btn fmg-btn-cancel" bindtap="onDismiss">暂不</view>
+      <button class="fmg-btn fmg-btn-primary" bindtap="onGoFollow">去关注公众号</button>
+    </view>
+  </view>
+</view>

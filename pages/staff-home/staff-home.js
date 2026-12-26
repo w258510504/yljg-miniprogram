@@ -117,6 +117,11 @@ Page({
       await this.ensureSubscribe();
       locReporter.start('staff');
       wx.showToast({ title: '已开启待命，就近接单中', icon: 'success' });
+      // 打开待命接单时引导关注服务号，保证派单/SOS 推送能触达
+      setTimeout(() => {
+        const c = this.selectComponent('#followMpGuide');
+        if (c && c.guide) c.guide('staff');
+      }, 800);
     } else {
       locReporter.stop();
       wx.showToast({ title: '已关闭待命', icon: 'none' });

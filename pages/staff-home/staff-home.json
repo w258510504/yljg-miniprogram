@@ -2,7 +2,8 @@
   "navigationBarTitleText": "员工工作台",
   "usingComponents": {
     "page-nav": "/components/page-nav/page-nav",
-    "service-items-picker": "/components/service-items-picker/service-items-picker"
+    "service-items-picker": "/components/service-items-picker/service-items-picker",
+    "follow-mp-guide": "/components/follow-mp-guide/follow-mp-guide"
   },
   "navigationStyle": "custom"
 }

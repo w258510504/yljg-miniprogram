@@ -317,4 +317,5 @@
       </scroll-view>
     </view>
   </view>
+  <follow-mp-guide id="followMpGuide"></follow-mp-guide>
 </view>

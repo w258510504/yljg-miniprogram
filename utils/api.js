@@ -409,7 +409,11 @@ function storeWxLogin() {
 }
 
 function storeLogin(username, password) {
-  return request({ url: '/api/auth/store-login', method: 'POST', data: { username, password } })
+  // 静默取 wx.login code 供后端补写开放平台 UnionID（关注公众号自动认人），失败不阻塞账号密码登录
+  return new Promise(resolve => {
+    try { wx.login({ success: r => resolve(r.code || ''), fail: () => resolve('') }); }
+    catch (e) { resolve(''); }
+  }).then(code => request({ url: '/api/auth/store-login', method: 'POST', data: { username, password, code } }))
     .then(data => {
       // 2026-11-17 修复 H：总部账号（is_hq=1）走 store-login 会签 hq_admin token 当员工 token 用，
       // 带 permissions 时多接口 403。总部号应到总部管理端 Web 登录，这里直接拦下不写 staffToken。

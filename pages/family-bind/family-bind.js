@@ -32,6 +32,11 @@ Page({
       this.setData({ bound: true });
       wx.showToast({ title: '绑定成功', icon: 'success' });
       this.trySubscribe(); // 绑定后引导授权，让家属手机能收到提醒
+      // 绑定长辈成功后引导关注服务号（长期收提醒，与订阅授权分开，延迟避开原生弹窗）
+      setTimeout(() => {
+        const c = this.selectComponent('#followMpGuide');
+        if (c && c.guide) c.guide('family');
+      }, 1200);
     } catch (err) {
       wx.showToast({ title: (err && err.message) || '绑定失败', icon: 'none' });
     } finally {

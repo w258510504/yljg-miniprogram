@@ -1,0 +1,75 @@
+/* components/follow-mp-guide/follow-mp-guide.wxss */
+
+.fmg-mask {
+  position: fixed;
+  left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+.fmg-dialog {
+  width: 600rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 40rpx 36rpx 32rpx;
+  box-sizing: border-box;
+}
+.fmg-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  text-align: center;
+  color: #1f3a5f;
+}
+.fmg-body {
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: #444;
+  margin-top: 20rpx;
+}
+.fmg-qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 28rpx;
+}
+.fmg-qr {
+  width: 360rpx;
+  height: 360rpx;
+  background: #fff;
+  padding: 12rpx;
+  box-sizing: border-box;
+}
+.fmg-qr-tip {
+  font-size: 22rpx;
+  color: #888;
+  margin-top: 12rpx;
+}
+.fmg-note {
+  font-size: 22rpx;
+  color: #999;
+  text-align: center;
+  margin-top: 16rpx;
+}
+.fmg-btns {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 32rpx;
+}
+.fmg-btn {
+  flex: 1;
+  font-size: 28rpx;
+  line-height: 80rpx;
+  height: 80rpx;
+  border-radius: 40rpx;
+  text-align: center;
+}
+.fmg-btn-cancel {
+  background: #f2f2f2;
+  color: #666;
+}
+.fmg-btn-primary {
+  background: #ff9500;
+  color: #fff;
+}

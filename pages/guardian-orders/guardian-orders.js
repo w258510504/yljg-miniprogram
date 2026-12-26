@@ -43,6 +43,11 @@ Page({
     this.loadOrders();
     // 启动计时器更新服务时长
     this.startTimer();
+    // 首次进守望者工单台引导关注服务号（长期收派单/SOS 提醒，组件内部去重）
+    setTimeout(() => {
+      const c = this.selectComponent('#followMpGuide');
+      if (c && c.guide) c.guide('guardian');
+    }, 1000);
   },
 
   onUnload() {
