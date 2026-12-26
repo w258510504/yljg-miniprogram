@@ -128,3 +128,6 @@
 .proc-photo { flex: none; min-height: 64rpx; line-height: 64rpx; padding: 0 18rpx; font-size: 23rpx; color: #1e5a94; background: #eef4fb; border: 1rpx solid #b9d3ee; border-radius: 12rpx; }
 .proc-photo.shot { color: #0b6e4f; background: #e6f4ea; border-color: #a9d8bb; }
 .proc-note { font-size: 22rpx; color: #8a97a5; padding-top: 4rpx; }
+
+/* ---- 2026-12-27 P0 合规：单独授权提示条 ---- */
+.consent-bar { margin: 0 24rpx 16rpx; padding: 18rpx 22rpx; font-size: 26rpx; line-height: 1.5; color: #8a4b00; background: #fff6e5; border: 1rpx solid #f0cf8a; border-radius: 16rpx; }

@@ -926,6 +926,29 @@ function lcpCardTap(token) {
   return request({ url: `/api/lcp-ops/card-tap?token=${encodeURIComponent(token || '')}`, staffToken: true });
 }
 
+// ===== 长护险 · 合规（P0 2026-12-27）：单独授权 + 人脸失败降级 =====
+// 单独授权：首次服务前签署《生物识别 / 定位 / 影像》三类单独同意书（版本化、可撤回）
+function lcpConsentTexts() {
+  return request({ url: '/api/lcp-compliance/consents/text', staffToken: true });
+}
+function lcpConsentStatus(subjectType, subjectId) {
+  return request({
+    url: `/api/lcp-compliance/consents/status?subject_type=${encodeURIComponent(subjectType || 'caregiver')}&subject_id=${encodeURIComponent(subjectId || '')}`,
+    staffToken: true,
+  });
+}
+function lcpConsentAgree(payload) {
+  return request({ url: '/api/lcp-compliance/consents/agree', method: 'POST', data: payload || {}, staffToken: true });
+}
+// 人脸失败降级：现场照(1–3张) + 10秒短视频 → 人工复核工单（24h 内入户复核），凭 fallback_id 打卡
+function lcpFaceFallback(payload) {
+  return request({ url: '/api/lcp-compliance/face/fallbacks', method: 'POST', data: payload || {}, staffToken: true });
+}
+function lcpFaceFallbackList(taskId) {
+  var url = '/api/lcp-compliance/face/fallbacks' + (taskId ? '?task_id=' + encodeURIComponent(taskId) : '');
+  return request({ url: url, staffToken: true });
+}
+
 // 长护险 · C 端（长者/家属）「我的长护」：档案 + 计划 + 服务记录、评价、投诉
 // token 口径：长者走默认 TOKEN_KEY；家属走 careToken（careInfo.user_type=child），无 careToken 时回落 guardian_token
 function cLcpRequest(opts) {
@@ -1476,6 +1499,11 @@ module.exports = {
   lcpTaskProcess,
   lcpTaskProcessSave,
   lcpCardTap,
+  lcpConsentTexts,
+  lcpConsentStatus,
+  lcpConsentAgree,
+  lcpFaceFallback,
+  lcpFaceFallbackList,
   lcpMyElder,
   lcpMyEvaluate,
   lcpMyComplaint,

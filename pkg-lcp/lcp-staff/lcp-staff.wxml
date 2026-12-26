@@ -8,6 +8,11 @@
     <view class="head-who">护理员档案：{{caregiverName || staffName}}{{caregiverName ? '（已绑定）' : ''}}　谁打卡谁留痕，记录记在你名下</view>
   </view>
 
+  <!-- 2026-12-27 P0 合规：未签单独授权时顶部提示（人脸 · 定位 · 影像） -->
+  <view class="consent-bar" wx:if="{{!consentOk}}" bindtap="goConsent">
+    ⚠ 尚未签署长护险合规单独授权（人脸 · 定位 · 影像），点此阅读并签署 ›
+  </view>
+
   <!-- 状态页签 -->
   <view class="tabs">
     <view class="tab {{tab === 'todo' ? 'on' : ''}}" data-tab="todo" bindtap="switchTab">

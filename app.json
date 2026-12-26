@@ -147,6 +147,7 @@
       "root": "pkg-lcp",
       "pages": [
         "lcp-staff/lcp-staff",
+        "lcp-consent/lcp-consent",
         "lcp-my/lcp-my",
         "card-tap/card-tap",
         "pay-cashier/pay-cashier",

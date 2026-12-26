@@ -32,6 +32,8 @@ Page({
     staffName: '',
     storeName: '',
     caregiverName: '',
+    caregiverId: 0,         // 长护护理员档案 id（单独授权主体）
+    consentOk: true,        // 合规单独授权（人脸/定位/影像）是否已签；未签顶部提示
     summary: { todo: 0, doing: 0, done: 0 },
     focusId: null,          // 刚签到成功的任务，突出显示
     // ---- 服务记录单弹层（fill 护理员填单 / sign 现场签字 / view 只读查看） ----
@@ -98,12 +100,15 @@ Page({
         this.setData({
           loading: false,
           caregiverName: (cg && cg.name) || '',
+          caregiverId: (cg && cg.id) || 0,
           summary: {
             todo: rows.filter((x) => x.bucket === 'todo').length,
             doing: rows.filter((x) => x.bucket === 'doing').length,
             done: rows.filter((x) => x.bucket === 'done').length,
           },
         });
+        // 2026-12-27 P0 合规：检查单独授权状态（未签顶部提示 + 打卡前引导）
+        this._checkConsent(cg);
         // 2026-12-19：服务中任务加载过程记录（边做边点），再渲染当前页签
         return this._refreshProcess(rows).then(() => {
           this.renderTab();
@@ -326,15 +331,149 @@ Page({
     wx.setClipboardData({ data: addr, success: () => wx.showToast({ title: '地址已复制', icon: 'none' }) });
   },
 
+  // ===================== 2026-12-27 P0 合规：单独授权 + 人脸失败降级 =====================
+  goConsent() {
+    const id = this.data.caregiverId;
+    if (!id) return wx.showToast({ title: '未绑定护理员档案，请联系门店', icon: 'none' });
+    wx.navigateTo({ url: '/pkg-lcp/lcp-consent/lcp-consent?subjectId=' + id });
+  },
+
+  // 查询当前护理员单独授权状态（人脸/定位/影像三类是否都签）；结果存 consentOk 控制顶部提示条
+  _checkConsent(cg) {
+    const id = Number((cg && cg.id) || this.data.caregiverId || 0);
+    if (!id) { this.setData({ consentOk: true }); return Promise.resolve(false); }
+    return api.lcpConsentStatus('caregiver', id)
+      .then((st) => {
+        const ok = !!(st && st.all_signed);
+        this._consentOk = ok;
+        this.setData({ consentOk: ok });
+        return ok;
+      })
+      .catch(() => true); // 查询失败不误报（后端打卡时仍会校验）
+  },
+
+  // 打卡前确保已签单独授权：未签 → 弹窗引导去授权页，返回 false 中止本次打卡
+  ensureConsent() {
+    const id = Number(this.data.caregiverId || 0);
+    if (!id) return Promise.resolve(true);
+    return api.lcpConsentStatus('caregiver', id)
+      .then((st) => {
+        const ok = !!(st && st.all_signed);
+        this._consentOk = ok;
+        this.setData({ consentOk: ok });
+        if (ok) return true;
+        return new Promise((resolve) => {
+          wx.showModal({
+            title: '请先签署单独授权',
+            content: '长护险服务开始前需签署《生物识别 / 定位 / 服务影像》单独同意书，签署后即可签到。',
+            confirmText: '去签署',
+            cancelText: '暂不',
+            success: (r) => {
+              if (r.confirm) wx.navigateTo({ url: '/pkg-lcp/lcp-consent/lcp-consent?subjectId=' + id });
+              resolve(false);
+            },
+            fail: () => resolve(false),
+          });
+        });
+      })
+      .catch(() => true);
+  },
+
+  // 人脸照采集；拍不到（取消/失败）时引导走人工复核降级：返回 { face } 或 { fallbackId }
+  collectFaceOrFallback(scene, taskId, gpsText) {
+    return this.takeFacePhoto()
+      .then((face) => ({ face: face }))
+      .catch(() => this.askFallback(scene, taskId, gpsText));
+  },
+
+  askFallback(scene, taskId, gpsText) {
+    const label = scene === 'checkin' ? '签到' : '签退';
+    return new Promise((resolve, reject) => {
+      wx.showModal({
+        title: '人脸采集未完成',
+        content: '可以重新拍；或走人工复核降级：现场拍1张照 + 录10秒视频，门店24小时内入户复核，' + label + '照常提交不丢时长。',
+        confirmText: '人工复核',
+        cancelText: '重新拍',
+        success: (r) => {
+          if (!r.confirm) {
+            // 重新拍一次；再失败就中止本次打卡
+            return this.takeFacePhoto()
+              .then((face) => resolve({ face: face }))
+              .catch((err2) => reject(err2));
+          }
+          wx.showLoading({ title: '准备现场取证…', mask: true });
+          this.submitFallback(scene, taskId, gpsText)
+            .then((fid) => { wx.hideLoading(); resolve({ fallbackId: fid }); })
+            .catch((err) => { wx.hideLoading(); reject(err); });
+        },
+        fail: () => reject({ message: '已取消打卡' }),
+      });
+    });
+  },
+
+  // 现场照（带水印）+ 10秒短视频 → 提交降级工单 → 返回 fallback_id
+  submitFallback(scene, taskId, gpsText) {
+    const label = scene === 'checkin' ? '签到' : '签退';
+    return this.takePhoto(label, gpsText)
+      .then((photo) => this.takeFallbackVideo().then((video) => ({ photo: photo, video: video })))
+      .then((m) => {
+        wx.showLoading({ title: '提交人工复核…', mask: true });
+        return api.lcpFaceFallback({
+          task_id: taskId,
+          scene: scene,
+          reason: '人脸核验未通过（现场采证，申请人工复核）',
+          photo_urls: [m.photo],
+          video_data: m.video,
+        });
+      })
+      .then((r) => {
+        const fid = (r && (r.fallback_id || r.id)) || 0;
+        if (!fid) throw { message: '提交降级工单失败，请重试' };
+        return fid;
+      });
+  },
+
+  // 录 10 秒现场短视频 → base64 data URL（降级工单必填）
+  takeFallbackVideo() {
+    return new Promise((resolve, reject) => {
+      wx.chooseMedia({
+        count: 1,
+        mediaType: ['video'],
+        sourceType: ['camera'],
+        sizeType: ['compressed'],
+        maxDuration: 10,
+        camera: 'back',
+        success: (res) => {
+          const f = res && res.tempFiles && res.tempFiles[0];
+          const p = f && f.tempFilePath;
+          if (!p) return reject({ message: '没有取到视频，请重录' });
+          wx.getFileSystemManager().readFile({
+            filePath: p,
+            encoding: 'base64',
+            success: (r) => resolve('data:video/mp4;base64,' + r.data),
+            fail: () => reject({ message: '视频读取失败，请重录' }),
+          });
+        },
+        fail: (err) => {
+          const cancel = /cancel/i.test(String(err && err.errMsg));
+          reject({ message: cancel ? '已取消录制，人工复核需要现场短视频' : '视频录制失败，请重试' });
+        },
+      });
+    });
+  },
+
   // ===== 签到打卡：确认 → 定位 → 现场拍照 → 提交 =====
   onCheckIn(e) {
     const id = Number(e.currentTarget.dataset.id);
     if (this.data.acting) return;
-    wx.showModal({
-      title: '确认签到',
-      content: '已到达老人家中，开始长护服务？将采集定位、带水印现场照和本人人脸照作为服务留痕。',
-      confirmText: '签到',
-      success: (r) => { if (r.confirm) this._doCheckInFlow(id, false); },
+    this.ensureConsent().then((ok) => {
+      if (!ok) return;
+      wx.showModal({
+        title: '确认签到',
+        content: '已到达老人家中，开始长护服务？将采集定位、带水印现场照和本人人脸照作为服务留痕。',
+        confirmText: '签到',
+        success: (r) => { if (r.confirm) this._doCheckInFlow(id, false); },
+      });
     });
   },
 
@@ -351,39 +490,43 @@ Page({
         this.takePhoto('签到', gpsText)
           .then((photo) => {
             wx.hideLoading();
-            return this.takeFacePhoto().then((face) => ({ photo: photo, face: face }));
+            this._lastPhoto = photo;
+            return this.collectFaceOrFallback('checkin', id, gpsText)
+              .then((f) => ({ photo: photo, face: f.face, fallbackId: f.fallbackId }));
           })
           .then((r) => {
             wx.showLoading({ title: '正在签到…', mask: true });
             // 时间由服务端生成，避免手机时区/时钟不准导致留痕时间偏差
-            return api.lcpTaskCheckIn(id, {
+            const payload = {
               gps_lng: loc.longitude,
               gps_lat: loc.latitude,
               gps_addr: task.address || '',
               photo_urls: [r.photo],
-              face_checkin: r.face,
-            });
+            };
+            // 人脸核验通过走 face_checkin；人脸失败降级走 face_fallback_id（24h 内人工入户复核）
+            if (r.fallbackId) payload.face_fallback_id = r.fallbackId;
+            else payload.face_checkin = r.face;
+            return api.lcpTaskCheckIn(id, payload);
           })
           .then((d) => {
             wx.hideLoading();
-            this.setData({ acting: false, tab: 'doing', focusId: id });
-            const warns = (d && d.warnings) || [];
-            if (warns.length) {
-              wx.showModal({
-                title: '签到成功（有提醒）',
-                content: warns.join('\n'),
-                showCancel: false,
-                success: () => this.load(),
-              });
-            } else {
-              wx.showToast({ title: '签到成功', icon: 'success' });
-              this.load();
-            }
+            this._onCheckInDone(d, id);
           })
           .catch((err) => {
             wx.hideLoading();
             this.setData({ acting: false });
             const msg = (err && err.message) || '签到失败';
+            if (err && err.code === 400 && /人脸核验/.test(msg)) {
+              // enforce 模式：服务端拦下核验不过 → 引导人工复核降级（现场照+10秒视频）并自动重提
+              wx.showModal({
+                title: '人脸核验未通过',
+                content: msg,
+                confirmText: '人工复核',
+                cancelText: '关闭',
+                success: (rr) => { if (rr.confirm) this._fallbackThenRetry('checkin', id, task, loc, gpsText); },
+              });
+              return;
+            }
             if (err && err.code === 400) {
               wx.showModal({ title: '暂时不能签到', content: msg, showCancel: false });
             } else {
@@ -405,15 +548,57 @@ Page({
     });
   },
 
+  // 签到提交成功的统一收尾（正常核验 / 降级复核共用）
+  _onCheckInDone(d, id) {
+    this.setData({ acting: false, tab: 'doing', focusId: id });
+    const warns = (d && d.warnings) || [];
+    if (warns.length) {
+      wx.showModal({
+        title: '签到成功（有提醒）',
+        content: warns.join('\n'),
+        showCancel: false,
+        success: () => this.load(),
+      });
+    } else {
+      wx.showToast({ title: '签到成功', icon: 'success' });
+      this.load();
+    }
+  },
+
+  // enforce 拦截后：提交降级工单（现场照+10秒视频）→ 带 fallback_id 重提打卡
+  _fallbackThenRetry(scene, id, task, loc, gpsText) {
+    this.setData({ acting: true });
+    wx.showLoading({ title: '准备现场取证…', mask: true });
+    this.submitFallback(scene, id, gpsText)
+      .then((fid) => {
+        wx.showLoading({ title: scene === 'checkin' ? '正在签到…' : '正在签退…', mask: true });
+        const payload = { gps_lng: loc.longitude, gps_lat: loc.latitude, face_fallback_id: fid };
+        if (this._lastPhoto) payload.photo_urls = [this._lastPhoto];
+        if (scene === 'checkin') {
+          payload.gps_addr = task.address || '';
+          return api.lcpTaskCheckIn(id, payload).then((d) => { wx.hideLoading(); this._onCheckInDone(d, id); });
+        }
+        return api.lcpTaskCheckOut(id, payload).then((d) => { wx.hideLoading(); this._onCheckOutDone(d, id); });
+      })
+      .catch((err) => {
+        wx.hideLoading();
+        this.setData({ acting: false });
+        wx.showModal({ title: '人工复核提交失败', content: (err && err.message) || '请稍后重试', showCancel: false });
+      });
+  },
+
   // ===== 签退打卡：确认 → 定位 → 完成照 → 提交（服务端自动算时长） =====
   onCheckOut(e) {
     const id = Number(e.currentTarget.dataset.id);
     if (this.data.acting) return;
-    wx.showModal({
-      title: '确认签退',
-      content: '本次长护服务已完成？签退将采集定位、完成照和本人人脸照，并计算服务时长写入服务记录。',
-      confirmText: '签退',
-      success: (r) => { if (r.confirm) this._doCheckOutFlow(id, false); },
+    this.ensureConsent().then((ok) => {
+      if (!ok) return;
+      wx.showModal({
+        title: '确认签退',
+        content: '本次长护服务已完成？签退将采集定位、完成照和本人人脸照，并计算服务时长写入服务记录。',
+        confirmText: '签退',
+        success: (r) => { if (r.confirm) this._doCheckOutFlow(id, false); },
+      });
     });
   },
 
@@ -430,36 +615,39 @@ Page({
         this.takePhoto('签退', gpsText)
           .then((photo) => {
             wx.hideLoading();
-            return this.takeFacePhoto().then((face) => ({ photo: photo, face: face }));
+            this._lastPhoto = photo;
+            return this.collectFaceOrFallback('checkout', id, gpsText)
+              .then((f) => ({ photo: photo, face: f.face, fallbackId: f.fallbackId }));
           })
           .then((r) => {
             wx.showLoading({ title: '正在签退…', mask: true });
-            return api.lcpTaskCheckOut(id, {
+            const payload = {
               gps_lng: loc.longitude,
               gps_lat: loc.latitude,
               photo_urls: [r.photo],
-              face_checkout: r.face,
-            });
+            };
+            if (r.fallbackId) payload.face_fallback_id = r.fallbackId;
+            else payload.face_checkout = r.face;
+            return api.lcpTaskCheckOut(id, payload);
           })
           .then((d) => {
             wx.hideLoading();
-            const mins = (d && d.duration_min) || 0;
-            const warns = (d && d.warnings) || [];
-            let content = '本次长护服务 ' + mins + ' 分钟，已写入服务留痕并回传门店后台。';
-            if (warns.length) content += '\n\n注意：\n' + warns.join('\n');
-            wx.showModal({
-              title: warns.length ? '签退完成（有提醒）' : '签退完成',
-              content: content,
-              showCancel: false,
-              success: () => { this.openRecFillById(id); },
-            });
-            this.setData({ acting: false, tab: 'done' });
-            this.load();
+            this._onCheckOutDone(d, id);
           })
           .catch((err) => {
             wx.hideLoading();
             this.setData({ acting: false });
             const msg = (err && err.message) || '签退失败';
+            if (err && err.code === 400 && /人脸核验/.test(msg)) {
+              wx.showModal({
+                title: '人脸核验未通过',
+                content: msg,
+                confirmText: '人工复核',
+                cancelText: '关闭',
+                success: (rr) => { if (rr.confirm) this._fallbackThenRetry('checkout', id, task, loc, gpsText); },
+              });
+              return;
+            }
             if (err && err.code === 400) {
               wx.showModal({ title: '暂时不能签退', content: msg, showCancel: false });
             } else {
@@ -478,6 +666,22 @@ Page({
         });
       },
     });
+  },
+
+  // 签退提交成功的统一收尾（正常核验 / 降级复核共用）：提示时长 → 打开记录单
+  _onCheckOutDone(d, id) {
+    const mins = (d && d.duration_min) || 0;
+    const warns = (d && d.warnings) || [];
+    let content = '本次长护服务 ' + mins + ' 分钟，已写入服务留痕并回传门店后台。';
+    if (warns.length) content += '\n\n注意：\n' + warns.join('\n');
+    wx.showModal({
+      title: warns.length ? '签退完成（有提醒）' : '签退完成',
+      content: content,
+      showCancel: false,
+      success: () => { this.openRecFillById(id); },
+    });
+    this.setData({ acting: false, tab: 'done' });
+    this.load();
   },
 
   /**

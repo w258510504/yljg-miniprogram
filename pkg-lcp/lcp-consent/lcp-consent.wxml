@@ -1,0 +1,31 @@
+<page-nav title="合规单独授权"></page-nav>
+
+<view class="page">
+  <view class="head">
+    <view class="head-title">长护险服务 · 单独授权{{version ? '（' + version + '）' : ''}}</view>
+    <view class="head-tip">按《个人信息保护法》要求，处理人脸（生物识别）、定位、服务影像前须单独取得你的同意。请逐份阅读后勾选签署；签署记录（版本、时间、设备）随服务留痕保存，签署后可按门店流程申请撤回，撤回不影响已形成的服务留痕依法留存备查。</view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+  <view class="err" wx:elif="{{error}}">{{error}}</view>
+
+  <block wx:else>
+    <view class="doc" wx:for="{{items}}" wx:key="type">
+      <view class="doc-title">{{index + 1}}. {{item.title}}</view>
+      <view class="doc-body">{{item.body}}</view>
+      <view class="doc-ver">版本 {{item.version}} · 内容哈希 {{item.content_hash ? item.content_hash : '—'}}</view>
+    </view>
+
+    <view class="agree {{agreed ? 'on' : ''}}" bindtap="toggleAgree">
+      <view class="box">{{agreed ? '✓' : ''}}</view>
+      <view class="agree-text">我已阅读并同意以上三份单独同意书，同意在长护险服务过程中采集本人人脸、定位及服务影像，用于身份核验、服务留痕与基金监管审计。</view>
+    </view>
+
+    <view class="signed" wx:if="{{alreadySigned}}">你已完成当前版本（{{version}}）的签署，无需重复签署。</view>
+
+    <button class="btn {{agreed ? 'on' : ''}}" bindtap="onSubmit" disabled="{{submitting || alreadySigned}}">
+      {{submitting ? '正在提交…' : (alreadySigned ? '已完成签署' : '同意并签署')}}
+    </button>
+    <view class="foot-tip">签署后返回任务列表即可打卡；如拒绝签署，长护服务打卡将无法开始。</view>
+  </block>
+</view>
