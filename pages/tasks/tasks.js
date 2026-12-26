@@ -22,7 +22,7 @@ const DEFAULT_BG_COLOR = '#f5f5f5'
 const SERVICE_GROUPS = [
   { key: 'life', name: '生活照料', short: '生', color: '#FFF1E8', ink: '#C2570B', desc: '助餐 · 保姆 · 洗衣 · 维修' },
   { key: 'housekeeping', name: '家政服务', short: '家', color: '#EAF4EC', ink: '#2F7D46', desc: '开荒保洁 · 家电清洗 · 软装洗护' },
-  { key: 'nursing', name: '护理康养', short: '护', color: '#F3EBF7', ink: '#7A4E9E', desc: '理疗 · 按摩 · 健康监测' },
+  { key: 'nursing', name: '护理康养', short: '护', color: '#F3EBF7', ink: '#7A4E9E', desc: '康养舒缓 · 健康监测' },
   { key: 'medical', name: '陪诊就医', short: '医', color: '#E8F0FB', ink: '#2F5FA8', desc: '陪诊 · 陪护 · 取药代办' },
   { key: 'adapt', name: '适老改造', short: '改', color: '#E6F4F5', ink: '#1F7A85', desc: '扶手 · 防滑 · 紧急呼叫' },
 ]
@@ -32,7 +32,7 @@ const GROUP_KEYWORDS = {
   housekeeping: ['保洁', '开荒', '钟点工', '空调清洗', '油烟机', '冰箱清洗', '洗衣机清洗',
     '热水器清洗', '微波炉清洗', '沙发清洗', '床垫清洗', '窗帘清洗', '地毯清洗',
     '管道疏通', '除甲醛', '家具保养', '收纳整理', '玻璃清洗', '家政'],
-  nursing: ['艾灸', '理疗', '按摩', '康复', '关节', '健康管理', '睡眠监测', '护理', '熏蒸'],
+  nursing: ['艾灸', '康养', '舒缓', '关节', '健康管理', '睡眠监测', '护理', '熏蒸'],
   medical: ['陪诊', '陪同', '陪护', '取药', '取号', '代取', '购药', '体检报告', '检查报告', '手术'],
   adapt: ['扶手', '地胶', '呼叫按钮', '手环', '适老', '定位'],
 }

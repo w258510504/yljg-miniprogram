@@ -128,9 +128,9 @@
       <view wx:for="{{parsedResult.exercise}}" wx:key="index" class="result-item">• {{item}}</view>
     </view>
 
-    <!-- 穴位按摩 -->
+    <!-- 穴位舒缓 -->
     <view wx:if="{{parsedResult.acupoint}}" class="result-card">
-      <view class="result-card-title">💆 舒缓按摩</view>
+      <view class="result-card-title">💆 穴位舒缓</view>
       <view class="result-text">{{parsedResult.acupoint}}</view>
     </view>
 

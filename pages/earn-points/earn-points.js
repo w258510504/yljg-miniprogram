@@ -122,7 +122,7 @@ Page({
       const perYuan = Number(cfg && cfg.point_per_yuan) || 10;
       const redeem = (cfg && cfg.redeem) || { footbath: 50, moxa: 50, member_month: 450 };
       const usage = [];
-      if (Number(redeem.footbath) > 0) usage.push({ key: 'footbath', name: '泡脚（足浴）', points: Number(redeem.footbath), unit: '次' });
+      if (Number(redeem.footbath) > 0) usage.push({ key: 'footbath', name: '泡脚', points: Number(redeem.footbath), unit: '次' });
       if (Number(redeem.moxa) > 0) usage.push({ key: 'moxa', name: '艾灸', points: Number(redeem.moxa), unit: '次' });
       if (Number(redeem.member_month) > 0) usage.push({ key: 'member_month', name: '会员月卡', points: Number(redeem.member_month), unit: '月' });
       this.setData({ pointsPerYuan: perYuan, redeem, usage, usageLoaded: true });

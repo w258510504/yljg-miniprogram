@@ -43,7 +43,7 @@ async function getPointsRules({ topic, serviceName, serviceId } = {}) {
       unit: '积分=1元',
       description: perYuan + ' 积分抵 1 元，预约服务时可抵扣服务费（不够的部分到店/上门现场补差）'
     });
-    if (Number(redeem.footbath) > 0) usage.push({ name: '泡脚（足浴）', points: Number(redeem.footbath), unit: '积分', description: Number(redeem.footbath) + ' 积分兑换一次泡脚' });
+    if (Number(redeem.footbath) > 0) usage.push({ name: '泡脚', points: Number(redeem.footbath), unit: '积分', description: Number(redeem.footbath) + ' 积分兑换一次泡脚' });
     if (Number(redeem.moxa) > 0) usage.push({ name: '艾灸', points: Number(redeem.moxa), unit: '积分', description: Number(redeem.moxa) + ' 积分兑换一次艾灸' });
     if (Number(redeem.member_month) > 0) usage.push({ name: '会员月卡', points: Number(redeem.member_month), unit: '积分', description: Number(redeem.member_month) + ' 积分兑换一个月会员卡' });
 
