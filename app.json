@@ -148,7 +148,9 @@
       "pages": [
         "lcp-staff/lcp-staff",
         "lcp-my/lcp-my",
-        "card-tap/card-tap"
+        "card-tap/card-tap",
+        "pay-cashier/pay-cashier",
+        "pay-hub/pay-hub"
       ]
     },
     {

@@ -26,6 +26,14 @@ Page({
     wx.showToast({ title: '页面加载失败', icon: 'none' });
   },
 
+  // 付费内容支付成功后由 pay-cashier 调用：刷新 web-view 让 H5 重新拉已购全文/附件
+  reloadContent() {
+    const u = this.data.url || '';
+    if (!u) return;
+    const sep = u.indexOf('?') >= 0 ? '&' : '?';
+    this.setData({ url: u + sep + '_r=' + Date.now() });
+  },
+
   goBack() {
     wx.navigateBack();
   }
