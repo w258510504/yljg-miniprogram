@@ -6,6 +6,9 @@ const api = require('../../utils/api');
 const photoCompress = require('../../utils/photo-compress');
 const watermark = require('../../utils/watermark');
 const authUtil = require('../../utils/authorize');
+const deviceEnv = require('../../utils/device-env');
+const offlineQueue = require('../../utils/offline-queue');
+const lcpConfigCache = require('../../utils/lcp-config-cache');
 
 const STATUS_TEXT = {
   pending: '待派单',
@@ -76,6 +79,10 @@ Page({
     const info = wx.getStorageSync('staffInfo') || {};
     this.setData({ staffName: info.name || '员工', storeName: info.storeName || '' });
     this.load();
+    // #19 若有离线暂存的打卡记录，进入页面时补传并提示
+    this._flushOfflineNotice();
+    // #19 规则/阈值配置下发：有新版覆盖本地缓存，未变化或断网沿用本地缓存
+    this._refreshConfig(info.storeId || info.store_id || 0);
   },
 
   onPullDownRefresh() {
@@ -506,7 +513,8 @@ Page({
             // 人脸核验通过走 face_checkin；人脸失败降级走 face_fallback_id（24h 内人工入户复核）
             if (r.fallbackId) payload.face_fallback_id = r.fallbackId;
             else payload.face_checkin = r.face;
-            return api.lcpTaskCheckIn(id, payload);
+            // #16 采集设备/定位环境元信息（模拟定位识别）；#19 断网自动转离线队列
+            return this._withEnv(payload, loc).then((p) => this._submitTask('checkin', id, p));
           })
           .then((d) => {
             wx.hideLoading();
@@ -515,6 +523,7 @@ Page({
           .catch((err) => {
             wx.hideLoading();
             this.setData({ acting: false });
+            if (err && err.offline_queued) { this._onOfflineQueued(err, '签到', id); return; }
             const msg = (err && err.message) || '签到失败';
             if (err && err.code === 400 && /人脸核验/.test(msg)) {
               // enforce 模式：服务端拦下核验不过 → 引导人工复核降级（现场照+10秒视频）并自动重提
@@ -576,15 +585,74 @@ Page({
         if (this._lastPhoto) payload.photo_urls = [this._lastPhoto];
         if (scene === 'checkin') {
           payload.gps_addr = task.address || '';
-          return api.lcpTaskCheckIn(id, payload).then((d) => { wx.hideLoading(); this._onCheckInDone(d, id); });
+          return this._withEnv(payload, loc).then((p) => this._submitTask('checkin', id, p))
+            .then((d) => { wx.hideLoading(); this._onCheckInDone(d, id); });
         }
-        return api.lcpTaskCheckOut(id, payload).then((d) => { wx.hideLoading(); this._onCheckOutDone(d, id); });
+        return this._withEnv(payload, loc).then((p) => this._submitTask('checkout', id, p))
+          .then((d) => { wx.hideLoading(); this._onCheckOutDone(d, id); });
       })
       .catch((err) => {
         wx.hideLoading();
         this.setData({ acting: false });
+        if (err && err.offline_queued) { this._onOfflineQueued(err, scene === 'checkin' ? '签到' : '签退', id); return; }
         wx.showModal({ title: '人工复核提交失败', content: (err && err.message) || '请稍后重试', showCancel: false });
       });
+  },
+
+  // 采集设备/定位环境元信息（#16 模拟定位识别）：成功并入 payload，失败不影响打卡
+  _withEnv(payload, loc) {
+    return deviceEnv.collect(loc || {})
+      .then((env) => {
+        if (env && env.location_meta) payload.location_meta = env.location_meta;
+        if (env && env.device_info) payload.device_info = env.device_info;
+        return payload;
+      })
+      .catch(() => payload);
+  },
+
+  // 提交签到/签退；断网时自动写入离线队列（#19），恢复网络后由队列补传
+  _submitTask(scene, id, payload) {
+    const call = scene === 'checkin' ? api.lcpTaskCheckIn : api.lcpTaskCheckOut;
+    return call(id, payload).catch((err) => {
+      if (!offlineQueue.isNetworkError(err)) throw err;
+      const qid = offlineQueue.enqueue({ scene: scene, task_id: id, payload: payload, device_time: new Date().toISOString() });
+      throw { offline_queued: true, queued: !!qid };
+    });
+  },
+
+  // 离线暂存结果提示（#19）
+  _onOfflineQueued(err, label, id) {
+    this.setData({ acting: false });
+    const queued = !!(err && err.queued);
+    wx.showModal({
+      title: queued ? '网络不可用，已离线暂存' : '网络不可用',
+      content: queued
+        ? '本次' + label + '已存在手机本地，网络恢复后自动补传（记录会标注离线补传，服务时长以服务端回传为准）。'
+        : '离线暂存失败（手机存储空间不足），请恢复网络后再试一次。',
+      showCancel: false,
+      success: () => { if (queued) this.load(); },
+    });
+  },
+
+  // #19 拉取门店规则配置到本地缓存（失败静默，不阻断页面）
+  _refreshConfig(storeId) {
+    lcpConfigCache.refresh(storeId).catch(() => {});
+  },
+
+  // 进入页面时检查离线队列并补传（#19）
+  _flushOfflineNotice() {
+    if (!offlineQueue.count()) return;
+    offlineQueue.flush().then((r) => {
+      if (!r) return;
+      const synced = r.synced || [];
+      const rejected = (r.failed || []).filter((f) => !f.network);
+      if (!synced.length && !rejected.length) return;
+      const lines = [];
+      if (synced.length) lines.push('已补传 ' + synced.length + ' 条离线打卡记录。');
+      if (rejected.length) lines.push('有 ' + rejected.length + ' 条未补传：' + rejected.map((f) => f.message).join('；'));
+      wx.showModal({ title: '离线记录补传', content: lines.join('\n'), showCancel: false });
+      if (synced.length) this.load();
+    }).catch(() => {});
   },
 
   // ===== 签退打卡：确认 → 定位 → 完成照 → 提交（服务端自动算时长） =====
@@ -628,7 +696,8 @@ Page({
             };
             if (r.fallbackId) payload.face_fallback_id = r.fallbackId;
             else payload.face_checkout = r.face;
-            return api.lcpTaskCheckOut(id, payload);
+            // #16 设备/定位环境元信息 + #19 断网转离线队列
+            return this._withEnv(payload, loc).then((p) => this._submitTask('checkout', id, p));
           })
           .then((d) => {
             wx.hideLoading();
@@ -637,6 +706,7 @@ Page({
           .catch((err) => {
             wx.hideLoading();
             this.setData({ acting: false });
+            if (err && err.offline_queued) { this._onOfflineQueued(err, '签退', id); return; }
             const msg = (err && err.message) || '签退失败';
             if (err && err.code === 400 && /人脸核验/.test(msg)) {
               wx.showModal({

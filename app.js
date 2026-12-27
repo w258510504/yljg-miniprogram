@@ -1,5 +1,6 @@
 // pension-timebank/miniprogram/app.js
 const api = require('./utils/api');
+const offlineQueue = require('./utils/offline-queue');
 
 App({
   globalData: {
@@ -43,6 +44,8 @@ App({
   },
 
   async onLaunch() {
+    // #19 注册网络恢复监听：长护险离线打卡队列在联网后自动补传
+    this._watchOfflineQueue();
     // 2026-12-14：隐私授权弹窗改由 components/privacy-popup 组件统一处理。
     // 原 showModal 方案里《用户协议》《隐私政策》是纯文本、点击无响应，
     // 被微信审核以「隐私政策功能点击无响应」驳回。新组件协议入口可点、
@@ -83,6 +86,19 @@ App({
   // 只在本地存有待绑定邀请码时才发请求，正常使用零打扰。
   onShow() {
     this._tryBindNeighborInvite();
+    // #19 长护险离线打卡队列：回到前台时尝试补传（队列为空时直接返回）
+    try { offlineQueue.flush().catch(() => {}); } catch (e) {}
+  },
+
+  // #19 网络恢复时自动补传离线打卡（仅员工端长护签到/签退会入队）
+  _watchOfflineQueue() {
+    try {
+      if (typeof wx.onNetworkStatusChange === 'function') {
+        wx.onNetworkStatusChange((res) => {
+          if (res && res.isConnected) offlineQueue.flush().catch(() => {});
+        });
+      }
+    } catch (e) {}
   },
 
   _tryBindNeighborInvite() {
