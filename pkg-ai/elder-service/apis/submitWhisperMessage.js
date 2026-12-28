@@ -4,6 +4,8 @@
 // 说明：悄悄话按平台规则 1 元=3 分钟（新用户有免费额度）；危机词只做关怀引导，绝不外呼。
 const { apiPostPrivate, err } = require('./_request.js');
 
+// 2026-12-28 评测修复：入参统一用 content（message 被微信评测判为 legacyUserQueryFields 遗留用户查询字段，
+// 触发 inputDefect 拉低性能质量）；保留 message 兼容旧调用，mcp.json 仅声明 content。
 async function submitWhisperMessage({ content, message, sessionNo } = {}) {
   const msg = String(content || message || '').trim();
   if (!msg) {

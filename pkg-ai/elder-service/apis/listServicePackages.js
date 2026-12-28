@@ -22,6 +22,8 @@ async function listServicePackages({ keyword } = {}) {
     if (hit.length) list = hit;
   }
   const brief = list.slice(0, 5).map(function (p) { return `${p.name} ${p.price}${p.priceUnit}`; }).join('、');
+  // 命中具体套餐（关键词命中且唯一）时落到套餐详情页，直接展示服务内容/菜单与门店服务时间
+  const single = kw && list.length === 1 ? list[0] : null;
   return {
     isError: false,
     content: [{
@@ -29,7 +31,9 @@ async function listServicePackages({ keyword } = {}) {
       text: `养老服务套餐共 ${list.length} 档：${brief}。请直接报出套餐名称、价格与适合人群，帮助用户选定；选定后可调用 createPackageOrder 提交套餐购买订单（需要联系人、手机号、期望上门日期时间）。点击下方卡片进入套餐页查看详细服务明细。${kw && !list.some(function (p) { return (p.name + p.tier + p.tagline).indexOf(kw) >= 0; }) ? ' 没有完全同名套餐，请如实说明，并从以上套餐里推荐相近的一档。' : ''}`
     }],
     structuredContent: { packages: list, total: list.length, keyword: kw },
-    handoff: () => ({ query: kw ? ('keyword=' + encodeURIComponent(kw)) : '', payload: { packages: list } })
+    handoff: () => single
+      ? { path: '/pages/package-detail/package-detail', query: 'id=' + encodeURIComponent(single.packageId), payload: { packages: list, focus: single.packageId } }
+      : { query: kw ? ('keyword=' + encodeURIComponent(kw)) : '', payload: { packages: list } }
   };
 }
 

@@ -43,6 +43,20 @@
     <view class="price-hint" wx:if="{{service.price_points > 0}}">
       <text>💡 10积分 = 1元，积分可全额抵扣服务费用</text>
     </view>
+    <!-- 我的积分余额与够不够抵扣（AI 积分测算 handoff 带入） -->
+    <view class="my-points-bar" wx:if="{{pointsCalc}}">
+      <view class="my-points-row">
+        <text class="my-points-label">我的积分余额</text>
+        <text class="my-points-bal">{{pointsCalc.balance}} 分</text>
+      </view>
+      <view class="my-points-row">
+        <text class="my-points-label">本服务所需</text>
+        <text class="my-points-need">{{pointsCalc.need}} 积分</text>
+      </view>
+      <view class="my-points-verdict {{pointsCalc.enough ? 'enough' : 'short'}}">
+        {{pointsCalc.enough ? '✓ 余额够抵扣这项服务' : '还差 ' + pointsCalc.gap + ' 积分，可先攒分或到店补差'}}
+      </view>
+    </view>
     <view class="price-divider"></view>
     <!-- 服务时长 -->
     <view class="price-item">

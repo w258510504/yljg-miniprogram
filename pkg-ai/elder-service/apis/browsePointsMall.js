@@ -36,9 +36,11 @@ async function browsePointsMall({ keyword, categoryId } = {}) {
       };
     }
     const brief = list.slice(0, 6).map(function (g) { return `${g.name}（${g.pointsPrice}积分${g.cashPrice != null ? '/' + g.cashPrice + '元' : ''}）`; }).join('、');
-    // 用户只点名一件商品时直接落该商品详情页，方便查看并提交兑换
-    const single = kw && list.length === 1 ? list[0] : null;
-    const handoffQuery = single ? ('productId=' + single.productId) : (kw ? ('keyword=' + encodeURIComponent(kw)) : '');
+    // 用户点名具体商品（唯一命中，或名称精确匹配关键词）时，通过 handoff.path 动态落到该商品详情页，
+    // 仅改 query 无效：mcp.json 静态 pagePath 是 /pages/market/market 商城首页，不认 productId（2026-12-28 评测关联性差根因）。
+    const exact = kw ? list.find(function (g) { return g.name === kw || g.name.indexOf(kw) >= 0 || kw.indexOf(g.name) >= 0; }) : null;
+    const single = exact || (kw && list.length === 1 ? list[0] : null);
+    const handoffQuery = single ? ('id=' + single.productId) : (kw ? ('keyword=' + encodeURIComponent(kw)) : '');
     return {
       isError: false,
       content: [{
@@ -46,7 +48,9 @@ async function browsePointsMall({ keyword, categoryId } = {}) {
         text: `积分商城共查到 ${list.length} 件商品：${brief}${list.length > 6 ? ' 等' : ''}。请先直接说出用户问到的商品名与所需积分，再引导点击下方卡片查看商品详情并提交积分兑换（兑换下单请调用 redeemPointsProduct，或在小程序商品页确认收货地址后提交）。`
       }],
       structuredContent: { products: list, total: list.length, keyword: kw },
-      handoff: () => ({ query: handoffQuery, payload: { products: list, focus: single ? single.productId : undefined } })
+      handoff: () => single
+        ? { path: '/pages/product-detail/product-detail', query: handoffQuery, payload: { products: list, focus: single.productId } }
+        : { query: handoffQuery, payload: { products: list } }
     };
   } catch (e) {
     return Object.assign(err('查询积分商城失败：' + (e && e.message || '未知错误') + '。请引导用户点击下方卡片进入积分商城查看。'), {

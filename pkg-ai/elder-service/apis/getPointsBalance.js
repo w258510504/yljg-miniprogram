@@ -68,11 +68,12 @@ async function getPointsBalance({ serviceName, serviceId } = {}) {
       isError: false,
       content: [{ type: 'text', text: text }],
       structuredContent: structured,
-      // 带服务 → 通过 handoff.path 动态落到该服务详情页（页面有价格/积分价/10积分=1元抵扣说明），
+      // 带服务 → 通过 handoff.path 动态落到该服务详情页，并把「我的积分余额 / 本服务所需积分」带在 query 上，
+      // 服务详情页据此渲染「我的积分余额 X 分 · 够/还差 Y 分」测算条，解决「页面只有价格规则、看不到余额」的关联性差。
       // 仅改 query 无效：mcp.json 静态 pagePath 仍是 earn-points，不认 id 参数（2026-12-28 评测关联性差根因）。
       // 不带服务 → 保持默认 earn-points 积分页。
       handoff: () => svc
-        ? { path: '/pages/service-detail/service-detail', query: 'id=' + encodeURIComponent(String(svc.serviceId)), payload: structured }
+        ? { path: '/pages/service-detail/service-detail', query: 'id=' + encodeURIComponent(String(svc.serviceId)) + '&balance=' + encodeURIComponent(String(points)) + '&need=' + encodeURIComponent(String(svc.needPoints)), payload: structured }
         : { query: '', payload: structured }
     };
   } catch (e) {

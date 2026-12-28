@@ -403,3 +403,16 @@ page {
 
 /* 清爽活力 v6 · 页面底覆盖（只覆盖页面最外层，占位灰/主题页不动） */
 page { background: #f5f9fd; }
+
+/* ===== 我的积分抵扣测算条（AI handoff） ===== */
+.my-points-bar {
+  margin: 18rpx 0 6rpx; padding: 18rpx 20rpx;
+  background: #fff9ef; border: 1rpx solid #f5dfb8; border-radius: 14rpx;
+}
+.my-points-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10rpx; }
+.my-points-label { font-size: 24rpx; color: #8a6d3b; }
+.my-points-bal { font-size: 28rpx; font-weight: 700; color: #c0392b; }
+.my-points-need { font-size: 26rpx; font-weight: 600; color: #8a6d3b; }
+.my-points-verdict { font-size: 23rpx; font-weight: 600; padding-top: 8rpx; border-top: 1rpx dashed #f0d9ae; }
+.my-points-verdict.enough { color: #2e8b57; }
+.my-points-verdict.short { color: #c05621; }

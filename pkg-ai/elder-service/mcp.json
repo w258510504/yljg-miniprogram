@@ -2253,8 +2253,9 @@
             "type": "string",
             "description": "会话号"
           },
-          "message": {
-            "type": "string"
+          "content": {
+            "type": "string",
+            "description": "心声留言内容"
           },
           "elderName": {
             "type": "string",
@@ -2262,7 +2263,7 @@
           }
         },
         "required": [
-          "message"
+          "content"
         ]
       },
       "outputSchema": {

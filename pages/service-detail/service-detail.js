@@ -43,6 +43,7 @@ Page({
     service: {},
     categoryName: '',
     relatedPackages: [],
+    pointsCalc: null,
   },
 
   onLoad(options) {
@@ -50,6 +51,16 @@ Page({
     this.setData({
       statusBarHeight: systemInfo.statusBarHeight || 20
     });
+
+    // AI 积分抵扣测算：handoff query 带 balance/need，页面直接展示「我的积分余额 + 够不够」
+    var pointsCalc = null;
+    if (options && options.balance != null && options.need != null) {
+      var bal = Number(options.balance), need = Number(options.need);
+      if (isFinite(bal) && isFinite(need)) {
+        pointsCalc = { balance: bal, need: need, enough: bal >= need, gap: Math.max(0, Math.ceil(need - bal)) };
+      }
+    }
+    this.setData({ pointsCalc: pointsCalc });
 
     if (options.id) {
       this.loadService(options.id);
