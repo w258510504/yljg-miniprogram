@@ -4,11 +4,11 @@
 const app = getApp();
 const api = require('../../utils/api');
 const photoCompress = require('../../utils/photo-compress');
-const watermark = require('../../utils/watermark');
+const watermark = require('../utils/watermark');
 const authUtil = require('../../utils/authorize');
-const deviceEnv = require('../../utils/device-env');
+const deviceEnv = require('../utils/device-env');
 const offlineQueue = require('../../utils/offline-queue');
-const lcpConfigCache = require('../../utils/lcp-config-cache');
+const lcpConfigCache = require('../utils/lcp-config-cache');
 
 const STATUS_TEXT = {
   pending: '待派单',

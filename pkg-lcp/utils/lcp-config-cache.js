@@ -37,7 +37,7 @@ function writeCache(version, config) {
 function refresh(storeId) {
   const cur = readCache();
   let api;
-  try { api = require('./api'); } catch (e) { return Promise.resolve(cur ? Object.assign({ unchanged: true, from_cache: true }, cur) : null); }
+  try { api = require('../../utils/api'); } catch (e) { return Promise.resolve(cur ? Object.assign({ unchanged: true, from_cache: true }, cur) : null); }
   const since = cur && cur.version ? cur.version : '';
   let url = '/api/lcp-b3/config/delivery?store_id=' + encodeURIComponent(storeId || '');
   if (since) url += '&since=' + encodeURIComponent(since);

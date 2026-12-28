@@ -11,7 +11,7 @@ function ok(cond, label, extra) {
 }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms || 20));
 
-const deviceEnv = require(path.join(ROOT, 'utils/device-env.js'));
+const deviceEnv = require(path.join(ROOT, 'pkg-lcp/utils/device-env.js'));
 const offlineQueue = require(path.join(ROOT, 'utils/offline-queue.js'));
 
 function makeStorageWx(extra) {
@@ -188,7 +188,7 @@ async function main() {
   ok(h.modals.length > before && /已补传 1 条/.test(h.modals[h.modals.length - 1].content || ''), 'E11 补传成功弹窗提示条数');
 
   console.log('\n===== F. #19 配置下发本地缓存 =====');
-  const lcpConfigCache = require(path.join(ROOT, 'utils/lcp-config-cache.js'));
+  const lcpConfigCache = require(path.join(ROOT, 'pkg-lcp/utils/lcp-config-cache.js'));
   lcpConfigCache.clearCache();
   const cfgReqs = [];
   let cfgResp = { version: 'v1', unchanged: false, config: { thresholds: { max_speed_kmh: 300 }, ttl_sec: 300 } };
