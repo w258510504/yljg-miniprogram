@@ -113,7 +113,9 @@ async function getPointsRules({ topic, serviceName, serviceId } = {}) {
     };
     if (svcUsage) structured.service = svcUsage;
 
-    // 问的是具体服务的抵扣 → 落地该服务详情页（有价格与积分抵扣）；否则落积分页
+    // 问的是具体服务的抵扣 → 通过 handoff.path 动态落到该服务详情页（页面有价格/积分价/10积分=1元抵扣说明），
+    // 仅改 query 无效：mcp.json 静态 pagePath 仍是 earn-points，不认 id 参数（2026-12-28 评测关联性差根因）。
+    // 否则落积分页（只问使用带 view=use）。
     const handoffQuery = targetSvc
       ? ('id=' + encodeURIComponent(String(targetSvc.serviceId)))
       : ((wantUse && !wantEarn) ? 'view=use' : '');
@@ -125,10 +127,9 @@ async function getPointsRules({ topic, serviceName, serviceId } = {}) {
         text: `已查到积分规则。${tip} 请先用简短的话直接回答用户问到的点（怎么赚 / 能换什么 / 能抵多少 / 够不够抵某项服务），再引导点击下方小程序卡片。禁止编造规则以外的分值、兑换物或抵扣比例；禁止说「接口不支持」。`
       }],
       structuredContent: structured,
-      handoff: () => ({
-        query: handoffQuery,
-        payload: structured
-      })
+      handoff: () => targetSvc
+        ? { path: '/pages/service-detail/service-detail', query: handoffQuery, payload: structured }
+        : { query: handoffQuery, payload: structured }
     };
   } catch (e) {
     return err('查询积分规则失败：' + (e && e.message || '未知错误') + '。请引导用户稍后重试或点击小程序卡片进入积分页。禁止反复调用本接口。');
