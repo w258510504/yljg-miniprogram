@@ -1,0 +1,6 @@
+<view class="pc-wrap">
+  <view class="pc-icon">{{status === 'ok' ? '✓' : (status === 'fail' ? '!' : '…')}}</view>
+  <view class="pc-msg">{{msg}}</view>
+  <button wx:if="{{status === 'fail'}}" class="pc-btn" bindtap="doPay">重新支付</button>
+  <button wx:if="{{status === 'fail'}}" class="pc-btn ghost" bindtap="goBack">返回资料页</button>
+</view>

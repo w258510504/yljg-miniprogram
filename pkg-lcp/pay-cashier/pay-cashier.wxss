@@ -1,0 +1,5 @@
+.pc-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40rpx;text-align:center;background:#f4f7f5}
+.pc-icon{width:120rpx;height:120rpx;border-radius:50%;background:#1a7f5a;color:#fff;font-size:64rpx;line-height:120rpx;margin-bottom:32rpx}
+.pc-msg{font-size:32rpx;color:#1c2b26;margin-bottom:40rpx}
+.pc-btn{width:60%;min-height:88rpx;line-height:88rpx;border-radius:16rpx;background:#1a7f5a;color:#fff;font-size:30rpx;margin-bottom:20rpx}
+.pc-btn.ghost{background:#fff;color:#1a7f5a;border:2rpx solid #1a7f5a}

@@ -177,6 +177,12 @@
   color: #faad14;
 }
 
+/* 普通客户标签：与默认 .tag 同色系，显式定义避免 WXML 里的 normal 类无样式 */
+.tag.normal {
+  background: #f0f0f0;
+  color: #666;
+}
+
 /* 空状态 */
 .empty {
   text-align: center;

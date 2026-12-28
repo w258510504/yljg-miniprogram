@@ -73,7 +73,8 @@ function tinyFonts(css) {
 function missingStaticClasses(wxml, defined) {
   const out = []
   const s = stripWxml(wxml)
-  const re = /\bclass\s*=\s*"([^"]*)"/g
+  // 前置 (?<![-\w]) 排除 hover-class：hover-class="none" 里的 class="none" 不是静态样式类
+  const re = /(?<![-\w])class\s*=\s*"([^"]*)"/g
   let m
   while ((m = re.exec(s))) {
     m[1].split(/\s+/).forEach(c => {

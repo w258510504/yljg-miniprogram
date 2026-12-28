@@ -479,6 +479,7 @@ function loadPage(name, opts) {
   if (!def) throw new Error('页面未注册: ' + name)
   const inst = Object.assign({}, def)
   inst.data = JSON.parse(JSON.stringify(def.data))
+  inst.selectComponent = function () { return null }   // 测试桩：页面内组件统一返回 null，组件行为由各自用例单独测
   inst.setData = function (p, cb) {
     if (typeof p === 'function') { cb = p; p = {} }
     Object.keys(p).forEach(k => { inst.data[k] = p[k] })

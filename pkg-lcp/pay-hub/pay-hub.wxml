@@ -1,0 +1,4 @@
+<view class="ph-wrap">
+  <view class="ph-spin"></view>
+  <view class="ph-txt">正在进入付费资料…</view>
+</view>

@@ -44,7 +44,11 @@ Page({
     // 启动计时器更新服务时长
     this.startTimer();
     // 首次进守望者工单台引导关注服务号（长期收派单/SOS 提醒，组件内部去重）
-    setTimeout(() => {
+    // 定时器要留句柄：页面卸载后必须清掉，否则回调里 selectComponent 已不可用会报错
+    if (this._guideTimer) clearTimeout(this._guideTimer);
+    this._guideTimer = setTimeout(() => {
+      this._guideTimer = null;
+      if (typeof this.selectComponent !== 'function') return;
       const c = this.selectComponent('#followMpGuide');
       if (c && c.guide) c.guide('guardian');
     }, 1000);
@@ -52,6 +56,7 @@ Page({
 
   onUnload() {
     this.stopTimer();
+    if (this._guideTimer) { clearTimeout(this._guideTimer); this._guideTimer = null; }
   },
 
   // 加载订单列表（2026-10-25 对接真实后端）
