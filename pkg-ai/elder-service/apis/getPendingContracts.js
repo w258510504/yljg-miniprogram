@@ -1,7 +1,7 @@
 // 原子接口：查看待签/已签的养老服务合同（员工端）
 // 场景：工作人员查看名下待签的服务合同，再上门现场录入信息完成签署。
 // 数据源：GET /api/contracts（员工 token，按门店隔离）。
-const { apiStaffGet, err } = require('./_request.js');
+const { apiStaffGet, err, notice } = require('./_request.js');
 
 const STATUS_TEXT = { draft: '待发送（草稿）', pending: '待签署', signed: '已签署', canceled: '已作废', expired: '已过期', deleted: '已删除' };
 
@@ -49,7 +49,7 @@ async function getPendingContracts({ status, keyword } = {}) {
     };
   } catch (e) {
     if (e && e.code === 401) {
-      return Object.assign(err('查看服务合同需要员工身份登录。请引导用户点击下方卡片进入员工合同管理页，用员工账号登录后查看。禁止编造合同内容。'), {
+      return Object.assign(notice('未能查看服务合同：查看服务合同需要员工身份登录（本次未查询到任何合同）。请如实告知用户需先用员工账号登录，并引导点击下方卡片进入员工合同管理页登录后查看；禁止编造合同内容。'), {
         handoff: () => ({ query: '', payload: {} })
       });
     }

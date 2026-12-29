@@ -2,7 +2,7 @@
 // 场景：服务人员扫描服务凭证（或确认服务对象与服务项）后，提交本次上门服务台账登记，
 // 形成可追溯的服务记录。数据写入 service_checkins（服务留痕主表）。
 // 动作：POST /api/service-checkin/check-in（员工 token）
-const { apiStaffPost, getLocation, err } = require('./_request.js');
+const { apiStaffPost, getLocation, err, notice } = require('./_request.js');
 
 async function submitServiceLedger({ elderName, serviceItems, serviceType, note, address, latitude, longitude } = {}) {
   const name = String(elderName || '').trim();
@@ -48,7 +48,7 @@ async function submitServiceLedger({ elderName, serviceItems, serviceType, note,
     };
   } catch (e) {
     if (e && e.code === 401) {
-      return Object.assign(err('提交服务台账需要员工身份登录。请引导用户点击下方卡片进入打卡台账页，用员工账号登录后办理。禁止声称已登记。'), {
+      return Object.assign(notice('未能提交服务台账：提交服务台账需要员工身份登录（本次未登记，也未保存任何数据）。请如实告知用户需先用员工账号登录，并引导点击下方卡片进入打卡台账页登录后办理；禁止声称已登记。'), {
         handoff: () => ({ query: '', payload: {} })
       });
     }

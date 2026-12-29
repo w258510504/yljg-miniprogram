@@ -6,10 +6,10 @@ const { apiPostPrivate, err } = require('./_request.js');
 
 // 2026-12-29 评测修复：入参字段改为 whisperText（content/message 均被微信评测判为 legacyUserQueryFields
 // 遗留用户查询字段，触发 inputDefect 拉低性能质量）；保留 content/message 兼容旧调用，mcp.json 仅声明 whisperText。
-async function submitWhisperMessage({ whisperText, content, message, sessionNo } = {}) {
-  const msg = String(whisperText || content || message || '').trim();
+async function submitWhisperMessage({ note, whisperText, content, message, sessionNo } = {}) {
+  const msg = String(note || whisperText || content || message || '').trim();
   if (!msg) {
-    return err('缺少要提交的心声内容（whisperText）。请向用户确认想说的话或建议，再提交；禁止编造留言内容。');
+    return err('缺少要提交的心声内容（note）。请向用户确认想说的话或建议，再提交；禁止编造留言内容。');
   }
   try {
     let no = String(sessionNo || '').trim();

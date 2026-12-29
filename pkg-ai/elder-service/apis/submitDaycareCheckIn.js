@@ -1,7 +1,7 @@
 // 原子接口：完成日托入托打卡登记（日间照料站点到离站打卡）
 // 场景：老人到日托站点完成入托打卡登记（或离站打卡）。
 // 动作：先定位当日日托记录（传 recordId 或 elderName+date），再 POST /api/daycare/arrive-leave（员工 token）
-const { apiStaffGet, apiStaffPost, err } = require('./_request.js');
+const { apiStaffGet, apiStaffPost, err, notice } = require('./_request.js');
 
 function pad(n) { return n < 10 ? '0' + n : String(n); }
 function today() { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -49,7 +49,7 @@ async function submitDaycareCheckIn({ recordId, elderName, date, kind = 'arrive'
     };
   } catch (e) {
     if (e && e.code === 401) {
-      return Object.assign(err('日托入托打卡需要员工/站点账号登录。请引导用户点击下方卡片进入日间照料打卡页，登录后再办理。禁止声称已打卡。'), {
+      return Object.assign(notice('未能办理日托打卡：日托入托打卡需要员工/站点账号登录（本次未打卡，也未记录任何数据）。请如实告知用户需先用员工/站点账号登录，并引导点击下方卡片进入日间照料打卡页登录后再办理；禁止声称已打卡。'), {
         handoff: () => ({ query: '', payload: {} })
       });
     }

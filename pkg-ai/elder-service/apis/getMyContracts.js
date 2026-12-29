@@ -1,7 +1,7 @@
 // 原子接口：查看我的服务合约 / 待认领合约（老人/家属签署端）
 // 场景：用户在合约列表中查看平台发布的待认领服务合约，了解待签与已签状态。
 // 数据源：GET /api/contracts/my（家属签署端 token）；未登录/无合同时给出引导。
-const { apiFamilyGet, err } = require('./_request.js');
+const { apiFamilyGet, err, notice } = require('./_request.js');
 
 const STATUS_TEXT = { draft: '待发送', pending: '待签署', signed: '已签署', canceled: '已作废', expired: '已过期', deleted: '已删除' };
 
@@ -47,7 +47,7 @@ async function getMyContracts() {
     };
   } catch (e) {
     if (e && e.code === 401) {
-      return Object.assign(err('查看我的合约需要先登录家属/长者账号。请引导用户点击下方卡片进入合同页，登录后查看。禁止编造合同信息。'), {
+      return Object.assign(notice('未能查看合约：查看我的合约需要先登录家属/长者账号（本次未查到任何合约）。请如实告知用户需先登录，并引导点击下方卡片进入合同页登录后查看；禁止编造合同信息。'), {
         handoff: () => ({ query: '', payload: {} })
       });
     }

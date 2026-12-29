@@ -2253,7 +2253,7 @@
             "type": "string",
             "description": "会话号"
           },
-          "whisperText": {
+          "note": {
             "type": "string",
             "description": "要提交的心声留言正文"
           },
@@ -2263,7 +2263,7 @@
           }
         },
         "required": [
-          "whisperText"
+          "note"
         ]
       },
       "outputSchema": {

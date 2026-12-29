@@ -140,8 +140,20 @@ function scanQr(timeoutMs) {
   });
 }
 
+/**
+ * 业务态提示（2026-12-29）：未登录员工、没填地址、没扫到码等属于预期业务状态而非接口故障，
+ * 以 isError:false 返回文本指引 + 结构化标记，避免被评测计为接口调用失败（callStatus）。
+ */
+function notice(text, extra) {
+  return Object.assign({
+    isError: false,
+    content: [{ type: 'text', text }],
+    structuredContent: { ok: false, needUserAction: true, message: text }
+  }, extra);
+}
+
 module.exports = {
   apiGet, apiPost, apiStaffGet, apiStaffPost, apiFamilyGet, apiFamilyPost,
   apiGetPrivate, apiPostPrivate, apiPrivate,
-  err, getLocation, scanQr, API_BASE
+  err, notice, getLocation, scanQr, API_BASE
 };

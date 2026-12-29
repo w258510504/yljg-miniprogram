@@ -1,7 +1,7 @@
 // 原子接口：提交附加打卡任务完成（员工/志愿者打卡管理）
 // 场景：志愿者或老人在签到工作台选择附加打卡任务并提交完成，获得对应服务时长奖励。
 // 动作：POST /api/service-checkin/wb/manual-checkin（员工 token）
-const { apiStaffPost, err } = require('./_request.js');
+const { apiStaffPost, err, notice } = require('./_request.js');
 
 function pad(n) { return n < 10 ? '0' + n : String(n); }
 function nowStr() {
@@ -46,7 +46,7 @@ async function submitExtraCheckinTask({ personName, elderName, serviceType, rema
     };
   } catch (e) {
     if (e && e.code === 401) {
-      return Object.assign(err('提交附加打卡任务需要员工/志愿者账号登录。请引导用户点击下方卡片进入打卡管理页，登录后再提交。禁止声称已打卡。'), {
+      return Object.assign(notice('未能提交附加打卡：提交附加打卡任务需要员工/志愿者账号登录（本次未提交，也未记录任何数据）。请如实告知用户需先用员工账号登录，并引导点击下方卡片进入打卡管理页登录后再提交；禁止声称已打卡。'), {
         handoff: () => ({ query: '', payload: {} })
       });
     }

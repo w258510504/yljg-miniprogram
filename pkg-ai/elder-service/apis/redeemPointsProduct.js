@@ -2,7 +2,7 @@
 // 场景：用户选定适老商品并确认后提交积分兑换，形成兑换订单。
 // 动作：POST /api/mall/order/create（私有，需登录）。需要收货地址：未传 addressId 时
 // 自动取用户默认收货地址；没有地址则引导进商品页填写地址后再提交。
-const { apiGetPrivate, apiPostPrivate, err } = require('./_request.js');
+const { apiGetPrivate, apiPostPrivate, err, notice } = require('./_request.js');
 
 async function redeemPointsProduct({ productId, quantity = 1, addressId, remark } = {}) {
   const pid = Number(productId);
@@ -21,7 +21,7 @@ async function redeemPointsProduct({ productId, quantity = 1, addressId, remark 
       } catch (e) { /* 地址取不到就走引导 */ }
     }
     if (!addrId) {
-      return Object.assign(err('提交积分兑换需要先有收货地址：当前账号还没有收货地址。请引导用户点击下方卡片进入商品详情页，填写收货地址后再确认兑换（助手不能代填地址，也不要在未下单时声称已兑换）。'), {
+      return Object.assign(notice('未能提交积分兑换：当前账号还没有收货地址，需要先填写收货地址（本次未下单，积分未扣）。请如实告知用户，并引导点击下方卡片进入商品详情页填写收货地址后再确认兑换（助手不能代填地址，也不要声称已兑换）。'), {
         handoff: () => ({ query: 'productId=' + pid, payload: { productId: pid, needAddress: true } })
       });
     }

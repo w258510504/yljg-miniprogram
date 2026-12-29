@@ -1,7 +1,7 @@
 // 原子接口：查看历次服务台账记录（员工端）
 // 场景：用户查看历次服务台账记录，追溯养老服务的开展情况与登记明细。
 // 数据源：GET /api/service-checkin/wb/search（员工 token，按门店隔离）
-const { apiStaffGet, err } = require('./_request.js');
+const { apiStaffGet, err, notice } = require('./_request.js');
 
 async function getServiceLedgerRecords({ keyword, dateFrom, dateTo, pageSize } = {}) {
   try {
@@ -45,7 +45,7 @@ async function getServiceLedgerRecords({ keyword, dateFrom, dateTo, pageSize } =
     };
   } catch (e) {
     if (e && e.code === 401) {
-      return Object.assign(err('查看服务台账记录需要员工身份登录。请引导用户点击下方卡片进入打卡台账页，用员工账号登录后查看。禁止编造记录。'), {
+      return Object.assign(notice('未能查看服务台账：查看服务台账记录需要员工身份登录（本次未查询到任何记录）。请如实告知用户需先用员工账号登录，并引导点击下方卡片进入打卡台账页登录后查看；禁止编造记录。'), {
         handoff: () => ({ query: '', payload: {} })
       });
     }

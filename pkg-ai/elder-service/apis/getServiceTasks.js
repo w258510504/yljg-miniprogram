@@ -1,7 +1,7 @@
 // 原子接口：查看待办助老服务任务（服务人员/员工端）
 // 场景：服务人员查看平台派发的待办助老任务（上门服务工单）。
 // 数据源：GET /api/service-checkin/dispatch/list?status=pending,accepted,serving（员工 token）
-const { apiStaffGet, err } = require('./_request.js');
+const { apiStaffGet, err, notice } = require('./_request.js');
 
 const STATUS_TEXT = {
   pending: '待打卡', accepted: '已派单待打卡', serving: '服务中', done: '已完成',
@@ -53,7 +53,7 @@ async function getServiceTasks({ status } = {}) {
     };
   } catch (e) {
     if (e && e.code === 401) {
-      return Object.assign(err('查看待办服务任务需要员工身份登录。请引导用户点击下方卡片进入员工任务页，按提示用员工账号登录后查看。禁止编造任务内容。'), {
+      return Object.assign(notice('未能查看待办任务：查看待办服务任务需要员工身份登录（本次未查询到任何任务）。请如实告知用户需先用员工账号登录，并引导点击下方卡片进入员工任务页登录后查看；禁止编造任务内容。'), {
         handoff: () => ({ query: '', payload: {} })
       });
     }

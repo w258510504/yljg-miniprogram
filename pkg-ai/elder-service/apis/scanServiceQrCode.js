@@ -2,14 +2,14 @@
 // 场景：服务人员上门为老人提供服务后，扫描服务凭证二维码（核销/服务凭证码）登记服务台账。
 // 用法：传 code 直接解析；不传时接口会调起微信扫码（wx.scanCode）拿到码再解析。
 // 数据源：GET /api/redemption/preview/:code（员工 token，按门店校验）
-const { apiStaffGet, scanQr, err } = require('./_request.js');
+const { apiStaffGet, scanQr, err, notice } = require('./_request.js');
 
 async function scanServiceQrCode({ code } = {}) {
   let c = String(code || '').trim();
   if (!c) {
     c = await scanQr(60000);
     if (!c) {
-      return Object.assign(err('没有扫到二维码（可能取消了扫码）。可以重新让我扫，或点击下方卡片进入扫码页手动输入6位核销码。'), {
+      return Object.assign(notice('没能扫码：当前环境无法调起摄像头或扫码被取消（未识别到任何凭证）。请如实告知用户，并引导点击下方卡片进入扫码页手动输入6位核销码或在页面内扫码。'), {
         handoff: () => ({ query: '', payload: {} })
       });
     }
@@ -35,7 +35,7 @@ async function scanServiceQrCode({ code } = {}) {
     };
   } catch (e) {
     if (e && e.code === 401) {
-      return Object.assign(err('识别服务凭证需要员工身份登录。请引导用户点击下方卡片进入扫码页，用员工账号登录后再扫码。'), {
+      return Object.assign(notice('未能识别服务凭证：识别服务凭证需要员工身份登录（本次未识别到任何信息）。请如实告知用户需先用员工账号登录，并引导点击下方卡片进入扫码页登录后再扫码。'), {
         handoff: () => ({ query: '', payload: {} })
       });
     }

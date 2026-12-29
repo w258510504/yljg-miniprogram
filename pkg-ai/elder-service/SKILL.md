@@ -54,7 +54,7 @@
 | submitDaycareCheckIn | 日托入托/离站打卡 | kind（arrive/leave）、recordId、elderName | /pages/daycare-checkin/daycare-checkin |
 | donateCharity | 公益捐赠积分 | projectId、points、remark | /pages/charity/charity |
 | createNeighborInvite | 邻里邀请码 | 无 | /pages/referral/neighbor |
-| submitWhisperMessage | 悄悄话留言/续聊 | sessionNo、whisperText | /pages/whisper/whisper |
+| submitWhisperMessage | 悄悄话留言/续聊 | sessionNo、note | /pages/whisper/whisper |
 
 ## 四、意图分流
 
