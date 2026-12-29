@@ -61,16 +61,21 @@ Component({
       });
     },
 
-    /** 查后端是否已绑定服务号（按当前用户手机号）；接口不存在或无手机号时返回 false，不报错 */
+    /** 查后端是否已绑定服务号：优先按登录 token（没填手机号也能认），手机号兜底；异常返回 false 不报错 */
     async _checkBound() {
       const phone = ['userInfo', 'careInfo', 'staffInfo', 'guardian_info']
         .map((k) => { try { return (wx.getStorageSync(k) || {}).phone; } catch (e) { return ''; } })
         .find((p) => /^1[3-9]\d{9}$/.test(String(p || '')));
-      if (!phone) return false;
-      try {
-        const res = await api.request({ url: '/api/wechat/mp/follow-status?phone=' + encodeURIComponent(phone), method: 'GET', noToken: true });
-        return !!(res && res.bound);
-      } catch (e) { return false; }
+      const url = '/api/wechat/mp/follow-status' + (phone ? ('?phone=' + encodeURIComponent(phone)) : '');
+      // 四类登录态依次试：长者/家属默认 token、关爱 token、员工 token、守望者 token
+      const opts = [{}, { careToken: true }, { staffToken: true }, { guardianToken: true }];
+      for (let i = 0; i < opts.length; i++) {
+        try {
+          const res = await api.request(Object.assign({ url, method: 'GET' }, opts[i]));
+          if (res && res.bound) return true;
+        } catch (e) { /* 某类 token 过期或未登录：换下一个 */ }
+      }
+      return false;
     },
 
     /** 点「去关注公众号」：标记已关注并关闭（二维码长按识别在同弹层内完成） */
