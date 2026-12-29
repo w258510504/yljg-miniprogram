@@ -34,6 +34,7 @@ Page({
   },
 
   onLoad(options) {
+    if (!api.requireStaffLogin('on-site-sign')) return;
     this.setData({
       contractId: options.id || '',
       hasSigner: options.hasSigner === '1' || options.hasSigner === 'true',

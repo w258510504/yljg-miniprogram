@@ -35,6 +35,12 @@
     <view class="rsb-arrow">›</view>
   </view>
 
+  <view wx:if="{{archiveView}}" style="margin:12px 16px;padding:12px 16px;border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.06);">
+    <view style="font-size:16px;font-weight:600;margin-bottom:6px;">我的档案</view>
+    <view wx:for="{{archiveRows}}" wx:key="k" style="display:flex;justify-content:space-between;padding:4px 0;font-size:14px;"><text style="color:#6b7280;">{{item.k}}</text><text style="color:#111827;text-align:right;max-width:65%;">{{item.v || '未填写'}}</text></view>
+    <view style="margin-top:6px;font-size:12px;color:#9ca3af;">档案由本人/家属维护，可在下方「个人资料」修改</view>
+  </view>
+
   <!-- 会员福利公告：家属端 + 志愿者端 + 社工(社区)端展示；长者端绝不提 9.9（用户 2026-11-15 / 11-14 更新） -->
   <view class="promo-banner" wx:if="{{role === 'family' || role === 'volunteer' || role === 'community'}}" bindtap="goInvite">
     <view class="promo-badge">限时</view>

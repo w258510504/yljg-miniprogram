@@ -14,6 +14,7 @@ Page({
   },
 
   onLoad() {
+    if (!api.requireStaffLogin('staff-scan')) return;
     const systemInfo = wx.getSystemInfoSync();
     this.setData({
       statusBarHeight: systemInfo.statusBarHeight || 20

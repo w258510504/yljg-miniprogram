@@ -51,7 +51,9 @@ Page({
     this.setData({
       statusBarHeight: systemInfo.statusBarHeight || 20
     });
-    const { storeId, serviceId, caregiverId, date, time } = options || {};
+    const { storeId, serviceId, caregiverId, date } = options || {};
+    let time = '';
+    try { time = options && options.time ? decodeURIComponent(String(options.time)) : ''; } catch (e) { time = String((options && options.time) || ''); }
     // 2026-12-22：AI 助手 handoff 带 date/time 预填（getServiceAvailability 的 query）
     // 只认严格格式，非法值直接忽略，回落默认（明天 09:00）
     this._preDate = /^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date : '';

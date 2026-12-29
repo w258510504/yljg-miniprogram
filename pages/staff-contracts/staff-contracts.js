@@ -22,6 +22,7 @@ Page({
   },
 
   onLoad() {
+    if (!api.requireStaffLogin('staff-contracts')) return;
     const staffInfo = api.getStaffInfo ? api.getStaffInfo() : null;
     this.setData({ staffInfo });
     this._forwardId = null;

@@ -22,13 +22,15 @@ async function claimContract({ contractNo, claimCode } = {}) {
         text: `合同 ${no} 已认领并绑定到您的账号。请引导用户点击下方卡片进入合同页核对合同内容，由本人手写签名完成签署（助手不代签）。`
       }],
       structuredContent: result,
-      handoff: () => ({ query: '', payload: result })
+      handoff: () => (result.contractId ? { path: '/pages/contracts/detail/detail', query: 'id=' + result.contractId, payload: result } : { query: '', payload: result })
     };
   } catch (e) {
+    // 2026-12-29：带合同编号+认领码时直接落「打开合同」认领页（展示该合同摘要与登录/登记入口）
+    const claimHandoff = () => ({ path: '/pages/contracts/claim/claim', query: 'no=' + encodeURIComponent(no) + '&code=' + encodeURIComponent(code), payload: { contractNo: no } });
     if (e && e.code === 401) {
-      return Object.assign(err('认领合约需要先登录家属/长者账号。请引导用户点击下方卡片进入合同页登录后认领。禁止声称已认领。'), { handoff: () => ({ query: '', payload: {} }) });
+      return Object.assign(err('认领合约需要先登录家属/长者账号。请引导用户点击下方卡片进入该合同的认领页，登录/登记后即可认领并签署。禁止声称已认领。'), { handoff: claimHandoff });
     }
-    return Object.assign(err('认领合约失败：' + (e && e.message || '链接已失效或已被认领') + '。请引导用户联系机构重新转发，或点击下方卡片进入合同页查看。禁止声称已认领。'), { handoff: () => ({ query: '', payload: {} }) });
+    return Object.assign(err('认领合约失败：' + (e && e.message || '链接已失效或已被认领') + '。请引导用户联系机构重新转发，或点击下方卡片进入该合同认领页核对。禁止声称已认领。'), { handoff: claimHandoff });
   }
 }
 

@@ -77,7 +77,7 @@
 
   <!-- 积分记录入口 -->
   <view class="section-gap"></view>
-  <view class="section-header-row">
+  <view class="section-header-row" id="recordsSection">
     <view class="section-title">📜 积分记录</view>
   </view>
 

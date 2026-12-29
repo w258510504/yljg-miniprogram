@@ -37,13 +37,36 @@ Page({
     familyAlarmCount: 0,
 
     loading: true,
+    archiveView: false, archiveRows: [],
     editMode: false,
     saving: false,
     editForm: { name: '', phone: '', password: '' },
   },
 
-  onLoad() { this.refresh(); },
+  onLoad(options) {
+    if (options && options.focus === 'archive') { this.setData({ archiveView: true }); this.loadArchive(); }
+    this.refresh();
+  },
   onShow() { this.refresh(); },
+
+  loadArchive() {
+    return api.request(Object.assign({ url: '/api/user/profile', method: 'GET' }, api.pickToken())).then((info) => {
+      info = info || {};
+      let age = '';
+      if (info.birthday) {
+        const b = new Date(info.birthday), n = new Date();
+        if (!isNaN(b.getTime())) {
+          age = n.getFullYear() - b.getFullYear();
+          if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) age--;
+        }
+      }
+      const g = info.gender, gender = (g == 1 || g === '男') ? '男' : ((g == 2 || g === '女') ? '女' : (g || ''));
+      this.setData({ archiveRows: [
+        { k: '姓名', v: info.name }, { k: '性别', v: gender }, { k: '年龄', v: age === '' ? '' : age + '岁' },
+        { k: '生日', v: info.birthday ? String(info.birthday).slice(0, 10) : '' }, { k: '住址', v: info.address }
+      ] });
+    }).catch(() => { this.setData({ archiveRows: [] }); });
+  },
 
   onPullDownRefresh() {
     this.refresh().then(() => wx.stopPullDownRefresh());

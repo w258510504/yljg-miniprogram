@@ -1624,7 +1624,7 @@
       },
       "_meta": {
         "ui": {
-          "pagePath": "/pages/earn-points/earn-points"
+          "pagePath": "/pages/peace-signin/peace-signin"
         }
       }
     },
@@ -2122,7 +2122,7 @@
       },
       "_meta": {
         "ui": {
-          "pagePath": "/pages/earn-points/earn-points"
+          "pagePath": "/pages/charity/charity"
         }
       }
     },

@@ -40,7 +40,7 @@ async function getElderProfile() {
         text: `老人档案：${profile.name || '未填写姓名'}${profile.gender ? '，' + profile.gender : ''}${age != null ? '，' + age + ' 岁' : ''}${profile.address ? '，住址：' + profile.address : ''}。请直接用 1～2 句话把用户问到的档案信息说清楚（不要在正文里念出完整手机号）；点击下方卡片进入个人中心查看完整档案。`
       }],
       structuredContent: profile,
-      handoff: () => ({ query: '', payload: profile })
+      handoff: () => ({ query: 'focus=archive', payload: profile }) // 2026-12-29：个人中心顶部展示我的档案字段
     };
   } catch (e) {
     if (e && e.authText) return err(e.authText);

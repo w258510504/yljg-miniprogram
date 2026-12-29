@@ -52,7 +52,7 @@ async function getTimePassbook() {
         text: `时间存折：${hours != null ? '存储服务时长余额 ' + hours + ' 小时，' : ''}积分 ${result.points} 分${result.consecutiveDays ? '，已连续签到 ' + result.consecutiveDays + ' 天' : ''}。${records.length ? '最近收支明细：' + brief + '。' : '暂无收支明细。'}请直接用 1～2 句话回答用户问到的余额或明细；点击下方卡片进入时间存折页查看完整记录。`
       }],
       structuredContent: result,
-      handoff: () => ({ query: '', payload: result })
+      handoff: () => ({ query: 'anchor=records', payload: result }) // 2026-12-29：进页面直接定位到积分/时长明细
     };
   } catch (e) {
     if (e && e.authText) return err(e.authText);

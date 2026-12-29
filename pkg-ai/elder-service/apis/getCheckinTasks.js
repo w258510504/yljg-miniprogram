@@ -39,7 +39,7 @@ async function getCheckinTasks() {
         text: `今日签到状态：${signedToday ? '已签到（连续 ' + result.consecutiveDays + ' 天）' : '未签到（每日签到 +5 积分）'}。当前可参与的打卡任务：${brief} 等 ${tasks.length} 项。要完成附加打卡任务可调用 submitExtraCheckinTask；每日签到领积分可调用 claimCheckinPoints。点击下方卡片进入获取积分页查看全部任务。`
       }],
       structuredContent: result,
-      handoff: () => ({ query: signedToday ? '' : 'view=use', payload: result })
+      handoff: () => ({ query: '', payload: result }) // 2026-12-29：不切「积分怎么用」，落获取积分页看签到与任务
     };
   } catch (e) {
     return Object.assign(err('查看签到任务失败：' + (e && e.message || '未知错误') + '。请引导用户点击下方卡片进入获取积分页查看任务列表。'), {

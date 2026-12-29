@@ -486,6 +486,12 @@ function bindStoreOpenid(username, password) {
 }
 
 function checkStaffLogin() { return !!wx.getStorageSync(STAFF_TOKEN_KEY); }
+function requireStaffLogin(from) {
+  if (checkStaffLogin()) return true;
+  wx.showToast({ title: '请先用员工账号登录', icon: 'none' });
+  setTimeout(function () { wx.navigateTo({ url: '/pages/staff-login/staff-login?from=' + (from || 'staff') }); }, 900);
+  return false;
+}
 function getStaffInfo() { return wx.getStorageSync(STAFF_USER_KEY); }
 
 // ============================================================
@@ -1497,6 +1503,7 @@ module.exports = {
   deptCustomers,
   bindStoreOpenid,
   checkStaffLogin,
+  requireStaffLogin,
   getStaffInfo,
   staffVerifyCode,
   staffGetPendingPoints,

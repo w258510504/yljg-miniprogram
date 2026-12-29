@@ -78,7 +78,27 @@ async function findNearbyStores({ latitude, longitude, keyword, service, useCurr
 
   try {
     const data = await apiGet('/api/store/nearby?' + buildQuery(), { noToken: true });
-    const list = Array.isArray(data) ? data : ((data && (data.list || data.stores)) || []);
+    let list = Array.isArray(data) ? data : ((data && (data.list || data.stores)) || []);
+    // 2026-12-29：用户点名了区/县/镇（如 周口市川汇区）时，返回门店必须命中该区县，不能拿同市其他县门店凑数
+    if (kw && list.length) {
+      const reqTokens = [];
+      const re = /([\u4e00-\u9fa5]{2,6})(?:区|县|镇|旗)/g;
+      // 先按「到/至/去/往/从/和/与」拆成多段地名，再逐段取区县名（涡阳县到蒙城县 → 涡阳、蒙城）
+      String(kw).split(/到|至|去|往|从|和|与|、|,|，|\s+/).forEach(function (seg) {
+        let mm;
+        re.lastIndex = 0;
+        while ((mm = re.exec(seg))) {
+          const t = String(mm[1] || '').replace(/^.*(?:省|市|自治区|自治州|地区)/, '');
+          if (t.length >= 2 && reqTokens.indexOf(t) < 0) reqTokens.push(t);
+        }
+      });
+      if (reqTokens.length) {
+        list = list.filter(function (s) {
+          const hay = [s.name, s.address, s.district, s.city, s.region].filter(Boolean).join(' ');
+          return reqTokens.some(function (t) { return hay.indexOf(t) >= 0; });
+        });
+      }
+    }
 
     if (!list.length) {
       let who = '';
@@ -90,7 +110,7 @@ async function findNearbyStores({ latitude, longitude, keyword, service, useCurr
         isError: false,
         content: [{
           type: 'text',
-          text: `暂未查到${who}。请如实告知用户当前没有符合条件的门店（禁止编造门店或距离）；可建议换个附近区县或服务名称再查，或点击下方小程序卡片进入门店列表/服务列表查看。`
+          text: `暂未查到${who}。请如实告知用户该区域/条件下没有符合条件的门店（禁止编造门店或距离，也不要拿其他区县的门店凑数或说成「附近有」）；可建议换个附近区县或服务名称再查，或点击下方小程序卡片进入门店列表查看。`
         }],
         structuredContent: { stores: [], total: 0, keyword: kw, service: svc },
         handoff: buildHandoff([])

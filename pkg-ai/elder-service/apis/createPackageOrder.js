@@ -42,7 +42,7 @@ async function createPackageOrder({ packageKey, packageId, storeId, contactName,
         text: `套餐订单已创建${result.orderNo ? '（订单号 ' + result.orderNo + '）' : ''}：${result.packageName || key}${result.storeName ? '，服务门店 ' + result.storeName : ''}，金额 ${result.amount} 元，状态为待支付。请如实告知用户订单已创建、需在小程序订单页完成支付；不要在未支付时声称已付款成功。点击下方卡片进入套餐订单页支付。`
       }],
       structuredContent: result,
-      handoff: () => ({ query: 'id=' + encodeURIComponent(key), payload: result })
+      handoff: () => ({ path: '/pages/package-orders/package-orders', query: '', payload: result }) // 2026-12-29：成功后落我的套餐订单（待支付）
     };
   } catch (e) {
     if (e && e.authText) return err(e.authText);

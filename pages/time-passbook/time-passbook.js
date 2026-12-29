@@ -35,8 +35,13 @@ Page({
     srAlready: false,
   },
 
-  onLoad() {
-    this.loadData();
+  onLoad(options) {
+    this._anchor = (options && options.anchor) || '';
+    this.loadData().then(() => {
+      if (this._anchor === 'records') {
+        setTimeout(() => { wx.pageScrollTo({ selector: '#recordsSection', duration: 0 }); }, 350);
+      }
+    });
   },
 
   onShow() {

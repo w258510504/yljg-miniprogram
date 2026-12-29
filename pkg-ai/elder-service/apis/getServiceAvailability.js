@@ -56,7 +56,7 @@ async function getServiceAvailability({ serviceId, date, time, serviceName } = {
   const durationOut = svc && svc.duration ? String(svc.duration) : '';
   const handoffQuery = ['serviceId=' + (sid != null ? sid : '')];
   if (dateOut) handoffQuery.push('date=' + encodeURIComponent(dateOut));
-  if (timeOut) handoffQuery.push('time=' + encodeURIComponent(timeOut));
+  if (timeOut) handoffQuery.push('time=' + timeOut); // 2026-12-29：冒号不转义，避免页面预填解析失败回落 09:00
 
   return {
     isError: false,

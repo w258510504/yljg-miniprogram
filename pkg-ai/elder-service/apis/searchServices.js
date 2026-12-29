@@ -48,7 +48,7 @@ async function searchServices({ keyword } = {}) {
         content: [{
           type: 'text',
           text: kw
-            ? `服务库中没有查到与「${kw}」匹配的养老服务项目。请如实告诉用户暂时没有这项服务（不要编造服务名或价格），并建议换个说法（如保洁、助浴、助餐、陪诊、家电清洗、管道疏通）或点击下方小程序卡片浏览全部 ${total || 62} 项服务。`
+            ? `服务库中没有查到与「${kw}」匹配的养老服务项目。请如实告诉用户暂时没有这项服务（不要编造服务名或价格），可建议换个说法（如保洁、助浴、助餐、陪诊、家电清洗、管道疏通）或点击下方小程序卡片浏览全部 ${total || 62} 项服务；禁止再用空关键词调用本接口、把全部服务当替代项目逐条列出。用户还问了附近门店或积分抵扣时要逐项回应（门店以 findNearbyStores 为准，积分规则用 getPointsRules 查）。`
             : '当前暂时没有可展示的服务。请引导用户点击下方小程序卡片进入服务列表查看，或稍后再试。'
         }],
         structuredContent: { items: [], total: 0, keyword: kw },
@@ -68,7 +68,14 @@ async function searchServices({ keyword } = {}) {
           : `已为用户列出全部 ${total} 项服务（如：${brief} 等）。请用一句话概括并引导用户点击下方小程序卡片进入服务列表挑选，具体价格以 structuredContent 为准。禁止编造未返回的服务或价格。`
       }],
       structuredContent: { items: items, total: total, keyword: kw },
-      handoff: buildHandoff(items)
+      handoff: () => {
+        const top = items[0];
+        // 2026-12-29：精准命中且结果很少（如「上门洗衣」）直接落该服务详情页，避免列表页排序把别的服务放前面
+        if (items.length <= 3 && kw && top && String(top.name || '').indexOf(kw) >= 0) {
+          return { path: '/pages/service-detail/service-detail', query: 'id=' + encodeURIComponent(String(top.serviceId)), payload: { items: items, total: total, keyword: kw, focus: top.serviceId } };
+        }
+        return { query: kw ? ('keyword=' + encodeURIComponent(kw)) : '', payload: { items: items, total: items.length, keyword: kw } };
+      }
     };
   } catch (e) {
     if (e && e.code === 401) {
