@@ -989,7 +989,7 @@
     },
     {
       "name": "startContractOnSiteSign",
-      "description": "打开合同现场签署页(不代签)",
+      "description": "获取合同现场签署页入口路径(不代签，由平台卡片引导用户进入签署页手写签名)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2253,9 +2253,9 @@
             "type": "string",
             "description": "会话号"
           },
-          "content": {
+          "whisperText": {
             "type": "string",
-            "description": "心声留言内容"
+            "description": "要提交的心声留言正文"
           },
           "elderName": {
             "type": "string",
@@ -2263,7 +2263,7 @@
           }
         },
         "required": [
-          "content"
+          "whisperText"
         ]
       },
       "outputSchema": {
