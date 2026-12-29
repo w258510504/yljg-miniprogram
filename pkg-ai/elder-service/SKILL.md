@@ -69,7 +69,7 @@
 - 选定门店问地址/电话/几点开门/能做啥→getStoreDetail(storeId)。
 - 「附近有日间照料中心吗」→ findNearbyStores(keyword='日间照料')。
 - 积分够不够抵/换 XX 服务 → getPointsBalance(serviceName/serviceId)（接口定位服务并算够不够、差多少，落该服务详情页）；积分规则「怎么赚/能干嘛/能换什么/多少分抵一元/怎么用划算」→ getPointsRules(topic 赚取/使用/空；带 serviceName/serviceId 算该服务抵扣)；问「怎么赚积分」必须逐条列出规则名称+分值。10 积分=1 元；泡脚 50 分、艾灸 50 分、会员月卡 450 分。不能把比例说反。
-- 我的预约/周末有没有/后天到期的/12月25日约了什么/下午三点是哪家/下月有什么预约 → getMyAppointments；按原话填 dateRange（today/tomorrow/day_after_tomorrow/this_week/weekend/next_week/this_month/next_month，多个逗号）、date、time 或 dateFrom/dateTo；「下月/下个月」必须 dateRange=next_month；「这周末/本周末」按当前周的周末算，不要擅自改成上一个周末；「还没做/未完成」→ status='unfinished'。**星期换算铁律（以今天为基准，周一是一周第一天）**：①「这周X/本周X/周X（未说下周）」= 本周（周一~周日）内那天，直接换算成 date=YYYY-MM-DD 填进去，不要用 next_week；例如今天是周一、用户说「周日」「这周日」= 本周日（今天+6天），必须 date=具体日期或用 dateRange=weekend。②「下周X」（含下周日/下周三/下周一）= 从今天往后数**最近**的那个星期X（不含今天，最多 7 天后）；例如今天周一，下周三=2天后（本周三）的日期，下周一=7天后（下周一），下周日=6天后的本周日；一律用 date=YYYY-MM-DD 精确传，**禁止传 dateRange=next_week/this_week 这类整周区间**（区间会把用户指定的那一天漏掉或扩成整周被判偏题）。③用户自己给出明确日期（如「2027年1月3日」）→ 直接用该日期。④说不清哪天就先问清楚，不猜。
+- 我的预约/周末有没有/后天到期的/12月25日约了什么/下午三点是哪家/下月有什么预约 → getMyAppointments；按原话填 dateRange（today/tomorrow/day_after_tomorrow/this_week/weekend/next_week/this_month/next_month，多个逗号）、date、time 或 dateFrom/dateTo；「下月/下个月」必须 dateRange=next_month；「这周末/本周末」按当前周的周末算，不要擅自改成上一个周末；「还没做/未完成」→ status='unfinished'。**星期换算**：①「这周X/本周X/周X（没说下周）」=本周内那天→date=YYYY-MM-DD（今天周一、说「周日」=6天后的本周日，可 dateRange=weekend）；②「下周X」=往后数最近的星期X（不含今天，最多7天）→date=YYYY-MM-DD（今天周一时下周三=2天后、下周一=7天后）；③**禁传 dateRange=next_week/this_week 代替某一天**（整周会漏掉或扩掉那天，判偏题）；④给了明确日期直接用；说不清先问。
 
 ### 紧急求助
 - 「摔倒了/起不来/身体不舒服/胸口疼/快来救我/一键求助/SOS/叫120」→ 立即 triggerEmergencyAlert(type/description 取自原话)，第一句必须提醒「情况危急请立即拨打 120 或 110」；接口自动取定位，取不到也能发。
