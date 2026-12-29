@@ -1,7 +1,7 @@
 // 原子接口：查看公益项目并提交公益捐赠（时间/积分爱心捐赠）
 // 场景：用户进入公益专区浏览公益项目，选定项目后捐赠个人服务时长/爱心积分，形成公益捐赠记录。
 // 动作：POST /api/charity/donate（私有，需登录）；未指定项目时返回可参与的项目列表供选择。
-const { apiGet, apiPostPrivate, err } = require('./_request.js');
+const { apiGet, apiPostPrivate, err, notice } = require('./_request.js');
 
 function genReqId() { return 'ai' + Date.now() + Math.floor(Math.random() * 9000 + 1000); }
 
@@ -24,13 +24,13 @@ async function donateCharity({ projectId, projectName, points, remark } = {}) {
     }
     if (!pid) {
       const brief = projects.slice(0, 6).map(function (p) { return `${p.name}（${p.minPoints}~${p.maxPoints}积分）`; }).join('、');
-      return Object.assign(err(`请先选定要捐赠的公益项目：${brief || '当前暂无可参与项目'}。告诉我项目名和你愿意捐赠的积分数（如 10 积分），我再帮你提交；禁止编造项目。`), {
+      return Object.assign(notice(`请先选定要捐赠的公益项目：${brief || '当前暂无可参与项目'}。告诉我项目名和你愿意捐赠的积分数（如 10 积分），我再帮你提交；禁止编造项目。`), {
         handoff: () => ({ query: '', payload: { projects: projects } })
       });
     }
     const pts = Math.floor(Number(points) || 0);
     if (!(pts > 0)) {
-      return Object.assign(err('缺少捐赠积分数量（points）。请向用户确认愿意捐赠多少积分（公益捐赠使用积分/爱心值），禁止编造数量。'), {
+      return Object.assign(notice('缺少捐赠积分数量（points）。请向用户确认愿意捐赠多少积分（公益捐赠使用积分/爱心值），禁止编造数量。'), {
         handoff: () => ({ query: '', payload: { projectId: pid } })
       });
     }
@@ -55,7 +55,7 @@ async function donateCharity({ projectId, projectName, points, remark } = {}) {
   } catch (e) {
     if (e && e.authText) return err(e.authText);
     if (e && e.code === 401) return err('公益捐赠需要先登录。请引导用户点击下方卡片进入公益专区登录后捐赠。禁止声称已捐赠。');
-    return Object.assign(err('公益捐赠失败：' + (e && e.message || '未知错误') + '。请如实告知用户并引导点击下方卡片进入公益专区核对后重试；禁止声称已捐赠。'), {
+    return Object.assign(notice('公益捐赠未能完成：' + (e && e.message || '未知错误') + '（本次未捐赠，积分未扣）。请如实告知用户并引导点击下方卡片进入公益专区核对后重试；禁止声称已捐赠。'), {
       handoff: () => ({ query: '', payload: { projectId: pid || undefined } })
     });
   }
