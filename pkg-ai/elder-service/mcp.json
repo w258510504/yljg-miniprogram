@@ -2245,7 +2245,7 @@
     },
     {
       "name": "submitWhisperMessage",
-      "description": "悄悄话留言/继续聊",
+      "description": "悄悄话留言/继续聊：把用户本轮倾诉的原话提交到悄悄话（留言内容由平台透传，无需模型填写）",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2253,18 +2253,12 @@
             "type": "string",
             "description": "会话号"
           },
-          "note": {
-            "type": "string",
-            "description": "要提交的心声留言正文"
-          },
           "elderName": {
             "type": "string",
             "description": "老人姓名"
           }
         },
-        "required": [
-          "note"
-        ]
+        "required": []
       },
       "outputSchema": {
         "type": "object",
@@ -2302,6 +2296,11 @@
       "_meta": {
         "ui": {
           "pagePath": "/pages/whisper/whisper"
+        },
+        "context": {
+          "query": {
+            "desc": "本轮用户对悄悄话倾诉的原话，仅用于作为心声留言正文提交给悄悄话会话"
+          }
         }
       }
     }
