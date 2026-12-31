@@ -36,6 +36,7 @@ Page({
     storeName: '',
     caregiverName: '',
     caregiverId: 0,         // 长护护理员档案 id（单独授权主体）
+    cgHasFace: true,        // 护理员本人是否已有人脸基准照（缺了顶部提示现场采集）
     consentOk: true,        // 合规单独授权（人脸/定位/影像）是否已签；未签顶部提示
     summary: { todo: 0, doing: 0, done: 0 },
     focusId: null,          // 刚签到成功的任务，突出显示
@@ -108,6 +109,7 @@ Page({
           loading: false,
           caregiverName: (cg && cg.name) || '',
           caregiverId: (cg && cg.id) || 0,
+          cgHasFace: cg ? !!cg.has_face_base : true,
           summary: {
             todo: rows.filter((x) => x.bucket === 'todo').length,
             doing: rows.filter((x) => x.bucket === 'doing').length,
@@ -298,6 +300,9 @@ Page({
       // 合规核验标记（门店后台 / 系统自动审核看这里）
       locFlagText: t.location_flag === 'far' ? ('定位偏离' + (t.distance_m != null ? ' ' + t.distance_m + 'm' : '')) : '',
       durFlagText: t.duration_flag === 'short' ? ('时长不足' + (t.duration_min ? ' ' + t.duration_min + ' 分钟' : '')) : '',
+      // 2026-12-31：人脸核验未通过（系统已自动转门店复核）+ 老人是否有基准照
+      faceFlagText: Number(t.face_fail_count) > 0 ? '人脸未通过（已转门店复核）' : '',
+      applicantHasFace: Number(t.applicant_has_face_base) === 1,
       // 服务记录单状态（逐项勾选 + 老人/家属签字）
       recordId: t.record_id || 0,
       recordStatus: t.record_status || '',
@@ -561,12 +566,18 @@ Page({
   _onCheckInDone(d, id) {
     this.setData({ acting: false, tab: 'doing', focusId: id });
     const warns = (d && d.warnings) || [];
+    const needBase = warns.some((w) => /基准照/.test(String(w)));
     if (warns.length) {
       wx.showModal({
         title: '签到成功（有提醒）',
-        content: warns.join('\n'),
-        showCancel: false,
-        success: () => this.load(),
+        content: warns.join('\n') + (needBase ? '\n\n请尽快点下方「现在拍基准照」补采，否则本次人脸核验不算通过（已转门店复核）。' : ''),
+        showCancel: needBase,
+        confirmText: needBase ? '现在拍基准照' : '知道了',
+        cancelText: '稍后',
+        success: (r) => {
+          if (needBase && r.confirm) this.onCollectCgFace();
+          this.load();
+        },
       });
     } else {
       wx.showToast({ title: '签到成功', icon: 'success' });
@@ -742,8 +753,10 @@ Page({
   _onCheckOutDone(d, id) {
     const mins = (d && d.duration_min) || 0;
     const warns = (d && d.warnings) || [];
+    const needBase = warns.some((w) => /基准照/.test(String(w)));
     let content = '本次长护服务 ' + mins + ' 分钟，已写入服务留痕并回传门店后台。';
     if (warns.length) content += '\n\n注意：\n' + warns.join('\n');
+    if (needBase) content += '\n\n请尽快在页面顶部「现场采集人脸基准照」，否则人脸核验不算通过（已转门店复核）。';
     wx.showModal({
       title: warns.length ? '签退完成（有提醒）' : '签退完成',
       content: content,
@@ -812,6 +825,46 @@ Page({
           reject({ message: cancel ? '已取消人脸拍照，打卡需要本人人脸照' : '人脸拍照失败，请重试' });
         },
       });
+    });
+  },
+
+  // ===================== 2026-12-31 人脸基准照现场采集（护理员本人 / 当前老人） =====================
+  // 之前基准照只能在 PC 工作台拍，护理员在老人家门口缺基准照没法解决；现在现场就能拍
+  onCollectCgFace() {
+    const id = Number(this.data.caregiverId || 0);
+    if (!id) { wx.showToast({ title: '护理员档案还没建好，请下拉刷新后重试', icon: 'none' }); return; }
+    this._collectFaceBase('caregiver', id, '护理员本人（' + (this.data.caregiverName || this.data.staffName || '我') + '）');
+  },
+  onCollectApplicantFace(e) {
+    const id = Number((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id) || 0);
+    const name = (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.name) || '';
+    if (!id) return;
+    this._collectFaceBase('applicant', id, '老人' + (name ? ' ' + name : ''));
+  },
+  _collectFaceBase(type, id, who) {
+    wx.showModal({
+      title: '现场采集人脸基准照',
+      content: '给' + who + '拍一张正面照作为人脸基准照（之后签到、签退、老人确认都以此照比对）。请正对镜头、光线充足、摘掉帽子和口罩，只有本人正面清晰照才管用。',
+      confirmText: '开始拍照',
+      success: (r) => {
+        if (!r.confirm) return;
+        this.takeFacePhoto()
+          .then((dataUrl) => {
+            wx.showLoading({ title: '保存基准照…', mask: true });
+            return api.lcpFaceBaseCollect({ subject_type: type, subject_id: id, image: dataUrl, source: 'onsite' });
+          })
+          .then(() => {
+            wx.hideLoading();
+            wx.showToast({ title: '人脸基准照已保存', icon: 'success' });
+            this.load();
+          })
+          .catch((err) => {
+            wx.hideLoading();
+            const msg = (err && err.message) || '';
+            if (/取消/.test(msg)) return;
+            wx.showModal({ title: '基准照没存上', content: msg || '请重拍再试一次', showCancel: false });
+          });
+      },
     });
   },
 
@@ -1210,11 +1263,16 @@ Page({
             wx.showLoading({ title: '正在提交代理确认…', mask: true });
             return api.lcpRecordProxyConfirm(this.data.recRecordId, { action: 'confirm', photos: [photo] });
           })
-          .then(() => {
+          .then((r) => {
             wx.hideLoading();
             this.setData({ recSubmitting: false, showRec: false });
-            wx.showToast({ title: '已代理确认（现场照留痕）', icon: 'success' });
-            this.load();
+            const rid = (r && r.review_id) || 0;
+            wx.showModal({
+              title: '已代理确认',
+              content: '现场照已留痕。' + (rid ? '系统已自动转门店复核（服务审核单 #' + rid + '），门店会核实老人真实意愿。' : '门店可在后台复核。'),
+              showCancel: false,
+              success: () => this.load(),
+            });
           })
           .catch((err) => {
             wx.hideLoading();

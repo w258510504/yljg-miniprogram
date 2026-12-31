@@ -961,6 +961,14 @@ function lcpFaceFallbackList(taskId) {
   var url = '/api/lcp-compliance/face/fallbacks' + (taskId ? '?task_id=' + encodeURIComponent(taskId) : '');
   return request({ url: url, staffToken: true });
 }
+// 2026-12-31 人脸基准照：员工端现场采集（护理员本人 / 本店参保老人），签与退的人脸核验以此比对
+function lcpFaceBaseStatus(subjectType, subjectId) {
+  var url = '/api/lcp-compliance/face-base/status?subject_type=' + encodeURIComponent(subjectType || 'caregiver') + '&subject_id=' + encodeURIComponent(subjectId || '');
+  return request({ url: url, staffToken: true });
+}
+function lcpFaceBaseCollect(payload) {
+  return request({ url: '/api/lcp-compliance/face-base/collect', method: 'POST', data: payload || {}, staffToken: true });
+}
 
 // 长护险 · C 端（长者/家属）「我的长护」：档案 + 计划 + 服务记录、评价、投诉
 // token 口径：长者走默认 TOKEN_KEY；家属走 careToken（careInfo.user_type=child），无 careToken 时回落 guardian_token
@@ -1538,6 +1546,8 @@ module.exports = {
   lcpConsentAgree,
   lcpFaceFallback,
   lcpFaceFallbackList,
+  lcpFaceBaseStatus,
+  lcpFaceBaseCollect,
   lcpMyElder,
   lcpMyEvaluate,
   lcpMyComplaint,
