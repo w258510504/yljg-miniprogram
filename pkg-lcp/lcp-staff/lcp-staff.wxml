@@ -94,6 +94,10 @@
       <button class="btn warn" wx:if="{{item.canCheckOut}}" bindtap="onCheckOut" data-id="{{item.id}}">服务完成 · 签退打卡（定位+水印照+人脸）</button>
     </view>
 
+    <!-- 2026-12-31 #10：服务审核结果回显给护理员（审核中/通过/驳回） -->
+    <view class="flags" wx:if="{{item.reviewText}}">
+      <text class="flag {{item.reviewResult === 'pass' ? 'green' : (item.reviewResult === 'reject' ? 'red' : 'orange')}}">{{item.reviewText}}</text>
+    </view>
     <!-- 服务记录单：签退后逐项勾选本次实际服务项目 + 护理员签字 → 交老人/家属确认签字 -->
     <view class="rec-state" wx:if="{{item.canFillRecord}}">
       <view class="rec-state-tip">已签退，请填写《长护险服务记录单》：逐项勾选本次实际做的服务项目，护理员签名后交老人/家属确认。</view>
@@ -106,6 +110,7 @@
         <text class="flag {{item.recordStatus === 'confirmed' ? 'green' : (item.recordStatus === 'refused' ? 'red' : 'orange')}}">记录单：{{item.recordStatusText}}</text>
         <text class="rec-state-who" wx:if="{{item.recordSignerText}}">{{item.recordSignerText}} 已签</text>
       </view>
+      <view class="rec-state-tip" wx:if="{{item.recordPendingText}}">{{item.recordPendingText}}</view>
       <view class="acts">
         <button class="btn ghost" wx:if="{{item.canEditRecord}}" data-id="{{item.id}}" bindtap="openRecFill">修改记录单</button>
         <button class="btn warn" wx:if="{{item.canOnsiteSign}}" data-id="{{item.id}}" bindtap="openOnSiteSign">现场确认签字</button>
@@ -130,6 +135,7 @@
         <view class="rec-meta">服务日期 {{recInfo.service_date || '—'}}{{recInfo.duration_min ? '　时长 ' + recInfo.duration_min + ' 分钟' : ''}}</view>
         <view class="rec-meta">护理员：{{recInfo.caregiver_name || staffName}}</view>
       </view>
+      <view class="rec-tip" wx:if="{{recRevisionText}}">⚠ {{recRevisionText}}</view>
 
       <!-- ① 护理员填单：逐项勾选（已勾选置顶，计划外可删） -->
       <block wx:if="{{recMode === 'fill'}}">
@@ -205,6 +211,10 @@
 
       <!-- ③ 只读查看 -->
       <block wx:if="{{recMode === 'view' && recDetail}}">
+        <!-- 2026-12-31 #13：风险标记（离线补传 / 模拟定位 / 照片EXIF / 定位时长 / 人脸 / 跨日 / 派单不符 / 修改次数） -->
+        <view class="rec-tip" wx:for="{{recDetail.risks}}" wx:for-item="rk" wx:key="key">
+          {{rk.level === 'high' ? '⛔' : (rk.level === 'info' ? 'ℹ' : '⚠')}} {{rk.label}}{{rk.detail ? '：' + rk.detail : ''}}
+        </view>
         <view class="rec-item ro {{item.checked ? 'on' : ''}}" wx:for="{{recDetail.items}}" wx:for-item="item">
           <view class="rec-check">{{item.checked ? '✓' : '—'}}</view>
           <view class="rec-item-main">

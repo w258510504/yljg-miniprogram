@@ -108,6 +108,12 @@ Page({
           recordSignerName: t.record_signer_name || '',
           confirmMethod: t.record_confirm_method || '',
           needRecordSign: t.record_status === 'pending_confirm',
+          recordWaitText: t.record_status === 'pending_confirm'
+            ? ('待您确认' + (t.record_pending_hours != null ? '（已 ' + t.record_pending_hours + ' 小时）' : '')
+              + (Number(t.record_remind_count) > 0 ? ' · 门店已催办 ' + t.record_remind_count + ' 次' : '')
+              + (t.record_overdue ? ' · 请尽快核对确认' : '')
+              + (Number(t.record_revision_count) > 0 ? ' · 记录单已修改 ' + t.record_revision_count + ' 次，请重新核对' : ''))
+            : '',
           recordConfirmed: t.record_status === 'confirmed',
           recordRefused: t.record_status === 'refused',
           noRecordYet: t.status === 'done' && !t.record_status,

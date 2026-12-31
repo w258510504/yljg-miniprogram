@@ -52,6 +52,7 @@ Page({
     recCatalogNames: [],
     recNote: '',
     recDetail: null,
+    recRevisionText: '',
     recSignerRole: 'elder',   // elder 老人本人 / family 家属
     recSignerName: '',
     recSignerRelation: '',
@@ -308,6 +309,12 @@ Page({
       recordStatus: t.record_status || '',
       recordStatusText: RECORD_STATUS_TEXT[t.record_status] || '',
       recordSignerText: t.record_signer_name ? (t.record_signer_name + (t.record_signed_at ? ' ' + this.fmtTime(t.record_signed_at) : '')) : '',
+      // 2026-12-31 #9/#10：待确认超时提醒 + 服务审核结果回显
+      recordPendingText: (t.record_status === 'pending_confirm')
+        ? ('待老人/家属确认' + (t.record_pending_hours != null ? '（已 ' + t.record_pending_hours + ' 小时）' : '') + (t.record_overdue ? ' · 已超时，请提醒老人/家属或联系门店' : ''))
+        : '',
+      reviewResult: t.review_result || '',
+      reviewText: t.review_text || '',
       canFillRecord: status === 'done' && !t.record_id,
       canEditRecord: status === 'done' && t.record_status === 'pending_confirm',
       canOnsiteSign: status === 'done' && t.record_status === 'pending_confirm',
@@ -514,6 +521,8 @@ Page({
               gps_lat: loc.latitude,
               gps_addr: task.address || '',
               photo_urls: [r.photo],
+              // 2026-12-31 #12：照片经水印压缩会丢 EXIF，随照上报拍摄时的客户端时间与定位，服务端据此做时间校验
+              photo_meta: [{ client_time: new Date().toISOString(), gps_lat: loc.latitude, gps_lng: loc.longitude }],
             };
             // 人脸核验通过走 face_checkin；人脸失败降级走 face_fallback_id（24h 内人工入户复核）
             if (r.fallbackId) payload.face_fallback_id = r.fallbackId;
@@ -594,6 +603,7 @@ Page({
         wx.showLoading({ title: scene === 'checkin' ? '正在签到…' : '正在签退…', mask: true });
         const payload = { gps_lng: loc.longitude, gps_lat: loc.latitude, face_fallback_id: fid };
         if (this._lastPhoto) payload.photo_urls = [this._lastPhoto];
+        if (this._lastPhoto) payload.photo_meta = [{ client_time: new Date().toISOString(), gps_lat: loc.latitude, gps_lng: loc.longitude }];
         if (scene === 'checkin') {
           payload.gps_addr = task.address || '';
           return this._withEnv(payload, loc).then((p) => this._submitTask('checkin', id, p))
@@ -704,6 +714,7 @@ Page({
               gps_lng: loc.longitude,
               gps_lat: loc.latitude,
               photo_urls: [r.photo],
+              photo_meta: [{ client_time: new Date().toISOString(), gps_lat: loc.latitude, gps_lng: loc.longitude }],
             };
             if (r.fallbackId) payload.face_fallback_id = r.fallbackId;
             else payload.face_checkout = r.face;
@@ -912,6 +923,9 @@ Page({
           recCatalogNames: catalog.map((c) => (c.name || '') + (c.code ? '（' + c.code + '）' : '')),
           recNote: (d.record && d.record.service_note) || '',
           recDetail: null,
+          recRevisionText: (d.record && Number(d.record.revision_count) > 0)
+            ? ('本记录单已修改 ' + d.record.revision_count + ' 次，每次修改均重新签名留痕，提交后需老人/家属重新确认。')
+            : '',
           recSubmitting: false,
           cgSigned: false,
           cgSignVisible: false,
@@ -1047,6 +1061,16 @@ Page({
       wx.showToast({ title: '请至少勾选一项本次实际服务项目', icon: 'none' });
       return;
     }
+    // 2026-12-31 #6：已勾选的每一项目都必须填写用时（分钟）
+    const noMin = dedup.filter((x) => x.checked && !(Number(x.minutes) > 0));
+    if (noMin.length) {
+      wx.showModal({
+        title: '请填写服务用时',
+        content: '以下已勾选项目还没填用时（分钟）：' + noMin.map((x) => x.name).join('、'),
+        showCancel: false,
+      });
+      return;
+    }
     const sig = this._cgSig;
     if (!sig || !sig.signature) {
       wx.showToast({ title: '请点「手写签名」，由护理员本人签名', icon: 'none' });
@@ -1060,14 +1084,20 @@ Page({
       caregiver_stroke_data: sig.stroke_data || '',
       caregiver_sign_device: sig.device || '',
     })
-      .then(() => {
+      .then((d) => {
         const sp = this.selectComponent('#cgSign');
         if (sp && sp.reset) sp.reset();
         this._cgSig = null;
         this.setData({ recSubmitting: false, showRec: false, cgSigned: false, cgSignVisible: false });
+        let content = '已发送给老人/家属确认签字。如老人不会用手机，可在「已完成」里点「现场确认签字」，让老人或家属在您手机上直接手写签字。';
+        // 2026-12-31 #7/#8：修改留痕 & 与派单不一致提示
+        const notes = [];
+        if (d && Number(d.revision_count) > 0) notes.push('本次为第 ' + d.revision_count + ' 次修改，原确认痕迹已清空，需老人/家属重新确认签字。');
+        if (d && Number(d.order_mismatch) === 1) notes.push('注意：与派单不一致（' + ((d && d.mismatch_note) || '') + '），已如实记录并标记，门店会复核。');
+        if (notes.length) content = notes.join('\n') + '\n\n' + content;
         wx.showModal({
-          title: '服务记录单已提交',
-          content: '已发送给老人/家属确认签字。如老人不会用手机，可在「已完成」里点「现场确认签字」，让老人或家属在您手机上直接手写签字。',
+          title: d && Number(d.revision_count) > 0 ? '服务记录单已更新' : '服务记录单已提交',
+          content,
           showCancel: false,
         });
         this.load();

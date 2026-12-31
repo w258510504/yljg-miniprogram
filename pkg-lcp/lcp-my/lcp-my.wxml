@@ -68,6 +68,7 @@
       <!-- 服务记录单：待核对签字 / 已确认 / 已拒签 / 未提交 -->
       <view class="rec-bar" wx:if="{{item.needRecordSign}}">
         <view class="rec-bar-tip">服务记录单已填好，请核对实际服务项目并签字</view>
+        <view class="rec-bar-tip" wx:if="{{item.recordWaitText}}">{{item.recordWaitText}}</view>
         <button class="btn primary sm" data-id="{{item.recordId}}" bindtap="openRecord">查看并认可签字</button>
       </view>
       <view class="rec-bar ok" wx:elif="{{item.recordConfirmed}}">
@@ -133,6 +134,11 @@
     <view class="sheet-title">长护险服务记录单</view>
     <view class="sheet-sub">{{rec.service_date ? rec.service_date : ''}}{{rec.duration_min ? ' · ' + rec.duration_min + ' 分钟' : ''}}{{rec.caregiver_name ? ' · 护理员 ' + rec.caregiver_name : ''}}</view>
     <scroll-view scroll-y class="rec-scroll">
+      <!-- 2026-12-31 #7/#9/#13：修改留痕 / 催办 / 风险标记提示 -->
+      <view class="rec-tip" wx:if="{{rec.revision_count > 0}}">ℹ 记录单已修改 {{rec.revision_count}} 次（护理员已重新签名），请重新核对后确认。</view>
+      <view class="rec-tip" wx:if="{{rec.remind_count > 0}}">⏰ 门店已催办 {{rec.remind_count}} 次{{rec.last_remind_at ? '（最近 ' + rec.last_remind_at + '）' : ''}}，请尽快核对确认。</view>
+      <view class="rec-tip" wx:if="{{rec.order_mismatch}}">⚠ 实际服务项目与派单不一致：{{rec.mismatch_note}}</view>
+      <view class="rec-tip" wx:for="{{rec.risks}}" wx:for-item="rk" wx:key="key">{{rk.level === 'high' ? '⛔' : (rk.level === 'info' ? 'ℹ' : '⚠')}} {{rk.label}}{{rk.detail ? '：' + rk.detail : ''}}</view>
       <view class="rec-item {{item.checked ? 'on' : ''}}" wx:for="{{recItems}}" wx:for-item="item">
         <view class="rec-check">{{item.checked ? '✓' : '—'}}</view>
         <view class="rec-item-main">
