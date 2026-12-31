@@ -76,7 +76,7 @@
 .rec-item { display: flex; align-items: center; padding: 16rpx 12rpx; border: 1rpx solid #e3eaf2; border-radius: 14rpx; margin-bottom: 12rpx; background: #fff; }
 .rec-item.on { border-color: #1668b3; background: #f4f9ff; }
 .rec-item.ro { background: #fafcfe; }
-.rec-check { width: 44rpx; height: 44rpx; flex: none; border: 2rpx solid #b9c7d8; border-radius: 10rpx; display: flex; align-items: center; justify-content: center; font-size: 30rpx; font-weight: 700; color: #fff; box-sizing: border-box; }
+.rec-check { width: 52rpx; height: 52rpx; flex: none; border: 3rpx solid #9db4cc; border-radius: 12rpx; display: flex; align-items: center; justify-content: center; font-size: 36rpx; line-height: 1; font-weight: 700; color: #fff; box-sizing: border-box; }
 .rec-item.on .rec-check { background: #1668b3; border-color: #1668b3; }
 .rec-item.ro .rec-check { border: none; width: 40rpx; color: #1668b3; }
 .rec-item-main { flex: 1; margin-left: 16rpx; }

@@ -133,12 +133,12 @@
     <view class="sheet-title">长护险服务记录单</view>
     <view class="sheet-sub">{{rec.service_date ? rec.service_date : ''}}{{rec.duration_min ? ' · ' + rec.duration_min + ' 分钟' : ''}}{{rec.caregiver_name ? ' · 护理员 ' + rec.caregiver_name : ''}}</view>
     <scroll-view scroll-y class="rec-scroll">
-      <view class="rec-item {{it.checked ? 'on' : ''}}" wx:for="{{recItems}}" wx:key="index">
-        <view class="rec-check">{{it.checked ? '✓' : '—'}}</view>
+      <view class="rec-item {{item.checked ? 'on' : ''}}" wx:for="{{recItems}}" wx:for-item="item">
+        <view class="rec-check">{{item.checked ? '✓' : '—'}}</view>
         <view class="rec-item-main">
-          <view class="rec-item-name">{{it.name}}<text class="rec-tag" wx:if="{{!it.checked}}">未执行</text></view>
+          <view class="rec-item-name">{{item.name}}<text class="rec-tag" wx:if="{{!item.checked}}">未执行</text></view>
         </view>
-        <text class="rec-min-txt" wx:if="{{it.minutes}}">{{it.minutes}} 分钟</text>
+        <text class="rec-min-txt" wx:if="{{item.minutes}}">{{item.minutes}} 分钟</text>
       </view>
       <view class="rec-note" wx:if="{{rec.service_note}}">护理员备注：{{rec.service_note}}</view>
       <view class="rec-tip">请核对以上服务项目与实际情况是否一致。确认无误请签字；如有异议，点左下角「有异议」说明情况。</view>

@@ -899,8 +899,9 @@ Page({
     if (!cur) return;
     const items = this.data.recItems.slice();
     items[idx] = Object.assign({}, cur, { checked: !cur.checked });
+    // 勾选/取消时就地更新，不重排列表（避免点一下整行跳走找不到刚才那项）
     this.setData({
-      recItems: this._sortRecItems(items),
+      recItems: items,
       recCheckedCount: items.filter((x) => x.checked).length,
     });
   },

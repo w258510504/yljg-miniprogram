@@ -124,17 +124,17 @@
       <block wx:if="{{recMode === 'fill'}}">
         <view class="rec-tip">请逐项勾选本次<text class="rec-strong">实际做了</text>的服务项目（没做的不要勾）；计划外实际做了的，可在下方点「添加其他实际服务项目」，加错了点该行右侧「删除」。</view>
         <view class="rec-sum">已勾选 <text class="rec-sum-n">{{recCheckedCount}}</text> / {{recItems.length}} 项</view>
-        <view class="rec-item {{it.checked ? 'on' : ''}}" wx:for="{{recItems}}" wx:key="key">
-          <view class="rec-check" data-key="{{item.key}}" bindtap="toggleRecItem">{{it.checked ? '✓' : ''}}</view>
+        <view class="rec-item {{item.checked ? 'on' : ''}}" wx:for="{{recItems}}" wx:key="key">
+          <view class="rec-check" data-key="{{item.key}}" bindtap="toggleRecItem">{{item.checked ? '✓' : ''}}</view>
           <view class="rec-item-main" data-key="{{item.key}}" bindtap="toggleRecItem">
-            <view class="rec-item-name">{{it.name}}
-              <text class="rec-tag" wx:if="{{it.planned}}">{{it.source === 'task' ? '派单项目' : '计划内'}}</text>
+            <view class="rec-item-name">{{item.name}}
+              <text class="rec-tag" wx:if="{{item.planned}}">{{item.source === 'task' ? '派单项目' : '计划内'}}</text>
               <text class="rec-tag extra" wx:else>计划外</text>
             </view>
-            <view class="rec-item-sub" wx:if="{{!it.checked}}">未勾选 = 本次未执行（如实记录）</view>
+            <view class="rec-item-sub" wx:if="{{!item.checked}}">未勾选 = 本次未执行（如实记录）</view>
           </view>
-          <input wx:if="{{it.checked}}" class="rec-min" type="number" placeholder="分钟" value="{{it.minutes}}" data-key="{{item.key}}" bindinput="onRecItemMinutes" />
-          <view class="rec-del" wx:if="{{!it.planned}}" data-key="{{item.key}}" catchtap="onRemoveRecItem">删除</view>
+          <input wx:if="{{item.checked}}" class="rec-min" type="number" placeholder="分钟" value="{{item.minutes}}" data-key="{{item.key}}" bindinput="onRecItemMinutes" />
+          <view class="rec-del" wx:if="{{!item.planned}}" data-key="{{item.key}}" catchtap="onRemoveRecItem">删除</view>
         </view>
         <view class="rec-add" wx:if="{{recCatalogNames.length}}">
           <picker mode="selector" range="{{recCatalogNames}}" bindchange="onAddRecItem">
@@ -153,12 +153,12 @@
       <!-- ② 现场签字：老人/家属本人在护理员手机上签 -->
       <block wx:if="{{recMode === 'sign'}}">
         <view class="rec-ro-list">
-          <view class="rec-item ro {{it.checked ? 'on' : ''}}" wx:for="{{recItems}}" wx:key="index">
-            <view class="rec-check">{{it.checked ? '✓' : '—'}}</view>
+          <view class="rec-item ro {{item.checked ? 'on' : ''}}" wx:for="{{recItems}}" wx:for-item="item">
+            <view class="rec-check">{{item.checked ? '✓' : '—'}}</view>
             <view class="rec-item-main">
-              <view class="rec-item-name">{{it.name}}<text class="rec-tag extra" wx:if="{{!it.checked}}">未执行</text></view>
+              <view class="rec-item-name">{{item.name}}<text class="rec-tag extra" wx:if="{{!item.checked}}">未执行</text></view>
             </view>
-            <text class="rec-min-txt" wx:if="{{it.minutes}}">{{it.minutes}} 分钟</text>
+            <text class="rec-min-txt" wx:if="{{item.minutes}}">{{item.minutes}} 分钟</text>
           </view>
         </view>
         <view class="rec-tip">请老人本人或家属核对上面的服务项目与实际是否一致，由<text class="rec-strong">本人亲自</text>在下方手写签名（护理员不得代签）。</view>
@@ -194,12 +194,12 @@
 
       <!-- ③ 只读查看 -->
       <block wx:if="{{recMode === 'view' && recDetail}}">
-        <view class="rec-item ro {{it.checked ? 'on' : ''}}" wx:for="{{recDetail.items}}" wx:key="index">
-          <view class="rec-check">{{it.checked ? '✓' : '—'}}</view>
+        <view class="rec-item ro {{item.checked ? 'on' : ''}}" wx:for="{{recDetail.items}}" wx:for-item="item">
+          <view class="rec-check">{{item.checked ? '✓' : '—'}}</view>
           <view class="rec-item-main">
-            <view class="rec-item-name">{{it.name}}<text class="rec-tag extra" wx:if="{{!it.checked}}">未执行</text></view>
+            <view class="rec-item-name">{{item.name}}<text class="rec-tag extra" wx:if="{{!item.checked}}">未执行</text></view>
           </view>
-          <text class="rec-min-txt" wx:if="{{it.minutes}}">{{it.minutes}} 分钟</text>
+          <text class="rec-min-txt" wx:if="{{item.minutes}}">{{item.minutes}} 分钟</text>
         </view>
         <view class="rec-field" wx:if="{{recDetail.service_note}}">
           <view class="rec-label">服务备注</view>
