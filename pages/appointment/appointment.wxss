@@ -66,6 +66,12 @@
   border-radius: 12rpx;
 }
 
+.store-switch {
+  font-size: 24rpx;
+  color: #1890ff;
+  margin-top: 8rpx;
+}
+
 .store-info {
   flex: 1;
   display: flex;

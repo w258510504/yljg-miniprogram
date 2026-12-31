@@ -11,6 +11,7 @@ Page({
     pageTitle: "预约服务",
     storeId: '',
     store: {},
+    showStoreSwitch: false, // 2026-12-31 仅无参裸进兜底时显示「切换门店」，带 storeId 正常进不显示
     services: [],
     selectedService: null,
     preselectedServiceId: '',  // 2026-07-16: 从外部页面跳转时预选服务
@@ -68,16 +69,18 @@ Page({
     } else if (caregiverId) {
       this.setData({ preferredCaregiverId: caregiverId });
     } else {
-      // 2026-12-19 审核兜底：无参裸打开时按「统一门店口径」解析，绝不写死任何一家。
-      // 位置服务扫码进来会带 storeId 走上面的分支；只有审核员直接预览服务定义才会落到这里。
-      // 用项目统一的 currentStoreId()：位置服务浏览态 > 用户归属门店 > 台账子门店，各店各显示自己模板。
+      // 2026-12-31 根治「白屏、无法加载」：无参裸打开（微信位置服务审核员预览服务定义、
+      // 未登录、无门店上下文）时，绝不弹 ActionSheet 遮挡页面——审核员看到空壳+弹窗即判白屏。
+      // 改为静默加载门店服务把页面填满：先用统一门店口径（浏览态>归属>台账），
+      // 都没有则动态取公开门店列表挨个试到有服务的门店，绝不写死任何一家 ID。
+      // 带 storeId 进来的正常位置扫码走上面 if 分支，各店各显示自己的模板，不受影响。
       const sid = currentStoreId();
       if (sid) {
         this.setData({ storeId: String(sid) });
         this.loadStoreInfo(sid, '');
       } else {
-        // 连门店上下文都没有：拉门店列表让用户选，而不是硬塞某一家
-        this.pickStore();
+        this.setData({ showStoreSwitch: true });
+        this.loadDefaultStore();
       }
     }
     // 获取用户积分：先用缓存秒显，再拉实时值覆盖（缓存积分可能过期，影响组合支付抵扣）
@@ -320,7 +323,29 @@ Page({
     }
   },
 
-  // 无门店上下文时拉门店列表让用户自选（不写死任何一家），选中后加载该店服务
+  // 2026-12-31 审核裸进兜底：静默加载一家有服务的门店填满页面，不弹窗、不写死任何 ID。
+  // 门店全部来自公开列表，取到哪家由后端数据决定；用户/审核员可点「切换门店」看别家模板。
+  async loadDefaultStore() {
+    try {
+      const stores = await loadStores();
+      const list = (stores || []).filter(s => s && s.id && s.name);
+      for (const s of list) {
+        try {
+          const detail = await getStoreDetail(s.id);
+          const services = (detail && detail.services) || [];
+          if (services.length) {
+            this.setData({ storeId: String(s.id), store: detail || s, services, showStoreSwitch: true });
+            this.checkCanSubmit();
+            return;
+          }
+        } catch (e) {}
+      }
+    } catch (e) {
+      console.warn('默认门店加载失败:', e);
+    }
+  },
+
+  // 顶部门店卡「切换门店」入口（用户主动点才弹，不在进页面时自动弹）
   async pickStore() {
     wx.showLoading({ title: '加载门店...', mask: true });
     try {

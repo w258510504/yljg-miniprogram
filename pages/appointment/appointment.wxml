@@ -10,6 +10,7 @@
     <view class="store-info">
       <text class="store-name">{{store.name}}</text>
       <text class="store-address">{{store.address}}</text>
+      <text class="store-switch" wx:if="{{showStoreSwitch}}" bindtap="pickStore">切换门店 ›</text>
     </view>
   </view>
 
@@ -111,7 +112,7 @@
     <view class="points-info">
       <text class="points-label">我的积分：</text>
       <text class="points-value">{{userPoints}} 积分</text>
-      <text class="ver-tag">v2.1.26</text>
+      <text class="ver-tag">v2.1.27</text>
     </view>
     <button class="submit-btn" bindtap="onSubmit" disabled="{{!canSubmit}}">
       提交预约
