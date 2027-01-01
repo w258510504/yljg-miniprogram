@@ -5,11 +5,11 @@
 const { err } = require('./_request.js');
 
 const PACKAGES = [
-  { packageId: 'p365', name: '365 会员卡', price: 365, priceUnit: '元/年', tier: '入门会员', tagline: '每天只要 1 块钱', summary: '一键呼叫器、服务档案、免费适老化评估、每季度探访、每月社区活动，助餐助洁助浴享会员价。' },
+  { packageId: 'p365', name: '365 会员卡', price: 365, priceUnit: '元/年', tier: '入门会员', tagline: '每天只要 1 块钱', summary: '一键呼叫器、服务档案、免费适老化评估、每季度探访、每月社区活动，助餐助洁个人清洁享会员价。' },
   { packageId: 'p599', name: '599 全能照护卡', price: 599, priceUnit: '元/月', tier: '日常照护', tagline: '日常照护更省心', summary: '适合半自理老人：助餐、助洁、上门探访、健康监测、一键呼叫与日常照护服务。' },
   { packageId: 'p1399', name: '1399 上门两餐套餐', price: 1399, priceUnit: '元/月', tier: '助餐照护', tagline: '两餐上门不用做饭', summary: '每天两餐配送/上门，适合行动不便、做饭困难的老人。' },
   { packageId: 'p1999', name: '1999 日托套餐', price: 1999, priceUnit: '元/月', tier: '日间照料', tagline: '白天有人照护', summary: '日间托养看护、康复训练、午餐、午休、接送，适合白天家中无人照看的老人。' },
-  { packageId: 'p4680', name: '4680 全失能照护包', price: 4680, priceUnit: '元/月', tier: '全失能照护', tagline: '全失能专业照护', summary: '失能老人全天候专业照护：上门护理、翻身拍背、助浴、监测与照护指导。' }
+  { packageId: 'p4680', name: '4680 全失能照护包', price: 4680, priceUnit: '元/月', tier: '全失能照护', tagline: '全失能专业照护', summary: '失能老人全天候专业照护：上门护理、翻身拍背、个人清洁、监测与照护指导。' }
 ];
 
 async function listServicePackages({ keyword } = {}) {

@@ -8,13 +8,13 @@
     {
       "path": "pages/service/recommend/recommend",
       "name": "颐养到家服务",
-      "description": "浏览和挑选居家养老服务，如保洁、陪诊、助浴、助餐、窗帘清洗；带 keyword 时展示按关键词匹配的服务（支持多个服务用「和」连接，如 助浴和助餐）",
+      "description": "浏览和挑选居家养老服务，如保洁、陪诊、个人清洁、助餐、窗帘清洗；带 keyword 时展示按关键词匹配的服务（支持多个服务用「和」连接，如 个人清洁和助餐）",
       "query": {
         "type": "object",
         "properties": {
           "keyword": {
             "type": "string",
-            "description": "用户想找的服务关键词，取自用户原话，如 保洁、陪诊、助浴、洗衣机全拆洗、擦玻璃、助浴和助餐"
+            "description": "用户想找的服务关键词，取自用户原话，如 保洁、陪诊、个人清洁、洗衣机全拆洗、擦玻璃、个人清洁和助餐"
           }
         }
       }
@@ -49,7 +49,7 @@
           },
           "service": {
             "type": "string",
-            "description": "按服务筛选门店，如 助浴、开荒保洁、除甲醛"
+            "description": "按服务筛选门店，如 个人清洁、开荒保洁、除甲醛"
           },
           "lat": {
             "type": "string",

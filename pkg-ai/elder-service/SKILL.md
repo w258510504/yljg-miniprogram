@@ -60,7 +60,7 @@
 
 ### 服务/门店/预约
 - 「有哪些服务/想看看」→ searchServices(keyword 空)；具体服务名→searchServices(keyword 原话)。
-- 一次问两个服务（助浴和助餐哪个便宜）→ 一次 searchServices，keyword 原样「助浴和助餐」，逐项报价并对比，不拆不遗漏。
+- 一次问两个服务（个人清洁和助餐哪个便宜）→ 一次 searchServices，keyword 原样「个人清洁和助餐」，逐项报价并对比，不拆不遗漏。
 - 口语直通：擦玻璃→玻璃清洗、洗衣服→上门洗衣、洗衣机全拆洗→洗衣机清洗、代取检查报告→检查报告代取、下水道堵→管道疏通、扶手→卫生间安全扶手；原样放 keyword，不要改写成大词。
 - 「想咨询/了解 XX」「XX 上门怎么做」「有没有 XX 服务」→ 走 searchServices，禁止答「不能直接联系」。
 - 看详情/价格/做多久→ searchServices 拿 serviceId → getServiceDetail；回复必须带 duration，duration 空则说以门店确认为准，不拿预约日期冒充时长。
@@ -81,7 +81,7 @@
 - 开始服务/到了签到 → getServiceTasks 拿 taskId → submitServiceTaskResult(action='checkin')；做完/签退/提交结果 → action='checkout'。
 - 有哪些合同要签/哪位老人没签 → getPendingContracts；给老人现场签合同 → 拿 contractId 调 startContractOnSiteSign 打开签署页；**绝不代签、绝不自动提交签名**，说明由本人/家属/工作人员在页核对后手写签名。
 - 扫码登记/扫服务凭证/核销码登记 → scanServiceQrCode（用户报码传 code，否则调起扫码），复述服务对象+服务项再 submitServiceLedger(elderName, serviceItems…)。
-- 给张阿姨登记助浴服务/提交服务台账 → submitServiceLedger；查服务台账/某天登记记录 → getServiceLedgerRecords(dateFrom/dateTo/keyword)。
+- 给张阿姨登记个人清洁服务/提交服务台账 → submitServiceLedger；查服务台账/某天登记记录 → getServiceLedgerRecords(dateFrom/dateTo/keyword)。
 - 志愿打卡/补一条打卡记录 → submitExtraCheckinTask；日托到站/入托打卡或离站/接走 → submitDaycareCheckIn(kind=arrive/leave, elderName/recordId)。
 - 员工接口未登录：如实说需先用员工账号登录，点卡片进入员工登录页；不说卡片已打开任务/合同/台账页，禁止编造数据。
 

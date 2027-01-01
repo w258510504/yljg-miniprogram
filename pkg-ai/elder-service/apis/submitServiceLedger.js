@@ -11,7 +11,7 @@ async function submitServiceLedger({ elderName, serviceItems, serviceType, note,
   }
   const items = Array.isArray(serviceItems) ? serviceItems.map(String).filter(Boolean) : (serviceItems ? [String(serviceItems)] : []);
   if (!items.length) {
-    return err('缺少服务项目。请先扫码识别服务项或向用户确认本次服务项目（如 助浴、助餐、保洁）后再提交。');
+    return err('缺少服务项目。请先扫码识别服务项或向用户确认本次服务项目（如 个人清洁、助餐、保洁）后再提交。');
   }
   let lat = (latitude !== undefined && latitude !== null && latitude !== '') ? Number(latitude) : null;
   let lng = (longitude !== undefined && longitude !== null && longitude !== '') ? Number(longitude) : null;
