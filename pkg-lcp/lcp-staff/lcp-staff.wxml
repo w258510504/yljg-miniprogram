@@ -4,7 +4,7 @@
   <!-- 顶部概览 -->
   <view class="head">
     <view class="head-store">{{storeName || '本店'}} · {{staffName}}</view>
-    <view class="head-tip">这里是你名下的长护险上门服务任务。到老人家中点「签到打卡」（定位 + 带水印现场照 + 本人人脸照）；服务中每做完一项点「完成」记时间（可拍过程照），签退自动带入记录单；完成后点「签退打卡」，系统自动计算服务时长并写入留痕。</view>
+    <view class="head-tip">这里是你名下的长护险上门服务任务。到老人家中点「签到打卡」（定位 + 带水印现场照 + 本人人脸照）；服务中每做完一项点「完成」记时间（可拍过程照、可录服务录音），签退自动带入记录单；完成后点「签退打卡」，系统自动计算服务时长并写入留痕。已完成的任务在「已完成」页签，卡片顶部会显示打卡进度与时间（不再显示打卡按钮）。</view>
     <view class="head-who">护理员档案：{{caregiverName || staffName}}{{caregiverName ? '（已绑定）' : ''}}　谁打卡谁留痕，记录记在你名下</view>
   </view>
 
@@ -36,7 +36,7 @@
   <view class="empty" wx:elif="{{!list.length}}">
     <view class="empty-icon">🏥</view>
     <view class="empty-title">{{tab === 'todo' ? '现在没有待上门的长护任务' : tab === 'doing' ? '没有正在服务的任务' : '还没有完成的长护服务记录'}}</view>
-    <view class="empty-sub">门店在后台「长护服务 - 服务任务」里派单给你后，这里会马上出现，直接打卡即可。</view>
+    <view class="empty-sub">{{tab === 'todo' ? '门店在后台「长护服务 - 服务任务」里派单给你后，这里会马上出现，卡片上就有蓝色「签到打卡」按钮，直接点它打卡即可；已完成的任务在「已完成」页签。' : tab === 'doing' ? '签到成功后的任务会出现在这里，卡片上有橙色「签退打卡」按钮；还没签到的任务在「待服务」页签。' : '签退打卡完成的任务会出现在这里，卡片顶部显示打卡进度与签到/签退时间，并可填写/查看服务记录单。'}}</view>
   </view>
 
   <!-- 任务卡片 -->
@@ -45,6 +45,16 @@
       <view class="elder">{{item.applicant_name || '未填服务对象'}}</view>
       <view class="status s-{{item.status}}">{{item.statusText}}</view>
     </view>
+
+    <!-- 2027-01-01：打卡进度条（签到→服务中→签退）+ 当前指引；已完成任务也能一眼看到已打卡 -->
+    <view class="steps">
+      <view class="step {{item.stepCheckin ? 'done' : ''}}"><view class="dot">1</view><text>签到打卡</text></view>
+      <view class="step-line {{item.stepCheckin ? 'done' : ''}}"></view>
+      <view class="step {{item.stepService ? 'on' : (item.stepCheckout ? 'done' : '')}}"><view class="dot">2</view><text>服务中</text></view>
+      <view class="step-line {{item.stepCheckout ? 'done' : ''}}"></view>
+      <view class="step {{item.stepCheckout ? 'done' : ''}}"><view class="dot">3</view><text>签退打卡</text></view>
+    </view>
+    <view class="step-tip {{item.stepCheckout ? 'ok' : (item.stepService ? 'ing' : '')}}">{{item.checkTip}}</view>
 
     <view class="row"><text class="k">服务项目</text><text class="v strong">{{item.item_name || item.item_code || '按护理计划执行'}}</text></view>
     <view class="row"><text class="k">服务日期</text><text class="v">{{item.dateText}}</text></view>
@@ -55,6 +65,21 @@
     <view class="row" wx:if="{{item.planText}}"><text class="k">签到时间</text><text class="v">{{item.planText}}</text></view>
     <view class="row" wx:if="{{item.endText}}"><text class="k">签退时间</text><text class="v">{{item.endText}}</text></view>
     <view class="row" wx:if="{{item.durationText}}"><text class="k">服务时长</text><text class="v strong">{{item.durationText}}</text></view>
+
+    <!-- 2027-01-01：打卡主按钮前置到服务项目下方（不用往下翻就能看到）；已完成/服务中/已取消按状态显示 -->
+    <view class="acts" wx:if="{{item.canCheckIn || item.canCheckOut}}">
+      <button class="btn ghost" wx:if="{{item.applicant_phone}}" bindtap="callElder" data-phone="{{item.applicant_phone}}">打电话</button>
+      <button class="btn primary" wx:if="{{item.canCheckIn}}" bindtap="onCheckIn" data-id="{{item.id}}">到达老人家中 · 签到打卡（定位+水印照+人脸）</button>
+      <button class="btn warn" wx:if="{{item.canCheckOut}}" bindtap="onCheckOut" data-id="{{item.id}}">服务完成 · 签退打卡（定位+水印照+人脸）</button>
+    </view>
+    <view class="acts" wx:elif="{{item.applicant_phone}}">
+      <button class="btn ghost" bindtap="callElder" data-phone="{{item.applicant_phone}}">打电话</button>
+    </view>
+
+    <!-- 待上门/服务中且老人没有基准照 → 现场采集（老人签字拍照即可） -->
+    <view class="face-tip" wx:if="{{(item.canCheckIn || item.canCheckOut) && !item.applicantHasFace}}" data-id="{{item.applicant_id}}" data-name="{{item.applicant_name}}" bindtap="onCollectApplicantFace">
+      ⚠ 老人 {{item.applicant_name || ''}} 还没有人脸基准照，点此现场采集（20 秒）›
+    </view>
 
     <!-- 2026-12-19 第一期：服务中过程记录（边做边点，每项记时间戳 + 选拍过程水印照；签退自动带入记录单） -->
     <view class="proc-box" wx:if="{{item.status === 'in_progress' && item.proc}}">
@@ -83,15 +108,20 @@
       <text class="flag orange" wx:if="{{item.durFlagText}}">{{item.durFlagText}}</text>
     </view>
 
-    <!-- 2026-12-31：待上门/服务中且老人没有基准照 → 现场采集（老人签字拍照即可） -->
-    <view class="face-tip" wx:if="{{(item.canCheckIn || item.canCheckOut) && !item.applicantHasFace}}" data-id="{{item.applicant_id}}" data-name="{{item.applicant_name}}" bindtap="onCollectApplicantFace">
-      ⚠ 老人 {{item.applicant_name || ''}} 还没有人脸基准照，点此现场采集（20 秒）›
-    </view>
-
-    <view class="acts">
-      <button class="btn ghost" wx:if="{{item.applicant_phone}}" bindtap="callElder" data-phone="{{item.applicant_phone}}">打电话</button>
-      <button class="btn primary" wx:if="{{item.canCheckIn}}" bindtap="onCheckIn" data-id="{{item.id}}">到达老人家中 · 签到打卡（定位+水印照+人脸）</button>
-      <button class="btn warn" wx:if="{{item.canCheckOut}}" bindtap="onCheckOut" data-id="{{item.id}}">服务完成 · 签退打卡（定位+水印照+人脸）</button>
+    <!-- 2027-01-01 服务录音（可选留痕）：服务中/已完成可录；门店后台记录单里可回放 -->
+    <view class="audio-box" wx:if="{{item.status === 'in_progress' || item.status === 'done'}}">
+      <view class="audio-head">
+        <text class="audio-title">🎙 服务录音（选填）</text>
+        <text class="audio-sub">{{item.audioCount ? ('已录 ' + item.audioCount + ' 段') : '录一段服务过程说明，门店后台可回放'}}</text>
+      </view>
+      <view class="audio-item" wx:for="{{item.audios}}" wx:for-item="au" wx:for-index="ai" wx:key="id">
+        <text class="audio-name">第 {{ai + 1}} 段 · {{au.duration_sec || 0}} 秒</text>
+        <text class="audio-btn" data-id="{{au.id}}" catchtap="onAudioPlay">▶ 播放</text>
+        <text class="audio-del" wx:if="{{item.recordStatus !== 'confirmed'}}" data-id="{{au.id}}" data-taskid="{{item.id}}" catchtap="onAudioDelete">删除</text>
+      </view>
+      <button class="btn {{audioRec && audioTaskId === item.id ? 'warn' : 'ghost'}} audio-rec-btn" data-id="{{item.id}}" bindtap="onAudioRecord">
+        {{audioRec && audioTaskId === item.id ? ('正在录音 ' + audioSec + ' 秒 · 点此结束并上传') : '🎙 录一段服务录音（选填，最长5分钟）'}}
+      </button>
     </view>
 
     <!-- 2026-12-31 #10：服务审核结果回显给护理员（审核中/通过/驳回） -->
@@ -119,7 +149,14 @@
     </view>
   </view>
 
-  <view class="foot-tip">打卡记录写入长护险服务留痕（GPS 定位 + 带水印现场照 + 人脸照 + 时长）；服务记录单由护理员与老人/家属双方签字，门店后台「长护服务」可查</view>
+  <!-- 2027-01-01：正在录音浮条（任意页签/弹层都能看到并一键结束上传） -->
+  <view class="rec-bar" wx:if="{{audioRec}}">
+    <text class="rec-dot">●</text>
+    <text class="rec-text">正在录制服务录音 {{audioSec}} 秒（每段最长 5 分钟）</text>
+    <text class="rec-stop" data-id="{{audioTaskId}}" bindtap="onAudioRecord">结束并上传</text>
+  </view>
+
+  <view class="foot-tip">打卡记录写入长护险服务留痕（GPS 定位 + 带水印现场照 + 人脸照 + 时长）；服务记录单由护理员与老人/家属双方签字，服务录音（选填）随记录单存档，门店后台「长护服务」可查可回放</view>
 </view>
 
 <!-- 服务记录单弹层：fill 护理员填单 / sign 现场签字 / view 只读查看 -->
@@ -162,9 +199,19 @@
           <view class="rec-label">服务备注（选填）</view>
           <textarea class="ta" placeholder="如：老人精神状态、特殊照护情况等" value="{{recNote}}" bindinput="onRecNote" maxlength="300"></textarea>
         </view>
+        <!-- 2027-01-01 服务录音（选填）：录/听/删，门店后台可回放 -->
+        <view class="rec-label">服务录音（选填）</view>
+        <view class="rec-tip">可录 1–5 段服务过程说明（如：已协助翻身拍背、老人精神可），随记录单存档、门店可回放；不录也能提交。</view>
+        <view class="audio-item" wx:for="{{recAudios}}" wx:for-item="au" wx:for-index="ai" wx:key="id">
+          <text class="audio-name">第 {{ai + 1}} 段 · {{au.duration_sec || 0}} 秒</text>
+          <text class="audio-btn" data-id="{{au.id}}" catchtap="onAudioPlay">▶ 播放</text>
+          <text class="audio-del" wx:if="{{au.canDelete}}" data-id="{{au.id}}" data-taskid="{{recTaskId}}" catchtap="onAudioDelete">删除</text>
+        </view>
+        <button class="btn {{audioRec && audioTaskId === recTaskId ? 'warn' : 'ghost'}} audio-rec-btn" data-id="{{recTaskId}}" bindtap="onAudioRecord">
+          {{audioRec && audioTaskId === recTaskId ? ('正在录音 ' + audioSec + ' 秒 · 点此结束并上传') : '🎙 录一段服务录音（选填，最长5分钟）'}}
+        </button>
         <view class="rec-label">护理员签字（本人手写）</view>
-        <button class="btn ghost sig-btn" bindtap="openCgSign">{{cgSigned ? '✓ 已签名（点击重签）' : '手写签名'}}</button>
-        <view class="rec-sign-hint">点击后横屏整屏手写，笔迹与设备信息随签名留痕（同电子合同签名板）</view>
+        <button class="btn ghost sig-btn" bindtap="openCgSign">{{cgSigned ? '✓ 已签名（点击重签）' : '手写签名'}}</button>        <view class="rec-sign-hint">点击后横屏整屏手写，笔迹与设备信息随签名留痕（同电子合同签名板）</view>
       </block>
 
       <!-- ② 现场签字：老人/家属本人在护理员手机上签 -->
@@ -240,6 +287,14 @@
         </view>
         <view class="rec-val" wx:if="{{recDetail.signer_name}}">{{recDetail.signer_name}}（{{recDetail.signer_relation}}）· {{recDetail.sign_channel_text}}{{recDetail.signed_at_text ? ' · ' + recDetail.signed_at_text : ''}}</view>
         <view class="rec-val red" wx:if="{{recDetail.refuse_reason}}">拒签原因：{{recDetail.refuse_reason}}</view>
+        <!-- 2027-01-01：服务录音（可选留痕）回放 -->
+        <block wx:if="{{recAudios.length}}">
+          <view class="rec-label">服务录音（{{recAudios.length}} 段 · 选填留痕）</view>
+          <view class="audio-item" wx:for="{{recAudios}}" wx:for-item="au" wx:for-index="ai" wx:key="id">
+            <text class="audio-name">第 {{ai + 1}} 段 · {{au.duration_sec || 0}} 秒</text>
+            <text class="audio-btn" data-id="{{au.id}}" catchtap="onAudioPlay">▶ 播放</text>
+          </view>
+        </block>
       </block>
     </scroll-view>
 

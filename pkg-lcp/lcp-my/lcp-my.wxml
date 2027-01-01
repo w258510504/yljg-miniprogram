@@ -138,6 +138,7 @@
       <view class="rec-tip" wx:if="{{rec.revision_count > 0}}">ℹ 记录单已修改 {{rec.revision_count}} 次（护理员已重新签名），请重新核对后确认。</view>
       <view class="rec-tip" wx:if="{{rec.remind_count > 0}}">⏰ 门店已催办 {{rec.remind_count}} 次{{rec.last_remind_at ? '（最近 ' + rec.last_remind_at + '）' : ''}}，请尽快核对确认。</view>
       <view class="rec-tip" wx:if="{{rec.order_mismatch}}">⚠ 实际服务项目与派单不一致：{{rec.mismatch_note}}</view>
+      <view class="rec-tip" wx:if="{{rec.audio_count > 0}}">🎙 本次服务含服务录音 {{rec.audio_count}} 段（已随记录单存档，门店可查）。</view>
       <view class="rec-tip" wx:for="{{rec.risks}}" wx:for-item="rk" wx:key="key">{{rk.level === 'high' ? '⛔' : (rk.level === 'info' ? 'ℹ' : '⚠')}} {{rk.label}}{{rk.detail ? '：' + rk.detail : ''}}</view>
       <view class="rec-item {{item.checked ? 'on' : ''}}" wx:for="{{recItems}}" wx:for-item="item">
         <view class="rec-check">{{item.checked ? '✓' : '—'}}</view>

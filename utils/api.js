@@ -30,7 +30,7 @@ function request(options, retryCount = 0) {
       url: API_BASE + options.url,
       method: options.method || 'GET',
       data: options.data,
-      timeout: 10000,
+      timeout: options.timeout || 10000,
       header: {
         'Content-Type': 'application/json',
         'Authorization': token ? `Bearer ${token}` : ''
@@ -970,6 +970,33 @@ function lcpFaceBaseCollect(payload) {
   return request({ url: '/api/lcp-compliance/face-base/collect', method: 'POST', data: payload || {}, staffToken: true });
 }
 
+// ===== 长护险 · 服务录音（2027-01-01，可选留痕）：列表 / 上传（base64 data URL）/ 回放下载 / 删除 =====
+function lcpTaskAudios(id) {
+  return request({ url: `/api/lcp-ops/tasks/${id}/audios`, staffToken: true });
+}
+function lcpTaskAudioUpload(taskId, payload) {
+  // 录音 base64 放进 JSON 体（与现场照同通道），大文件给足超时
+  return request({ url: `/api/lcp-ops/tasks/${taskId}/audios`, method: 'POST', data: payload || {}, staffToken: true, timeout: 60000 });
+}
+function lcpAudioDownload(id) {
+  return new Promise((resolve, reject) => {
+    const token = wx.getStorageSync(STAFF_TOKEN_KEY) || '';
+    wx.downloadFile({
+      url: API_BASE + `/api/lcp-ops/audios/${id}/play`,
+      header: token ? { 'Authorization': 'Bearer ' + token } : {},
+      success: (res) => {
+        if (res.statusCode === 200 && res.tempFilePath) resolve(res.tempFilePath);
+        else if (res.statusCode === 401) reject({ code: 401, message: '登录已过期，请重新登录' });
+        else reject({ message: '录音下载失败（' + res.statusCode + '）' });
+      },
+      fail: () => reject({ message: '录音下载失败，请检查网络' }),
+    });
+  });
+}
+function lcpAudioDelete(id) {
+  return request({ url: `/api/lcp-ops/audios/${id}`, method: 'DELETE', staffToken: true });
+}
+
 // 长护险 · C 端（长者/家属）「我的长护」：档案 + 计划 + 服务记录、评价、投诉
 // token 口径：长者走默认 TOKEN_KEY；家属走 careToken（careInfo.user_type=child），无 careToken 时回落 guardian_token
 function cLcpRequest(opts) {
@@ -1548,6 +1575,10 @@ module.exports = {
   lcpFaceFallbackList,
   lcpFaceBaseStatus,
   lcpFaceBaseCollect,
+  lcpTaskAudios,
+  lcpTaskAudioUpload,
+  lcpAudioDownload,
+  lcpAudioDelete,
   lcpMyElder,
   lcpMyEvaluate,
   lcpMyComplaint,

@@ -40,6 +40,12 @@ Page({
     consentOk: true,        // 合规单独授权（人脸/定位/影像）是否已签；未签顶部提示
     summary: { todo: 0, doing: 0, done: 0 },
     focusId: null,          // 刚签到成功的任务，突出显示
+    // 2027-01-01 服务录音（可选留痕）：录音状态 + 记录单弹层内展示的录音列表
+    audioRec: false,
+    audioTaskId: 0,
+    audioSec: 0,
+    audioBusy: false,
+    recAudios: [],
     // ---- 服务记录单弹层（fill 护理员填单 / sign 现场签字 / view 只读查看） ----
     showRec: false,
     recMode: 'fill',
@@ -120,10 +126,13 @@ Page({
         // 2026-12-27 P0 合规：检查单独授权状态（未签顶部提示 + 打卡前引导）
         this._checkConsent(cg);
         // 2026-12-19：服务中任务加载过程记录（边做边点），再渲染当前页签
-        return this._refreshProcess(rows).then(() => {
-          this.renderTab();
-          this._handleEntry();
-        });
+        // 2027-01-01：同时拉取进行中/已完成任务的服务录音（可选留痕）
+        return this._refreshProcess(rows)
+          .then(() => this._refreshAudios(rows))
+          .then(() => {
+            this.renderTab();
+            this._handleEntry();
+          });
       })
       .catch((err) => {
         this.setData({ loading: false, list: [] });
@@ -139,9 +148,197 @@ Page({
     const all = this._all || [];
     const tab = this.data.tab;
     const pm = this._procMap || {};
+    const am = this._audioMap || {};
     this.setData({
-      list: all.filter((x) => x.bucket === tab).map((x) => Object.assign({}, x, { proc: pm[x.id] || null })),
+      list: all.filter((x) => x.bucket === tab).map((x) => Object.assign({}, x, {
+        proc: pm[x.id] || null,
+        audios: am[x.id] || [],
+        audioCount: (am[x.id] || []).length,
+      })),
     });
+  },
+
+  // ===== 2027-01-01 服务录音（可选留痕）：拉列表 / 录音 / 上传 / 试听 / 删除 =====
+  _refreshAudios(rows, force) {
+    const need = (rows || []).filter((x) => force || x.status === 'in_progress' || x.status === 'done');
+    if (!need.length) return Promise.resolve();
+    if (!this._audioMap) this._audioMap = {};
+    return Promise.all(need.map((t) => api.lcpTaskAudios(t.id)
+      .then((d) => { this._audioMap[t.id] = (d && d.list) || []; })
+      .catch(() => { if (!this._audioMap[t.id]) this._audioMap[t.id] = []; })));
+  },
+  _syncRecSheetAudios() {
+    const tid = this.data.recTaskId;
+    if (this.data.showRec && tid) {
+      const locked = this.data.recMode === 'view' && this.data.recDetail && this.data.recDetail.status === 'confirmed';
+      const list = ((this._audioMap || {})[tid] || []).map((a) => Object.assign({}, a, { canDelete: !locked }));
+      this.setData({ recAudios: list });
+    }
+  },
+  _ensureRecorder() {
+    if (this._recMr) return this._recMr;
+    const rm = wx.getRecorderManager();
+    rm.onStop((res) => {
+      if (this._audioTimer) { clearInterval(this._audioTimer); this._audioTimer = null; }
+      const taskId = this._recTaskId || 0;
+      const startedAt = this._recStartAt || Date.now();
+      const tempPath = (res && res.tempFilePath) || '';
+      const dur = Math.max(1, Math.round(((res && res.duration ? res.duration : (Date.now() - startedAt))) / 1000));
+      this._recTaskId = 0;
+      this.setData({ audioRec: false, audioTaskId: 0, audioSec: 0 });
+      if (!tempPath) {
+        this.setData({ audioBusy: false });
+        wx.showToast({ title: '没有拿到录音文件，请重试', icon: 'none' });
+        return;
+      }
+      if (dur < 2) {
+        this.setData({ audioBusy: false });
+        wx.showToast({ title: '录音太短（至少 2 秒），已取消', icon: 'none' });
+        return;
+      }
+      this._uploadAudio(taskId, tempPath, dur, startedAt);
+    });
+    rm.onError((err) => {
+      if (this._audioTimer) { clearInterval(this._audioTimer); this._audioTimer = null; }
+      this._recTaskId = 0;
+      this.setData({ audioRec: false, audioTaskId: 0, audioSec: 0, audioBusy: false });
+      const msg = (err && err.errMsg) || '';
+      if (/auth|permission|deny/i.test(msg)) {
+        wx.showModal({
+          title: '需要麦克风权限',
+          content: '服务录音要用麦克风，请在设置里允许「录音」权限后再试',
+          confirmText: '去设置',
+          success: (r) => { if (r.confirm) wx.openSetting({}); },
+        });
+      } else {
+        wx.showToast({ title: '录音失败：' + (msg || '请重试'), icon: 'none' });
+      }
+    });
+    this._recMr = rm;
+    return rm;
+  },
+  _stopAudioRecord() {
+    try { if (this._recMr) this._recMr.stop(); } catch (e) {}
+  },
+  onAudioRecord(e) {
+    const id = Number(e.currentTarget.dataset.id) || 0;
+    if (!id || this.data.audioBusy) return;
+    if (this.data.audioRec) {
+      if (this.data.audioTaskId === id) this._stopAudioRecord();
+      else wx.showToast({ title: '上一段录音还在进行中', icon: 'none' });
+      return;
+    }
+    authUtil.ensureRecord({ interactive: true }).then((ok) => {
+      if (!ok) return;
+      let rm;
+      try { rm = this._ensureRecorder(); } catch (err) {
+        wx.showToast({ title: '当前微信版本不支持录音', icon: 'none' });
+        return;
+      }
+      this._recTaskId = id;
+      this._recStartAt = Date.now();
+      this.setData({ audioRec: true, audioTaskId: id, audioSec: 0, audioBusy: false });
+      try {
+        rm.start({ duration: 300000, sampleRate: 16000, numberOfChannels: 1, encodeBitRate: 48000, format: 'mp3' });
+      } catch (err) {
+        this._recTaskId = 0;
+        this.setData({ audioRec: false, audioTaskId: 0, audioBusy: false });
+        wx.showToast({ title: '无法启动录音，请重试', icon: 'none' });
+        return;
+      }
+      if (this._audioTimer) clearInterval(this._audioTimer);
+      this._audioTimer = setInterval(() => {
+        if (!this.data.audioRec || !this._recStartAt) return;
+        this.setData({ audioSec: Math.floor((Date.now() - this._recStartAt) / 1000) });
+      }, 500);
+    });
+  },
+  _uploadAudio(taskId, tempPath, dur, startedAt) {
+    if (!taskId) { this.setData({ audioBusy: false }); return; }
+    this.setData({ audioBusy: true });
+    wx.showLoading({ title: '上传录音…', mask: true });
+    const finish = (ok) => {
+      wx.hideLoading();
+      this.setData({ audioBusy: false });
+      return this._refreshAudios([{ id: taskId, status: 'done' }], true).then(() => {
+        this.renderTab();
+        this._syncRecSheetAudios();
+      }).catch(() => {});
+    };
+    wx.getFileSystemManager().readFile({
+      filePath: tempPath,
+      encoding: 'base64',
+      success: (r) => {
+        const b64 = (r && r.data) || '';
+        if (!b64) { finish(false); wx.showToast({ title: '读取录音文件失败', icon: 'none' }); return; }
+        // 单段 4MB 上限（mp3 48kbps 约 5 分钟 ≈ 1.8MB；超过直接提示重录）
+        if (b64.length > 5.6 * 1024 * 1024) { finish(false); wx.showToast({ title: '录音过大，请分段录（每段 5 分钟内）', icon: 'none' }); return; }
+        let device = '';
+        try { device = (wx.getSystemInfoSync() || {}).model || ''; } catch (e) {}
+        api.lcpTaskAudioUpload(taskId, {
+          audio: 'data:audio/mpeg;base64,' + b64,
+          duration_sec: dur,
+          recorded_at: new Date(startedAt || Date.now()).toISOString(),
+          device: String(device).slice(0, 64),
+          file_name: 'service-' + taskId + '-' + Date.now() + '.mp3',
+        }).then((d) => {
+          finish(true);
+          wx.showToast({ title: '服务录音已保存（' + ((d && d.duration_sec) || dur) + ' 秒）', icon: 'success' });
+        }).catch((err) => {
+          finish(false);
+          wx.showToast({ title: (err && err.message) || '录音上传失败，请重试', icon: 'none' });
+        });
+      },
+      fail: () => { finish(false); wx.showToast({ title: '读取录音文件失败', icon: 'none' }); },
+    });
+  },
+  onAudioPlay(e) {
+    const id = Number(e.currentTarget.dataset.id) || 0;
+    if (!id) return;
+    if (this._audioCtx) { try { this._audioCtx.stop(); } catch (e) {} }
+    wx.showLoading({ title: '加载录音…', mask: true });
+    api.lcpAudioDownload(id).then((tmp) => {
+      wx.hideLoading();
+      if (!this._audioCtx) {
+        this._audioCtx = wx.createInnerAudioContext();
+        this._audioCtx.onError(() => wx.showToast({ title: '录音播放失败', icon: 'none' }));
+      }
+      this._audioCtx.src = tmp;
+      this._audioCtx.play();
+      wx.showToast({ title: '正在播放服务录音', icon: 'none' });
+    }).catch((err) => {
+      wx.hideLoading();
+      wx.showToast({ title: (err && err.message) || '录音加载失败', icon: 'none' });
+    });
+  },
+  onAudioDelete(e) {
+    const id = Number(e.currentTarget.dataset.id) || 0;
+    const taskId = Number(e.currentTarget.dataset.taskid) || 0;
+    if (!id) return;
+    wx.showModal({
+      title: '删除这段服务录音？',
+      content: '删除后无法找回；记录单被老人/家属签字确认后，录音存档不可再删除。',
+      confirmText: '删除',
+      success: (r) => {
+        if (!r.confirm) return;
+        api.lcpAudioDelete(id).then(() => {
+          wx.showToast({ title: '已删除', icon: 'success' });
+          return this._refreshAudios([{ id: taskId, status: 'done' }], true).then(() => {
+            this.renderTab();
+            this._syncRecSheetAudios();
+          });
+        }).catch((err) => wx.showToast({ title: (err && err.message) || '删除失败', icon: 'none' }));
+      },
+    });
+  },
+  onHide() {
+    // 页面切走时把正在录的录音收尾（onStop 会照常触发上传）
+    if (this.data.audioRec) this._stopAudioRecord();
+  },
+  onUnload() {
+    if (this.data.audioRec) this._stopAudioRecord();
+    if (this._audioTimer) { clearInterval(this._audioTimer); this._audioTimer = null; }
+    if (this._audioCtx) { try { this._audioCtx.destroy(); } catch (e) {} this._audioCtx = null; }
   },
 
   // ===== 2026-12-19 第一期：服务中过程记录 + 入户服务卡落地直达 =====
@@ -289,6 +486,24 @@ Page({
     if (status === 'in_progress') bucket = 'doing';
     else if (status === 'done' || status === 'abnormal') bucket = 'done';
     else if (status === 'cancelled') bucket = 'done';
+    // 2027-01-01：打卡进度（签到→服务中→签退）+ 打卡时间，已完成任务也能一眼看到「已打卡」
+    const inStamp = this.fmtTime(t.log_start_time || t.start_time);
+    const outStamp = this.fmtTime(t.log_end_time || t.end_time);
+    const checkedIn = status === 'in_progress' || status === 'done' || status === 'abnormal' || !!t.checkin_log_id || !!inStamp;
+    const checkedOut = status === 'done' || status === 'abnormal';
+    // 正常派单/待上门任务才有签到按钮；已完成/服务中/已取消都不再显示签到按钮（已完成任务不能再打卡）
+    const canCheckIn = status === 'dispatched' || status === 'pending';
+    const canCheckOut = status === 'in_progress';
+    let checkTip = '';
+    if (checkedOut) {
+      checkTip = '已打卡完成：' + (inStamp ? ('签到 ' + inStamp + ' ') : '已签到 ') + (outStamp ? ('· 签退 ' + outStamp) : '') + '（已完成任务不能再打卡，如需再服务请让门店新建/派单）';
+    } else if (checkedIn) {
+      checkTip = '服务中：' + (inStamp ? (inStamp + ' 已签到') : '已签到') + '，做完后点下方「签退打卡」';
+    } else if (status === 'cancelled') {
+      checkTip = '任务已取消';
+    } else {
+      checkTip = '尚未打卡：到老人家中后点下方「签到打卡」（定位 + 水印照 + 人脸）';
+    }
     return Object.assign({}, t, {
       statusText: STATUS_TEXT[status] || status,
       bucket: bucket,
@@ -296,8 +511,12 @@ Page({
       planText: this.fmtTime(t.log_start_time || t.start_time),
       endText: this.fmtTime(t.log_end_time || t.end_time),
       durationText: t.duration_min ? (t.duration_min + ' 分钟') : '',
-      canCheckIn: status === 'dispatched' || status === 'pending',
-      canCheckOut: status === 'in_progress',
+      stepCheckin: checkedIn,
+      stepService: checkedIn && !checkedOut,
+      stepCheckout: checkedOut,
+      checkTip: checkTip,
+      canCheckIn: canCheckIn,
+      canCheckOut: canCheckOut,
       // 合规核验标记（门店后台 / 系统自动审核看这里）
       locFlagText: t.location_flag === 'far' ? ('定位偏离' + (t.distance_m != null ? ' ' + t.distance_m + 'm' : '')) : '',
       durFlagText: t.duration_flag === 'short' ? ('时长不足' + (t.duration_min ? ' ' + t.duration_min + ' 分钟' : '')) : '',
@@ -923,6 +1142,8 @@ Page({
           recCatalogNames: catalog.map((c) => (c.name || '') + (c.code ? '（' + c.code + '）' : '')),
           recNote: (d.record && d.record.service_note) || '',
           recDetail: null,
+          // 2027-01-01：该任务已录的服务录音（可选留痕）
+          recAudios: ((this._audioMap || {})[id] || []).map((a) => Object.assign({}, a, { canDelete: !(d.record && d.record.status === 'confirmed') })),
           recRevisionText: (d.record && Number(d.record.revision_count) > 0)
             ? ('本记录单已修改 ' + d.record.revision_count + ' 次，每次修改均重新签名留痕，提交后需老人/家属重新确认。')
             : '',
@@ -933,6 +1154,14 @@ Page({
         this._cgSig = null;
         const sp = this.selectComponent('#cgSign');
         if (sp && sp.reset) sp.reset();
+        // 后台刷新该任务录音（其他设备刚录的也能看到）
+        this._refreshAudios([{ id: id, status: 'done' }], true).then(() => {
+          if (this.data.showRec && this.data.recTaskId === id) {
+            const list = ((this._audioMap || {})[id] || []).map((a) => Object.assign({}, a, { canDelete: !(d.record && d.record.status === 'confirmed') }));
+            this.setData({ recAudios: list });
+          }
+          this.renderTab();
+        }).catch(() => {});
       })
       .catch((err) => {
         wx.hideLoading();
@@ -1362,7 +1591,12 @@ Page({
         if (!rec) { wx.showToast({ title: '记录单不存在', icon: 'none' }); return; }
         rec.signed_at_text = rec.signed_at ? this.fmtTime(rec.signed_at) : '';
         rec.service_date = rec.service_date ? String(rec.service_date).slice(0, 10) : '';
-        this.setData({ showRec: true, recMode: 'view', recRecordId: rid, recDetail: rec, recSubmitting: false });
+        const auds = (rec.audios || []).map((a) => Object.assign({}, a, { canDelete: rec.status !== 'confirmed' }));
+        if (rec.task_id) {
+          if (!this._audioMap) this._audioMap = {};
+          this._audioMap[rec.task_id] = rec.audios || [];
+        }
+        this.setData({ showRec: true, recMode: 'view', recTaskId: rec.task_id || 0, recRecordId: rid, recDetail: rec, recAudios: auds, recSubmitting: false });
       })
       .catch((err) => {
         wx.hideLoading();

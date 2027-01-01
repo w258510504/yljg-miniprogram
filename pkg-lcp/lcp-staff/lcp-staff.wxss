@@ -138,3 +138,37 @@
 .rec-proxy { margin-top: 28rpx; padding: 20rpx 22rpx 10rpx; border: 1rpx dashed #c9ced8; border-radius: 16rpx; background: #fafbfc; }
 .rec-proxy-title { font-size: 28rpx; font-weight: 600; color: #333; }
 .rec-proxy-tip { margin: 10rpx 0 16rpx; font-size: 24rpx; line-height: 1.55; color: #6b7280; }
+
+/* ---- 2027-01-01：打卡进度条（签到→服务中→签退）+ 指引 ---- */
+.steps { display: flex; align-items: center; margin: 8rpx 0 4rpx; }
+.step { display: flex; flex-direction: column; align-items: center; width: 128rpx; flex: none; }
+.step .dot { width: 44rpx; height: 44rpx; line-height: 44rpx; text-align: center; border-radius: 50%; font-size: 24rpx; font-weight: 700; color: #9aa8b6; background: #eef2f7; border: 2rpx solid #d5dfea; box-sizing: border-box; }
+.step text { margin-top: 6rpx; font-size: 23rpx; color: #7b8b9c; }
+.step.done .dot { background: #16855a; color: #fff; border-color: #16855a; }
+.step.done text { color: #16855a; font-weight: 600; }
+.step.on .dot { background: #1668b3; color: #fff; border-color: #1668b3; }
+.step.on text { color: #1668b3; font-weight: 600; }
+.step-line { flex: 1; height: 4rpx; background: #dfe7f0; margin: 0 4rpx 30rpx; border-radius: 2rpx; }
+.step-line.done { background: #16855a; }
+.step-tip { margin: 8rpx 0 6rpx; padding: 10rpx 16rpx; font-size: 24rpx; line-height: 1.55; color: #5b6b7c; background: #f4f8fc; border-radius: 12rpx; }
+.step-tip.ok { color: #0b6e4f; background: #e9f7ef; }
+.step-tip.ing { color: #1668b3; background: #eaf3fd; }
+
+/* ---- 2027-01-01：服务录音（可选留痕） ---- */
+.audio-box { margin-top: 14rpx; padding: 16rpx 18rpx; background: #f7fafd; border: 1rpx solid #dbe6f2; border-radius: 16rpx; }
+.audio-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8rpx; }
+.audio-title { font-size: 27rpx; font-weight: 700; color: #1e3a5f; }
+.audio-sub { font-size: 22rpx; color: #7b8b9c; }
+.audio-item { display: flex; align-items: center; flex-wrap: wrap; gap: 14rpx; margin-top: 10rpx; padding: 10rpx 12rpx; background: #fff; border: 1rpx solid #e3eaf2; border-radius: 12rpx; }
+.audio-name { flex: 1; font-size: 25rpx; color: #33414f; }
+.audio-btn { font-size: 24rpx; color: #1668b3; padding: 6rpx 18rpx; background: #eef4fb; border-radius: 10rpx; }
+.audio-del { font-size: 24rpx; color: #c0392b; padding: 6rpx 14rpx; }
+.audio-rec-btn { flex: none; width: 100%; margin-top: 12rpx; font-size: 27rpx; padding: 16rpx 0; border-radius: 12rpx; }
+.audio-rec-btn::after { border: none; }
+
+/* ---- 2027-01-01：正在录音浮条 ---- */
+.rec-bar { position: fixed; left: 24rpx; right: 24rpx; bottom: calc(24rpx + env(safe-area-inset-bottom)); z-index: 200;
+  display: flex; align-items: center; gap: 12rpx; padding: 18rpx 22rpx; background: #8a2b1a; color: #fff; border-radius: 16rpx; box-shadow: 0 8rpx 24rpx rgba(0,0,0,.25); }
+.rec-dot { font-size: 24rpx; color: #ffd2c2; }
+.rec-text { flex: 1; font-size: 25rpx; line-height: 1.4; }
+.rec-stop { font-size: 26rpx; font-weight: 700; padding: 8rpx 20rpx; background: #fff; color: #8a2b1a; border-radius: 10rpx; }
