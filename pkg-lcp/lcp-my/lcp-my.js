@@ -17,10 +17,15 @@ function fmtDate(s) {
   const t = String(s);
   return t.length >= 10 ? t.slice(0, 10) : t;
 }
+// ISO 串用 new Date 解析（自动转本地时区）；非 ISO 走 replace 兜底
 function fmtTime(s) {
   if (!s) return '';
-  const t = String(s).replace('T', ' ');
-  return t.length >= 16 ? t.slice(5, 16) : t;
+  const raw = String(s);
+  let d = /T/.test(raw) ? new Date(raw) : null;
+  if (!d || isNaN(d.getTime())) d = new Date(raw.replace(/-/g, '/'));
+  if (isNaN(d.getTime())) return raw.replace('T', ' ').slice(5, 16);
+  const p = (n) => (n < 10 ? '0' + n : '' + n);
+  return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
 }
 
 Page({
@@ -235,8 +240,12 @@ Page({
         }
         const role = d.raterRole === 'family' ? 'family' : 'elder';
         // service_date 可能是 MySQL DATE 序列化的 ISO 串，只留日期部分展示
+        // 2027-01-01：老人端只展示与本人核对相关的提示（跨日打卡），
+        // 模拟定位/离线补传/定位偏离/人脸/照片EXIF 等内部风控标记只给门店与护理员看，避免吓到老人
         const recShow = Object.assign({}, rec, {
           service_date: rec.service_date ? String(rec.service_date).slice(0, 10) : '',
+          remind_at_text: rec.last_remind_at ? fmtTime(rec.last_remind_at) : '',
+          riskTips: (rec.risks || []).filter((r) => r.key === 'cross_day'),
         });
         this.setData({
           showRecord: true,
