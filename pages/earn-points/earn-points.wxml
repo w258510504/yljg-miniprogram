@@ -35,7 +35,7 @@
       <text class="use-name">正在读取兑换口径...</text>
     </view>
     <view class="use-sub">抵服务费</view>
-    <view class="use-note">预约服务时，{{pointsPerYuan}} 积分抵 1 元；积分不够的部分，到店/上门现场补现金。</view>
+    <view class="use-note">预约服务时，{{pointsPerYuan}} 积分抵 1 元；积分不够的部分，服务后现场补现金。</view>
     <view class="use-note">积分不提现、不转让，仅用于互助和服务兑换。</view>
     <button class="use-btn" bindtap="goMarket">去积分商城换好物</button>
   </view>
@@ -215,7 +215,7 @@
     </view>
   </view>
 
-  <view class="foot-tip">积分能换好物、抵上门照护服务、兑会员套餐</view>
+  <view class="foot-tip">积分能换好物、抵服务套餐、兑会员套餐</view>
   <view class="safe-bottom"></view>
 </view>
 

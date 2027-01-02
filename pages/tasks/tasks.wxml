@@ -8,9 +8,9 @@
     <view class="hero-veil"></view>
     <view class="hero-inner" style="padding-top: calc({{statusBarHeight}}px + 44px);">
       <view class="brand">
-        <view class="brand-kicker">把专业照护，送到家里</view>
+        <view class="brand-kicker">把贴心服务，送到身边</view>
         <view class="brand-title">颐养到家</view>
-        <view class="brand-sub">专业上门服务 · 积分可抵现</view>
+        <view class="brand-sub">专业贴心服务 · 积分可抵现</view>
       </view>
       <view class="header-points" bindtap="goTimePassbook" hover-class="tap-hover">
         <text class="hp-num {{numRising ? 'rising' : ''}}">{{userPoints || 0}}</text>

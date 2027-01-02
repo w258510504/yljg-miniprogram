@@ -100,7 +100,7 @@ Page({
     if (!d.packageId || !d.pkg) { wx.showToast({ title: '请选择套餐', icon: 'none' }); return; }
     if (!d.contactName.trim()) { wx.showToast({ title: '请填写联系人', icon: 'none' }); return; }
     if (!/^1[3-9]\d{9}$/.test(d.contactPhone.trim())) { wx.showToast({ title: '请填写正确的手机号', icon: 'none' }); return; }
-    if (!d.serviceDate || !d.serviceTime) { wx.showToast({ title: '请选择期望上门时间', icon: 'none' }); return; }
+    if (!d.serviceDate || !d.serviceTime) { wx.showToast({ title: '请选择期望服务时间', icon: 'none' }); return; }
     if (!d.orderEnabled) { wx.showToast({ title: '平台暂未开放下单', icon: 'none' }); return; }
 
     const self = this;

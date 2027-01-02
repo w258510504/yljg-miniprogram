@@ -68,7 +68,7 @@
   <!-- ===== 统一打卡区（2026-11-27：上门服务只含聘用护理员+居家上门；日间照料独立模块） ===== -->
   <view class="checkin-nav">
     <view class="cn-item cn-main" bindtap="goStaffTasks">
-      <view class="cn-title">🧾 上门服务打卡</view>
+      <view class="cn-title">🧾 服务工单打卡</view>
       <view class="cn-sub">聘用护理员 / 居家上门 · 待打卡 {{workStats.todo || 0}} 单 · 服务中 {{workStats.serving || 0}} 单</view>
     </view>
     <view class="cn-row">

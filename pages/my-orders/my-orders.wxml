@@ -118,7 +118,7 @@
 
   <!-- ===== 服务进展：家属/老人跟踪所有服务人员的订单 ===== -->
   <block wx:else>
-    <view class="progress-tip">这里能看到长者名下所有服务进展：门店员工上门打卡、守望者上门服务，按最近时间排序。</view>
+    <view class="progress-tip">这里能看到长者名下所有服务进展：门店员工服务打卡、守望者服务，按最近时间排序。</view>
     <view class="loading-state" wx:if="{{progressLoading}}"><text class="loading-text">加载中...</text></view>
     <view class="progress-list" wx:elif="{{progressList.length}}">
       <view class="progress-card" wx:for="{{progressList}}" wx:key="source_id">

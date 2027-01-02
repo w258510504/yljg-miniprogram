@@ -1,5 +1,5 @@
 <!-- 服务对象详情 · 五步服务闭环 -->
-<page-nav title="上门服务记录"></page-nav>
+<page-nav title="服务打卡记录"></page-nav>
 
 <view class="container">
   <!-- 服务对象信息 -->

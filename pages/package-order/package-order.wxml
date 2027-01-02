@@ -49,7 +49,7 @@
 
   <!-- 上门时间 -->
   <view class="card">
-    <view class="card-title">4. 期望联系 / 上门时间 <text class="req">*</text></view>
+    <view class="card-title">4. 期望联系 / 服务时间 <text class="req">*</text></view>
     <picker mode="date" start="{{startDate}}" value="{{serviceDate}}" bindchange="onDate">
       <view class="field">
         <text class="field-label">日期</text>

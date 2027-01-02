@@ -223,7 +223,7 @@ Page({
         // 2026-11-27 口径：日间照料（部门5）走独立五节点打卡模块，上门服务打卡只含
         // 聘用护理员（部门7）+ 居家上门服务（部门6）及未分部门单，这里剔除部门5
         list = list.filter((r) => String(r.department_id || '') !== '5');
-        const deptMap = { 5: '日间照料', 6: '居家上门服务', 7: '聘用护理员' };
+        const deptMap = { 5: '日间照料', 6: '居家服务', 7: '聘用护理员' };
         const mapped = list.map((r) => Object.assign({}, r, {
           checkinText: r.checkin_at ? this.fmt(r.checkin_at) : '',
           statusText: this.statusText(r.status),

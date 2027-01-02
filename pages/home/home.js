@@ -273,7 +273,7 @@ Page({
     if (f.motherName) parts.push('母亲 ' + f.motherName);
     const tip = parts.length
       ? '为 ' + parts.join(' / ') + ' 安排服务与用品'
-      : '替爸妈挑选上门服务、适老用品';
+      : '替爸妈挑选服务套餐、适老用品';
     this.setData({
       isFamily: true,
       familyName: f.name,

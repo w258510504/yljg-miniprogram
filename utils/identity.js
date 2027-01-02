@@ -160,7 +160,7 @@ function menuGroups(role, ctx) {
           I('contracts', '我的合同', '机构发来的服务合同，查看并手写签名', '/images/icons/m_contract.png', 'page', '/pages/contracts/contracts', { badgeKey: 'contractPendingCount' }),
           I('orders', '我的订单', '替父母下的单和自己的订单', '/images/icons/m_orders.png', 'page', '/pages/my-orders/my-orders'),
           I('guide', '帮长者下单指引', '怎么替父母选服务、填信息、完成支付', '/images/icons/m_shop.png', 'action', 'showOrderGuide'),
-          I('shop', '去乐龄商城下单', '上门服务、套餐与适老商品', '/images/icons/ic_shop.png', 'tab', '/pages/market/market'),
+          I('shop', '去乐龄商城下单', '服务套餐与适老商品', '/images/icons/ic_shop.png', 'tab', '/pages/market/market'),
         ]),
         G('父母安全', [
           I('carehome', '我的父母 · 报平安', '绑定长辈、查看今日活动状态', '/images/icons/m_peace.png', 'page', '/pages/care-home/care-home'),
@@ -182,7 +182,7 @@ function menuGroups(role, ctx) {
     case ROLE.STAFF:
       return [
         G('打卡', [
-          I('dispatch', '上门服务打卡', '今日工单签到、签退与服务时长', '/images/icons/m_timebank.png', 'page', '/pages/staff-tasks/staff-tasks'),
+          I('dispatch', '服务工单打卡', '今日工单签到、签退与服务时长', '/images/icons/m_timebank.png', 'page', '/pages/staff-tasks/staff-tasks'),
           I('lcpstaff', '长护险服务打卡', '长护上门任务：签到/签退、服务记录单、服务录音', '/images/icons/m_contract.png', 'page', '/pkg-lcp/lcp-staff/lcp-staff'),
           I('daycare', '日托打卡管理', '独立模块：签到 · 三段巡查 · 签退 · 封账', '/images/icons/m_timebank.png', 'page', '/pages/daycare-checkin/daycare-checkin'),
           I('checkinextra', '打卡管理', '任意人员打卡 · 接送记时 · 巡查上报', '/images/icons/m_orderlist.png', 'page', '/pages/checkin-extra/checkin-extra'),

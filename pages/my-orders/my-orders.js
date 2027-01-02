@@ -228,7 +228,7 @@ Page({
       else if (api.checkCareLogin() && care && (care.user_type === 'child' || care.user_type === 'elder')) opts.careToken = true;
       const res = await api.request(opts);
       const list = (res && res.list) || [];
-      const srcLabel = { staff: '门店上门服务', guardian: '守望者服务' };
+      const srcLabel = { staff: '门店服务', guardian: '守望者服务' };
       const progressList = list.map((o) => {
         const checkIn = o.check_in_at ? this.formatTime(o.check_in_at) : '';
         const checkOut = o.check_out_at ? this.formatTime(o.check_out_at) : '';

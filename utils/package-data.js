@@ -150,7 +150,7 @@ const PACKAGES = [
   },
   {
     id: 'p1399',
-    tier: '上门照护',
+    tier: '居家服务',
     tierShort: '上门',
     level: 3,
     // 门店专属：仅东关日间照料中心（store_id=2）展示，不向其他门店同步

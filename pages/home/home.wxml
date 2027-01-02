@@ -105,7 +105,7 @@
         <view class="scene scene-short" bindtap="goToPage" data-page="tasks" hover-class="scene-hover">
           <image class="scene-img" src="/images/scenes/care-nail.jpg" mode="aspectFill"/>
           <view class="scene-veil"></view>
-          <view class="scene-copy"><view class="scene-title">颐养到家</view><view class="scene-cap">上门照护，暖心</view></view>
+          <view class="scene-copy"><view class="scene-title">颐养到家</view><view class="scene-cap">贴心服务，暖心</view></view>
         </view>
       </view>
     </view>

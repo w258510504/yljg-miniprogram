@@ -55,7 +55,7 @@
     <!-- 签到积分引导：说清积分用途 + 更多赚分途径 -->
     <view class="points-guide guide-in-card">
       <view class="pg-row"><text class="pg-tag earn">超好赚</text><text class="pg-text">每天点一下就 +5 分，不用报名、不花钱，天天都能领</text></view>
-      <view class="pg-row"><text class="pg-tag use">能抵扣</text><text class="pg-text">10 分抵 1 元，换好物、抵上门照护费、兑套餐都能用</text></view>
+      <view class="pg-row"><text class="pg-tag use">能抵扣</text><text class="pg-text">10 分抵 1 元，换好物、抵服务费、兑套餐都能用</text></view>
       <view class="pg-row"><text class="pg-tag more">赚更多</text><text class="pg-text">参加下方社区活动、按规则申请，审核通过自动到账</text></view>
     </view>
 
@@ -153,7 +153,7 @@
     </view>
   </view>
   <view class="points-guide">
-    <text class="guide-tag">🧾 申请说明：</text>只有下面标「申请」的项目才需要填理由传凭证；签到、邀请这些系统自动到账，不用申请。积分审核通过后可换好物、抵上门服务
+    <text class="guide-tag">🧾 申请说明：</text>只有下面标「申请」的项目才需要填理由传凭证；签到、邀请这些系统自动到账，不用申请。积分审核通过后可换好物、抵服务费用
   </view>
 
   <!-- 底部安全区 -->
@@ -198,7 +198,7 @@
     </view>
 
     <view class="apply-tip">⏰ 申请提交后，由门店管理员审核，通过后积分自动到账</view>
-    <view class="apply-tip">💰 积分用途：可在商城换好物、抵扣上门照护服务、兑换会员套餐</view>
+    <view class="apply-tip">💰 积分用途：可在商城换好物、抵扣服务费用、兑换会员套餐</view>
 
     <button class="apply-submit" bindtap="submitApply" loading="{{applySubmitting}}" disabled="{{applySubmitting || !applyRemark || !applyImage}}">
       {{applySubmitting ? '提交中...' : '提交申请'}}

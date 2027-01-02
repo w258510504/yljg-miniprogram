@@ -1,7 +1,7 @@
 // pages/appointment/appointment.js
 const { getStoreDetail, getServiceDetail, createAppointment, getMyAppointments, getPointsBalance } = require('../../utils/api');
 // 2026-12-19 移除线上预支付：微信位置服务「在线预约」类型禁止预付款，
-// 费用改为到店/上门现场结算，不再引入 wxPay。
+// 费用改为服务后现场结算，不再引入 wxPay。
 const { currentStoreId, loadStores } = require('../../utils/package-store');
 const app = getApp();
 
@@ -259,7 +259,7 @@ Page({
   // 提交预约
   // 2026-11-23 修复：提交锁。onSubmit→showModal(异步)→doSubmit 链路上
   // 连点会弹出多个确认框、进而重复建单/重复扣积分（资损）。锁直到 doSubmit 结束才释放。
-  // 2026-12-19 改为纯预约：不拉微信支付，费用到店/上门现场结算（微信位置服务审核要求）。
+  // 2026-12-19 改为纯预约：不拉微信支付，费用服务后现场结算（微信位置服务审核要求）。
   async onSubmit() {
     if (this._submitting) return;
     const { selectedService } = this.data;
@@ -267,7 +267,7 @@ Page({
     this.calculateCost();
     const cost = this.data;
     const settleTip = cost.cashDue > 0
-      ? `预约时抵扣 ${cost.pointsDeduct} 积分，余 ¥${cost.cashDue} 到店/上门后现场结算`
+      ? `预约时抵扣 ${cost.pointsDeduct} 积分，余 ¥${cost.cashDue} 服务后现场结算`
       : `将消耗 ${cost.totalPoints} 积分（全额抵扣，无需现金）`;
     wx.showModal({
       title: '确认预约',
@@ -302,7 +302,7 @@ Page({
       wx.hideLoading();
       // 现场结算：现金部分到店/上门后支付，页面不出现任何线上预支付动作
       const cashTip = (result && result.cashDue > 0)
-        ? `，余 ¥${result.cashDue} 到店/上门后现场结算`
+        ? `，余 ¥${result.cashDue} 服务后现场结算`
         : '';
       wx.showModal({
         title: '预约成功',

@@ -104,7 +104,7 @@
         <text class="cost-value">{{cashDue > 0 ? '¥' + cashDueText + '（到店付）' : totalPoints + ' 积分'}}</text>
       </view>
     </view>
-    <view class="pay-hint" wx:if="{{cashDue > 0}}">现金部分到店/上门后现场结算，不在网上预付，10积分抵1元</view>
+    <view class="pay-hint" wx:if="{{cashDue > 0}}">现金部分服务后现场结算，不在网上预付，10积分抵1元</view>
   </view>
 
   <!-- 底部提交栏 -->

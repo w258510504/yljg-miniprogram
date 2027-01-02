@@ -93,7 +93,7 @@ Page({
         list = list.filter((r) => String(r.department_id || '') !== '5');
         // 部门名兜底：员工未被授权某部门时 /api/departments/my 不返回该部门，
         // 旧逻辑会显示"已分部门"看不出归类；这里内置三个常用部门名，接口返回优先。
-        const deptMap = { 5: '日间照料', 6: '居家上门服务', 7: '聘用护理员' };
+        const deptMap = { 5: '日间照料', 6: '居家服务', 7: '聘用护理员' };
         this.data.depts.forEach(x => { deptMap[x.id] = x.name; });
         this.setData({
           list: list.map((r) => Object.assign({}, r, {

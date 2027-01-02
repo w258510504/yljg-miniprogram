@@ -121,7 +121,7 @@ Page({
       const orders = (data.orders || []).map(o => ({
         id: o.id,
         orderNo: o.order_no,
-        serviceName: o.service_name || o.service_type || '上门服务',
+        serviceName: o.service_name || o.service_type || '服务订单',
         serviceType: o.service_type || '',
         customerName: o.elder_name || '长者',
         customerPhone: o.elder_phone_mask || o.elder_phone || '',

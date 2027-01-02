@@ -6,7 +6,7 @@ const TYPE_MAP = {
   pension_service: '养老服务协议',
   nursing: '老人护理服务合同',
   daycare: '日间照料日托合同',
-  home_service: '上门服务包合同',
+  home_service: '居家服务包合同',
   custom: '其他/自主上传合同',
 };
 const STATUS_MAP = { pending: '待签署', signed: '已签署', draft: '草稿', canceled: '已作废', expired: '已过期' };

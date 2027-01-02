@@ -53,7 +53,7 @@
     <!-- 服务记录 -->
     <view class="sec-title">服务记录</view>
     <view class="card" wx:if="{{!tasks.length}}">
-      <view class="muted">还没有服务记录。护理员上门服务并打卡后，这里会自动出现记录。</view>
+      <view class="muted">还没有服务记录。护理员服务并打卡后，这里会自动出现记录。</view>
     </view>
     <view class="card" wx:for="{{tasks}}" wx:key="id">
       <view class="card-top">
