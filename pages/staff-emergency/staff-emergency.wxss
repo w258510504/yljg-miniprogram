@@ -585,3 +585,13 @@
 .bb-btn.resolve { background: linear-gradient(135deg, var(--brand), var(--brand-deep)); }
 .bb-btn.false { background: linear-gradient(135deg, #faad14, #d48806); }
 .bb-btn.clean { background: linear-gradient(135deg, #718096, #4a5568); }
+
+/* ===== 2027-01-02 派单 ===== */
+.dispatch-mine { font-size: 24rpx; color: #0b7a4b; font-weight: 700; }
+.btn-dispatch { background: #1a5fb4; color: #fff; }
+.dispatch-sub { font-size: 26rpx; color: #666; line-height: 1.5; padding: 0 4rpx 16rpx; }
+.dispatch-list { max-height: 480rpx; overflow-y: auto; }
+.dispatch-item { display: flex; align-items: center; justify-content: space-between; padding: 24rpx 20rpx; margin-bottom: 12rpx; border: 2rpx solid #e6e6e6; border-radius: 16rpx; font-size: 30rpx; color: #333; }
+.dispatch-item.active { border-color: #1a5fb4; background: #eef4ff; color: #1a5fb4; font-weight: 700; }
+.dispatch-role { font-size: 22rpx; color: #fff; background: #1a5fb4; border-radius: 8rpx; padding: 2rpx 10rpx; }
+.dispatch-empty { text-align: center; color: #999; font-size: 28rpx; padding: 40rpx 0; }

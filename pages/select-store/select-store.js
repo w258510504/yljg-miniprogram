@@ -63,10 +63,12 @@ Page({
       wx.showToast({ title: '请先选择店铺', icon: 'none' });
       return;
     }
+    // 2027-01-02 修复：原来调 /api/store/:id/approve（那是总部审门店的接口，普通用户必然 403 却被 then 吞掉），
+    // 改成真正的绑定门店接口 PUT /api/auth/bind-store（写 users.store_id，求助归属门店按它来）
     api.request({
-      url: '/api/store/' + this.data.selectedId + '/approve',
-      method: 'POST',
-      data: { storeId: this.data.selectedId }
+      url: '/api/auth/bind-store',
+      method: 'PUT',
+      data: { store_id: this.data.selectedId }
     }).then(() => {
       wx.showToast({ title: '绑定成功', icon: 'success' });
       setTimeout(() => {

@@ -58,6 +58,7 @@
         <view class="sos-type">
           <text class="sos-icon">🆘</text>
           <text class="sos-text">{{item.sosType || '一键SOS'}}</text>
+          <text wx:if="{{item.dispatched_to_me}}" class="dispatch-mine"> · 已派给我（可看电话）</text>
         </view>
 
         <view class="actions">
@@ -69,6 +70,10 @@
           </button>
           <button class="btn-accept" bindtap="acceptEmergency" data-id="{{item.id}}">
             接受处理
+          </button>
+          <!-- 2027-01-02 店长/管理员派单：派给本店店员后，该店员可看完整电话 -->
+          <button class="btn-dispatch" wx:if="{{item.can_dispatch}}" bindtap="openDispatch" data-id="{{item.id}}" data-name="{{item.userName}}">
+            派单
           </button>
         </view>
       </view>
@@ -129,6 +134,25 @@
     <text class="empty-icon">✅</text>
     <text class="empty-title">暂无紧急求助</text>
     <text class="empty-desc">附近老人都很安全</text>
+  </view>
+
+  <!-- 2027-01-02 派单弹窗 -->
+  <view class="modal-mask" wx:if="{{showDispatchModal}}" bindtap="closeDispatchModal">
+    <view class="modal-content" catchtap="noop">
+      <view class="modal-title">派单给店员</view>
+      <view class="dispatch-sub">派给「{{dispatchAlertName || '该长者'}}」的求助：该店员 {{dispatchExpireMin || 15}} 分钟内可看完整电话与位置（仅此单有效）</view>
+      <view class="dispatch-list">
+        <view class="dispatch-item {{dispatchTarget === item.user_id ? 'active' : ''}}" wx:for="{{dispatchCandidates}}" wx:key="user_id" bindtap="pickDispatchTarget" data-id="{{item.user_id}}">
+          <text>{{item.name}}</text>
+          <text wx:if="{{item.is_admin}}" class="dispatch-role">管理员</text>
+        </view>
+        <view wx:if="{{dispatchCandidates.length === 0}}" class="dispatch-empty">本店暂无可派单的店员</view>
+      </view>
+      <view class="modal-actions">
+        <button class="btn-cancel" bindtap="closeDispatchModal">取消</button>
+        <button class="btn-confirm" bindtap="submitDispatch" loading="{{dispatchSubmitting}}">确认派单</button>
+      </view>
+    </view>
   </view>
 
   <!-- 完成处理弹窗 -->

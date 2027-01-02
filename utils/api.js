@@ -529,6 +529,14 @@ function handleEmergency(id, action, remark = '') {
   return request({ url: `/api/emergency/${id}/handle`, method: 'POST', data: { action, remark } });
 }
 
+// 2027-01-02 派单：店长/管理员把求助派给本店店员（店员被派单后 15 分钟内可见完整电话）
+function getDispatchCandidates(id) {
+  return request({ url: `/api/emergency/${id}/dispatch-candidates`, staffToken: true });
+}
+function dispatchEmergency(id, toAccountType, toUserId, note) {
+  return request({ url: `/api/emergency/${id}/dispatch`, method: 'POST', staffToken: true, data: { to_account_type: toAccountType || 'store_accounts', to_user_id: toUserId, note: note || '' } });
+}
+
 function getEmergencyTracking(id) {
   return request({ url: `/api/emergency/${id}/tracking` });
 }
@@ -1504,6 +1512,8 @@ module.exports = {
   sendEmergencyAlert,
   getEmergencyList,
   handleEmergency,
+  getDispatchCandidates,
+  dispatchEmergency,
   getEmergencyTracking,
   reportEmergencyTracking,
   getEmergencyContacts,

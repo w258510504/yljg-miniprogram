@@ -20,6 +20,14 @@ Page({
     // 2026-11-12：批量处理模式
     batchMode: false,
     selectedIds: [],
+    // 2027-01-02 派单（店长/管理员把求助派给本店店员，店员被派单后可看完整电话）
+    showDispatchModal: false,
+    dispatchAlertId: null,
+    dispatchAlertName: '',
+    dispatchCandidates: [],
+    dispatchTarget: null,
+    dispatchSubmitting: false,
+    dispatchExpireMin: 15,
   },
 
   onLoad() {
@@ -110,6 +118,9 @@ Page({
           storeName: item.store_name || '',
           contacts,
           sosType: item.type === 'fall' ? '跌倒报警' : '一键SOS',
+          can_dispatch: !!item.can_dispatch,
+          dispatched_to_me: !!item.dispatched_to_me,
+          can_full: !!item.can_full,
           timeAgo: this.formatTimeAgo(item.created_at),
           acceptTime: item.handled_at ? this.formatTimeAgo(item.handled_at) : '',
           distance: this.calculateDistance(item.lat, item.lng),
@@ -350,6 +361,41 @@ Page({
     } catch (err) {
       wx.hideLoading();
       wx.showToast({ title: (err && err.message) || '操作失败', icon: 'none' });
+    }
+  },
+
+  // ===== 2027-01-02 派单 =====
+  async openDispatch(e) {
+    const id = e.currentTarget.dataset.id;
+    const name = e.currentTarget.dataset.name || '';
+    this.setData({ showDispatchModal: true, dispatchAlertId: id, dispatchAlertName: name, dispatchCandidates: [], dispatchTarget: null });
+    try {
+      const res = await api.getDispatchCandidates(id);
+      const d = (res && (res.list ? res : (res.data || res))) || {};
+      const list = (d.list || []).map(x => ({ user_id: x.user_id, name: x.name || ('店员' + x.user_id), is_admin: !!x.is_admin }));
+      this.setData({ dispatchCandidates: list, dispatchTarget: list.length ? list[0].user_id : null });
+    } catch (err) {
+      wx.showToast({ title: (err && err.message) || '加载店员失败', icon: 'none' });
+    }
+  },
+  pickDispatchTarget(e) {
+    this.setData({ dispatchTarget: e.currentTarget.dataset.id });
+  },
+  closeDispatchModal() {
+    this.setData({ showDispatchModal: false, dispatchSubmitting: false });
+  },
+  async submitDispatch() {
+    if (!this.data.dispatchTarget) { wx.showToast({ title: '请选择店员', icon: 'none' }); return; }
+    if (this.data.dispatchSubmitting) return;
+    this.setData({ dispatchSubmitting: true });
+    try {
+      const res = await api.dispatchEmergency(this.data.dispatchAlertId, 'store_accounts', this.data.dispatchTarget, '');
+      wx.showToast({ title: (res && res.message) || '已派单', icon: 'success' });
+      this.setData({ showDispatchModal: false, dispatchSubmitting: false });
+      this.loadEmergencyList();
+    } catch (err) {
+      this.setData({ dispatchSubmitting: false });
+      wx.showToast({ title: (err && err.message) || '派单失败', icon: 'none' });
     }
   },
 

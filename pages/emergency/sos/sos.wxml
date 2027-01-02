@@ -20,6 +20,15 @@
     <text class="sos-hero-sub2">向家人和门店发送求助信息，也可直接拨打门店电话</text>
   </view>
 
+  <!-- 2027-01-02 服务门店：求助发送到这家店（已绑店显示店名，未绑显示就近分配；点过去绑定/更换） -->
+  <view class="service-store" bindtap="goSelectStore">
+    <view class="ss-main">
+      <text class="ss-label">服务门店</text>
+      <text class="ss-name">{{storeName || '未绑定 · 按住仍可求助（系统就近分配）'}}</text>
+    </view>
+    <text class="ss-action">{{storeName ? '更换 ›' : '去绑定 ›'}}</text>
+  </view>
+
   <!-- 紧急情况直拨条（2026-12-19 置顶最显眼）：本页只是生活帮助，急救报警请直接拨打 -->
   <view class="urgent-strip">
     <text class="urgent-title">紧急情况请直接拨打</text>

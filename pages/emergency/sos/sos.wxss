@@ -546,3 +546,21 @@ page { background: #e4edfc; }
   background: #fffaf5; border: 1rpx solid var(--color-line);
   border-radius: 14rpx; padding: 18rpx 20rpx;
 }
+
+/* ===== 2027-01-02 服务门店条（求助发送到这家店，点击可选/换） ===== */
+.service-store {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 8rpx 20rpx;
+  padding: 22rpx 26rpx;
+  background: #ffffff;
+  border: 2rpx solid #f3d9d4;
+  border-radius: 24rpx;
+}
+.service-store .ss-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.service-store .ss-label { font-size: 22rpx; color: #9a8b88; }
+.service-store .ss-name { font-size: 30rpx; font-weight: 700; color: #7a1f16; margin-top: 4rpx; }
+.service-store .ss-action { font-size: 28rpx; color: #c0392b; font-weight: 600; flex-shrink: 0; margin-left: 16rpx; }

@@ -24,6 +24,7 @@ Page({
     disclaimerRead: false,   // 声明已看过则隐藏常驻提示条
     storePhone: '',          // 绑定门店值班电话（SOS「呼叫门店」按钮）
     storeName: '',
+    storeId: '',             // 2027-01-02 服务门店 ID：求助归属按它来（未绑店时后端就近分配）
     nearbyStores: [],        // 附近已公开电话的门店（2026-12-19，门店后台开关控制）
   },
 
@@ -75,10 +76,15 @@ Page({
       const res = await api.getEmergencyStorePhone();
       // request() 已解包 data；兼容旧返回带一层 data 的情况（2026-12-19 修复：原来只读 res.data 导致按钮永远不显示）
       const d = (res && (res.data || res)) || {};
-      this.setData({ storePhone: d.phone || '', storeName: d.storeName || '' });
+      this.setData({ storePhone: d.phone || '', storeName: d.storeName || '', storeId: d.storeId || '' });
     } catch (e) {
       console.error('加载门店值班电话失败:', e);
     }
+  },
+
+  // 2027-01-02 去选/换服务门店（select-store 页调 PUT /api/auth/bind-store 写 users.store_id）
+  goSelectStore() {
+    wx.navigateTo({ url: '/pages/select-store/select-store' });
   },
 
   // 附近已公开电话的门店（2026-12-19）：不传坐标时后端用本人绑定门店坐标作参照，不弹定位授权
@@ -103,6 +109,8 @@ Page({
   onShow() {
     // 关掉/确认后隐藏常驻免责提示条，之后每次打开求助页都干净
     this.setData({ disclaimerRead: !!wx.getStorageSync('sosDisclaimerShown') });
+    // 2027-01-02 从选门店页返回后刷新"服务门店"显示
+    this.loadStorePhone();
   },
 
   // 查看完整免责声明
@@ -316,6 +324,8 @@ Page({
           lat: loc ? loc.lat : null,
           lng: loc ? loc.lng : null,
           address: '',
+          // 2027-01-02：带上页面当前显示的服务门店（没绑店由后端按定位就近分配）
+          store_id: this.data.storeId || undefined,
         });
 
         const alertId = res.alert_id;
