@@ -98,7 +98,7 @@ Page({
         { id: 'h2', icon: '📊', name: '家庭信息建档', desc: '为老人建立家庭信息档案', priceText: '免费', price: 0, bgColor: '#e8f5e9', showHospital: false, tags: ['免费'] },
         { id: 'h3', icon: '💊', name: '生活提醒', desc: '定期电话提醒生活事务', priceText: '¥15/月', price: 15, bgColor: '#fff3e0', showHospital: false, tags: ['按月', '提醒'] },
         { id: 'h4', icon: '🍵', name: '养生茶饮指导', desc: '为您推荐适宜的日常茶饮', priceText: '免费', price: 0, bgColor: '#fce4ec', showHospital: false, tags: ['免费'] },
-        { id: 'h5', icon: '🧘', name: '简易舒缓指导', desc: '指导居家休闲活动安排', priceText: '¥60/次', price: 60, bgColor: '#e8eaf6', showHospital: false, tags: ['舒缓'] },
+        { id: 'h5', icon: '🧘', name: '居家活动指导', desc: '指导居家休闲活动安排', priceText: '¥60/次', price: 60, bgColor: '#e8eaf6', showHospital: false, tags: ['休闲'] },
       ],
     },
 

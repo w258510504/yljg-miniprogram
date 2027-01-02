@@ -130,7 +130,7 @@
 
     <!-- 穴位舒缓 -->
     <view wx:if="{{parsedResult.acupoint}}" class="result-card">
-      <view class="result-card-title">💆 穴位舒缓</view>
+      <view class="result-card-title">💆 日常保健</view>
       <view class="result-text">{{parsedResult.acupoint}}</view>
     </view>
 
