@@ -186,6 +186,11 @@ Page({
       wx.showToast({ title: '该用户未留手机号', icon: 'none' });
       return;
     }
+    // 2027-01-02 脱敏号码（含 *）不能拨：普通员工看不到完整电话，需店长派单
+    if (String(phone).indexOf('*') >= 0) {
+      wx.showToast({ title: '完整电话需店长派单后可见', icon: 'none' });
+      return;
+    }
     wx.makePhoneCall({
       phoneNumber: phone,
       fail: () => {}
